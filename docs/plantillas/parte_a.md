@@ -38,9 +38,9 @@
 |---|---|
 | `index.html` | Archivo ensamblado y publicable: {{TAM_HTML}}. Contiene un `<style>` y dos `<script>` en línea. |
 | `README.md` | El README del proyecto. |
-| `fuente/` | Código fuente: `plantilla.html`, `estilos.css`, 4 trozos de HTML en `fuente/html/` y 17 archivos de JavaScript en `fuente/js/`. |
-| `herramientas/` | `ensamblar.py` (genera `index.html`) y `generar_documentacion.py` (genera este documento). |
-| `pruebas/` | 14 pruebas de Python con Playwright, el módulo `comun.py` y `ejecutar_todas.py`. |
+| `fuente/` | Código fuente: `plantilla.html`, `estilos.css`, 4 trozos de HTML en `fuente/html/` y 18 archivos de JavaScript en `fuente/js/`. |
+| `herramientas/` | `ensamblar.py` (genera `index.html`), `generar_documentacion.py` (genera este documento) y `probador-de-voces.html` (página independiente para oír y comparar las voces de un dispositivo). |
+| `pruebas/` | 16 pruebas de Python con Playwright, el módulo `comun.py` y `ejecutar_todas.py`. |
 
 **Qué NO se ha podido analizar:**
 
@@ -63,6 +63,7 @@
 - **Byte**, una guía con chat. Es un **bot de reglas**, no una IA generativa: una lista de {{N_REGLAS}} reglas que se prueban por orden (sección 14b del código). Puede explicar cómo ha decidido cada respuesta.
 - **Herramientas de Byte**: detector de datos personales, mejorador de prompts, comprobador de bulos y repaso del glosario. Funcionan íntegramente en el navegador.
 - **Perfiles locales** (hasta {{MAX_PERFILES}} por dispositivo) con exportación e importación en JSON.
+- **Escuchar el temario**: cada misión tiene una barra para oír su teoría en voz alta, con pausa, parada, tres velocidades y selector de voz. Elige sola la voz en español más natural: «Google español» en Chrome, las voces «Natural» en Edge y las «mejoradas» en Safari (ver [11](#11-seguridad-y-riesgos)).
 - **Avatares** compuestos por piezas que se desbloquean por nivel.
 - **Ajustes de accesibilidad**: tema claro/oscuro, «Texto cómodo» y «Menos movimiento».
 - **Sin peticiones a otras webs** al cargar: no hay CDN, ni tipografías remotas, ni analítica.
@@ -77,12 +78,12 @@
 | Framework / librerías | Ninguno. **0** dependencias en tiempo de ejecución; no hay `<script src>` ni `<link>` a hojas externas | **[Hecho]** |
 | Runtime | Navegador. No hay Node.js en tiempo de ejecución | **[Hecho]** |
 | Módulos | Ninguno: **0** `import`/`export`/`require`. Todo vive en el ámbito global de un único `<script>` | **[Hecho]** |
-| «Base de datos» | `localStorage` (5 claves, ver [7.2](#72-almacenamiento-localstorage)) | **[Hecho]** |
+| «Base de datos» | `localStorage` (7 claves, ver [7.2](#72-almacenamiento-localstorage)) | **[Hecho]** |
 | APIs del navegador | `<dialog>`/`showModal`, History API, Canvas 2D y `Path2D`, `Blob`/`FileReader`/`URL.createObjectURL`, Web Audio, Speech Synthesis, Vibration, Clipboard, Web Share, `matchMedia` | **[Hecho]** |
 | Estilos | Un único CSS en línea: {{N_VARIABLES_CSS}} variables en `:root`, {{N_MEDIA}} `@media`, {{N_KEYFRAMES}} `@keyframes`, 3 `@font-face` | **[Hecho]** |
 | Tipografías | Unbounded (títulos), Inter (texto), JetBrains Mono (cifras), leídas de la carpeta opcional `fuentes/`; si faltan, tipografías del sistema | **[Hecho]** |
 | Build | `herramientas/ensamblar.py` (Python 3): sustituye los marcadores de `fuente/plantilla.html` por los bloques y escribe `index.html` | **[Hecho]** |
-| Testing | Python 3.12.3 + Playwright 1.63.0 (Chromium, fijado en `requisitos.txt`): 14 scripts `pruebas/prueba_*.py` y `pruebas/ejecutar_todas.py`. No hay Jest, Vitest ni similares | **[Hecho]** |
+| Testing | Python 3.12.3 + Playwright 1.63.0 (Chromium, fijado en `requisitos.txt`): 16 scripts `pruebas/prueba_*.py` y `pruebas/ejecutar_todas.py`. No hay Jest, Vitest ni similares | **[Hecho]** |
 | Linting / formato | Ninguno configurado | **[Hecho]** |
 | Comprobación de sintaxis | `node --check` (Node v22.23.5), usado a mano; **no** forma parte de ningún script | **[Hecho]** |
 | Despliegue | Archivos estáticos. GitHub Pages según el README; no hay workflow de CI/CD | **[Hecho]** (README) / **No determinado** (configuración real) |
@@ -152,6 +153,10 @@ Todo está en constantes del script (no hay archivo de configuración):
 | `MAXIMO_MENSAJES_CHAT` | `60` | Mensajes que conserva el chat |
 | `MILISEGUNDOS_GLOBO_VISIBLE`, `MILISEGUNDOS_ESCRIBIENDO` | `7000`, `420` | Tiempos del globo de la guía y del «escribiendo…» |
 | `PREGUNTAS_POR_RONDA` | `5` | Preguntas por ronda de repaso |
+| `CLAVE_ESCUCHA` | `'byte-ia-escucha'` | Clave de `localStorage` con la velocidad de lectura en voz alta |
+| `VELOCIDADES_DE_ESCUCHA` | lenta 0,8 · normal 1 · rápida 1,2 | Ritmo (`rate`) de la voz de «Escuchar el temario» |
+| `CLAVE_VOZ_DE_ESCUCHA` | `'byte-ia-escucha-voz'` | Clave de `localStorage` con la voz elegida (nombre e idioma); vacía significa «automática» |
+| `MAXIMO_CARACTERES_POR_TROZO` | `180` | Tamaño máximo de cada trozo de texto que se pide leer a la voz |
 
 Niveles del jugador (`listaNivelesJugador`) **[Hecho]**:
 

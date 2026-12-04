@@ -41,10 +41,12 @@ En ejecución es una *single-page app* sin framework: el HTML contiene las vista
 | `fuente/js/js_chat.js`, `js_byte_cerebro.js` | Interfaz del chat y cerebro de reglas |
 | `fuente/js/js_herramientas_logica.js`, `js_herramientas.js` | Lógica y pantalla de las herramientas de Byte |
 | `fuente/js/js_mejoras.js` | Privacidad, aviso de salida y ajustes de lectura |
+| `fuente/js/js_escuchar.js` | Escuchar el temario: lectura en voz alta de la teoría de cada misión, elección de voz y selector |
 | `fuente/js/js_imagenes_video.js` | Imágenes de respaldo y ventana del vídeo con su explicación en diapositivas |
 | `fuente/js/js_eventos.js` | Eventos globales y arranque |
 | `herramientas/ensamblar.py` | Ensamblador (ver 6.3) |
 | `herramientas/generar_documentacion.py`, `docs/` | Generador de esta documentación, sus plantillas y el resultado |
+| `herramientas/probador-de-voces.html` | Página independiente (no forma parte de la web) para oír las voces de un dispositivo, compararlas y marcar favoritas. Usa la misma regla de elección automática que la web |
 | `pruebas/` | `comun.py` (servidor local y utilidades), `prueba_*.py` y `ejecutar_todas.py` |
 
 ### 6.3 Cómo se ensambla `index.html`
@@ -57,7 +59,7 @@ En ejecución es una *single-page app* sin framework: el HTML contiene las vista
 
 El orden de los bloques del `<script>` lo fija la plantilla (importa: se ejecutan en secuencia, y `js_datos.js` abre con `'use strict'`):
 
-`js_datos` → `js_frases` → `js_avatares` → `js_almacen` → `js_chispa` → `js_navegacion` → `js_editor_avatar` → `js_motores` → `js_diploma` → `js_extras` → `js_chat` → `js_byte_cerebro` → `js_herramientas_logica` → `js_herramientas` → `js_mejoras` → `js_imagenes_video` → `js_eventos`
+`js_datos` → `js_frases` → `js_avatares` → `js_almacen` → `js_chispa` → `js_navegacion` → `js_editor_avatar` → `js_motores` → `js_diploma` → `js_extras` → `js_chat` → `js_byte_cerebro` → `js_herramientas_logica` → `js_herramientas` → `js_mejoras` → `js_escuchar` → `js_imagenes_video` → `js_eventos`
 
 Secciones del programa resultante (los números son los de los comentarios del código):
 
@@ -151,6 +153,20 @@ Un avatar es un texto `cabeza.cara.color.efecto` (por ejemplo `capucha.visor.lim
    └─► actualizarMarcadores / pintarMapa / pintarHeroe ... ──► DOM
 ```
 
+### 6.12 Escuchar el temario **[Hecho]**
+
+Cada pantalla de misión tiene, bajo el título, una barra (`.barra-escucha`) que `prepararBarrasDeEscucha()` rellena al crear las pantallas. El estado vive en el objeto `escucha` (`estado`: `parada`, `leyendo` o `pausada`).
+
+- **Qué se lee:** `bloquesDeTeoria()` toma del DOM el contenido de la teoría (`.teoria-contenido`), quita la figura, el botón del glosario y los enlaces externos, convierte los saltos de línea en pausas y se queda con los bloques más internos (títulos, párrafos, elementos de lista y rótulos como «Sí puede»). Un bloque que empieza en negrita se lee como un título seguido de una pausa. `normalizarParaVoz()` quita los emoticonos, deletrea «IA» y «ESO» y pasa «6.º» a «sexto».
+- **Cómo se lee:** `dividirEnTrozos()` corta por frases en trozos de 180 caracteres como máximo (algunos navegadores cortan una locución larga) y `leerTrozoActual()` los pide uno a uno a `speechSynthesis`; al terminar cada uno (`onend`) pasa al siguiente.
+- **Voz:** `elegirVozEnEspanol()` usa la voz que haya elegido la persona (si sigue existiendo) y, si no, la de más puntos según `puntosDeVoz()`: 10 si es una voz de Google (`esVozDeGoogle()`: en Chrome, «Google español»), 8 si el nombre parece de calidad (`pareceVozNatural()`: «Natural» o «Neural» en Edge; «mejorada», «premium», «enhanced» o «Siri» en Apple), 2 si es de España y 1 si funciona en el propio dispositivo. En empate gana la primera de la lista del navegador. `vozValida()` descarta las entradas sin nombre o idioma, o con «undefined» (un fallo de Edge 150 las listaba así). Si no hay ninguna voz en español, se usa el idioma `es-ES` y decide el navegador.
+- **Selector de voz:** `rellenarSelectoresDeVoz()` lista «Automática» y las voces válidas en español, indicando «por internet» en las que no son del dispositivo; se rellena al crear las barras, cuando el navegador avisa con `voiceschanged` y, por si no avisa, un segundo después. La elección se guarda en `byte-ia-escucha-voz` y, si la voz ya no existe, se vuelve a la automática. Cambiar de voz leyendo reinicia el trozo actual con la voz nueva (`cambiarVozDeEscucha()`).
+- **Sin internet:** si falla una voz que no es del dispositivo, la lectura sigue una sola vez con la mejor voz local (`vozLocalDeRespaldo()`) y la barra lo indica; si no hay ninguna local, se avisa del fallo.
+- **Voz de Byte:** `hablarGuia()` (la voz opcional de las respuestas del chat) usa la misma elección, a ritmo natural (1) y sin tocar el tono.
+- **Controles:** botón principal (escuchar, pausar o seguir), parar y velocidad (se guarda en `byte-ia-escucha`). Cambiar la velocidad mientras se lee vuelve a empezar el trozo actual con el ritmo nuevo.
+- **Se calla sola:** al cambiar de pantalla (`mostrarVista()`), al reconstruir las pantallas, al salir de la página (`pagehide`) y si otra cosa interrumpe la voz (por ejemplo, Byte al hablar). Un contador (`ficha`) hace que los avisos de locuciones antiguas se ignoren, y una interrupción externa no vuelve a cancelar la voz del otro.
+- **Si falla:** sin soporte del navegador, la barra explica el motivo y no muestra botones; si la voz falla al leer y no hay respaldo, se avisa en la barra.
+
 ---
 
 ## 7. API y rutas
@@ -179,6 +195,8 @@ Al recargar, la aplicación vuelve siempre a `#perfiles`. Una misión bloqueada 
 | `chispa-ia-perfiles-v3` | `almacen` completo (JSON) | Actual |
 | `chispa-ia-tema` | `"claro"` o `"oscuro"` | Actual |
 | `chispa-ia-comodidad` | `{ "texto": bool, "movimiento": bool }` | Actual |
+| `byte-ia-escucha-voz` | Nombre e idioma de la voz elegida, con el formato `nombre\|idioma` (vacío o ausente = automática) | Actual |
+| `byte-ia-escucha` | `"lenta"`, `"normal"` o `"rapida"` (velocidad de la lectura en voz alta) | Actual |
 | `chispa-ia-perfiles-v2`, `chispa-ia-progreso` | Formatos antiguos | Solo lectura, para migrar |
 
 Esquema de `chispa-ia-perfiles-v3` (campos y límites que aplica `normalizarPerfil`) **[Hecho]**:
@@ -221,7 +239,7 @@ Los botones llevan `data-accion="…"`; un único *listener* de `click` en `js_e
 
 {{TABLA_ACCIONES}}
 
-Otros *listeners* globales: `click` y `auxclick` (aviso de salida a otras webs), `keydown` (Esc cierra el chat si no hay diálogo abierto), `online`/`offline` (aviso de «sin conexión» junto a los enlaces externos) y `popstate` (botón «atrás»).
+Otros *listeners* globales: `click` y `auxclick` (aviso de salida a otras webs), `keydown` (Esc cierra el chat si no hay diálogo abierto), `online`/`offline` (aviso de «sin conexión» junto a los enlaces externos) `popstate` (botón «atrás») y `pagehide` (la voz de «Escuchar el temario» se calla al salir de la página).
 
 ### 7.4 Archivo de copia de perfiles
 
@@ -346,4 +364,21 @@ Tipos que reconoce el detector (`TIPOS_DE_DATO`):
 3. El repaso lo recoge solo: su identificador sale de `identificadorDeTermino()` y se guarda en `repaso`. El texto de la pregunta tapa el nombre y sus alias con `ocultarTermino()`.
 
 Añadir una **misión** nueva: **No documentado** (implica `listaMisiones`, `listaEtapas`, `TOTAL_MISIONES`, un motor en `registrarActividades()`, el CSS y los umbrales de nivel; no hay guía).
+
+### 8.9 Escuchar el temario (`js_escuchar.js`)
+
+| Función | Responsabilidad |
+|---|---|
+| `escuchaDisponible()` | Indica si el navegador sabe leer en voz alta (`speechSynthesis` y `SpeechSynthesisUtterance`) |
+| `bloquesDeTeoria(numero)` | Bloques de texto de la teoría de una misión, en orden de lectura |
+| `normalizarParaVoz(texto)` | Quita emoticonos, deletrea siglas y pasa los ordinales a palabras |
+| `dividirEnTrozos(bloques)` | Parte el texto en trozos de 180 caracteres como máximo |
+| `vozValida(voz)`, `pareceVozNatural(voz)`, `esVozDeGoogle(voz)`, `claveDeVoz(voz)`, `vocesEnEspanol()`, `puntosDeVoz(voz)` | Filtran las voces válidas en español y las puntúan |
+| `elegirVozEnEspanol()` | La voz elegida o, si no, la de más puntos |
+| `vozLocalDeRespaldo()` | Mejor voz del dispositivo, para seguir si falla una voz por internet |
+| `leerVozElegida()`, `guardarVozElegida(clave)`, `rellenarSelectoresDeVoz()`, `cambiarVozDeEscucha(clave)` | Selector de voz y su memoria |
+| `prepararBarrasDeEscucha()`, `actualizarBarrasDeEscucha()` | Crean y repintan los controles de cada misión |
+| `alPulsarEscuchar(numero)`, `empezarEscucha(numero)`, `pausarEscucha()`, `reanudarEscucha()`, `pararEscucha()`, `terminarEscucha()` | Control de la lectura |
+| `leerTrozoActual()` | Pide a la voz el trozo actual y encadena el siguiente |
+| `cambiarVelocidadDeEscucha(identificador)` | Cambia y guarda la velocidad |
 

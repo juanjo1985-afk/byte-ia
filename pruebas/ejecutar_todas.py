@@ -34,6 +34,7 @@ def veredicto_texto(esperado):
 
 def veredicto_sin_hallazgos(gravedades):
     """Crea un veredicto que falla si aparece algún hallazgo de las gravedades indicadas, por ejemplo [ALTA]."""
+    # Falla si la salida tiene algún hallazgo de las gravedades pedidas; cuenta también los avisos de otras gravedades
     def comprobar(salida, codigo):
         graves = [linea for linea in salida.split('\n') if any(linea.startswith('[' + g + ']') for g in gravedades)]
         avisos = [linea for linea in salida.split('\n') if linea.startswith('[')]
@@ -46,7 +47,7 @@ PRUEBAS = {
     'completa': veredicto_texto('PRUEBA COMPLETA SUPERADA'),
     'regresion': veredicto_resultado, 'avatares': veredicto_resultado, 'byte': veredicto_resultado,
     'herramientas_logica': veredicto_resultado, 'herramientas_pantalla': veredicto_resultado,
-    'transparencia': veredicto_resultado, 'comodidad': veredicto_resultado,
+    'transparencia': veredicto_resultado, 'comodidad': veredicto_resultado, 'escuchar': veredicto_resultado, 'probador': veredicto_resultado,
     'robustez': veredicto_texto('TOTAL HALLAZGOS: 0'),
     'juego': veredicto_sin_hallazgos(['ALTA', 'MEDIA', 'BAJA']),
     'textos': veredicto_texto('Total de avisos de texto: 0'),
