@@ -1,0 +1,20 @@
+  <!-- =====================================================================
+       VENTANA EMERGENTE: vídeo explicativo (con historia animada de respaldo)
+       ===================================================================== -->
+  <dialog class="ventana-video" id="ventana-video" aria-labelledby="titulo-ventana-video">
+    <div class="cabecera-ventana">
+      <h2 id="titulo-ventana-video">Explicación animada</h2>
+      <button type="button" class="boton boton-claro" data-accion="cerrar-video" aria-label="Cerrar la ventana">Cerrar ✕</button>
+    </div>
+    <div class="cuerpo-ventana">
+
+      <!-- Reproductor de vídeo.
+           DOCENTE: sube a la misma carpeta que este index.html un vídeo llamado «explicacion.mp4».
+           Si el archivo no existe, se muestra automáticamente la historia animada de más abajo. -->
+      <div id="zona-reproductor">
+        <video class="reproductor-video" id="reproductor-video" controls preload="metadata" playsinline>
+          <source id="fuente-video" src="explicacion.mp4" type="video/mp4">
+          Tu navegador no puede reproducir este vídeo.
+        </video>
+      </div>
+

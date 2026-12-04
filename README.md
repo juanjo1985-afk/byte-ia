@@ -13,6 +13,7 @@ fuente, en castellano y comentado, está en la carpeta `fuente/` y se ensambla c
 - **Byte**, una guía con la que se puede chatear. Es un bot de reglas, no una IA generativa: si no sabe algo, lo dice. Entiende erratas y jerga, recuerda de qué se hablaba, obedece órdenes («llévame a la misión 5», «pon el modo claro») y explica cómo ha decidido con el botón «¿Por qué has dicho eso?».
 - **Herramientas de Byte**: detector de datos personales, mejorador de prompts, comprobador de bulos y repaso de los términos del glosario. Todo se calcula en el dispositivo.
 - **Perfiles** de alumnado en el mismo dispositivo, con un avatar personalizable: 6 skins y piezas sueltas (cabeza, cara, color y efecto) que se **desbloquean al subir de nivel**.
+- **Escuchar el temario**: cada misión tiene una barra para **oír su teoría en voz alta**, con pausa, parada, tres velocidades (lenta, normal y rápida) y selector de voz. Es útil para quien lee con dificultad o prefiere escuchar. Elige sola la voz en español más natural que encuentre: «Google español» en Chrome, las voces «Natural» en Edge y las «mejoradas» o «premium» en Safari (si están descargadas), y recuerda la que elijas. Necesita un navegador con voz en español.
 - **Reto del día** con racha, **modo rápido** de 30 segundos, **glosario** de 28 términos y **tarjeta de progreso** para compartir (sin nombre).
 - Mapa de las **IA más conocidas** y para qué se usa cada una, con las edades mínimas.
 - Tema claro y oscuro, sonidos, vibración y voz opcionales, y diseño adaptable a cualquier pantalla.
@@ -39,11 +40,12 @@ byte-ia/
 │   ├── plantilla.html    Esqueleto del documento, con marcadores {{nombre.ext}}
 │   ├── estilos.css       Todos los estilos
 │   ├── html/             Trozos de HTML (barra superior, guía, ventana del vídeo, diapositivas)
-│   └── js/               El programa, dividido en 17 bloques
+│   └── js/               El programa, dividido en 18 bloques
 ├── herramientas/
 │   ├── ensamblar.py      Genera index.html a partir de fuente/
-│   └── generar_documentacion.py   Genera docs/DOCUMENTACION.md a partir del código
-├── pruebas/              14 pruebas con Playwright y ejecutar_todas.py
+│   ├── generar_documentacion.py   Genera docs/DOCUMENTACION.md a partir del código
+│   └── probador-de-voces.html     Página para oír y comparar las voces de un dispositivo (se puede abrir desde el móvil o el iPad)
+├── pruebas/              16 pruebas con Playwright y ejecutar_todas.py
 ├── docs/                 DOCUMENTACION.md y sus plantillas
 ├── fuentes/              (opcional) Tipografías propias: unbounded.ttf, inter.ttf y jetbrains-mono.ttf
 ├── explicacion.mp4       (opcional) Vídeo de la ventana «Ver explicación animada»
@@ -91,6 +93,15 @@ python3 herramientas/generar_documentacion.py     # regenera docs/DOCUMENTACION.
 - **Cada función lleva un comentario** que explica qué hace, y las líneas complejas (expresiones regulares, aritmética de bits, algoritmos) llevan el suyo.
 - El texto que escribe el alumnado nunca se inserta como HTML: se usa `textContent`.
 
+## Elegir la voz
+
+Si la voz que elige sola no te gusta, hay dos formas de cambiarla:
+
+- En la barra **«Escuchar la teoría»** de cualquier misión, el selector **Voz** lista las voces en español de tu dispositivo. La elección se recuerda.
+- Con la página `herramientas/probador-de-voces.html` puedes oír cada voz con un texto de la propia web, probar velocidad y tono, y marcar tus favoritas. Una vez publicada la web, se abre en `https://TU-USUARIO.github.io/byte-ia/herramientas/probador-de-voces.html`, también desde un móvil o un iPad. No guarda nada fuera de tu navegador.
+
+Las voces dependen de cada dispositivo. En **Chrome** (ordenador y Chromebook) la web usa «Google español», que necesita internet. Para mejorarlas: en **Edge** (Windows) aparecen voces «Online (Natural)»; en **iPhone y iPad**, *Ajustes → Accesibilidad → Contenido leído → Voces* permite descargar voces de calidad mejorada o premium; en **Android**, mantén actualizados los «Servicios de voz de Google».
+
 ## Comodidad y accesibilidad
 
 En **Ajustes** hay dos opciones que valen para todo el dispositivo: **Texto cómodo** (más espacio entre líneas y letras, y tipografía sencilla en los títulos) y **Menos movimiento** (sin animaciones ni confeti). Byte también las cambia si se lo pides («activa el texto cómodo», «quita las animaciones»).
@@ -100,6 +111,7 @@ En **Ajustes** hay dos opciones que valen para todo el dispositivo: **Texto cóm
 - El progreso, los perfiles y los ajustes se guardan **solo en el navegador del dispositivo** (`localStorage`). No hay servidor ni cuentas.
 - El chat con Byte funciona en el propio dispositivo: lo que se escribe no se envía a ningún sitio.
 - La página **no pide nada a otras webs**: ni tipografías, ni imágenes, ni estadísticas. Lo único que ve quien la aloja (GitHub Pages) es la dirección IP de cada visita, como en cualquier web.
+- La **lectura en voz alta** usa las voces de tu dispositivo o de tu navegador y elige la más natural. En Chrome («Google español») y en Edge (voces «Natural») las voces funcionan por internet: tu navegador envía a Google o a Microsoft el texto que se lee, que es el temario y las respuestas de Byte, nunca lo que escribes tú. El selector de voz marca como «por internet» las que lo hacen, y se puede elegir una del dispositivo. Sin conexión, la lectura sigue con una voz del dispositivo.
 - Hay una página de **Privacidad** (enlace al pie de la web) con todo esto explicado en lenguaje claro.
 - Los enlaces de «Para saber más» pasan por un aviso antes de salir de la web, y solo se abren si la persona lo confirma.
 - Los perfiles se pueden guardar en un archivo y cargar en otro dispositivo (**Herramientas para adolescentes**).
