@@ -36,11 +36,11 @@
 
 | Elemento | Detalle |
 |---|---|
-| `index.html` | Archivo ensamblado y publicable: 498 KB (510.260 bytes, unos 125 KB comprimidos con gzip y 8.793 líneas). Contiene un `<style>` y dos `<script>` en línea. |
+| `index.html` | Archivo ensamblado y publicable: 525 KB (537.709 bytes, unos 132 KB comprimidos con gzip y 9.263 líneas). Contiene un `<style>` y dos `<script>` en línea. |
 | `README.md` | El README del proyecto. |
-| `fuente/` | Código fuente: `plantilla.html`, `estilos.css`, 4 trozos de HTML en `fuente/html/` y 17 archivos de JavaScript en `fuente/js/`. |
-| `herramientas/` | `ensamblar.py` (genera `index.html`) y `generar_documentacion.py` (genera este documento). |
-| `pruebas/` | 14 pruebas de Python con Playwright, el módulo `comun.py` y `ejecutar_todas.py`. |
+| `fuente/` | Código fuente: `plantilla.html`, `estilos.css`, 4 trozos de HTML en `fuente/html/` y 18 archivos de JavaScript en `fuente/js/`. |
+| `herramientas/` | `ensamblar.py` (genera `index.html`), `generar_documentacion.py` (genera este documento) y `probador-de-voces.html` (página independiente para oír y comparar las voces de un dispositivo). |
+| `pruebas/` | 16 pruebas de Python con Playwright, el módulo `comun.py` y `ejecutar_todas.py`. |
 
 **Qué NO se ha podido analizar:**
 
@@ -63,6 +63,7 @@
 - **Byte**, una guía con chat. Es un **bot de reglas**, no una IA generativa: una lista de 44 reglas que se prueban por orden (sección 14b del código). Puede explicar cómo ha decidido cada respuesta.
 - **Herramientas de Byte**: detector de datos personales, mejorador de prompts, comprobador de bulos y repaso del glosario. Funcionan íntegramente en el navegador.
 - **Perfiles locales** (hasta 12 por dispositivo) con exportación e importación en JSON.
+- **Escuchar el temario**: cada misión tiene una barra para oír su teoría en voz alta, con pausa, parada, tres velocidades y selector de voz. Elige sola la voz en español más natural: «Google español» en Chrome, las voces «Natural» en Edge y las «mejoradas» en Safari (ver [11](#11-seguridad-y-riesgos)).
 - **Avatares** compuestos por piezas que se desbloquean por nivel.
 - **Ajustes de accesibilidad**: tema claro/oscuro, «Texto cómodo» y «Menos movimiento».
 - **Sin peticiones a otras webs** al cargar: no hay CDN, ni tipografías remotas, ni analítica.
@@ -77,12 +78,12 @@
 | Framework / librerías | Ninguno. **0** dependencias en tiempo de ejecución; no hay `<script src>` ni `<link>` a hojas externas | **[Hecho]** |
 | Runtime | Navegador. No hay Node.js en tiempo de ejecución | **[Hecho]** |
 | Módulos | Ninguno: **0** `import`/`export`/`require`. Todo vive en el ámbito global de un único `<script>` | **[Hecho]** |
-| «Base de datos» | `localStorage` (5 claves, ver [7.2](#72-almacenamiento-localstorage)) | **[Hecho]** |
+| «Base de datos» | `localStorage` (7 claves, ver [7.2](#72-almacenamiento-localstorage)) | **[Hecho]** |
 | APIs del navegador | `<dialog>`/`showModal`, History API, Canvas 2D y `Path2D`, `Blob`/`FileReader`/`URL.createObjectURL`, Web Audio, Speech Synthesis, Vibration, Clipboard, Web Share, `matchMedia` | **[Hecho]** |
-| Estilos | Un único CSS en línea: 40 variables en `:root`, 13 `@media`, 13 `@keyframes`, 3 `@font-face` | **[Hecho]** |
+| Estilos | Un único CSS en línea: 40 variables en `:root`, 14 `@media`, 13 `@keyframes`, 3 `@font-face` | **[Hecho]** |
 | Tipografías | Unbounded (títulos), Inter (texto), JetBrains Mono (cifras), leídas de la carpeta opcional `fuentes/`; si faltan, tipografías del sistema | **[Hecho]** |
 | Build | `herramientas/ensamblar.py` (Python 3): sustituye los marcadores de `fuente/plantilla.html` por los bloques y escribe `index.html` | **[Hecho]** |
-| Testing | Python 3.12.3 + Playwright 1.63.0 (Chromium, fijado en `requisitos.txt`): 14 scripts `pruebas/prueba_*.py` y `pruebas/ejecutar_todas.py`. No hay Jest, Vitest ni similares | **[Hecho]** |
+| Testing | Python 3.12.3 + Playwright 1.63.0 (Chromium, fijado en `requisitos.txt`): 16 scripts `pruebas/prueba_*.py` y `pruebas/ejecutar_todas.py`. No hay Jest, Vitest ni similares | **[Hecho]** |
 | Linting / formato | Ninguno configurado | **[Hecho]** |
 | Comprobación de sintaxis | `node --check` (Node v22.23.5), usado a mano; **no** forma parte de ningún script | **[Hecho]** |
 | Despliegue | Archivos estáticos. GitHub Pages según el README; no hay workflow de CI/CD | **[Hecho]** (README) / **No determinado** (configuración real) |
@@ -152,6 +153,10 @@ Todo está en constantes del script (no hay archivo de configuración):
 | `MAXIMO_MENSAJES_CHAT` | `60` | Mensajes que conserva el chat |
 | `MILISEGUNDOS_GLOBO_VISIBLE`, `MILISEGUNDOS_ESCRIBIENDO` | `7000`, `420` | Tiempos del globo de la guía y del «escribiendo…» |
 | `PREGUNTAS_POR_RONDA` | `5` | Preguntas por ronda de repaso |
+| `CLAVE_ESCUCHA` | `'byte-ia-escucha'` | Clave de `localStorage` con la velocidad de lectura en voz alta |
+| `VELOCIDADES_DE_ESCUCHA` | lenta 0,8 · normal 1 · rápida 1,2 | Ritmo (`rate`) de la voz de «Escuchar el temario» |
+| `CLAVE_VOZ_DE_ESCUCHA` | `'byte-ia-escucha-voz'` | Clave de `localStorage` con la voz elegida (nombre e idioma); vacía significa «automática» |
+| `MAXIMO_CARACTERES_POR_TROZO` | `180` | Tamaño máximo de cada trozo de texto que se pide leer a la voz |
 
 Niveles del jugador (`listaNivelesJugador`) **[Hecho]**:
 
@@ -223,10 +228,12 @@ En ejecución es una *single-page app* sin framework: el HTML contiene las vista
 | `fuente/js/js_chat.js`, `js_byte_cerebro.js` | Interfaz del chat y cerebro de reglas |
 | `fuente/js/js_herramientas_logica.js`, `js_herramientas.js` | Lógica y pantalla de las herramientas de Byte |
 | `fuente/js/js_mejoras.js` | Privacidad, aviso de salida y ajustes de lectura |
+| `fuente/js/js_escuchar.js` | Escuchar el temario: lectura en voz alta de la teoría de cada misión, elección de voz y selector |
 | `fuente/js/js_imagenes_video.js` | Imágenes de respaldo y ventana del vídeo con su explicación en diapositivas |
 | `fuente/js/js_eventos.js` | Eventos globales y arranque |
 | `herramientas/ensamblar.py` | Ensamblador (ver 6.3) |
 | `herramientas/generar_documentacion.py`, `docs/` | Generador de esta documentación, sus plantillas y el resultado |
+| `herramientas/probador-de-voces.html` | Página independiente (no forma parte de la web) para oír las voces de un dispositivo, compararlas y marcar favoritas. Usa la misma regla de elección automática que la web |
 | `pruebas/` | `comun.py` (servidor local y utilidades), `prueba_*.py` y `ejecutar_todas.py` |
 
 ### 6.3 Cómo se ensambla `index.html`
@@ -239,7 +246,7 @@ En ejecución es una *single-page app* sin framework: el HTML contiene las vista
 
 El orden de los bloques del `<script>` lo fija la plantilla (importa: se ejecutan en secuencia, y `js_datos.js` abre con `'use strict'`):
 
-`js_datos` → `js_frases` → `js_avatares` → `js_almacen` → `js_chispa` → `js_navegacion` → `js_editor_avatar` → `js_motores` → `js_diploma` → `js_extras` → `js_chat` → `js_byte_cerebro` → `js_herramientas_logica` → `js_herramientas` → `js_mejoras` → `js_imagenes_video` → `js_eventos`
+`js_datos` → `js_frases` → `js_avatares` → `js_almacen` → `js_chispa` → `js_navegacion` → `js_editor_avatar` → `js_motores` → `js_diploma` → `js_extras` → `js_chat` → `js_byte_cerebro` → `js_herramientas_logica` → `js_herramientas` → `js_mejoras` → `js_escuchar` → `js_imagenes_video` → `js_eventos`
 
 Secciones del programa resultante (los números son los de los comentarios del código):
 
@@ -265,6 +272,7 @@ Secciones del programa resultante (los números son los de los comentarios del c
 - 14c. HERRAMIENTAS DE BYTE (lógica): datos personales, prompts, bulos y repaso
 - 14d. HERRAMIENTAS DE BYTE (pantalla): ventana con cuatro pestañas
 - 15. TRANSPARENCIA Y COMODIDAD: privacidad, salida a otras webs y ajustes de lectura
+- 15b. ESCUCHAR EL TEMARIO: lectura en voz alta de la teoría de cada misión
 - 16. IMÁGENES DE RESPALDO (sin enlaces rotos)
 - 17. VENTANA DEL VÍDEO Y EXPLICACIÓN EN DIAPOSITIVAS
 - 18. EVENTOS GENERALES
@@ -423,6 +431,20 @@ Un avatar es un texto `cabeza.cara.color.efecto` (por ejemplo `capucha.visor.lim
    └─► actualizarMarcadores / pintarMapa / pintarHeroe ... ──► DOM
 ```
 
+### 6.12 Escuchar el temario **[Hecho]**
+
+Cada pantalla de misión tiene, bajo el título, una barra (`.barra-escucha`) que `prepararBarrasDeEscucha()` rellena al crear las pantallas. El estado vive en el objeto `escucha` (`estado`: `parada`, `leyendo` o `pausada`).
+
+- **Qué se lee:** `bloquesDeTeoria()` toma del DOM el contenido de la teoría (`.teoria-contenido`), quita la figura, el botón del glosario y los enlaces externos, convierte los saltos de línea en pausas y se queda con los bloques más internos (títulos, párrafos, elementos de lista y rótulos como «Sí puede»). Un bloque que empieza en negrita se lee como un título seguido de una pausa. `normalizarParaVoz()` quita los emoticonos, deletrea «IA» y «ESO» y pasa «6.º» a «sexto».
+- **Cómo se lee:** `dividirEnTrozos()` corta por frases en trozos de 180 caracteres como máximo (algunos navegadores cortan una locución larga) y `leerTrozoActual()` los pide uno a uno a `speechSynthesis`; al terminar cada uno (`onend`) pasa al siguiente.
+- **Voz:** `elegirVozEnEspanol()` usa la voz que haya elegido la persona (si sigue existiendo) y, si no, la de más puntos según `puntosDeVoz()`: 10 si es una voz de Google (`esVozDeGoogle()`: en Chrome, «Google español»), 8 si el nombre parece de calidad (`pareceVozNatural()`: «Natural» o «Neural» en Edge; «mejorada», «premium», «enhanced» o «Siri» en Apple), 2 si es de España y 1 si funciona en el propio dispositivo. En empate gana la primera de la lista del navegador. `vozValida()` descarta las entradas sin nombre o idioma, o con «undefined» (un fallo de Edge 150 las listaba así). Si no hay ninguna voz en español, se usa el idioma `es-ES` y decide el navegador.
+- **Selector de voz:** `rellenarSelectoresDeVoz()` lista «Automática» y las voces válidas en español, indicando «por internet» en las que no son del dispositivo; se rellena al crear las barras, cuando el navegador avisa con `voiceschanged` y, por si no avisa, un segundo después. La elección se guarda en `byte-ia-escucha-voz` y, si la voz ya no existe, se vuelve a la automática. Cambiar de voz leyendo reinicia el trozo actual con la voz nueva (`cambiarVozDeEscucha()`).
+- **Sin internet:** si falla una voz que no es del dispositivo, la lectura sigue una sola vez con la mejor voz local (`vozLocalDeRespaldo()`) y la barra lo indica; si no hay ninguna local, se avisa del fallo.
+- **Voz de Byte:** `hablarGuia()` (la voz opcional de las respuestas del chat) usa la misma elección, a ritmo natural (1) y sin tocar el tono.
+- **Controles:** botón principal (escuchar, pausar o seguir), parar y velocidad (se guarda en `byte-ia-escucha`). Cambiar la velocidad mientras se lee vuelve a empezar el trozo actual con el ritmo nuevo.
+- **Se calla sola:** al cambiar de pantalla (`mostrarVista()`), al reconstruir las pantallas, al salir de la página (`pagehide`) y si otra cosa interrumpe la voz (por ejemplo, Byte al hablar). Un contador (`ficha`) hace que los avisos de locuciones antiguas se ignoren, y una interrupción externa no vuelve a cancelar la voz del otro.
+- **Si falla:** sin soporte del navegador, la barra explica el motivo y no muestra botones; si la voz falla al leer y no hay respaldo, se avisa en la barra.
+
 ---
 
 ## 7. API y rutas
@@ -451,6 +473,8 @@ Al recargar, la aplicación vuelve siempre a `#perfiles`. Una misión bloqueada 
 | `chispa-ia-perfiles-v3` | `almacen` completo (JSON) | Actual |
 | `chispa-ia-tema` | `"claro"` o `"oscuro"` | Actual |
 | `chispa-ia-comodidad` | `{ "texto": bool, "movimiento": bool }` | Actual |
+| `byte-ia-escucha-voz` | Nombre e idioma de la voz elegida, con el formato `nombre\|idioma` (vacío o ausente = automática) | Actual |
+| `byte-ia-escucha` | `"lenta"`, `"normal"` o `"rapida"` (velocidad de la lectura en voz alta) | Actual |
 | `chispa-ia-perfiles-v2`, `chispa-ia-progreso` | Formatos antiguos | Solo lectura, para migrar |
 
 Esquema de `chispa-ia-perfiles-v3` (campos y límites que aplica `normalizarPerfil`) **[Hecho]**:
@@ -523,7 +547,7 @@ Los botones llevan `data-accion="…"`; un único *listener* de `click` en `js_e
 | `exportar-perfiles` | `exportarPerfiles()` |
 | `borrar-todos-perfiles` | `borrarTodosLosPerfiles()` |
 
-Otros *listeners* globales: `click` y `auxclick` (aviso de salida a otras webs), `keydown` (Esc cierra el chat si no hay diálogo abierto), `online`/`offline` (aviso de «sin conexión» junto a los enlaces externos) y `popstate` (botón «atrás»).
+Otros *listeners* globales: `click` y `auxclick` (aviso de salida a otras webs), `keydown` (Esc cierra el chat si no hay diálogo abierto), `online`/`offline` (aviso de «sin conexión» junto a los enlaces externos) `popstate` (botón «atrás») y `pagehide` (la voz de «Escuchar el temario» se calla al salir de la página).
 
 ### 7.4 Archivo de copia de perfiles
 
@@ -545,7 +569,7 @@ Hay 4 recursos en `listaRecursos`. Se abren en pestaña nueva con `noopener nore
 
 ## 8. Componentes, funciones y clases principales
 
-**[Hecho]** No hay clases (`class`), componentes de framework ni *hooks*. Todo son **245 funciones de primer nivel** más constantes y datos, en el ámbito global del script. El índice completo está en el [Apéndice A](#apéndice-a-índice-completo-de-funciones); aquí van los grupos principales.
+**[Hecho]** No hay clases (`class`), componentes de framework ni *hooks*. Todo son **276 funciones de primer nivel** más constantes y datos, en el ámbito global del script. El índice completo está en el [Apéndice A](#apéndice-a-índice-completo-de-funciones); aquí van los grupos principales.
 
 ### 8.1 Datos (constantes)
 
@@ -686,6 +710,23 @@ Aspectos ya montados (`aspectosAvatar`):
 
 Añadir una **misión** nueva: **No documentado** (implica `listaMisiones`, `listaEtapas`, `TOTAL_MISIONES`, un motor en `registrarActividades()`, el CSS y los umbrales de nivel; no hay guía).
 
+### 8.9 Escuchar el temario (`js_escuchar.js`)
+
+| Función | Responsabilidad |
+|---|---|
+| `escuchaDisponible()` | Indica si el navegador sabe leer en voz alta (`speechSynthesis` y `SpeechSynthesisUtterance`) |
+| `bloquesDeTeoria(numero)` | Bloques de texto de la teoría de una misión, en orden de lectura |
+| `normalizarParaVoz(texto)` | Quita emoticonos, deletrea siglas y pasa los ordinales a palabras |
+| `dividirEnTrozos(bloques)` | Parte el texto en trozos de 180 caracteres como máximo |
+| `vozValida(voz)`, `pareceVozNatural(voz)`, `esVozDeGoogle(voz)`, `claveDeVoz(voz)`, `vocesEnEspanol()`, `puntosDeVoz(voz)` | Filtran las voces válidas en español y las puntúan |
+| `elegirVozEnEspanol()` | La voz elegida o, si no, la de más puntos |
+| `vozLocalDeRespaldo()` | Mejor voz del dispositivo, para seguir si falla una voz por internet |
+| `leerVozElegida()`, `guardarVozElegida(clave)`, `rellenarSelectoresDeVoz()`, `cambiarVozDeEscucha(clave)` | Selector de voz y su memoria |
+| `prepararBarrasDeEscucha()`, `actualizarBarrasDeEscucha()` | Crean y repintan los controles de cada misión |
+| `alPulsarEscuchar(numero)`, `empezarEscucha(numero)`, `pausarEscucha()`, `reanudarEscucha()`, `pararEscucha()`, `terminarEscucha()` | Control de la lectura |
+| `leerTrozoActual()` | Pide a la voz el trozo actual y encadena el siguiente |
+| `cambiarVelocidadDeEscucha(identificador)` | Cambia y guarda la velocidad |
+
 
 ---
 
@@ -723,6 +764,9 @@ Clic (también Ctrl+clic o clic central) en un enlace con clase `enlace-externo`
 **9.10 Diploma**
 Con la etapa 1 completada (`diplomaDisponible()`), `irAlDiploma()` muestra el diploma; `window.print()` lo imprime (el CSS de impresión oculta el resto).
 
+**9.11 Escuchar el temario**
+En la pantalla de una misión, «🔊 Escuchar la teoría» (`alPulsarEscuchar()` → `empezarEscucha()`) despliega la teoría y la lee por trozos con la voz del dispositivo. El mismo botón pausa y sigue; «Parar» corta; los selectores cambian la velocidad y la voz (por defecto, «Automática», que elige la más natural). La lectura se detiene sola al cambiar de pantalla, al salir de la página o si Byte empieza a hablar.
+
 ---
 
 ## 10. Testing
@@ -750,12 +794,16 @@ python3 pruebas/prueba_byte.py                 # una suelta, mostrando cada comp
 | `herramientas_pantalla` | Pantalla de las 4 herramientas, portapapeles, inyección de HTML, tamaños y nombres accesibles | 52 de 52 |
 | `transparencia` | Sin peticiones externas, privacidad, racha con descanso, aviso de salida, textos neutros, compartir | 60 de 60 |
 | `comodidad` | «Texto cómodo», «Menos movimiento», órdenes de Byte, sin `localStorage`, maquetación | 29 de 29 |
+| `escuchar` | Escuchar el temario con voces falsas que imitan Edge, Safari y Chrome (en Windows y en Mac): barras de las 14 misiones, texto leído, pausa y parada, velocidad, elección y selector de voz, entradas rotas, respaldo sin internet, voces que cargan tarde, parada automática, sin voz y adaptación desde 320 px hasta letra al 200 % | 80 de 80 |
+| `probador` | Probador de voces: lista, filtro, marca de la elección automática, escuchar con el ajuste, favoritas, resumen copiable, accesibilidad y pantallas | 26 de 26 |
 | `robustez` | `localStorage` bloqueado o corrupto, nombres raros, máximo de perfiles, imágenes, vídeo, impresión | 0 hallazgos |
 | `juego` | Táctil, doble clic, estrellas, salir de una misión, reloj del modo rápido, desbloqueos | 0 hallazgos |
 | `textos` | Erratas, signos de apertura, espacios dobles, palabras en inglés | 0 avisos |
 | `contraste` | Contraste de texto (WCAG 4,5:1 / 3:1) en 2 temas y en las pantallas, ventanas y herramientas principales | 0 elementos insuficientes |
 | `maquetacion` | Desbordes con tipografía ancha forzada y letra al 200 % | 0 desbordes |
 | `pantallas` | Desbordes y tamaño de botones en 7 tamaños de pantalla | 0 graves y 7 avisos esperados (fila deslizable de sugerencias del chat) |
+
+**Nota sobre `escuchar`** **[Hecho]**: la voz del navegador no se prueba de verdad (se sustituye por voces falsas que anotan lo que se les pide y que imitan lo documentado de Edge, Safari y Chrome); por eso no se puede comprobar cómo suena, ni que Edge y Safari reales ofrezcan esos nombres de voz. En este entorno no hay motor de Safari (WebKit) ni de Firefox, así que **solo se ha probado en Chromium**. Se comprobó con una prueba de mutación que detecta tres averías provocadas a propósito (no pararse al cambiar de pantalla, leer enlaces y trozos demasiado largos). La prueba de maquetación descubrió, además, que el selector de voz medía 19 px de alto (ya corregido). Esta prueba y la de `comodidad` descubrieron un desborde real del selector de velocidad con letra al 200 % en móvil, que ya está corregido.
 
 **Nota sobre la prueba de contraste** **[Hecho]**: una versión anterior de esta prueba no detectaba ningún texto con contraste bajo (leía su propio código como texto y corrompía las expresiones regulares), de modo que sus «0 problemas» no eran fiables. Está corregida y se comprobó con un texto de contraste 1,9:1. Al corregirla aparecieron dos fallos reales en el tema claro (el rojo de los botones, a 4,43:1, y la etiqueta de los recursos, a 3,37:1), que ya están arreglados. El medidor ignora los elementos decorativos con `aria-hidden="true"` (por ejemplo, los números grandes de las etapas, que además llevan contorno).
 
@@ -780,7 +828,7 @@ No se afirma que exista ninguna vulnerabilidad confirmada: **No determinado** (n
 |---|---|---|---|---|
 | 1 | **No hay secretos, claves ni tokens** en el código ni en los scripts. No hay variables de entorno | **[Hecho]** | — | — |
 | 2 | **0 dependencias en tiempo de ejecución** y ninguna petición a terceros al cargar | **[Hecho]** | Sin riesgo de cadena de suministro en el artefacto publicado | — |
-| 3 | **57** asignaciones a `.innerHTML`. Tras revisarlas, las que llevan partes variables usan solo datos constantes del propio código (títulos de misión, nombres de etapa, texto de tarjetas) | **[Hecho]** (revisión con script y a mano; no es una prueba formal) | XSS si algún día se mezcla texto de la persona | Todo lo que escribe la persona (nombre, chat, herramientas) entra con `textContent` o `createTextNode`. Una prueba inyecta `<img onerror>` y `<script>` y comprueba que no se ejecutan |
+| 3 | **59** asignaciones a `.innerHTML`. Tras revisarlas, las que llevan partes variables usan solo datos constantes del propio código (títulos de misión, nombres de etapa, texto de tarjetas) | **[Hecho]** (revisión con script y a mano; no es una prueba formal) | XSS si algún día se mezcla texto de la persona | Todo lo que escribe la persona (nombre, chat, herramientas) entra con `textContent` o `createTextNode`. Una prueba inyecta `<img onerror>` y `<script>` y comprueba que no se ejecutan |
 | 4 | **No hay `Content-Security-Policy`** (ni `<meta>` ni cabecera) | **[Hecho]** | Menos defensa en profundidad ante un fallo de inyección | — |
 | 5 | La validación del nombre es **distinta** al crear (lista blanca de caracteres) y al importar (solo recorta a 20 caracteres) | **[Hecho]** | Un archivo de copia manipulado puede traer nombres con símbolos | Se muestran siempre con `textContent` |
 | 6 | Importación de copias | **[Hecho]** | Archivos malformados o enormes | Límite de 1 MB, máx. 12 perfiles, cada perfil pasa por `normalizarPerfil`, `try/catch` general |
@@ -794,6 +842,7 @@ No se afirma que exista ninguna vulnerabilidad confirmada: **No determinado** (n
 | 14 | `document.execCommand('copy')` (obsoleto) como alternativa de copiado y `window.confirm` para borrados | **[Hecho]** | Dejarán de funcionar en algún momento | Solo se usan como respaldo / acción destructiva |
 | 15 | La IP de quien visita la web la recibe el alojamiento (GitHub Pages) | **[Inferencia]** | Privacidad | La página «Privacidad» lo explica; la web no pide nada a otros dominios |
 | 16 | El contenido educativo, incluidas edades mínimas de herramientas de IA, lo redactó una IA y **no lo ha revisado una persona experta** | **[Hecho]** (según el desarrollo) | Información incorrecta o desactualizada | Fecha de revisión visible (`FECHA_REVISION_HERRAMIENTAS`), enlaces a fuentes institucionales |
+| 17 | La lectura en voz alta usa `speechSynthesis`. El código prefiere «Google español» y, si no está, las voces que parecen naturales. Tanto «Google español» (Chrome) como las voces «Natural» (Edge) son **voces por internet**: el navegador envía el texto leído a Google o a Microsoft | **[Hecho]** (la regla de elección; que la voz «Google español» es remota consta en el código de Chromium, y que las voces «Online» de Edge usan la nube, en Microsoft) / **[Inferencia]** (que otros navegadores hagan lo mismo con sus voces «por internet») | Que el texto leído llegue a Google o a Microsoft | Solo se lee el temario y las respuestas de Byte, nunca lo que escribe la persona; la página de Privacidad lo explica, el selector marca «por internet» las voces que lo hacen y se puede elegir una del dispositivo; sin conexión se usa una voz local |
 
 ---
 
@@ -802,15 +851,17 @@ No se afirma que exista ninguna vulnerabilidad confirmada: **No determinado** (n
 Todos **[Hecho]** salvo que se indique.
 
 1. **Sin herramientas de calidad:** no hay linter ni formateador para el JavaScript, ni flujo de CI (integración continua). Las pruebas hay que lanzarlas a mano.
-2. **Ámbito global.** 245 funciones de primer nivel (más 29 anidadas) y 27 variables mutables globales en un solo script, sin módulos. Riesgo de colisión de nombres, y las pruebas dependen de acceder a ese ámbito con `page.evaluate`.
+2. **Ámbito global.** 276 funciones de primer nivel (más 29 anidadas) y 27 variables mutables globales en un solo script, sin módulos. Riesgo de colisión de nombres, y las pruebas dependen de acceder a ese ámbito con `page.evaluate`.
 3. **Nombres heredados.** Las claves de `localStorage`, el archivo exportado (`chispa-ia-perfiles.json`) y alguna clase CSS siguen llamándose «chispa» (nombre anterior de la guía). Se mantienen por compatibilidad con datos ya guardados.
 4. **Validación de nombres duplicada y distinta** entre `crearPerfilNuevo()` y `normalizarPerfil()` (ver la fila 5 de la sección 11).
 5. **Pruebas con textos exactos y solo en Chromium**, y con dos estilos de comprobación (`prueba()` con resultado y `hallazgo()` con gravedad). Dos pruebas repiten utilidades de `comun.py`.
-6. **Tamaño.** `index.html` pesa 498 KB (510.260 bytes, unos 125 KB comprimidos con gzip y 8.793 líneas) (todo en un archivo) y construye las 14 pantallas de misión al arrancar. No se ha vuelto a medir el rendimiento de la versión final: **No determinado**.
+6. **Tamaño.** `index.html` pesa 525 KB (537.709 bytes, unos 132 KB comprimidos con gzip y 9.263 líneas) (todo en un archivo) y construye las 14 pantallas de misión al arrancar. No se ha vuelto a medir el rendimiento de la versión final: **No determinado**.
 7. **Tipografías sin incluir.** Hasta que se suba la carpeta `fuentes/`, el navegador pide tres archivos que devuelven 404.
 8. **Errores silenciosos** en el guardado (ver la fila 13 de la sección 11) y diálogos nativos (`window.confirm`).
 9. **Convención de nombres** (decisión de diseño, no deuda): todos los identificadores del proyecto están en español. Se conservan en inglés solo los nombres que impone la plataforma (`addEventListener`, `textContent`, `type`, `files`…), los acrónimos (`html`, `svg`, `url`, `iso`) y las palabras ya aceptadas en castellano (`chat`, `spam`, `avatar`, `audio`, `vídeo`).
-10. **Comentarios.** Las 274 funciones del programa y todas las de Python llevan comentario, y las líneas complejas (expresiones regulares, aritmética de bits, algoritmos) están explicadas. Como no hay una herramienta que lo exija, conviene vigilarlo en las revisiones.
+10. **Comentarios.** Las 305 funciones del programa y todas las de Python llevan comentario, y las líneas complejas (expresiones regulares, aritmética de bits, algoritmos) están explicadas. Como no hay una herramienta que lo exija, conviene vigilarlo en las revisiones.
+
+11. **Lectura en voz alta.** Sin voces instaladas no hay lectura (se avisa en la barra). «Google español» solo existe en Chrome (ordenador y Chromebook) y necesita internet; en Edge y Safari no está. Se informa de que Chrome puede cortar a media frase las locuciones largas de sus voces remotas (con otra voz de Google); el corte en trozos de 180 caracteres lo evita en velocidad normal, pero a velocidad «Lenta» un trozo podría acercarse a los 15 segundos, que es donde se suele citar el corte: **no se ha comprobado con la voz real**. Si ocurriera, la lectura se quedaría parada, y habría que acortar los trozos al frenar la voz o añadir un reloj de seguridad. **No se ha probado con Edge ni Safari reales**: la elección se probó con listas simuladas basadas en lo que documentan Microsoft, Google y Apple, y la regla se apoya en los nombres de voz («Natural», «mejorada», «premium», «Siri»), que pueden cambiar. Un informe de usuarios indica que algunas voces Siri en español de México se paran con textos largos; el corte en trozos de 180 caracteres lo mitiga, pero no se ha comprobado. La pausa puede no funcionar en algunos navegadores móviles **[Inferencia]**. La calidad de la voz la pone el dispositivo, no la web. Solo se lee la teoría de las misiones, no el glosario, las herramientas ni el chat (Byte lo lee si se activa la voz en Ajustes).
 
 ---
 
@@ -831,6 +882,8 @@ Todos **[Hecho]** salvo que se indique.
 | **Baja** | Renombrar los identificadores «chispa» con una migración de datos | Coherencia |
 | **Baja** | Sustituir `window.confirm` por un diálogo propio accesible y `execCommand('copy')` por una alternativa vigente | Obsolescencia |
 | **Baja** | Medir cobertura de código con la herramienta de cobertura de Playwright | Saber qué falta probar |
+| **Alta** | Probar la lectura en voz alta en un Chrome, un Edge y un Safari reales (Windows, Chromebook, iPad, iPhone), sobre todo a velocidad «Lenta» con «Google español» con `herramientas/probador-de-voces.html` y ajustar la regla de nombres si hace falta | Es lo único que no se ha podido comprobar y es donde más se nota la calidad de la voz |
+| **Baja** | Ampliar la lectura en voz alta al glosario y a las herramientas, resaltar la frase que se está leyendo y permitir órdenes como «léeme la misión 3» a Byte | Mejor experiencia para quien lee con dificultad |
 | **Baja** | Avisar a la persona si falla el guardado en `localStorage` | Evita pérdida silenciosa |
 | **Baja** | Quitar de `prueba_avatares.py` y `prueba_regresion.py` las utilidades repetidas y usar las de `comun.py` | Menos duplicación |
 
@@ -862,13 +915,14 @@ Información que **no puede deducirse del código** y conviene añadir a mano:
 5. ¿Ha revisado el contenido una persona experta (pedagogía, privacidad, IA)? ¿Quién y cuándo?
 6. ¿Se publicarán las carpetas opcionales `fuentes/` e `imagenes/` y el vídeo `explicacion.mp4`?
 7. ¿Se quiere añadir el flujo de integración continua recomendado en la sección 13?
-8. ¿Se mantienen los nombres heredados «chispa» o se migran las claves de almacenamiento?
+8. ¿Se quiere ampliar la lectura en voz alta (glosario, herramientas, resaltado de lo que se lee)?
+9. ¿Se mantienen los nombres heredados «chispa» o se migran las claves de almacenamiento?
 
 ---
 
 ## Apéndice A. Índice completo de funciones
 
-Generado automáticamente a partir del código del `<script>` principal de `index.html` (245 funciones de primer nivel), agrupadas por sección. La descripción es el comentario que precede a la función en el código; «—» indica que no tiene comentario. **No incluye** funciones anidadas ni las del `<script>` de la cabecera (que aplica tema y ajustes de lectura antes de pintar).
+Generado automáticamente a partir del código del `<script>` principal de `index.html` (276 funciones de primer nivel), agrupadas por sección. La descripción es el comentario que precede a la función en el código; «—» indica que no tiene comentario. **No incluye** funciones anidadas ni las del `<script>` de la cabecera (que aplica tema y ajustes de lectura antes de pintar).
 
 ### 2b. AVATARES: aspectos y piezas que se desbloquean al subir de nivel (en SVG y en lienzo)
 
@@ -1202,6 +1256,42 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `confirmarSalida()` | Cierra el aviso y abre la web en una pestaña nueva, sin vínculo con la aplicación (noopener y noreferrer). |
 | `cancelarSalida()` | Cierra el aviso y se queda en la aplicación. |
 | `alPulsarEnlaceExterno(evento)` | Todos los enlaces a otras webs pasan por el aviso (también con clic central o con Ctrl) |
+
+### 15b. ESCUCHAR EL TEMARIO: lectura en voz alta de la teoría de cada misión
+
+| Función | Descripción |
+|---|---|
+| `escuchaDisponible()` | ¿Puede este navegador leer en voz alta? |
+| `leerVelocidadDeEscucha()` | Lee la velocidad guardada en este dispositivo; si no hay ninguna válida, devuelve «normal» |
+| `guardarVelocidadDeEscucha(identificador)` | Guarda la velocidad elegida; si no se puede guardar, solo vale para esta visita |
+| `ritmoDeEscucha()` | Valor rate de la voz para la velocidad elegida |
+| `normalizarParaVoz(texto)` | Prepara un texto para que la voz lo lea bien: quita los emoticonos, deletrea las siglas y pasa los ordinales a palabras |
+| `textoDeBloque(nodo)` | Texto de un bloque (párrafo, elemento de lista o título). Si empieza con una palabra en negrita, se lee como un título corto seguido de una pausa («Cuidado con los datos. Hay…»), porque en pantalla la negrita ya los separa. |
+| `bloquesDeTeoria(numero)` | Bloques de texto de la teoría de una misión, en el orden en que se leen: el título y después cada título, párrafo o elemento de lista |
+| `partirTextoLargo(texto)` | Parte un texto largo en trozos más cortos que el máximo: primero por comas y, si aun así sobra, por palabras |
+| `dividirEnTrozos(bloques)` | Divide los bloques en trozos de como máximo MAXIMO_CARACTERES_POR_TROZO caracteres, cortando por frases para que la voz haga pausas naturales |
+| `vozValida(voz)` | Una voz es válida si trae nombre e idioma. Algunas versiones de Edge han listado voces naturales con esos datos vacíos o con la palabra «undefined» y el navegador acababa leyendo con otra voz (a veces una inglesa); esas entradas se descartan. |
+| `pareceVozNatural(voz)` | ¿Tiene pinta de ser una voz de calidad? Por su nombre: «Natural» y «Neural» (voces de Edge), «Premium», «Enhanced» o «mejorada» y «Siri» (voces de Apple) |
+| `claveDeVoz(voz)` | Identificador de una voz: su nombre y su idioma |
+| `vocesEnEspanol()` | Voces válidas en español que ofrece el navegador. El idioma puede venir como «es-ES» o como «es_ES», según el sistema |
+| `esVozDeGoogle(voz)` | ¿Es una voz de Google? En Chrome, «Google español» es la voz elegida como preferida para esta web |
+| `puntosDeVoz(voz)` | Puntuación de una voz para la elección automática: 10 si es de Google, 8 si parece natural, 2 si es de España y 1 si funciona en el propio dispositivo. Así «Google español» (de España) gana a todas las demás; sin ella, las voces naturales; y sin ellas, la mejor voz del propio dispositivo. |
+| `vozLocalDeRespaldo()` | La mejor voz en español del propio dispositivo, para seguir leyendo si falla una voz por internet (por ejemplo, sin conexión); null si no hay ninguna |
+| `elegirVozEnEspanol()` | Elige la voz: la que haya elegido la persona, si sigue existiendo, y si no la mejor según puntosDeVoz (primero las naturales, luego las de España y luego las del dispositivo) |
+| `leerVozElegida()` | Lee la voz elegida y guardada en este dispositivo; vacía significa «automática» |
+| `guardarVozElegida(clave)` | Guarda la voz elegida (o la borra si se vuelve a la automática); si no se puede guardar, solo vale para esta visita |
+| `actualizarBarrasDeEscucha()` | Pinta el estado de todas las barras de escucha: texto del botón, botón de parar, progreso y mensaje |
+| `prepararBarrasDeEscucha()` | Crea los controles de cada barra de escucha (botón principal, parar, velocidad y estado), o avisa de que el navegador no puede leer en voz alta |
+| `alPulsarEscuchar(numero)` | Botón principal de una barra: empieza a leer, pausa o sigue, según lo que esté pasando en esa misión |
+| `empezarEscucha(numero)` | Empieza a leer la teoría de una misión desde el principio (si se estaba leyendo otra cosa, se para antes) |
+| `leerTrozoActual()` | Lee el trozo en el que se está; al acabar, pasa al siguiente y, tras el último, termina |
+| `pausarEscucha()` | Pausa la lectura |
+| `reanudarEscucha()` | Sigue leyendo después de una pausa |
+| `pararEscucha(cancelarVoz)` | Para la lectura y deja todo en su estado inicial. Con «false» no se cancela la voz (cuando ya la ha interrumpido otra cosa). Se usa también como función de un botón, que la llama con el evento como primer dato: por eso solo «false» evita cancelar. |
+| `terminarEscucha()` | Termina la lectura al llegar al final y deja el mensaje «Lectura terminada.» en la barra de esa misión |
+| `cambiarVelocidadDeEscucha(identificador)` | Cambia la velocidad: la guarda, la pone en todos los selectores y, si se está leyendo, la aplica ya volviendo a empezar el trozo actual |
+| `rellenarSelectoresDeVoz()` | Rellena los selectores de voz con «Automática» y las voces en español de este dispositivo; las que funcionan por internet lo indican. Se llama al crear las barras y cada vez que el navegador avisa de que ha cargado voces. |
+| `cambiarVozDeEscucha(clave)` | Cambia la voz: la guarda y, si se está leyendo, la aplica ya volviendo a empezar el trozo actual con la voz nueva |
 
 ### 16. IMÁGENES DE RESPALDO (sin enlaces rotos)
 

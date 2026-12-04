@@ -34,6 +34,9 @@ Clic (también Ctrl+clic o clic central) en un enlace con clase `enlace-externo`
 **9.10 Diploma**
 Con la etapa 1 completada (`diplomaDisponible()`), `irAlDiploma()` muestra el diploma; `window.print()` lo imprime (el CSS de impresión oculta el resto).
 
+**9.11 Escuchar el temario**
+En la pantalla de una misión, «🔊 Escuchar la teoría» (`alPulsarEscuchar()` → `empezarEscucha()`) despliega la teoría y la lee por trozos con la voz del dispositivo. El mismo botón pausa y sigue; «Parar» corta; los selectores cambian la velocidad y la voz (por defecto, «Automática», que elige la más natural). La lectura se detiene sola al cambiar de pantalla, al salir de la página o si Byte empieza a hablar.
+
 ---
 
 ## 10. Testing
@@ -61,12 +64,16 @@ python3 pruebas/prueba_byte.py                 # una suelta, mostrando cada comp
 | `herramientas_pantalla` | Pantalla de las 4 herramientas, portapapeles, inyección de HTML, tamaños y nombres accesibles | 52 de 52 |
 | `transparencia` | Sin peticiones externas, privacidad, racha con descanso, aviso de salida, textos neutros, compartir | 60 de 60 |
 | `comodidad` | «Texto cómodo», «Menos movimiento», órdenes de Byte, sin `localStorage`, maquetación | 29 de 29 |
+| `escuchar` | Escuchar el temario con voces falsas que imitan Edge, Safari y Chrome (en Windows y en Mac): barras de las 14 misiones, texto leído, pausa y parada, velocidad, elección y selector de voz, entradas rotas, respaldo sin internet, voces que cargan tarde, parada automática, sin voz y adaptación desde 320 px hasta letra al 200 % | 80 de 80 |
+| `probador` | Probador de voces: lista, filtro, marca de la elección automática, escuchar con el ajuste, favoritas, resumen copiable, accesibilidad y pantallas | 26 de 26 |
 | `robustez` | `localStorage` bloqueado o corrupto, nombres raros, máximo de perfiles, imágenes, vídeo, impresión | 0 hallazgos |
 | `juego` | Táctil, doble clic, estrellas, salir de una misión, reloj del modo rápido, desbloqueos | 0 hallazgos |
 | `textos` | Erratas, signos de apertura, espacios dobles, palabras en inglés | 0 avisos |
 | `contraste` | Contraste de texto (WCAG 4,5:1 / 3:1) en 2 temas y en las pantallas, ventanas y herramientas principales | 0 elementos insuficientes |
 | `maquetacion` | Desbordes con tipografía ancha forzada y letra al 200 % | 0 desbordes |
 | `pantallas` | Desbordes y tamaño de botones en 7 tamaños de pantalla | 0 graves y 7 avisos esperados (fila deslizable de sugerencias del chat) |
+
+**Nota sobre `escuchar`** **[Hecho]**: la voz del navegador no se prueba de verdad (se sustituye por voces falsas que anotan lo que se les pide y que imitan lo documentado de Edge, Safari y Chrome); por eso no se puede comprobar cómo suena, ni que Edge y Safari reales ofrezcan esos nombres de voz. En este entorno no hay motor de Safari (WebKit) ni de Firefox, así que **solo se ha probado en Chromium**. Se comprobó con una prueba de mutación que detecta tres averías provocadas a propósito (no pararse al cambiar de pantalla, leer enlaces y trozos demasiado largos). La prueba de maquetación descubrió, además, que el selector de voz medía 19 px de alto (ya corregido). Esta prueba y la de `comodidad` descubrieron un desborde real del selector de velocidad con letra al 200 % en móvil, que ya está corregido.
 
 **Nota sobre la prueba de contraste** **[Hecho]**: una versión anterior de esta prueba no detectaba ningún texto con contraste bajo (leía su propio código como texto y corrompía las expresiones regulares), de modo que sus «0 problemas» no eran fiables. Está corregida y se comprobó con un texto de contraste 1,9:1. Al corregirla aparecieron dos fallos reales en el tema claro (el rojo de los botones, a 4,43:1, y la etiqueta de los recursos, a 3,37:1), que ya están arreglados. El medidor ignora los elementos decorativos con `aria-hidden="true"` (por ejemplo, los números grandes de las etapas, que además llevan contorno).
 
@@ -105,6 +112,7 @@ No se afirma que exista ninguna vulnerabilidad confirmada: **No determinado** (n
 | 14 | `document.execCommand('copy')` (obsoleto) como alternativa de copiado y `window.confirm` para borrados | **[Hecho]** | Dejarán de funcionar en algún momento | Solo se usan como respaldo / acción destructiva |
 | 15 | La IP de quien visita la web la recibe el alojamiento (GitHub Pages) | **[Inferencia]** | Privacidad | La página «Privacidad» lo explica; la web no pide nada a otros dominios |
 | 16 | El contenido educativo, incluidas edades mínimas de herramientas de IA, lo redactó una IA y **no lo ha revisado una persona experta** | **[Hecho]** (según el desarrollo) | Información incorrecta o desactualizada | Fecha de revisión visible (`FECHA_REVISION_HERRAMIENTAS`), enlaces a fuentes institucionales |
+| 17 | La lectura en voz alta usa `speechSynthesis`. El código prefiere «Google español» y, si no está, las voces que parecen naturales. Tanto «Google español» (Chrome) como las voces «Natural» (Edge) son **voces por internet**: el navegador envía el texto leído a Google o a Microsoft | **[Hecho]** (la regla de elección; que la voz «Google español» es remota consta en el código de Chromium, y que las voces «Online» de Edge usan la nube, en Microsoft) / **[Inferencia]** (que otros navegadores hagan lo mismo con sus voces «por internet») | Que el texto leído llegue a Google o a Microsoft | Solo se lee el temario y las respuestas de Byte, nunca lo que escribe la persona; la página de Privacidad lo explica, el selector marca «por internet» las voces que lo hacen y se puede elegir una del dispositivo; sin conexión se usa una voz local |
 
 ---
 
@@ -122,6 +130,8 @@ Todos **[Hecho]** salvo que se indique.
 8. **Errores silenciosos** en el guardado (ver la fila 13 de la sección 11) y diálogos nativos (`window.confirm`).
 9. **Convención de nombres** (decisión de diseño, no deuda): todos los identificadores del proyecto están en español. Se conservan en inglés solo los nombres que impone la plataforma (`addEventListener`, `textContent`, `type`, `files`…), los acrónimos (`html`, `svg`, `url`, `iso`) y las palabras ya aceptadas en castellano (`chat`, `spam`, `avatar`, `audio`, `vídeo`).
 10. **Comentarios.** Las {{N_FUNCIONES_TOTAL}} funciones del programa y todas las de Python llevan comentario, y las líneas complejas (expresiones regulares, aritmética de bits, algoritmos) están explicadas. Como no hay una herramienta que lo exija, conviene vigilarlo en las revisiones.
+
+11. **Lectura en voz alta.** Sin voces instaladas no hay lectura (se avisa en la barra). «Google español» solo existe en Chrome (ordenador y Chromebook) y necesita internet; en Edge y Safari no está. Se informa de que Chrome puede cortar a media frase las locuciones largas de sus voces remotas (con otra voz de Google); el corte en trozos de 180 caracteres lo evita en velocidad normal, pero a velocidad «Lenta» un trozo podría acercarse a los 15 segundos, que es donde se suele citar el corte: **no se ha comprobado con la voz real**. Si ocurriera, la lectura se quedaría parada, y habría que acortar los trozos al frenar la voz o añadir un reloj de seguridad. **No se ha probado con Edge ni Safari reales**: la elección se probó con listas simuladas basadas en lo que documentan Microsoft, Google y Apple, y la regla se apoya en los nombres de voz («Natural», «mejorada», «premium», «Siri»), que pueden cambiar. Un informe de usuarios indica que algunas voces Siri en español de México se paran con textos largos; el corte en trozos de 180 caracteres lo mitiga, pero no se ha comprobado. La pausa puede no funcionar en algunos navegadores móviles **[Inferencia]**. La calidad de la voz la pone el dispositivo, no la web. Solo se lee la teoría de las misiones, no el glosario, las herramientas ni el chat (Byte lo lee si se activa la voz en Ajustes).
 
 ---
 
@@ -142,6 +152,8 @@ Todos **[Hecho]** salvo que se indique.
 | **Baja** | Renombrar los identificadores «chispa» con una migración de datos | Coherencia |
 | **Baja** | Sustituir `window.confirm` por un diálogo propio accesible y `execCommand('copy')` por una alternativa vigente | Obsolescencia |
 | **Baja** | Medir cobertura de código con la herramienta de cobertura de Playwright | Saber qué falta probar |
+| **Alta** | Probar la lectura en voz alta en un Chrome, un Edge y un Safari reales (Windows, Chromebook, iPad, iPhone), sobre todo a velocidad «Lenta» con «Google español» con `herramientas/probador-de-voces.html` y ajustar la regla de nombres si hace falta | Es lo único que no se ha podido comprobar y es donde más se nota la calidad de la voz |
+| **Baja** | Ampliar la lectura en voz alta al glosario y a las herramientas, resaltar la frase que se está leyendo y permitir órdenes como «léeme la misión 3» a Byte | Mejor experiencia para quien lee con dificultad |
 | **Baja** | Avisar a la persona si falla el guardado en `localStorage` | Evita pérdida silenciosa |
 | **Baja** | Quitar de `prueba_avatares.py` y `prueba_regresion.py` las utilidades repetidas y usar las de `comun.py` | Menos duplicación |
 
@@ -173,7 +185,8 @@ Información que **no puede deducirse del código** y conviene añadir a mano:
 5. ¿Ha revisado el contenido una persona experta (pedagogía, privacidad, IA)? ¿Quién y cuándo?
 6. ¿Se publicarán las carpetas opcionales `fuentes/` e `imagenes/` y el vídeo `explicacion.mp4`?
 7. ¿Se quiere añadir el flujo de integración continua recomendado en la sección 13?
-8. ¿Se mantienen los nombres heredados «chispa» o se migran las claves de almacenamiento?
+8. ¿Se quiere ampliar la lectura en voz alta (glosario, herramientas, resaltado de lo que se lee)?
+9. ¿Se mantienen los nombres heredados «chispa» o se migran las claves de almacenamiento?
 
 ---
 

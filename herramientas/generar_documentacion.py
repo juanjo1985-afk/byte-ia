@@ -118,6 +118,7 @@ def generar():
     av = datos['avatar']
     nivel_de = {(grupo, i): n for grupo in ('cabezas', 'caras', 'colores', 'efectos') for i, n in av[grupo]}
 
+    # Nivel necesario para llevar un aspecto: el mayor de los niveles de sus cuatro piezas
     def nivel_del_aspecto(combinacion):
         cabeza, cara, color, efecto = combinacion.split('.')
         return max(nivel_de[('cabezas', cabeza)], nivel_de[('caras', cara)], nivel_de[('colores', color)], nivel_de[('efectos', efecto)])
