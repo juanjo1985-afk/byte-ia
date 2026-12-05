@@ -188,7 +188,7 @@ async def principal():
         prueba('ningún bloque lleva etiquetas ni emoticonos y ningún trozo pasa de 180 caracteres ni está vacío', all(r['raros'] == 0 and r['largo'] <= 180 and r['vacios'] == 0 for r in resultados), resultados)
         todo = await pag.evaluate("() => [...Array(14).keys()].map(i => dividirEnTrozos(bloquesDeTeoria(i + 1)).join(' ')).join(' ')")
         prueba('se leen los rótulos «Sí puede» y «No puede» de la misión 1', 'Sí puede' in todo and 'No puede' in todo)
-        prueba('no se leen botones ni enlaces (glosario, vídeo, filtros del mapa, recursos externos)', not any(x in todo for x in ['Abre el glosario', 'Ver explicación animada', 'Conversar y escribir', 'Teachable Machine', 'Learning Corner']), None)
+        prueba('no se leen botones ni enlaces (glosario, vídeo, filtros del mapa, recursos externos)', not any(x in todo for x in ['Abre el glosario', 'Mira el glosario de esta misión', 'Ver explicación animada', 'Conversar y escribir', 'Teachable Machine', 'Learning Corner']), None)
         prueba('las siglas se deletrean («I A», «E S O») y «6.º» se lee «sexto»', 'I A' in todo and not await pag.evaluate("(t) => /\\bIA\\b/.test(t)", todo) and '.º' not in todo)
 
         print('\n8. TECLADO Y ERRORES')

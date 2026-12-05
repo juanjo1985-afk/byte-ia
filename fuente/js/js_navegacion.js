@@ -288,6 +288,9 @@
     function mostrarVista(identificador) {
       // Sin perfil elegido solo se puede ver la pantalla de perfiles
       if (!estadoJuego && identificador !== 'vista-perfiles') { identificador = 'vista-perfiles'; }
+      // La pantalla del examen solo existe mientras se hace un examen; al salir de ella el intento se descarta
+      if (identificador === 'vista-examen' && !examenActual) { identificador = 'vista-mapa'; }
+      if (identificador !== 'vista-examen') { examenActual = null; }
 
       detenerMinijuegoRapido();
       pararEscucha();
@@ -342,7 +345,7 @@
     function irAlMapa() {
       if (!estadoJuego) { irAPerfiles(); return; }
       mostrarVista('vista-mapa');
-      if (etapaCompletada(listaEtapas.length)) {
+      if (bloqueSuperado(listaEtapas.length)) {
         decirGuia(frase('mapa-todo'), 'celebrando');
       } else if (diplomaDisponible()) {
         decirGuia(frase('mapa-diploma'), 'contento');
@@ -454,15 +457,28 @@
 
       const acciones = document.createElement('div');
       acciones.className = 'heroe-acciones';
-      const pendiente = siguienteMisionPendiente();
+      const pendiente = siguientePasoPendiente();
       if (pendiente) {
-        const botonContinuar = document.createElement('button');
+        let botonContinuar = document.createElement('button');
         botonContinuar.type = 'button';
         botonContinuar.className = 'boton boton-primario boton-ancho';
-        botonContinuar.textContent = 'Continuar: misión ' + pendiente.numero;
-        botonContinuar.setAttribute('data-accion', 'ir-mision');
-        botonContinuar.setAttribute('data-numero', String(pendiente.numero));
-        acciones.appendChild(botonContinuar);
+        if (pendiente.tipo === 'mision') {
+          botonContinuar.textContent = 'Continuar: misión ' + pendiente.mision.numero;
+          botonContinuar.setAttribute('data-accion', 'ir-mision');
+          botonContinuar.setAttribute('data-numero', String(pendiente.mision.numero));
+        } else if (pendiente.tipo === 'espera') {
+          // El examen de hoy ya está hecho: no hay botón, solo un aviso de que se puede volver mañana
+          botonContinuar = null;
+          const aviso = document.createElement('p');
+          aviso.className = 'heroe-texto-xp';
+          aviso.textContent = 'Examen del bloque ' + pendiente.etapa + ': hoy ya lo has hecho. Vuelve mañana.';
+          acciones.appendChild(aviso);
+        } else {
+          botonContinuar.textContent = 'Continuar: examen del bloque ' + pendiente.etapa;
+          botonContinuar.setAttribute('data-accion', 'ir-examen');
+          botonContinuar.setAttribute('data-etapa', String(pendiente.etapa));
+        }
+        if (botonContinuar) { acciones.appendChild(botonContinuar); }
       }
       const secundarias = document.createElement('div');
       secundarias.className = 'heroe-secundarias';
@@ -540,7 +556,7 @@
         if (!desbloqueada) {
           const aviso = document.createElement('p');
           aviso.className = 'caja-aviso';
-          aviso.textContent = '🔒 Completa las 4 misiones de la etapa anterior para desbloquear esta.';
+          aviso.textContent = '🔒 Completa las misiones de la etapa anterior y aprueba su examen para desbloquear esta.';
           bloque.appendChild(aviso);
         }
 
@@ -555,7 +571,7 @@
         if (etapa.numero === 1 && diplomaDisponible()) {
           const aviso = document.createElement('div');
           aviso.className = 'zona-diploma-mapa';
-          aviso.innerHTML = '<h3>Etapa 1 completada: tu diploma está listo</h3><p>Y se ha desbloqueado la etapa del instituto.</p>';
+          aviso.innerHTML = '<h3>Etapa 1 superada: tu diploma está listo</h3><p>Y se ha desbloqueado la etapa del instituto.</p>';
           const botonDiploma = document.createElement('button');
           botonDiploma.type = 'button';
           botonDiploma.className = 'boton boton-primario';
@@ -564,6 +580,9 @@
           aviso.appendChild(botonDiploma);
           bloque.appendChild(aviso);
         }
+
+        // Al final de cada etapa desbloqueada está su examen: hay que aprobarlo para pasar a la siguiente
+        if (desbloqueada) { bloque.appendChild(crearTarjetaDeExamen(etapa)); }
 
         contenedor.appendChild(bloque);
       });

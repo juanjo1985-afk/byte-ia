@@ -131,7 +131,7 @@
         ejemplo: 'Un vídeo de alguien diciendo algo que nunca ha dicho.', mision: 13 },
       { termino: 'Phishing', alias: ['phishing', 'suplantacion'],
         definicion: 'Engaño en el que alguien se hace pasar por una empresa o una persona para robarte contraseñas o datos, normalmente con un mensaje con prisa o amenazas.',
-        ejemplo: '«Tu cuenta será bloqueada: confirma tu contraseña aquí».', mision: 5 },
+        ejemplo: '«Tu cuenta será bloqueada: confirma tu contraseña aquí».', mision: 8 },
       { termino: 'Spam', alias: ['spam', 'correo basura'],
         definicion: 'Mensajes no deseados, a menudo masivos, que intentan vender algo o engañar.',
         ejemplo: '«¡Has ganado un móvil! Pulsa aquí».', mision: 5 },
@@ -243,7 +243,7 @@
               <li>Aprender bien con ejemplos malos.</li>
               <li>Funcionar sin personas que la creen y la revisen.</li></ul></div>
           </div>`,
-        imagen: { ruta: 'imagenes/mision1-comparacion.png', texto: 'Programa tradicional frente a aprendizaje automático', docente: 'Un dibujo que compare un programa tradicional (una receta con pasos) con el aprendizaje automático (muchas fotos de ejemplo).', leyenda: 'Ilustración: una receta con pasos fijos frente a un robot que aprende con ejemplos.' },
+        imagen: { ruta: 'imagenes/mision1-comparacion.png', texto: 'Dos paneles. A la izquierda, un programa tradicional: una receta con tres pasos fijos. A la derecha, machine learning: un robot que aprende mirando fotos de ejemplo de gatos y perros.', docente: 'Un dibujo que compare un programa tradicional (una receta con pasos) con el aprendizaje automático (muchas fotos de ejemplo).', leyenda: 'A la izquierda, un programa tradicional: una receta con pasos fijos. A la derecha, machine learning: un robot que aprende mirando muchos ejemplos.' },
         tituloActividad: 'Entrena a Byte',
         introduccionActividad: 'Toca el botón correcto para cada tarjeta. Cuando aciertas, Byte aprende y su barra sube.'
       },
@@ -257,7 +257,7 @@
           <p>Una IA solo tiene tus palabras. Cada pista del <strong>prompt (instrucción)</strong> le dice qué buscar entre todo lo que aprendió: un personaje, una acción, un estilo…</p>
           <p>Cuantas más pistas claras le des, más se parecerá el resultado a lo que tienes en la cabeza.</p>
           <p class="caja-aviso">Ojo: aquí Byte lo hace de forma sencilla, juntando dibujitos. Una IA de verdad crea imágenes nuevas con millones de ejemplos.</p>`,
-        imagen: { ruta: 'imagenes/mision2-ejemplo-instruccion.png', texto: 'Una instrucción (prompt) y la imagen que crea la IA', docente: 'Un dibujo que muestre una instrucción escrita (por ejemplo «un dragón cocinero bailando») junto a la imagen que crearía una IA.', leyenda: 'Ilustración: de una instrucción escrita a una imagen creada.' },
+        imagen: { ruta: 'imagenes/mision2-ejemplo-instruccion.png', texto: 'Una instrucción escrita, «un dragón cocinero bailando», y la imagen que crea la IA a partir de ella: un dragón verde con gorro de cocinero que baila junto a una olla.', docente: 'Un dibujo que muestre una instrucción escrita (por ejemplo «un dragón cocinero bailando») junto a la imagen que crearía una IA.', leyenda: 'Tú escribes una instrucción (prompt) y la IA crea una imagen a partir de ella.' },
         tituloActividad: 'Construye tu prompt (instrucción)',
         introduccionActividad: ''
       },
@@ -276,7 +276,7 @@
             <li>Comprueba la información en otra fuente: un libro, una enciclopedia o un adulto.</li>
             <li>Pídele a la IA que te diga su fuente… ¡y comprueba que existe!</li>
           </ul>`,
-        imagen: { ruta: 'imagenes/mision3-alucinacion.png', texto: 'Una IA se inventa un dato con mucha seguridad', docente: 'Un dibujo de un robot muy seguro de sí mismo diciendo algo inventado.', leyenda: 'Ilustración: un robot que habla con seguridad aunque se esté inventando el dato.' },
+        imagen: { ruta: 'imagenes/mision3-alucinacion.png', texto: 'Un robot con gafas de sol responde con mucha seguridad que un gato tiene exactamente 412 huesos. Un sello rojo dice «dato inventado».', docente: 'Un dibujo de un robot muy seguro de sí mismo diciendo algo inventado.', leyenda: 'La IA contesta con mucha seguridad, pero el dato es inventado. Por eso hay que comprobarlo en otra fuente.' },
         tituloActividad: 'Pillar al inventor',
         introduccionActividad: 'Byte te dice dos cosas. Una es verdad y la otra es un invento muy convincente. Toca la inventada.'
       },
@@ -293,7 +293,7 @@
             <li><strong>Cuidado con los deepfakes (vídeos falsos creados con IA)</strong>Hay vídeos y audios falsos que parecen reales. Si algo te sorprende mucho, pregunta a un adulto y búscalo en otro sitio.</li>
           </ul>
           <p class="caja-aviso" style="margin-top:0.9rem;">Si una IA te dice algo que te incomoda o te asusta, para y cuéntaselo a un adulto de confianza.</p>`,
-        imagen: { ruta: 'imagenes/mision4-ultrafalso.png', texto: 'Imagen real frente a deepfake (vídeo falso creado con IA)', docente: 'Dos fotografías o dibujos (una real y otra falsa) para enseñar a fijarse en los detalles.', leyenda: 'Ilustración: aprende a fijarte en los detalles de una imagen.' },
+        imagen: { ruta: 'imagenes/mision4-ultrafalso.png', texto: 'Dos retratos. A la izquierda, uno real. A la derecha, uno falso hecho con IA, con fallos señalados: seis dedos en la mano, pendientes distintos y letras raras en la camiseta.', docente: 'Dos fotografías o dibujos (una real y otra falsa) para enseñar a fijarse en los detalles.', leyenda: 'A la izquierda, una imagen real; a la derecha, una falsa creada con IA, con fallos en los dedos, los pendientes y las letras.' },
         tituloActividad: 'El semáforo de la privacidad',
         introduccionActividad: 'Lee cada tarjeta y decide: ¿es seguro compartirlo con una IA o es privado y peligroso?'
       },
@@ -306,8 +306,11 @@
           <h3>De las reglas a los datos</h3>
           <p>Un programa tradicional sigue reglas que escribe una persona: «si el mensaje dice <em>gratis</em>, es spam». Funciona… hasta que aparece algo que no estaba en las reglas.</p>
           <p>El machine learning (aprendizaje automático) va al revés: le das <strong>miles de ejemplos ya clasificados</strong> y el sistema descubre solo qué características (features) se repiten en cada grupo. Ese conjunto de ejemplos es el dataset (conjunto de ejemplos). Lo que sale del entrenamiento es el <strong>modelo</strong>, que luego hace predicciones con mensajes nuevos.</p>
+          <p>Dentro del modelo suele haber una <strong>red neuronal</strong>: muchas capas de «neuronas» artificiales, que son operaciones matemáticas sencillas conectadas entre sí. Al entrenarla, el sistema ajusta sus <strong>parámetros</strong>, los números internos del modelo, una y otra vez hasta acertar más. Los modelos grandes tienen miles de millones.</p>
+          <p>Ningún modelo es perfecto. Un filtro de spam puede fallar de dos maneras: dejar pasar un spam o marcar como spam un mensaje bueno, como el de tu profe. Esto último se llama <strong>falso positivo</strong>.</p>
           <p class="caja-aviso">Datos malos, modelo malo: si los ejemplos son pocos o están sesgados, el modelo falla, por muy potente que sea.</p>
           <button type="button" class="boton boton-primario" data-accion="abrir-video" style="margin-top:0.8rem;">▶ Ver explicación animada</button>`,
+        imagen: { ruta: 'imagenes/mision5-red-neuronal.png', texto: 'Una red neuronal dibujada como capas de círculos unidos por líneas. A la izquierda entran tres pistas de un mensaje (enlace, «gratis» y prisa) y a la derecha sale la respuesta: spam, con un 92 %. Cada línea lleva un número, un parámetro.', docente: 'Un esquema de una red neuronal con capas de círculos unidos por líneas, las entradas a la izquierda y la respuesta a la derecha.', leyenda: 'Una red neuronal: capas de «neuronas» unidas por líneas. Cada línea lleva un número, un parámetro, que se va ajustando al entrenar.' },
         tituloActividad: 'Entrena el filtro de mensajes de Byte',
         introduccionActividad: 'Clasifica cada mensaje. Con cada acierto, la precisión del modelo de Byte sube.'
       },
@@ -337,13 +340,15 @@
         explicacion: `
           <h3>Por qué la IA se inventa cosas con tanta cara</h3>
           <p>Un modelo de lenguaje no consulta una base de datos de verdades: <strong>predice qué palabras suelen ir después de otras</strong>. Si no sabe algo, completa con lo que suena creíble. Y como los mitos y los bulos (noticias falsas) aparecen muchísimo en los textos con los que aprendió, también los repite. A esto se le llama <strong>alucinación</strong>.</p>
+          <p>Para hacerlo, el modelo no lee palabras enteras: divide el texto en <strong>tokens</strong>, trozos que pueden ser una palabra, parte de una palabra o un signo, y va calculando cuál suele ir a continuación.</p>
           <h4>Cómo pillar una alucinación</h4>
           <ul class="consejos-deteccion">
             <li>Desconfía de las cifras ultraexactas que no dicen de dónde salen.</li>
             <li>Pídele la fuente y comprueba que existe: autor, fecha y enlace.</li>
-            <li>Contrasta con dos fuentes fiables. Truco: sal de la página y busca qué dicen otros sobre ella.</li>
+            <li>Contrasta con dos fuentes fiables. Truco: sal de la página y busca qué dicen otros sobre ella. Eso se llama <strong>lectura lateral</strong>.</li>
             <li>Sospecha cuando te da la razón justo en lo que querías oír.</li>
           </ul>`,
+        imagen: { ruta: 'imagenes/mision7-tokens.png', texto: 'La frase «El gato durmió en el» dividida en fichas de colores, que son los tokens, y tres posibles tokens siguientes con su probabilidad: sofá, suelo y jardín.', docente: 'Una frase dividida en trozos de colores (tokens) y la predicción del siguiente trozo con porcentajes.', leyenda: 'Un modelo de lenguaje trabaja con tokens, trozos de texto, y va prediciendo cuál es el siguiente, uno detrás de otro.' },
         tituloActividad: 'Pilla el error',
         introduccionActividad: 'Dos respuestas de una IA. Una tiene un error muy convincente. ¿Cuál?'
       },
@@ -356,10 +361,12 @@
           <h3>Tus datos valen (mucho)</h3>
           <ul class="reglas-oro">
             <li><strong>Datos personales</strong>Nombre completo, ubicación, contraseñas, fotos y documentos. Lo que escribes en un chatbot (robot de conversación) puede guardarse y, según el servicio, usarse para entrenarlo.</li>
+            <li><strong>Phishing</strong>Mensajes que se hacen pasar por una empresa o una persona para robarte contraseñas o datos. Suelen traer prisa o amenazas y un enlace raro. No pinches: pregunta a un adulto y entra tú por la web oficial.</li>
             <li><strong>Huella digital</strong>Lo que subes puede copiarse y quedarse años. Antes de publicar, piensa si te daría igual que lo viera cualquiera, incluso dentro de un tiempo.</li>
             <li><strong>Los datos de los demás también cuentan</strong>No subas fotos ni audios de otras personas sin su permiso. Crear o difundir un deepfake (vídeo o audio falso creado con IA) de alguien hace mucho daño y puede tener consecuencias legales.</li>
           </ul>
           <p class="caja-aviso" style="margin-top:0.9rem;">Dato útil: según la ley de protección de datos en España, a partir de los 14 años puedes dar tu propio consentimiento para el uso de tus datos. Por debajo de esa edad hace falta el de tu familia o tutores.</p>`,
+        imagen: { ruta: 'imagenes/mision8-phishing.png', texto: 'Un mensaje de móvil que dice «¡URGENTE! Tu cuenta se bloquea hoy» y pide la contraseña en un enlace raro, con tres señales marcadas: prisa, enlace raro y petición de datos.', docente: 'Un mensaje de móvil de phishing con sus señales de alerta marcadas.', leyenda: 'Un mensaje de phishing: prisa, un enlace raro y una petición de tus datos. Si ves estas señales, no pinches.' },
         tituloActividad: 'El semáforo de los datos',
         introduccionActividad: 'Verde, ámbar o rojo: decide qué haces con cada dato.'
       },
@@ -386,6 +393,7 @@
         explicacion: `
           <h3>No hay una IA que sea la mejor para todo</h3>
           <p>Cada herramienta destaca en algo distinto. Elige una categoría y descubre las más conocidas.</p>
+          <p>La mayoría usan <strong>IA generativa</strong>: crean contenido nuevo (texto, imágenes, audio, vídeo o código) a partir de lo que han aprendido.</p>
           <div id="zona-mapa-ia"></div>`,
         tituloActividad: '¿Qué herramienta usarías?',
         introduccionActividad: 'Cada tarea necesita un tipo de herramienta distinto. Elige el más adecuado.'
@@ -403,6 +411,7 @@
             <li>¿Se las apaña con casos nuevos que nadie le programó?</li>
             <li>¿Mejora o cambia según cómo lo usas?</li>
           </ul>
+          <p>Esa «receta» es un <strong>algoritmo</strong>: una lista de pasos ordenados para resolver un problema. En un programa con reglas fijas, una persona escribe todos los pasos; en una IA, el sistema aprende parte de ellos a partir de datos.</p>
           <p class="caja-aviso">Los sistemas de recomendación te enseñan lo que es probable que te guste, y eso puede encerrarte en un filtro burbuja: ves cada vez más de lo mismo.</p>`,
         tituloActividad: 'Cazador de IA',
         introduccionActividad: 'Lee cada situación y decide si usa IA o si solo sigue reglas fijas.'

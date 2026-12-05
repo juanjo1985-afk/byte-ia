@@ -1,7 +1,7 @@
 """Prueba de extremo a extremo: recorre las 14 misiones, los perfiles, la copia y la importación, el chat, el glosario, el reto y la racha, el modo rápido y la tarjeta para compartir. Abre index.html como archivo (file://) y termina con «PRUEBA COMPLETA SUPERADA»."""
 import asyncio, json, struct
 from playwright.async_api import async_playwright
-from comun import RAIZ, SALIDA
+from comun import RAIZ, SALIDA, hacer_examen, aprobar_examen, pasar_un_dia
 
 RUTA = (RAIZ / 'index.html').as_uri()
 errores = []
@@ -142,6 +142,23 @@ async def principal():
         await elecciones(3, [0, 1, 1])
         await tarjetas(4, ['verde','rojo','rojo','verde','rojo','verde','rojo','verde'])
         assert await estrellas() == '12 / 42'
+        # Completar las misiones NO basta: la etapa 2 y el diploma esperan al examen del bloque 1
+        assert await pag.locator('.etapa-bloqueada').count() == 3, 'La etapa 2 sigue bloqueada hasta aprobar el examen'
+        assert not await pag.is_visible('.zona-diploma-mapa'), 'Sin examen aprobado no hay diploma'
+        assert await pag.locator('#heroe-jugador button:has-text("Continuar: examen del bloque 1")').count() == 1
+        assert 'Son 8 preguntas de las misiones 1 a 4' in await pag.inner_text('[data-examen-etapa="1"]')
+        await pag.click('#heroe-jugador button:has-text("Continuar: examen del bloque 1")')
+        await hacer_examen(pag, 5)
+        assert 'Todavía no' in await pag.inner_text('.examen-resultado'), 'Con 5 de 8 el examen no se aprueba'
+        assert '5 de 8' in await pag.inner_text('.examen-resultado')
+        await pag.click('.examen-resultado ~ .fila-botones button[data-accion="ir-mapa"]')
+        assert await pag.locator('.etapa-bloqueada').count() == 3, 'Con 5 de 8 la etapa 2 sigue bloqueada'
+        assert not await pag.is_visible('.zona-diploma-mapa')
+        # Solo hay un examen al día: hoy ya no se puede repetir; mañana sí
+        assert await pag.locator('[data-examen-etapa="1"] button').is_disabled(), 'Hoy ya se ha hecho el examen del bloque 1'
+        assert 'vuelve mañana' in (await pag.inner_text('[data-examen-etapa="1"]')).lower()
+        await pasar_un_dia(pag)
+        await aprobar_examen(pag, 1)
         assert await pag.locator('.etapa-bloqueada').count() == 2
         assert await pag.is_visible('.zona-diploma-mapa')
 
@@ -151,6 +168,9 @@ async def principal():
         await elecciones(7, [0, 1, 0])
         await tarjetas(8, ['verde','rojo','verde','ambar','rojo','ambar','rojo','verde'])
         assert await estrellas() == '24 / 42', await estrellas()
+        assert await pag.locator('.etapa-bloqueada').count() == 2, 'La etapa 3 espera al examen del bloque 2'
+        await aprobar_examen(pag, 2)
+        assert await pag.locator('.etapa-bloqueada').count() == 1
 
         # ---------- 5. Etapa 3 (modo experto) ----------
         await pag.click('[data-accion="ir-mision"][data-numero="9"]')
@@ -175,6 +195,8 @@ async def principal():
         await tarjetas(11, ['ia','reglas','ia','reglas','ia','reglas','ia','reglas'])
         await elecciones(12, [1, 0, 2, 1])
         assert await estrellas() == '35 / 42', await estrellas()
+        assert await pag.locator('.etapa-bloqueada').count() == 1, 'La etapa 4 espera al examen del bloque 3'
+        await aprobar_examen(pag, 3)
         assert await pag.locator('.etapa-bloqueada').count() == 0, 'La etapa 4 debe desbloquearse'
 
         # ---------- 6. Etapa 4 (laboratorio): caza de errores y duelo de prompts ----------
@@ -202,6 +224,7 @@ async def principal():
         await terminar_panel(13)
         await elecciones(14, [1, 0, 0, 1, 1])
         assert await estrellas() == '41 / 42', await estrellas()
+        await aprobar_examen(pag, 4)
 
         # ---------- 7. Héroe, diploma y que no quede «Chispa» con la guía renombrada ----------
         assert 'Nivel 5: Leyenda' in await pag.inner_text('#heroe-jugador')

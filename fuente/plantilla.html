@@ -84,7 +84,7 @@
         </p>
         <label class="opcion-docente" for="casilla-desbloquear">
           <input type="checkbox" id="casilla-desbloquear">
-          Desbloquear todas las etapas (para repasar o saltar a lo que quieras)
+          Desbloquear todas las etapas y no exigir los exámenes de bloque (para repasar, o para docentes)
         </label>
         <div class="fila-botones">
           <button type="button" class="boton boton-claro" data-accion="exportar-perfiles">Guardar copia en un archivo</button>
@@ -188,6 +188,12 @@
         <button type="button" class="boton boton-claro" data-accion="abrir-compartir">Compartir mi progreso</button>
         <button type="button" class="boton boton-claro" data-accion="ir-mapa">Volver al mapa</button>
       </div>
+    </section>
+
+    <!-- Examen de bloque: se rellena desde js_examenes_bloque.js -->
+    <section class="vista" id="vista-examen" aria-labelledby="titulo-examen-bloque" hidden>
+      <h2 id="titulo-examen-bloque" tabindex="-1">Examen del bloque</h2>
+      <div id="contenido-examen-bloque"></div>
     </section>
   </main>
 
@@ -322,6 +328,10 @@
       <button type="button" class="boton boton-claro" data-accion="cerrar-glosario" aria-label="Cerrar el glosario">Cerrar ✕</button>
     </div>
     <div class="cuerpo-ventana">
+      <div id="zona-glosario-mision" class="zona-glosario-mision" hidden>
+        <p id="texto-glosario-mision"></p>
+        <button type="button" class="boton boton-claro" data-accion="glosario-completo">Ver todo el glosario</button>
+      </div>
       <label class="campo-nombre campo-ajustes" for="campo-glosario">
         Busca un término
         <input type="search" id="campo-glosario" autocomplete="off" placeholder="Por ejemplo: prompt">
@@ -332,6 +342,6 @@
   </dialog>
 
   <script>
-{{js_datos.js}}{{js_frases.js}}{{js_avatares.js}}{{js_almacen.js}}{{js_chispa.js}}{{js_navegacion.js}}{{js_editor_avatar.js}}{{js_motores.js}}{{js_diploma.js}}{{js_extras.js}}{{js_chat.js}}{{js_byte_cerebro.js}}{{js_herramientas_logica.js}}{{js_herramientas.js}}{{js_mejoras.js}}{{js_escuchar.js}}{{js_imagenes_video.js}}{{js_eventos.js}}  </script>
+{{js_datos.js}}{{js_datos_examenes.js}}{{js_frases.js}}{{js_avatares.js}}{{js_almacen.js}}{{js_chispa.js}}{{js_navegacion.js}}{{js_editor_avatar.js}}{{js_motores.js}}{{js_examenes_bloque.js}}{{js_diploma.js}}{{js_extras.js}}{{js_chat.js}}{{js_byte_cerebro.js}}{{js_herramientas_logica.js}}{{js_herramientas.js}}{{js_mejoras.js}}{{js_escuchar.js}}{{js_imagenes_video.js}}{{js_eventos.js}}  </script>
 </body>
 </html>

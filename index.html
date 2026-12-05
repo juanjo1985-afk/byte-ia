@@ -39,6 +39,9 @@
           azul eléctrico, morado, amarillo y verde menta
        ===================================================================== */
     :root {
+      /* Ancho máximo del contenido y margen a los lados: el margen crece con la pantalla (entre 1 y 2,5 rem) */
+      --ancho-maximo: 1480px;
+      --margen-lateral: clamp(1rem, 3vw, 2.5rem);
       color-scheme: light;
 
       /* Tema claro: papel limpio, tinta negra y los mismos colores de acción */
@@ -206,9 +209,9 @@
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
       border-bottom: var(--borde);
-      padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 1rem 0.5rem;
+      padding: calc(0.5rem + env(safe-area-inset-top, 0px)) var(--margen-lateral) 0.5rem;
     }
-    .barra-contenido { display: flex; align-items: center; gap: 0.6rem; max-width: 960px; margin: 0 auto; }
+    .barra-contenido { display: flex; align-items: center; gap: 0.6rem; max-width: calc(var(--ancho-maximo) - 2 * var(--margen-lateral)); margin: 0 auto; }
 
     .marca { display: none; align-items: center; gap: 0.55rem; font-family: var(--fuente-titulos); font-weight: 800; font-size: 1rem; letter-spacing: 0.16em; text-transform: uppercase; }
     .marca-punto { width: 14px; height: 14px; border-radius: 3px; background: var(--primario); box-shadow: 0 0 0 3px var(--fondo), 0 0 0 5px var(--acento); transform: rotate(45deg); }
@@ -294,7 +297,7 @@
     /* =====================================================================
        4. CONTENEDOR PRINCIPAL Y VISTAS
        ===================================================================== */
-    .principal { max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 7rem; }
+    .principal { max-width: var(--ancho-maximo); margin: 0 auto; padding: 1.25rem var(--margen-lateral) 7rem; }
     .vista > * + * { margin-top: 1rem; }
     .introduccion { max-width: 64ch; font-size: 1.12rem; color: var(--tinta-suave); }
 
@@ -716,7 +719,7 @@
       .comparacion { grid-template-columns: 1fr 1fr; }
       .dos-listas { grid-template-columns: 1fr 1fr; }
       .prueba-sesgo { grid-template-columns: repeat(4, 1fr); }
-      .principal { padding: 1.75rem 1.5rem 7rem; }
+      .principal { padding: 1.75rem var(--margen-lateral) 7rem; }
     }
     @media (min-width: 720px) {
       .grupo-opciones.opciones-3 { grid-template-columns: repeat(3, 1fr); }
@@ -1357,6 +1360,79 @@
       .barra-contenido { gap: 0.4rem; }
       .contador-estrellas { padding: 0.2rem 0.6rem; gap: 0.25rem; }
     }
+
+    /* =====================================================================
+       Escuchar el temario: barra con los controles de lectura en voz alta
+       ===================================================================== */
+    /* Los controles se reparten en filas y pasan a la línea siguiente cuando no caben, así que sirven desde 320 px de ancho */
+    .barra-escucha { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin: 0.4rem 0 1rem; padding: 0.7rem 0.8rem; background: var(--superficie-2); border: var(--borde); border-radius: 14px; }
+    .barra-escucha .boton { min-height: 44px; }
+    /* Con letra grande el grupo puede pasar a dos líneas y nunca es más ancho que la barra (min-width: 0 deja que un elemento flexible se encoja) */
+    .barra-escucha > * { min-width: 0; max-width: 100%; }
+    .escucha-grupo-velocidad, .escucha-grupo-voz { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    /* El grupo de la voz ocupa lo que quede de la fila; los nombres de voz largos («Microsoft Elvira Online (Natural)…») se recortan con puntos suspensivos */
+    .escucha-grupo-voz { flex: 1 1 16rem; }
+    .escucha-voz { flex: 1 1 10rem; text-overflow: ellipsis; }
+    .escucha-etiqueta { font-weight: 700; font-size: 0.9rem; }
+    .escucha-velocidad, .escucha-voz { min-height: 44px; padding: 0 0.6rem; font: inherit; color: var(--tinta); background: var(--superficie); border: var(--borde); border-radius: 12px; max-width: 100%; min-width: 0; }
+    .escucha-estado { font-weight: 700; font-size: 0.9rem; }
+    .escucha-progreso { font-family: var(--fuente-numeros); font-size: 0.85rem; color: var(--tinta-suave); }
+    .nota-escucha { margin: 0; color: var(--tinta-suave); }
+    /* En móvil los dos botones se reparten el ancho para que sea fácil acertar con el dedo */
+    @media (max-width: 599px) {
+      .barra-escucha .boton { flex: 1 1 auto; }
+    }
+
+    /* =====================================================================
+       Aprovechar el ancho de la pantalla (portátiles y ordenadores)
+       ===================================================================== */
+    /* El mapa y las misiones usan casi todo el ancho; las pantallas de formulario o de un solo juego se quedan más estrechas para que se lean bien */
+    #vista-perfiles, #vista-reto, #vista-rapido, #vista-diploma { max-width: 820px; margin-left: auto; margin-right: auto; }
+    /* Misiones de cada etapa: 2 por fila en tabletas (2 + 2, sin dejar una suelta) y 4 por fila en ordenadores (una etapa entera en una fila) */
+    @media (min-width: 640px) { .lista-misiones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1100px) { .lista-misiones { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    /* Reto del día, modo rápido y herramientas de Byte, en una sola fila */
+    @media (min-width: 1000px) {
+      .zona-hoy { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .tarjeta-hoy-byte { grid-column: auto; }
+    }
+
+    /* Aviso del glosario de una misión: dice qué se está viendo y ofrece pasar al glosario completo */
+    .zona-glosario-mision { background: var(--superficie-2); border: var(--borde); border-radius: 12px; padding: 0.7rem 0.9rem; margin: 0 0 0.8rem; }
+    .zona-glosario-mision p { margin: 0 0 0.5rem; }
+
+    /* =====================================================================
+       Exámenes de bloque: tarjeta del mapa, preguntas y resultado
+       ===================================================================== */
+    .zona-examen-bloque { padding: 1rem 1.2rem; background: var(--superficie-2); border: var(--borde); border-left: 4px solid var(--cian); border-radius: 16px; margin-top: 1rem; }
+    .zona-examen-bloque h3 { margin: 0 0 0.3rem; }
+    .zona-examen-bloque p { margin: 0 0 0.7rem; overflow-wrap: anywhere; }
+    .examen-bloque-aprobado { background: var(--menta-suave); border-left-color: var(--menta); }
+    #vista-examen { max-width: 820px; margin-left: auto; margin-right: auto; }
+    .examen-progreso { margin: 0 0 0.4rem; font-weight: 700; color: var(--tinta-suave); }
+    .examen-barra { height: 10px; background: var(--superficie-3); border-radius: 999px; overflow: hidden; margin-bottom: 1rem; }
+    .examen-barra-relleno { height: 100%; background: var(--primario); transition: width 0.25s ease; }
+    .examen-pregunta { border: var(--borde); border-radius: 18px; background: var(--superficie); padding: 1rem 1.1rem 1.1rem; margin: 0 0 1rem; min-width: 0; }
+    .examen-pregunta legend { font-weight: 800; font-size: 1.1rem; padding: 0 0.4rem; max-width: 100%; overflow-wrap: anywhere; }
+    .examen-figura { margin: 0.6rem 0 0.9rem; }
+    .examen-figura img { display: block; width: 100%; height: auto; border-radius: 14px; }
+    .examen-opciones { display: grid; gap: 0.6rem; }
+    .examen-opcion { display: flex; align-items: flex-start; gap: 0.7rem; min-height: 44px; padding: 0.6rem 0.8rem; border: 2px solid var(--linea); border-radius: 14px; background: var(--superficie); cursor: pointer; overflow-wrap: anywhere; }
+    .examen-opcion input { width: 1.3rem; height: 1.3rem; margin-top: 0.15rem; flex: none; }
+    .examen-opcion:has(input:checked) { background: var(--primario-suave); border-color: var(--linea-fuerte); }
+    .examen-opcion:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
+    .examen-resultado { text-align: center; padding: 1.2rem; border: var(--borde); border-radius: 18px; margin-bottom: 1rem; }
+    .examen-resultado h3, .examen-resultado p { margin: 0 0 0.4rem; }
+    .examen-aprobado { background: var(--menta-suave); border-color: var(--menta); }
+    .examen-no-aprobado { background: var(--amarillo-suave); border-color: var(--amarillo); }
+    .examen-nota { font-family: var(--fuente-numeros); font-size: 2.6rem; font-weight: 800; }
+    .examen-subtitulo { margin: 1.2rem 0 0.6rem; }
+    .examen-fallo { background: var(--superficie); border: var(--borde); border-radius: 16px; padding: 0.9rem 1rem; margin: 0 0 0.8rem; }
+    .examen-fallo p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
+    .examen-fallo-enunciado { font-weight: 800; }
+    .examen-correcta { border-left: 4px solid var(--menta); padding-left: 0.6rem; font-weight: 700; }
+    .examen-explicacion { color: var(--tinta-suave); }
+
   </style>
 </head>
 
@@ -1438,7 +1514,7 @@
         </p>
         <label class="opcion-docente" for="casilla-desbloquear">
           <input type="checkbox" id="casilla-desbloquear">
-          Desbloquear todas las etapas (para repasar o saltar a lo que quieras)
+          Desbloquear todas las etapas y no exigir los exámenes de bloque (para repasar, o para docentes)
         </label>
         <div class="fila-botones">
           <button type="button" class="boton boton-claro" data-accion="exportar-perfiles">Guardar copia en un archivo</button>
@@ -1542,6 +1618,12 @@
         <button type="button" class="boton boton-claro" data-accion="abrir-compartir">Compartir mi progreso</button>
         <button type="button" class="boton boton-claro" data-accion="ir-mapa">Volver al mapa</button>
       </div>
+    </section>
+
+    <!-- Examen de bloque: se rellena desde js_examenes_bloque.js -->
+    <section class="vista" id="vista-examen" aria-labelledby="titulo-examen-bloque" hidden>
+      <h2 id="titulo-examen-bloque" tabindex="-1">Examen del bloque</h2>
+      <div id="contenido-examen-bloque"></div>
     </section>
   </main>
 
@@ -1769,6 +1851,7 @@
       <ul>
         <li>Al abrir la web, quien la aloja (GitHub Pages) recibe tu dirección IP, como cualquier web. Byte IA no ve esos datos.</li>
         <li>Si pulsas un enlace a otra web, sales de Byte IA: esa web tiene sus propias normas.</li>
+        <li>Si usas la lectura en voz alta, el texto lo lee una voz de tu dispositivo o de tu navegador. Byte IA elige la voz en español más natural que encuentre: en Chrome suele ser «Google español» y en Edge una voz «Natural»; las dos funcionan por internet, y entonces tu navegador envía el texto que se lee (el temario) a Google o a Microsoft para convertirlo en audio; en Safari suele ser una voz mejorada que ya está en tu dispositivo y no envía nada. Puedes elegir otra voz en la barra «Escuchar la teoría». Si una voz por internet no funciona, se usa una del dispositivo. Lo que se lee es el temario y las respuestas de Byte, nunca lo que escribes tú.</li>
         <li>Si descargas o compartes la imagen de tu progreso, ya depende de ti dónde la subes. Lleva tu avatar, tu nivel y tus logros, y tu apodo solo si lo marcas.</li>
       </ul>
       <h3>Cómo borrar tus datos</h3>
@@ -1867,6 +1950,10 @@
       <button type="button" class="boton boton-claro" data-accion="cerrar-glosario" aria-label="Cerrar el glosario">Cerrar ✕</button>
     </div>
     <div class="cuerpo-ventana">
+      <div id="zona-glosario-mision" class="zona-glosario-mision" hidden>
+        <p id="texto-glosario-mision"></p>
+        <button type="button" class="boton boton-claro" data-accion="glosario-completo">Ver todo el glosario</button>
+      </div>
       <label class="campo-nombre campo-ajustes" for="campo-glosario">
         Busca un término
         <input type="search" id="campo-glosario" autocomplete="off" placeholder="Por ejemplo: prompt">
@@ -2010,7 +2097,7 @@
         ejemplo: 'Un vídeo de alguien diciendo algo que nunca ha dicho.', mision: 13 },
       { termino: 'Phishing', alias: ['phishing', 'suplantacion'],
         definicion: 'Engaño en el que alguien se hace pasar por una empresa o una persona para robarte contraseñas o datos, normalmente con un mensaje con prisa o amenazas.',
-        ejemplo: '«Tu cuenta será bloqueada: confirma tu contraseña aquí».', mision: 5 },
+        ejemplo: '«Tu cuenta será bloqueada: confirma tu contraseña aquí».', mision: 8 },
       { termino: 'Spam', alias: ['spam', 'correo basura'],
         definicion: 'Mensajes no deseados, a menudo masivos, que intentan vender algo o engañar.',
         ejemplo: '«¡Has ganado un móvil! Pulsa aquí».', mision: 5 },
@@ -2122,7 +2209,7 @@
               <li>Aprender bien con ejemplos malos.</li>
               <li>Funcionar sin personas que la creen y la revisen.</li></ul></div>
           </div>`,
-        imagen: { ruta: 'imagenes/mision1-comparacion.png', texto: 'Programa tradicional frente a aprendizaje automático', docente: 'Un dibujo que compare un programa tradicional (una receta con pasos) con el aprendizaje automático (muchas fotos de ejemplo).', leyenda: 'Ilustración: una receta con pasos fijos frente a un robot que aprende con ejemplos.' },
+        imagen: { ruta: 'imagenes/mision1-comparacion.png', texto: 'Dos paneles. A la izquierda, un programa tradicional: una receta con tres pasos fijos. A la derecha, machine learning: un robot que aprende mirando fotos de ejemplo de gatos y perros.', docente: 'Un dibujo que compare un programa tradicional (una receta con pasos) con el aprendizaje automático (muchas fotos de ejemplo).', leyenda: 'A la izquierda, un programa tradicional: una receta con pasos fijos. A la derecha, machine learning: un robot que aprende mirando muchos ejemplos.' },
         tituloActividad: 'Entrena a Byte',
         introduccionActividad: 'Toca el botón correcto para cada tarjeta. Cuando aciertas, Byte aprende y su barra sube.'
       },
@@ -2136,7 +2223,7 @@
           <p>Una IA solo tiene tus palabras. Cada pista del <strong>prompt (instrucción)</strong> le dice qué buscar entre todo lo que aprendió: un personaje, una acción, un estilo…</p>
           <p>Cuantas más pistas claras le des, más se parecerá el resultado a lo que tienes en la cabeza.</p>
           <p class="caja-aviso">Ojo: aquí Byte lo hace de forma sencilla, juntando dibujitos. Una IA de verdad crea imágenes nuevas con millones de ejemplos.</p>`,
-        imagen: { ruta: 'imagenes/mision2-ejemplo-instruccion.png', texto: 'Una instrucción (prompt) y la imagen que crea la IA', docente: 'Un dibujo que muestre una instrucción escrita (por ejemplo «un dragón cocinero bailando») junto a la imagen que crearía una IA.', leyenda: 'Ilustración: de una instrucción escrita a una imagen creada.' },
+        imagen: { ruta: 'imagenes/mision2-ejemplo-instruccion.png', texto: 'Una instrucción escrita, «un dragón cocinero bailando», y la imagen que crea la IA a partir de ella: un dragón verde con gorro de cocinero que baila junto a una olla.', docente: 'Un dibujo que muestre una instrucción escrita (por ejemplo «un dragón cocinero bailando») junto a la imagen que crearía una IA.', leyenda: 'Tú escribes una instrucción (prompt) y la IA crea una imagen a partir de ella.' },
         tituloActividad: 'Construye tu prompt (instrucción)',
         introduccionActividad: ''
       },
@@ -2155,7 +2242,7 @@
             <li>Comprueba la información en otra fuente: un libro, una enciclopedia o un adulto.</li>
             <li>Pídele a la IA que te diga su fuente… ¡y comprueba que existe!</li>
           </ul>`,
-        imagen: { ruta: 'imagenes/mision3-alucinacion.png', texto: 'Una IA se inventa un dato con mucha seguridad', docente: 'Un dibujo de un robot muy seguro de sí mismo diciendo algo inventado.', leyenda: 'Ilustración: un robot que habla con seguridad aunque se esté inventando el dato.' },
+        imagen: { ruta: 'imagenes/mision3-alucinacion.png', texto: 'Un robot con gafas de sol responde con mucha seguridad que un gato tiene exactamente 412 huesos. Un sello rojo dice «dato inventado».', docente: 'Un dibujo de un robot muy seguro de sí mismo diciendo algo inventado.', leyenda: 'La IA contesta con mucha seguridad, pero el dato es inventado. Por eso hay que comprobarlo en otra fuente.' },
         tituloActividad: 'Pillar al inventor',
         introduccionActividad: 'Byte te dice dos cosas. Una es verdad y la otra es un invento muy convincente. Toca la inventada.'
       },
@@ -2172,7 +2259,7 @@
             <li><strong>Cuidado con los deepfakes (vídeos falsos creados con IA)</strong>Hay vídeos y audios falsos que parecen reales. Si algo te sorprende mucho, pregunta a un adulto y búscalo en otro sitio.</li>
           </ul>
           <p class="caja-aviso" style="margin-top:0.9rem;">Si una IA te dice algo que te incomoda o te asusta, para y cuéntaselo a un adulto de confianza.</p>`,
-        imagen: { ruta: 'imagenes/mision4-ultrafalso.png', texto: 'Imagen real frente a deepfake (vídeo falso creado con IA)', docente: 'Dos fotografías o dibujos (una real y otra falsa) para enseñar a fijarse en los detalles.', leyenda: 'Ilustración: aprende a fijarte en los detalles de una imagen.' },
+        imagen: { ruta: 'imagenes/mision4-ultrafalso.png', texto: 'Dos retratos. A la izquierda, uno real. A la derecha, uno falso hecho con IA, con fallos señalados: seis dedos en la mano, pendientes distintos y letras raras en la camiseta.', docente: 'Dos fotografías o dibujos (una real y otra falsa) para enseñar a fijarse en los detalles.', leyenda: 'A la izquierda, una imagen real; a la derecha, una falsa creada con IA, con fallos en los dedos, los pendientes y las letras.' },
         tituloActividad: 'El semáforo de la privacidad',
         introduccionActividad: 'Lee cada tarjeta y decide: ¿es seguro compartirlo con una IA o es privado y peligroso?'
       },
@@ -2185,8 +2272,11 @@
           <h3>De las reglas a los datos</h3>
           <p>Un programa tradicional sigue reglas que escribe una persona: «si el mensaje dice <em>gratis</em>, es spam». Funciona… hasta que aparece algo que no estaba en las reglas.</p>
           <p>El machine learning (aprendizaje automático) va al revés: le das <strong>miles de ejemplos ya clasificados</strong> y el sistema descubre solo qué características (features) se repiten en cada grupo. Ese conjunto de ejemplos es el dataset (conjunto de ejemplos). Lo que sale del entrenamiento es el <strong>modelo</strong>, que luego hace predicciones con mensajes nuevos.</p>
+          <p>Dentro del modelo suele haber una <strong>red neuronal</strong>: muchas capas de «neuronas» artificiales, que son operaciones matemáticas sencillas conectadas entre sí. Al entrenarla, el sistema ajusta sus <strong>parámetros</strong>, los números internos del modelo, una y otra vez hasta acertar más. Los modelos grandes tienen miles de millones.</p>
+          <p>Ningún modelo es perfecto. Un filtro de spam puede fallar de dos maneras: dejar pasar un spam o marcar como spam un mensaje bueno, como el de tu profe. Esto último se llama <strong>falso positivo</strong>.</p>
           <p class="caja-aviso">Datos malos, modelo malo: si los ejemplos son pocos o están sesgados, el modelo falla, por muy potente que sea.</p>
           <button type="button" class="boton boton-primario" data-accion="abrir-video" style="margin-top:0.8rem;">▶ Ver explicación animada</button>`,
+        imagen: { ruta: 'imagenes/mision5-red-neuronal.png', texto: 'Una red neuronal dibujada como capas de círculos unidos por líneas. A la izquierda entran tres pistas de un mensaje (enlace, «gratis» y prisa) y a la derecha sale la respuesta: spam, con un 92 %. Cada línea lleva un número, un parámetro.', docente: 'Un esquema de una red neuronal con capas de círculos unidos por líneas, las entradas a la izquierda y la respuesta a la derecha.', leyenda: 'Una red neuronal: capas de «neuronas» unidas por líneas. Cada línea lleva un número, un parámetro, que se va ajustando al entrenar.' },
         tituloActividad: 'Entrena el filtro de mensajes de Byte',
         introduccionActividad: 'Clasifica cada mensaje. Con cada acierto, la precisión del modelo de Byte sube.'
       },
@@ -2216,13 +2306,15 @@
         explicacion: `
           <h3>Por qué la IA se inventa cosas con tanta cara</h3>
           <p>Un modelo de lenguaje no consulta una base de datos de verdades: <strong>predice qué palabras suelen ir después de otras</strong>. Si no sabe algo, completa con lo que suena creíble. Y como los mitos y los bulos (noticias falsas) aparecen muchísimo en los textos con los que aprendió, también los repite. A esto se le llama <strong>alucinación</strong>.</p>
+          <p>Para hacerlo, el modelo no lee palabras enteras: divide el texto en <strong>tokens</strong>, trozos que pueden ser una palabra, parte de una palabra o un signo, y va calculando cuál suele ir a continuación.</p>
           <h4>Cómo pillar una alucinación</h4>
           <ul class="consejos-deteccion">
             <li>Desconfía de las cifras ultraexactas que no dicen de dónde salen.</li>
             <li>Pídele la fuente y comprueba que existe: autor, fecha y enlace.</li>
-            <li>Contrasta con dos fuentes fiables. Truco: sal de la página y busca qué dicen otros sobre ella.</li>
+            <li>Contrasta con dos fuentes fiables. Truco: sal de la página y busca qué dicen otros sobre ella. Eso se llama <strong>lectura lateral</strong>.</li>
             <li>Sospecha cuando te da la razón justo en lo que querías oír.</li>
           </ul>`,
+        imagen: { ruta: 'imagenes/mision7-tokens.png', texto: 'La frase «El gato durmió en el» dividida en fichas de colores, que son los tokens, y tres posibles tokens siguientes con su probabilidad: sofá, suelo y jardín.', docente: 'Una frase dividida en trozos de colores (tokens) y la predicción del siguiente trozo con porcentajes.', leyenda: 'Un modelo de lenguaje trabaja con tokens, trozos de texto, y va prediciendo cuál es el siguiente, uno detrás de otro.' },
         tituloActividad: 'Pilla el error',
         introduccionActividad: 'Dos respuestas de una IA. Una tiene un error muy convincente. ¿Cuál?'
       },
@@ -2235,10 +2327,12 @@
           <h3>Tus datos valen (mucho)</h3>
           <ul class="reglas-oro">
             <li><strong>Datos personales</strong>Nombre completo, ubicación, contraseñas, fotos y documentos. Lo que escribes en un chatbot (robot de conversación) puede guardarse y, según el servicio, usarse para entrenarlo.</li>
+            <li><strong>Phishing</strong>Mensajes que se hacen pasar por una empresa o una persona para robarte contraseñas o datos. Suelen traer prisa o amenazas y un enlace raro. No pinches: pregunta a un adulto y entra tú por la web oficial.</li>
             <li><strong>Huella digital</strong>Lo que subes puede copiarse y quedarse años. Antes de publicar, piensa si te daría igual que lo viera cualquiera, incluso dentro de un tiempo.</li>
             <li><strong>Los datos de los demás también cuentan</strong>No subas fotos ni audios de otras personas sin su permiso. Crear o difundir un deepfake (vídeo o audio falso creado con IA) de alguien hace mucho daño y puede tener consecuencias legales.</li>
           </ul>
           <p class="caja-aviso" style="margin-top:0.9rem;">Dato útil: según la ley de protección de datos en España, a partir de los 14 años puedes dar tu propio consentimiento para el uso de tus datos. Por debajo de esa edad hace falta el de tu familia o tutores.</p>`,
+        imagen: { ruta: 'imagenes/mision8-phishing.png', texto: 'Un mensaje de móvil que dice «¡URGENTE! Tu cuenta se bloquea hoy» y pide la contraseña en un enlace raro, con tres señales marcadas: prisa, enlace raro y petición de datos.', docente: 'Un mensaje de móvil de phishing con sus señales de alerta marcadas.', leyenda: 'Un mensaje de phishing: prisa, un enlace raro y una petición de tus datos. Si ves estas señales, no pinches.' },
         tituloActividad: 'El semáforo de los datos',
         introduccionActividad: 'Verde, ámbar o rojo: decide qué haces con cada dato.'
       },
@@ -2265,6 +2359,7 @@
         explicacion: `
           <h3>No hay una IA que sea la mejor para todo</h3>
           <p>Cada herramienta destaca en algo distinto. Elige una categoría y descubre las más conocidas.</p>
+          <p>La mayoría usan <strong>IA generativa</strong>: crean contenido nuevo (texto, imágenes, audio, vídeo o código) a partir de lo que han aprendido.</p>
           <div id="zona-mapa-ia"></div>`,
         tituloActividad: '¿Qué herramienta usarías?',
         introduccionActividad: 'Cada tarea necesita un tipo de herramienta distinto. Elige el más adecuado.'
@@ -2282,6 +2377,7 @@
             <li>¿Se las apaña con casos nuevos que nadie le programó?</li>
             <li>¿Mejora o cambia según cómo lo usas?</li>
           </ul>
+          <p>Esa «receta» es un <strong>algoritmo</strong>: una lista de pasos ordenados para resolver un problema. En un programa con reglas fijas, una persona escribe todos los pasos; en una IA, el sistema aprende parte de ellos a partir de datos.</p>
           <p class="caja-aviso">Los sistemas de recomendación te enseñan lo que es probable que te guste, y eso puede encerrarte en un filtro burbuja: ves cada vez más de lo mismo.</p>`,
         tituloActividad: 'Cazador de IA',
         introduccionActividad: 'Lee cada situación y decide si usa IA o si solo sigue reglas fijas.'
@@ -3060,6 +3156,180 @@
     ];
 
     /* =====================================================================
+       1c. EXÁMENES DE BLOQUE: preguntas
+           Cada etapa tiene un examen. Para abrir la etapa siguiente hay que aprobar el de la anterior.
+           Cada intento saca PREGUNTAS_POR_EXAMEN preguntas de este banco, repartidas entre las misiones de la etapa.
+       ===================================================================== */
+
+    // Preguntas de cada examen y aciertos necesarios para aprobar. Hay que acertarlas todas: el examen se aprueba «completo».
+    // Para exigir menos basta cambiar el segundo número (por ejemplo, 6 sería el 75 %).
+    const PREGUNTAS_POR_EXAMEN = 8;
+    const ACIERTOS_PARA_APROBAR = 8;
+
+    // Crea una pregunta de test. «correcta» es la posición de la respuesta buena dentro de «opciones» (al hacer el examen las opciones se barajan).
+    // «imagen» es la ruta de una de las ilustraciones de las misiones, si la pregunta se apoya en una.
+    function preguntaDeTest(mision, enunciado, opciones, correcta, explicacion, imagen) {
+      return { mision: mision, tipo: 'test', enunciado: enunciado, opciones: opciones, correcta: correcta, explicacion: explicacion, imagen: imagen || '' };
+    }
+
+    // Crea una pregunta de verdadero o falso; «esVerdadero» dice si la afirmación es cierta
+    function preguntaVerdaderoFalso(mision, enunciado, esVerdadero, explicacion) {
+      return { mision: mision, tipo: 'vf', enunciado: enunciado, correcta: esVerdadero, explicacion: explicacion, imagen: '' };
+    }
+
+    // El banco de preguntas de cada etapa. Todo lo que se pregunta está en la teoría de la misión a la que pertenece la pregunta.
+    const EXAMENES_DE_BLOQUE = {
+      1: [
+        preguntaDeTest(1, '¿Qué hace un programa tradicional cuando le pasa algo que su «receta» no dice?',
+          ['Se queda parado', 'Aprende solo qué hacer', 'Inventa una regla nueva', 'Le pregunta a otro programa'], 0,
+          'Un programa tradicional solo hace lo que alguien le escribió: si pasa algo que la receta no dice, se queda parado.'),
+        preguntaDeTest(1, 'Mira el dibujo. ¿Qué representa el robot de la derecha?',
+          ['Un sistema de machine learning, que aprende mirando muchos ejemplos', 'Un programa tradicional, que sigue una receta', 'Un deepfake', 'Una persona que escribe las reglas'], 0,
+          'El robot aprende mirando ejemplos: eso es machine learning. La receta de la izquierda es el programa tradicional.', 'imagenes/mision1-comparacion.png'),
+        preguntaDeTest(1, 'Al conjunto de ejemplos con el que aprende una IA se le llama…',
+          ['dataset', 'prompt', 'alucinación', 'deepfake'], 0,
+          'Ese montón de ejemplos es el dataset (conjunto de ejemplos). Si son buenos, la IA aprende bien; si son malos, aprende mal.'),
+        preguntaDeTest(2, '¿Por qué se dice que una IA «no lee la mente»?',
+          ['Porque solo tiene las palabras que le escribes', 'Porque no entiende ningún idioma', 'Porque solo sabe hacer cálculos', 'Porque no sabe crear imágenes'], 0,
+          'Una IA solo tiene tus palabras: cada pista del prompt le dice qué buscar entre todo lo que aprendió.'),
+        preguntaDeTest(2, 'Quieres que el resultado se parezca a lo que tienes en la cabeza. ¿Qué te conviene hacer?',
+          ['Darle más pistas claras: personaje, acción, estilo…', 'Escribir lo menos posible', 'Repetir muchas veces la misma palabra', 'Esperar a que lo adivine'], 0,
+          'Cuantas más pistas claras le des, más se parecerá el resultado a lo que tienes en la cabeza.'),
+        preguntaDeTest(2, '¿Cómo se llama el texto que le escribes a una IA para pedirle algo?',
+          ['Prompt (instrucción)', 'Dataset', 'Token', 'Modelo'], 0,
+          'Ese texto es el prompt, o instrucción. Cuanto más claro y concreto, mejor suele ser el resultado.'),
+        preguntaDeTest(3, '¿Qué es una alucinación de una IA?',
+          ['Cuando se inventa algo y lo cuenta con seguridad', 'Cuando se apaga sola', 'Cuando se niega a responder', 'Cuando crea una imagen muy bonita'], 0,
+          'A veces la IA no sabe algo, pero responde con mucha seguridad igualmente: se inventa datos que suenan muy bien. A eso se le llama alucinación.'),
+        preguntaDeTest(3, 'En el dibujo, el robot da una cifra muy exacta y no dice de dónde sale. ¿Qué conviene hacer?',
+          ['Desconfiar y comprobarla en otra fuente', 'Creerla, porque es muy exacta', 'Copiarla en tu trabajo', 'Preguntarle otra vez y fiarte si repite lo mismo'], 0,
+          'Hay que desconfiar de los datos muy exactos que no dicen de dónde salen y comprobarlos en otra fuente: un libro, una enciclopedia o un adulto.', 'imagenes/mision3-alucinacion.png'),
+        preguntaVerdaderoFalso(3, 'Una IA suele sonar más dudosa cuando se está inventando algo.', false,
+          'Lo dice con el mismo tono tranquilo cuando acierta y cuando se equivoca. Por eso el tono no sirve para detectar errores.'),
+        preguntaDeTest(4, '¿Cuál de estas cosas no deberías contarle a una IA?',
+          ['Tu dirección y tu contraseña', 'Una duda sobre los volcanes', 'Una idea para un cuento', 'Cómo se hace una suma'], 0,
+          'Tu dirección, tu contraseña, tu colegio o tus fotos no se cuentan a una IA: lo que escribes puede guardarse.'),
+        preguntaDeTest(4, '¿Para qué conviene usar la IA en los deberes?',
+          ['Para aprender y tener ideas, no para que los haga por ti', 'Para que los haga por ti y ahorrar tiempo', 'Para copiar sin leer', 'Para no tener que estudiar'], 0,
+          'Úsala para aprender y para tener ideas, no para que haga los deberes por ti. Así no aprenderías nada.'),
+        preguntaDeTest(4, 'Te llega un vídeo que te sorprende muchísimo. Según la web, ¿qué haces?',
+          ['Preguntar a un adulto y buscarlo en otro sitio', 'Compartirlo enseguida', 'Fiarte porque parece real', 'Borrarlo sin más'], 0,
+          'Hay vídeos y audios falsos (deepfakes) que parecen reales. Si algo te sorprende mucho, pregunta a un adulto y búscalo en otro sitio.')
+      ],
+      2: [
+        preguntaDeTest(5, '¿Qué es el modelo en machine learning?',
+          ['Lo que sale del entrenamiento y luego hace predicciones con datos nuevos', 'El conjunto de ejemplos con el que se entrena', 'La persona que escribe las reglas', 'El texto que le escribes a la IA'], 0,
+          'Lo que sale del entrenamiento es el modelo, que luego hace predicciones con datos nuevos. El conjunto de ejemplos es el dataset.'),
+        preguntaDeTest(5, 'En una red neuronal, ¿qué son los parámetros?',
+          ['Los números internos del modelo, que se van ajustando al entrenar', 'Las preguntas que hace el usuario', 'Los mensajes que entran en el filtro', 'Las capas de neuronas'], 0,
+          'Cada línea de la red lleva un número, un parámetro, que se ajusta al entrenar una y otra vez. Los modelos grandes tienen miles de millones.', 'imagenes/mision5-red-neuronal.png'),
+        preguntaDeTest(5, 'Un filtro de spam marca como spam el mensaje de tu profe, que era bueno. ¿Cómo se llama ese error?',
+          ['Falso positivo', 'Alucinación', 'Deepfake', 'Sesgo'], 0,
+          'Un falso positivo es cuando el sistema marca algo como malo y no lo es. Ningún modelo es perfecto.'),
+        preguntaDeTest(6, '¿Qué es un LLM?',
+          ['Un modelo de lenguaje de gran tamaño, que genera texto a partir de lo que le escribes', 'Un tipo de deepfake', 'Una lista de datos personales', 'Un programa que solo sigue reglas fijas'], 0,
+          'Un LLM genera texto a partir de lo que le escribes. No lee la mente: todo lo que no le digas, lo adivina.'),
+        preguntaDeTest(6, 'En un buen prompt, el «rol» sirve para…',
+          ['decir quién quieres que sea la IA (profe, periodista…)', 'decir cuántas frases quieres', 'decir para quién es la respuesta', 'decir qué quieres exactamente'], 0,
+          'Rol: quién quieres que sea. Contexto o nivel: para quién es. Tarea: qué quieres exactamente. Formato: cómo lo quieres.'),
+        preguntaDeTest(6, '¿Cuál de estos prompts es mejor?',
+          ['Háblame de los volcanes', 'Eres un profe de ciencias: explícame cómo funciona un volcán, para alumnos de 6.º, en un esquema de 5 puntos', 'Volcanes', 'Dime cosas'], 1,
+          'El segundo tiene rol (profe de ciencias), contexto (alumnos de 6.º), tarea (explicar un volcán) y formato (esquema de 5 puntos).'),
+        preguntaDeTest(7, '¿Por qué un modelo de lenguaje puede repetir un bulo?',
+          ['Porque predice qué palabras suelen ir después de otras y los bulos aparecen muchísimo en sus textos', 'Porque consulta una base de datos de verdades', 'Porque quiere engañarte', 'Porque solo conoce las noticias de hoy'], 0,
+          'No consulta una base de verdades: predice palabras. Y como los mitos y los bulos aparecen muchísimo en los textos con los que aprendió, también los repite.'),
+        preguntaDeTest(7, 'En el dibujo, ¿qué son las fichas de colores?',
+          ['Tokens: trozos de texto en los que el modelo divide lo que lee', 'Páginas de un libro', 'Parámetros del modelo', 'Fotos del dataset'], 0,
+          'Un token es un trozo de texto: una palabra, parte de una palabra o un signo. El modelo va calculando cuál suele ir a continuación.', 'imagenes/mision7-tokens.png'),
+        preguntaDeTest(7, '¿Qué es la lectura lateral?',
+          ['Salir de la página y buscar qué dicen de ella otras fuentes fiables', 'Leer el texto de abajo arriba', 'Leer solo los titulares', 'Pedirle a la misma IA que se confirme'], 0,
+          'En vez de quedarte en la página, abres otras pestañas y buscas qué dicen de ella fuentes fiables.'),
+        preguntaDeTest(8, '¿Qué señales de phishing tiene el mensaje del dibujo?',
+          ['Prisa, un enlace raro y que te pide la contraseña', 'Un saludo amable y nada más', 'Que tiene faltas de ortografía y ya está', 'Ninguna: parece un mensaje normal'], 0,
+          'El phishing se hace pasar por una empresa o una persona para robarte contraseñas o datos. Suele traer prisa o amenazas y un enlace raro. No pinches: pregunta a un adulto.', 'imagenes/mision8-phishing.png'),
+        preguntaDeTest(8, '¿Qué es la huella digital?',
+          ['El rastro que dejas en internet con lo que publicas, buscas y compartes', 'La marca de tu dedo en el móvil', 'Una contraseña muy larga', 'Un tipo de deepfake'], 0,
+          'Lo que subes puede copiarse y quedarse años. Antes de publicar, piensa si te daría igual que lo viera cualquiera, incluso dentro de un tiempo.'),
+        preguntaVerdaderoFalso(8, 'Puedes subir fotos de tus amigos sin pedirles permiso si son graciosas.', false,
+          'No subas fotos ni audios de otras personas sin su permiso: los datos de los demás también cuentan.'),
+        preguntaDeTest(8, 'Según la ley de protección de datos en España, ¿desde qué edad puedes dar tú mismo el consentimiento para el uso de tus datos?',
+          ['14 años', '10 años', '16 años', '18 años'], 0,
+          'A partir de los 14 años. Por debajo de esa edad hace falta el consentimiento de tu familia o tutores.')
+      ],
+      3: [
+        preguntaDeTest(9, '¿Qué es un sesgo en una IA?',
+          ['Un error sistemático e injusto en los resultados', 'Un fallo que ocurre una sola vez por casualidad', 'Una instrucción mal escrita', 'Un virus que se mete en el móvil'], 0,
+          'Un sesgo es un error sistemático e injusto, normalmente porque los datos con los que aprendió el sistema no representan a todo el mundo.'),
+        preguntaDeTest(9, 'Un asistente de voz entiende peor algunos acentos. Según la web, ¿por qué pasa?',
+          ['Porque esos acentos aparecían poco en los datos con los que se entrenó', 'Porque el micrófono está roto', 'Porque la IA no quiere entender', 'Porque esos acentos son difíciles de verdad'], 0,
+          'Una IA solo sabe lo que hay en sus datos: el reconocimiento de voz funciona peor con voces o acentos poco representados.'),
+        preguntaDeTest(9, '¿De dónde viene el sesgo de una IA?',
+          ['De los datos y de las decisiones de las personas que crean el sistema', 'De que la IA tiene sentimientos', 'De la potencia del ordenador', 'De que a veces se apaga'], 0,
+          'El sesgo no aparece por arte de magia: viene de los datos y de las decisiones de las personas que crean el sistema.'),
+        preguntaDeTest(10, '¿Qué es la IA generativa?',
+          ['IA que crea contenido nuevo (texto, imágenes, audio, vídeo o código) a partir de lo que ha aprendido', 'IA que solo clasifica mensajes en spam o no spam', 'IA que genera electricidad', 'Una IA que no necesita datos'], 0,
+          'La IA generativa crea contenido nuevo a partir de lo que ha aprendido. Casi todas las herramientas del mapa de la misión 10 la usan.'),
+        preguntaVerdaderoFalso(10, 'Existe una única IA que es la mejor para todo.', false,
+          'Cada herramienta destaca en algo distinto: piensa qué tiene que producir (texto, imagen, código, voz…) y elige por eso.'),
+        preguntaDeTest(10, 'Quieres hablar de algo personal que te preocupa mucho. ¿Qué es lo más adecuado?',
+          ['Hablar con alguien de confianza: un chatbot no sustituye a una persona', 'Contárselo solo a un chatbot', 'Escribirlo en una red social', 'Esperar a que se pase'], 0,
+          'Un chatbot (robot de conversación) no sustituye a una persona: para temas personales o emocionales, habla con alguien de confianza.'),
+        preguntaDeTest(11, '¿Cuál es una pista de que una función de tu móvil usa IA y no solo reglas fijas?',
+          ['Mejora o cambia según cómo la usas', 'Tiene pantalla táctil', 'Es muy rápida', 'Viene instalada de fábrica'], 0,
+          'Tres pistas: si aprende de datos o solo sigue una receta, si se las apaña con casos nuevos y si mejora o cambia según cómo lo usas.'),
+        preguntaDeTest(11, '¿Qué es un filtro burbuja?',
+          ['Ver cada vez más de lo mismo porque el sistema te enseña lo que probablemente te guste', 'Una burbuja de jabón en la pantalla', 'Un filtro que borra el spam', 'Un programa que detecta vídeos falsos'], 0,
+          'Los sistemas de recomendación te enseñan lo que es probable que te guste, y eso puede encerrarte en un filtro burbuja: ves cada vez más de lo mismo.'),
+        preguntaDeTest(11, '¿Qué es un algoritmo?',
+          ['Una lista de pasos ordenados para resolver un problema', 'Un dibujo creado con IA', 'Un mensaje de spam', 'Un conjunto de fotos para entrenar'], 0,
+          'Una receta de cocina es un algoritmo. En un programa con reglas fijas, una persona escribe todos los pasos; en una IA, el sistema aprende parte de ellos a partir de datos.'),
+        preguntaDeTest(12, 'Antes de usar una IA, la web propone tres preguntas. ¿Cuál NO es una de ellas?',
+          ['¿Es la IA más potente que existe?', '¿Estoy aprendiendo?', '¿Estoy protegiendo mis datos?', '¿He comprobado lo que dice?'], 0,
+          'Las tres preguntas son: ¿Estoy aprendiendo?, ¿Estoy protegiendo mis datos? y ¿He comprobado lo que dice?'),
+        preguntaDeTest(12, 'Un compañero dice: «Pídele a la IA que haga el trabajo y lo entregas tal cual». ¿Qué le respondes?',
+          ['Que así no aprende y que la IA puede equivocarse con mucha seguridad, así que hay que revisarlo', 'Que es una gran idea', 'Que la IA nunca se equivoca', 'Que lo haga solo en otra asignatura'], 0,
+          'Que te dé ideas está bien; que haga el trabajo por ti, no. Y puede equivocarse con mucha seguridad: contrástalo en otra fuente.'),
+        preguntaVerdaderoFalso(12, 'Que una IA te dé ideas para tu trabajo está bien; que haga el trabajo por ti, no.', true,
+          'Es la primera de las tres preguntas: ¿estoy aprendiendo? Que te dé ideas está bien. Que haga el trabajo por ti, no.')
+      ],
+      4: [
+        preguntaDeTest(13, 'En el dibujo, la imagen de la derecha es falsa. ¿En qué falla?',
+          ['En los dedos de la mano, los pendientes y las letras de la camiseta', 'En el color del fondo', 'En el tamaño de la foto', 'En que sale una persona'], 0,
+          'Las imágenes creadas con IA suelen fallar en las manos, el texto, los accesorios, las sombras y los objetos.', 'imagenes/mision4-ultrafalso.png'),
+        preguntaDeTest(13, 'Cada vez fallan menos las imágenes falsas. ¿Qué implica?',
+          ['Que mirar los detalles no basta: hay que mirar también el origen', 'Que ya no se pueden crear', 'Que todas las imágenes de internet son falsas', 'Que da igual comprobarlas'], 0,
+          'Hoy hay deepfakes casi perfectos, así que mirar los detalles no basta.'),
+        preguntaDeTest(13, '¿Qué es lo más fiable para saber si una imagen es falsa?',
+          ['Su origen: quién la publica, cuándo y si fuentes fiables lo confirman', 'Que tenga muchos «me gusta»', 'Que parezca muy real', 'Que te la envíe un conocido'], 0,
+          'Lo más fiable no es la imagen, sino su origen: quién la publica, cuándo y si fuentes fiables lo confirman.'),
+        preguntaDeTest(13, '¿Qué es un deepfake?',
+          ['Una imagen, un vídeo o un audio falso creado con IA que parece real', 'Un vídeo muy largo', 'Un virus del móvil', 'Una foto sacada de internet'], 0,
+          'Un deepfake es contenido falso que parece real, creado con IA. Crearlo o difundirlo con personas reales sin su permiso hace daño y puede tener consecuencias legales.'),
+        preguntaDeTest(13, 'Al mirar una imagen, ¿qué debes comprobar en las sombras y los reflejos?',
+          ['Que todos apunten hacia el mismo lado', 'Que sean muy oscuros', 'Que no haya ninguno', 'Que sean de colores'], 0,
+          'Sombras y reflejos: ¿todos apuntan hacia el mismo lado?'),
+        preguntaVerdaderoFalso(13, 'Si una imagen tiene las manos perfectas, seguro que es real.', false,
+          'Cada vez fallan menos: una imagen puede tener las manos perfectas y ser un deepfake. Por eso hay que mirar también su origen.'),
+        preguntaDeTest(14, 'Dos instrucciones piden lo mismo y dan resultados muy distintos. ¿Por qué suele ser?',
+          ['Porque una es más concreta: tiene contexto, tarea clara, formato y límites', 'Porque una está escrita con letra más grande', 'Porque la IA elige siempre al azar', 'Porque una usa más signos'], 0,
+          'Las mejores instrucciones suelen tener contexto, tarea clara, formato y límites.'),
+        preguntaDeTest(14, 'En un prompt, ¿qué es un «límite»?',
+          ['Qué no quieres, o que te lo explique en vez de hacerlo todo', 'El número máximo de palabras que acepta la IA', 'La edad mínima para usarla', 'La velocidad de respuesta'], 0,
+          'Límites: qué no quieres, o que te lo explique en vez de hacerlo todo.'),
+        preguntaDeTest(14, '«Quiero un resumen de los planetas, en una lista de 5 puntos, para niños de 6.º.» ¿Qué ingrediente es «en una lista de 5 puntos»?',
+          ['El formato', 'El rol', 'El límite', 'El contexto'], 0,
+          'El formato es cómo lo quieres: lista, esquema, número de frases… El contexto es para quién es («niños de 6.º»).'),
+        preguntaDeTest(14, 'Falta algo importante en este prompt: «Dame ideas». ¿Qué le falta sobre todo?',
+          ['Contexto y tarea clara: para qué y para quién son las ideas, y sobre qué', 'Nada, está perfecto', 'Más signos de exclamación', 'Ser más corto'], 0,
+          'Un buen prompt es concreto: da contexto (para qué y para quién), una tarea clara, un formato y límites.'),
+        preguntaVerdaderoFalso(14, 'Un prompt concreto, con contexto y formato, suele dar un resultado más útil.', true,
+          'Dos instrucciones pueden pedir lo mismo y dar resultados muy distintos: las mejores son concretas.'),
+        preguntaDeTest(14, 'Quieres aprender de verdad, no copiar. ¿Cuál de estos prompts incluye un buen límite?',
+          ['«Explícame la fotosíntesis con un ejemplo, pero no me hagas el resumen: quiero escribirlo yo»', '«Hazme el trabajo entero sobre la fotosíntesis»', '«Fotosíntesis»', '«Dame todo ya»'], 0,
+          'Pedir que te lo explique en vez de hacerlo todo es un límite que te ayuda a aprender.')
+      ]
+    };
+    /* =====================================================================
        1b. FRASES DE LA GUÍA, EN TONO CHILL (cercano, con jerga)
            Byte se sustituye por el nombre de la guía; {nombre}, {n}... por los datos que se pasen.
        ===================================================================== */
@@ -3084,7 +3354,7 @@
       sistema: {
         'bienvenida': 'Hola, soy Byte. ¿Quién juega hoy?',
         'hola-perfil': 'Hola, {nombre}. Elige una misión y empezamos.',
-        'etapa-bloqueada': 'Esa etapa todavía está bloqueada. Termina primero la anterior.',
+        'etapa-bloqueada': 'Esa etapa todavía está bloqueada. Completa las misiones de la anterior y aprueba su examen.',
         'mapa-todo': 'Has completado todas las etapas. Repite misiones y saca más estrellas.',
         'mapa-diploma': 'Ya tienes el diploma. Sigue subiendo de nivel.',
         'mapa-inicio': 'Elige una misión. Cada una te da hasta 3 estrellas.',
@@ -3093,6 +3363,16 @@
         'etapa-2': 'Etapa 2 superada. Última parada antes del laboratorio: modo experto.',
         'etapa-3': 'Etapa 3 superada. Se abre el laboratorio: ahora toca practicar.',
         'etapa-4': 'Las 4 etapas completadas. Eres un crack de la IA.',
+        'bloque-listo': 'Has terminado las misiones del bloque {n}. Ahora toca el examen del bloque: apruébalo para seguir avanzando.',
+        'examen-inicio': 'Examen del bloque {n}: {total} preguntas, necesitas {necesarios} aciertos y hoy solo hay un intento. Con calma, tú puedes.',
+        'examen-no-disponible': 'El examen del bloque {n} se abre cuando completes todas sus misiones.',
+        'examen-suspendido': 'No pasa nada: has sacado {aciertos} de {total} y necesitas {necesarios}. Repasa lo que has fallado y vuelve mañana: el examen solo se puede hacer una vez al día y las preguntas cambian.',
+        'examen-hoy-hecho': 'Hoy ya has hecho el examen del bloque {n} ({aciertos} de {total}). Solo se puede una vez al día: vuelve mañana y repasa mientras tanto.',
+        'examen-reloj-atrasado': 'La fecha de este dispositivo va por detrás del último examen del bloque {n} (fue el {fecha}). Hasta esa fecha no se puede repetir. Si la fecha del dispositivo está mal, díselo a tu docente.',
+        'examen-en-curso': 'Tienes el examen del bloque {n} a medias. Sigue por donde lo dejaste: hoy solo hay un intento.',
+        'examen-pausado': 'Examen guardado. Hoy solo hay un intento: continúalo cuando quieras.',
+        'examen-repetido': 'Examen repetido: {aciertos} de {total}. Buen repaso.',
+        'accion-examen': 'Te toca el examen del bloque {n}. Necesitas {necesarios} aciertos de {total}.',
         'mision-completada': 'Misión completada: has ganado {estrellas}.',
         'repetir': 'Otra ronda. A por las 3 estrellas.',
         'borrar-progreso': 'Progreso reiniciado. Empezamos de cero.',
@@ -3112,8 +3392,8 @@
         'chat-pista-general': 'Pista general: antes de responder, pregúntate si lo has comprobado y si compartirías ese dato con cualquiera. Si estás en una misión, pídeme la pista otra vez desde ella.',
         'chat-progreso': 'Llevas {estrellas} de {total} estrellas, eres nivel {nivel} ({nombreNivel}) y has completado {misiones} de {totalMisiones} misiones.{racha}',
         'chat-racha': ' Tu racha del reto diario es de {n} {dias}.',
-        'chat-como-se-juega': 'Eliges una misión del mapa, juegas su actividad y ganas hasta 3 estrellas. Las etapas se desbloquean una a una: primaria, instituto, modo experto y laboratorio. Cada día tienes un reto rápido y un modo de 30 segundos.',
-        'chat-diploma': 'El diploma se consigue al completar la Etapa 1. Su medalla depende de tus estrellas, y las misiones de las etapas siguientes te dan insignias.',
+        'chat-como-se-juega': 'Eliges una misión del mapa, juegas su actividad y ganas hasta 3 estrellas. Las etapas se abren una a una (primaria, instituto, modo experto y laboratorio): al terminar las misiones de una etapa hay un examen, y hay que aprobarlo para abrir la siguiente. Cada día tienes un reto rápido y un modo de 30 segundos.',
+        'chat-diploma': 'El diploma se consigue al superar la Etapa 1: completar sus misiones y aprobar su examen. Su medalla depende de tus estrellas, y las misiones de las etapas siguientes te dan insignias.',
         'chat-compartir': 'En el mapa, pulsa «Compartir» y te genera una imagen con tu nivel, tus estrellas y tus insignias. No lleva tu nombre salvo que marques la casilla.',
         'chat-ajustes': 'En «Ajustes» puedes activar sonidos, vibración o que lea los mensajes en voz alta. Todo viene desactivado.',
         'chat-privacidad': 'Todo se guarda solo en este dispositivo y esta conversación no se envía a ningún sitio. Lo tienes explicado con calma en «Privacidad», abajo del todo (o dime «abre la privacidad»). Aun así, no escribas datos personales.',
@@ -3133,7 +3413,8 @@
         'chat-deberes': 'Los deberes no te los hago: así no aprendes y el trabajo no sería tuyo. Sí puedo darte una pista, explicarte un término o contarte cómo pedirle ayuda a una IA sin que haga el trabajo por ti (misión 12).',
         'chat-materia': 'De mates, lengua o historia no sé: yo sé de IA y de cómo va esta app. Para tus asignaturas, tu profe y tus apuntes son mejores. Y si usas una IA, recuerda comprobarlo todo (misión 7).',
         'chat-misiones': 'Hay 14 misiones en 4 etapas: Primaria, Subimos de nivel, Modo experto y Laboratorio. Cada una da hasta 3 estrellas, así que el máximo son 42.',
-        'chat-etapas': 'Cada etapa se abre al completar todas las misiones de la anterior. Si quieres saltar a otra etapa, puedes desbloquearlo todo en «Herramientas para adolescentes», en la pantalla de perfiles.',
+        'chat-examen': 'Al terminar las misiones de cada etapa hay un examen de bloque: {total} preguntas de esas misiones y necesitas {necesarios} aciertos para aprobar. Solo se puede hacer una vez al día. Hasta que lo apruebes, la etapa siguiente sigue bloqueada. Si no pasas, te digo qué repasar, y mañana tendrás preguntas nuevas.',
+        'chat-etapas': 'Cada etapa se abre al completar todas las misiones de la anterior y aprobar su examen de bloque. Si quieres saltar a otra etapa, puedes desbloquearlo todo en «Herramientas para adolescentes», en la pantalla de perfiles.',
         'chat-edad': 'Lo que cuenta es la edad mínima de cada herramienta: casi todas piden 13 años o más y permiso de tu familia, y alguna solo admite mayores de 18. No crees cuentas por tu cuenta. Lo tienes en la misión 10.',
         'chat-foto-falsa': 'Mira manos y dedos, textos y números, accesorios que deberían ser iguales y sombras. Pero cada vez fallan menos: lo más fiable es comprobar quién la publica, cuándo y si fuentes de confianza lo confirman. Practícalo en la misión 13.',
         'chat-comprobar': 'Desconfía de las cifras muy exactas sin fuente, pídele la fuente y comprueba que existe, y contrasta con dos fuentes fiables: abre otras pestañas y mira qué dicen de esa página. Lo practicas en la misión 7.',
@@ -3144,11 +3425,11 @@
         'chat-avatar': 'Tu avatar se monta con skins y piezas, y todo se desbloquea al subir de nivel con estrellas: Aprendiz con {a}, Pro con {b}, Crack con {c} y Leyenda con {d}. Cámbialo en «Mi avatar», en el mapa.',
         'accion-sin-perfil': 'Primero elige un perfil y luego te llevo donde quieras.',
         'accion-mision': 'Vamos con la misión {n}: {titulo}.',
-        'accion-mision-bloqueada': 'La misión {n} sigue bloqueada: antes tienes que completar la etapa {anterior}.',
+        'accion-mision-bloqueada': 'La misión {n} sigue bloqueada: antes tienes que completar la etapa {anterior} y aprobar su examen.',
         'accion-no-existe': 'Esa no existe: solo hay {total} misiones.',
-        'accion-todo-hecho': 'Ya has completado todas las misiones. Buen trabajo. ¿Probamos el reto del día o el modo rápido?',
+        'accion-todo-hecho': 'Ya has completado todas las misiones y aprobado todos los exámenes. Buen trabajo. ¿Probamos el reto del día o el modo rápido?',
         'accion-pantalla': 'Vamos: {nombre}.',
-        'accion-diploma-no': 'El diploma se consigue al completar la etapa 1.',
+        'accion-diploma-no': 'El diploma se consigue al superar la etapa 1: completar sus misiones y aprobar su examen.',
         'accion-tema': 'Hecho: ahora tienes el modo {modo}.',
         'accion-ajuste-si': '{nombre} activado.',
         'accion-ajuste-no': '{nombre} desactivado.',
@@ -3446,6 +3727,9 @@
     // Perfil que está jugando ahora (null si todavía no se ha elegido ninguno)
     let estadoJuego = null;
 
+    // Examen de bloque que se está haciendo ahora (null si no hay ninguno)
+    let examenActual = null;
+
     // Crea un identificador único para un perfil: una «p» seguida de la hora actual y de un número aleatorio, los dos en base 36.
     function generarIdentificador() {
       return 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1000000).toString(36);
@@ -3538,6 +3822,45 @@
       }
     }
 
+    // Normaliza los resultados de los exámenes de bloque de un perfil: por etapa, si está aprobado, el mejor resultado, los intentos y si se aprobó «por herencia».
+    // Un perfil anterior a los exámenes (sin este dato) conserva lo que ya tenía: cada etapa que ya había completado cuenta como superada. A partir de ahí, los
+    // exámenes se exigen con normalidad. Un perfil nuevo empieza con el dato vacío (un objeto), así que no hereda nada.
+    function normalizarExamenes(valor, completadas) {
+      const resultado = {};
+      const hayRegistros = Boolean(valor) && typeof valor === 'object' && !Array.isArray(valor);
+      listaEtapas.forEach(function (etapa) {
+        const clave = String(etapa.numero);
+        const registro = (hayRegistros && Object.prototype.hasOwnProperty.call(valor, clave)) ? valor[clave] : null;
+        if (registro && typeof registro === 'object') {
+          resultado[clave] = {
+            aprobado: Boolean(registro.aprobado),
+            mejor: acotarEntero(registro.mejor, 0, PREGUNTAS_POR_EXAMEN),
+            ultimo: acotarEntero(registro.ultimo, 0, PREGUNTAS_POR_EXAMEN),
+            intentos: acotarEntero(registro.intentos, 0, 999),
+            heredado: Boolean(registro.heredado),
+            ultimoDia: (typeof registro.ultimoDia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(registro.ultimoDia)) ? registro.ultimoDia : ''
+          };
+        } else if (!hayRegistros && etapa.misiones.every(function (numeroMision) { return completadas[numeroMision - 1]; })) {
+          resultado[clave] = { aprobado: true, mejor: 0, ultimo: 0, intentos: 0, heredado: true, ultimoDia: '' };
+        }
+      });
+      return resultado;
+    }
+
+    // Normaliza el examen que se ha empezado y no se ha terminado: etapa, semilla (con ella se vuelven a sacar las mismas preguntas), respuestas elegidas
+    // hasta ahora, pregunta en la que se estaba y día en que se empezó. Si los datos no sirven, no hay examen a medias (null).
+    function normalizarExamenEnCurso(valor) {
+      if (!valor || typeof valor !== 'object' || Array.isArray(valor)) { return null; }
+      const etapa = Math.round(Number(valor.etapa));
+      if (!(etapa >= 1 && etapa <= listaEtapas.length) || typeof valor.dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor.dia)) { return null; }
+      const elegidas = (Array.isArray(valor.elegidas) ? valor.elegidas : []).slice(0, PREGUNTAS_POR_EXAMEN).map(function (posicion) {
+        const numero = Math.round(Number(posicion));
+        return (numero >= 0 && numero <= 3) ? numero : -1;
+      });
+      while (elegidas.length < PREGUNTAS_POR_EXAMEN) { elegidas.push(-1); }
+      return { etapa: etapa, semilla: (Number(valor.semilla) || 0) >>> 0, elegidas: elegidas, indice: acotarEntero(valor.indice, 0, PREGUNTAS_POR_EXAMEN - 1), dia: valor.dia };
+    }
+
     // Convierte unos datos cualquiera (guardados o importados) en un perfil válido, o null si no sirven
     function normalizarPerfil(datos) {
       if (!datos || typeof datos !== 'object') { return null; }
@@ -3572,6 +3895,9 @@
         perfil.estrellasPorMision.push(Math.max(0, Math.min(ESTRELLAS_POR_MISION, estrellas)));
         perfil.completadas.push(Array.isArray(datos.completadas) ? Boolean(datos.completadas[posicion]) : false);
       }
+      // Los exámenes se normalizan al final porque dependen de qué misiones están completadas
+      perfil.examenes = normalizarExamenes(datos.examenes, perfil.completadas);
+      perfil.examenEnCurso = normalizarExamenEnCurso(datos.examenEnCurso);
       return perfil;
     }
 
@@ -3695,7 +4021,58 @@
       });
     }
 
-    // La etapa 1 siempre está abierta; cada una de las demás se abre al completar la anterior.
+    // Resultado del examen de una etapa en el perfil activo: { aprobado, mejor, intentos, heredado }
+    function registroDeExamen(numeroEtapa) {
+      const vacio = { aprobado: false, mejor: 0, ultimo: 0, intentos: 0, heredado: false, ultimoDia: '' };
+      return (estadoJuego && estadoJuego.examenes && estadoJuego.examenes[numeroEtapa]) || vacio;
+    }
+
+    // Indica si el perfil activo ha aprobado el examen de una etapa
+    function examenAprobado(numeroEtapa) {
+      return registroDeExamen(numeroEtapa).aprobado;
+    }
+
+    // Indica si el examen de una etapa ya está hecho por hoy: se empezó hoy o en una fecha POSTERIOR. Solo se puede hacer una vez al día, aunque se salga sin
+    // terminarlo o ya esté aprobado. Se compara con «igual o posterior» y no solo con «igual» para que atrasar el reloj del dispositivo no reabra el examen.
+    function examenHechoHoy(numeroEtapa) {
+      const ultimoDia = registroDeExamen(numeroEtapa).ultimoDia;
+      return ultimoDia !== '' && ultimoDia >= fechaLocalIso();
+    }
+
+    // Indica si el examen está cerrado porque el reloj del dispositivo va por detrás de la fecha del último examen (es decir, se ha atrasado la fecha)
+    function examenCerradoPorReloj(numeroEtapa) {
+      return registroDeExamen(numeroEtapa).ultimoDia > fechaLocalIso();
+    }
+
+    // Fecha legible (día/mes/año) a partir de una fecha AAAA-MM-DD
+    function fechaLegible(fechaIso) {
+      return fechaIso.split('-').reverse().join('/');
+    }
+
+    // Examen empezado hoy y todavía sin terminar (null si no hay). Si es de un día anterior ya no se puede retomar: ese intento se dio por usado y se borra.
+    // Un examen con fecha posterior a la de hoy (por haber atrasado el reloj) se sigue pudiendo retomar, pero no sirve para empezar otro.
+    function examenEnCursoDeHoy() {
+      const enCurso = estadoJuego ? estadoJuego.examenEnCurso : null;
+      if (!enCurso) { return null; }
+      if (enCurso.dia < fechaLocalIso()) {
+        estadoJuego.examenEnCurso = null;
+        guardarProgreso();
+        return null;
+      }
+      return enCurso;
+    }
+
+    // El examen de una etapa se puede hacer cuando se han completado todas sus misiones
+    function examenDisponible(numeroEtapa) {
+      return etapaCompletada(numeroEtapa);
+    }
+
+    // Una etapa está superada cuando se han completado sus misiones y se ha aprobado su examen. Con el ajuste de desbloquear todo (para docentes), el examen no se exige.
+    function bloqueSuperado(numeroEtapa) {
+      return etapaCompletada(numeroEtapa) && (almacen.ajustes.desbloquearTodo || examenAprobado(numeroEtapa));
+    }
+
+    // La etapa 1 siempre está abierta; cada una de las demás se abre al superar la anterior (completar sus misiones y aprobar su examen).
     // Si una etapa ya tiene misiones completadas (por ejemplo, tras migrar datos antiguos), también se considera abierta.
     function etapaDesbloqueada(numeroEtapa) {
       if (!estadoJuego) { return false; }
@@ -3703,7 +4080,7 @@
       const tieneProgreso = listaEtapas[numeroEtapa - 1].misiones.some(function (numeroMision) {
         return estadoJuego.completadas[numeroMision - 1];
       });
-      return tieneProgreso || etapaCompletada(numeroEtapa - 1);
+      return tieneProgreso || bloqueSuperado(numeroEtapa - 1);
     }
 
     // Una misión está desbloqueada cuando lo está su etapa.
@@ -3711,9 +4088,9 @@
       return etapaDesbloqueada(listaMisiones[numeroMision - 1].etapa);
     }
 
-    // El diploma se consigue al completar la primera etapa
+    // El diploma se consigue al superar la primera etapa: completar sus misiones y aprobar su examen
     function diplomaDisponible() {
-      return etapaCompletada(1);
+      return bloqueSuperado(1);
     }
 
     // Nivel del jugador (NPC, Aprendiz, Pro, Crack, Leyenda) según sus estrellas
@@ -3734,6 +4111,25 @@
       for (let posicion = 0; posicion < listaMisiones.length; posicion++) {
         const mision = listaMisiones[posicion];
         if (!estadoJuego.completadas[posicion] && misionDesbloqueada(mision.numero)) { return mision; }
+      }
+      return null;
+    }
+
+    // Siguiente cosa que le toca hacer al perfil activo: la primera misión desbloqueada sin completar o, si no hay ninguna, el examen de la primera etapa
+    // completada que todavía no ha aprobado. Devuelve { tipo: 'mision', mision }, { tipo: 'examen', etapa }, { tipo: 'espera', etapa } (si el examen ya se ha
+    // hecho hoy y hay que esperar a mañana) o null si no queda nada.
+    function siguientePasoPendiente() {
+      const mision = siguienteMisionPendiente();
+      if (mision) { return { tipo: 'mision', mision: mision }; }
+      if (!estadoJuego) { return null; }
+      for (let posicion = 0; posicion < listaEtapas.length; posicion++) {
+        const numeroEtapa = listaEtapas[posicion].numero;
+        if (etapaCompletada(numeroEtapa) && !examenAprobado(numeroEtapa)) {
+          // Si hoy ya se ha hecho (y no está a medias), no se puede repetir hasta mañana: lo que toca es esperar
+          const aMedias = examenEnCursoDeHoy();
+          if (examenHechoHoy(numeroEtapa) && !(aMedias && aMedias.etapa === numeroEtapa)) { return { tipo: 'espera', etapa: numeroEtapa }; }
+          return { tipo: 'examen', etapa: numeroEtapa };
+        }
       }
       return null;
     }
@@ -3783,21 +4179,14 @@
       const etapasAhora = listaEtapas.map(function (etapa) { return etapaCompletada(etapa.numero); });
       let claveFrase = 'mision-completada';
       let piezasDeConfeti = 26;
-      if (!etapasAntes[0] && etapasAhora[0]) {
-        claveFrase = 'etapa-1';
-        piezasDeConfeti = 90;
-      } else if (!etapasAntes[1] && etapasAhora[1]) {
-        claveFrase = 'etapa-2';
-        piezasDeConfeti = 90;
-      } else if (!etapasAntes[2] && etapasAhora[2]) {
-        claveFrase = 'etapa-3';
-        piezasDeConfeti = 100;
-      } else if (!etapasAntes[3] && etapasAhora[3]) {
-        claveFrase = 'etapa-4';
-        piezasDeConfeti = 130;
+      // Al completar las misiones de una etapa, Byte avisa del examen: completar la etapa no basta para abrir la siguiente
+      const etapaTerminada = etapasAhora.findIndex(function (terminada, posicionEtapa) { return terminada && !etapasAntes[posicionEtapa]; });
+      if (etapaTerminada >= 0) {
+        claveFrase = 'bloque-listo';
+        piezasDeConfeti = 60;
       }
       const nivelAhora = nivelDelJugador(totalEstrellasGanadas()).indice;
-      let textoGuia = frase(claveFrase, { estrellas: estrellas + (estrellas === 1 ? ' estrella' : ' estrellas') });
+      let textoGuia = frase(claveFrase, { estrellas: estrellas + (estrellas === 1 ? ' estrella' : ' estrellas'), n: etapaTerminada + 1 });
       if (nivelAhora > nivelAntes) {
         textoGuia += ' ' + frase('subida-de-nivel', { n: nivelAhora + 1, nombre: listaNivelesJugador[nivelAhora].nombre });
         piezasDeConfeti = Math.max(piezasDeConfeti, 70);
@@ -4022,8 +4411,12 @@
       try {
         window.speechSynthesis.cancel();
         const locucion = new SpeechSynthesisUtterance(texto);
-        locucion.lang = 'es-ES';
-        locucion.rate = 1.05;
+        // La misma voz que usa «Escuchar el temario» (la elegida o, si no, la más natural en español)
+        const voz = elegirVozEnEspanol();
+        locucion.lang = voz ? voz.lang : 'es-ES';
+        if (voz) { locucion.voice = voz; }
+        // Ritmo natural de la voz (1): acelerarla o frenarla la hace sonar menos humana
+        locucion.rate = 1;
         window.speechSynthesis.speak(locucion);
       } catch (error) { /* si falla la voz, no pasa nada */ }
     }
@@ -4318,8 +4711,12 @@
     function mostrarVista(identificador) {
       // Sin perfil elegido solo se puede ver la pantalla de perfiles
       if (!estadoJuego && identificador !== 'vista-perfiles') { identificador = 'vista-perfiles'; }
+      // La pantalla del examen solo existe mientras se hace un examen; al salir de ella el intento se descarta
+      if (identificador === 'vista-examen' && !examenActual) { identificador = 'vista-mapa'; }
+      if (identificador !== 'vista-examen') { examenActual = null; }
 
       detenerMinijuegoRapido();
+      pararEscucha();
 
       misionActual = (identificador.indexOf('vista-mision-') === 0) ? Number(identificador.replace('vista-mision-', '')) : 0;
 
@@ -4371,7 +4768,7 @@
     function irAlMapa() {
       if (!estadoJuego) { irAPerfiles(); return; }
       mostrarVista('vista-mapa');
-      if (etapaCompletada(listaEtapas.length)) {
+      if (bloqueSuperado(listaEtapas.length)) {
         decirGuia(frase('mapa-todo'), 'celebrando');
       } else if (diplomaDisponible()) {
         decirGuia(frase('mapa-diploma'), 'contento');
@@ -4483,15 +4880,28 @@
 
       const acciones = document.createElement('div');
       acciones.className = 'heroe-acciones';
-      const pendiente = siguienteMisionPendiente();
+      const pendiente = siguientePasoPendiente();
       if (pendiente) {
-        const botonContinuar = document.createElement('button');
+        let botonContinuar = document.createElement('button');
         botonContinuar.type = 'button';
         botonContinuar.className = 'boton boton-primario boton-ancho';
-        botonContinuar.textContent = 'Continuar: misión ' + pendiente.numero;
-        botonContinuar.setAttribute('data-accion', 'ir-mision');
-        botonContinuar.setAttribute('data-numero', String(pendiente.numero));
-        acciones.appendChild(botonContinuar);
+        if (pendiente.tipo === 'mision') {
+          botonContinuar.textContent = 'Continuar: misión ' + pendiente.mision.numero;
+          botonContinuar.setAttribute('data-accion', 'ir-mision');
+          botonContinuar.setAttribute('data-numero', String(pendiente.mision.numero));
+        } else if (pendiente.tipo === 'espera') {
+          // El examen de hoy ya está hecho: no hay botón, solo un aviso de que se puede volver mañana
+          botonContinuar = null;
+          const aviso = document.createElement('p');
+          aviso.className = 'heroe-texto-xp';
+          aviso.textContent = 'Examen del bloque ' + pendiente.etapa + ': hoy ya lo has hecho. Vuelve mañana.';
+          acciones.appendChild(aviso);
+        } else {
+          botonContinuar.textContent = 'Continuar: examen del bloque ' + pendiente.etapa;
+          botonContinuar.setAttribute('data-accion', 'ir-examen');
+          botonContinuar.setAttribute('data-etapa', String(pendiente.etapa));
+        }
+        if (botonContinuar) { acciones.appendChild(botonContinuar); }
       }
       const secundarias = document.createElement('div');
       secundarias.className = 'heroe-secundarias';
@@ -4569,7 +4979,7 @@
         if (!desbloqueada) {
           const aviso = document.createElement('p');
           aviso.className = 'caja-aviso';
-          aviso.textContent = '🔒 Completa las 4 misiones de la etapa anterior para desbloquear esta.';
+          aviso.textContent = '🔒 Completa las misiones de la etapa anterior y aprueba su examen para desbloquear esta.';
           bloque.appendChild(aviso);
         }
 
@@ -4584,7 +4994,7 @@
         if (etapa.numero === 1 && diplomaDisponible()) {
           const aviso = document.createElement('div');
           aviso.className = 'zona-diploma-mapa';
-          aviso.innerHTML = '<h3>Etapa 1 completada: tu diploma está listo</h3><p>Y se ha desbloqueado la etapa del instituto.</p>';
+          aviso.innerHTML = '<h3>Etapa 1 superada: tu diploma está listo</h3><p>Y se ha desbloqueado la etapa del instituto.</p>';
           const botonDiploma = document.createElement('button');
           botonDiploma.type = 'button';
           botonDiploma.className = 'boton boton-primario';
@@ -4593,6 +5003,9 @@
           aviso.appendChild(botonDiploma);
           bloque.appendChild(aviso);
         }
+
+        // Al final de cada etapa desbloqueada está su examen: hay que aprobarlo para pasar a la siguiente
+        if (desbloqueada) { bloque.appendChild(crearTarjetaDeExamen(etapa)); }
 
         contenedor.appendChild(bloque);
       });
@@ -4851,7 +5264,7 @@
        5. PIEZAS REUTILIZABLES: botones de navegación y panel final
        ===================================================================== */
 
-    // Crea los botones «Volver al mapa», «Ver mi diploma» y «Siguiente misión»
+    // Crea los botones «Volver al mapa», «Ver mi diploma», «Hacer el examen del bloque» (si toca) y «Siguiente misión»
     function crearBotonesDeNavegacion(numeroMision) {
       const fragmento = document.createDocumentFragment();
 
@@ -4869,6 +5282,19 @@
         botonDiploma.textContent = 'Ver mi diploma';
         botonDiploma.setAttribute('data-accion', 'ir-diploma');
         fragmento.appendChild(botonDiploma);
+      }
+
+      // Si esta misión cierra su etapa y el examen de la etapa todavía no está aprobado, lo que toca ahora es el examen
+      const etapaDeLaMision = listaMisiones[numeroMision - 1].etapa;
+      // (si el examen de hoy ya está hecho, no se ofrece: hasta mañana no se puede repetir)
+      if (etapaCompletada(etapaDeLaMision) && !examenAprobado(etapaDeLaMision) && (!examenHechoHoy(etapaDeLaMision) || examenEnCursoDeHoy())) {
+        const botonExamen = document.createElement('button');
+        botonExamen.type = 'button';
+        botonExamen.className = 'boton boton-primario';
+        botonExamen.textContent = 'Hacer el examen del bloque ' + etapaDeLaMision;
+        botonExamen.setAttribute('data-accion', 'ir-examen');
+        botonExamen.setAttribute('data-etapa', String(etapaDeLaMision));
+        fragmento.appendChild(botonExamen);
       }
 
       if (numeroMision < TOTAL_MISIONES && misionDesbloqueada(numeroMision + 1)) {
@@ -5817,12 +6243,13 @@
         '<button type="button" class="boton boton-claro boton-volver" data-accion="ir-mapa">Volver al mapa</button>' +
         '<p class="etiqueta-etapa">' + listaEtapas[mision.etapa - 1].nombre + '</p>' +
         '<h2 id="titulo-mision-' + numero + '" tabindex="-1">Misión ' + numero + ': ' + mision.titulo + '</h2>' +
+        '<div class="barra-escucha" data-escucha="' + numero + '" role="group" aria-label="Escuchar la teoría de esta misión"></div>' +
         '<div class="cuadricula-mision">' +
           '<article class="tarjeta-seccion tarjeta-teoria">' +
             '<details class="teoria"' + (abierta ? ' open' : '') + '>' +
               '<summary>' + (mision.etiquetaTeoria || '📖 Teoría en 1 minuto') + '</summary>' +
               '<div class="teoria-contenido">' + mision.explicacion + figura +
-                '<p class="enlace-glosario"><button type="button" class="enlace-boton" data-accion="abrir-glosario">📖 ¿Algún término raro? Abre el glosario</button></p>' +
+                '<p class="enlace-glosario"><button type="button" class="enlace-boton" data-accion="abrir-glosario" data-mision="' + numero + '">📖 ¿Algún término raro? Mira el glosario de esta misión</button></p>' +
                 '<aside class="recursos-externos" data-recursos="' + numero + '"></aside>' +
               '</div>' +
             '</details>' +
@@ -6012,14 +6439,380 @@
 
     // Borra y vuelve a crear las pantallas y actividades (hace falta al cambiar el nombre de la guía)
     function reconstruirActividades() {
+      pararEscucha();
       document.getElementById('zona-vistas-mision').innerHTML = '';
       registrarActividades();
+      prepararBarrasDeEscucha();
       pintarMapaIA();
       pintarRecursos();
       prepararImagenes();
       Object.keys(reiniciadoresMision).forEach(function (clave) { reiniciadoresMision[clave](); });
     }
 
+    /* =====================================================================
+       5b. EXÁMENES DE BLOQUE: preparar el intento, hacerlo y ver el resultado
+           Cada etapa termina con un examen. Hasta que no se aprueba, la etapa siguiente sigue bloqueada.
+       ===================================================================== */
+
+    // Crea un elemento con una clase y un texto. El texto se pone con textContent, así que nunca se interpreta como HTML.
+    function nodoDeExamen(etiqueta, clase, texto) {
+      const nodo = document.createElement(etiqueta);
+      if (clase) { nodo.className = clase; }
+      if (texto !== undefined && texto !== null) { nodo.textContent = texto; }
+      return nodo;
+    }
+
+    // Crea un botón de la web que se maneja con data-accion (el manejador de clics de js_eventos.js lo atiende)
+    function botonDeExamen(texto, clase, accion, datos) {
+      const boton = nodoDeExamen('button', 'boton ' + clase, texto);
+      boton.type = 'button';
+      boton.setAttribute('data-accion', accion);
+      Object.keys(datos || {}).forEach(function (clave) { boton.setAttribute('data-' + clave, String(datos[clave])); });
+      return boton;
+    }
+
+    // Lo que hay que conseguir para aprobar, dicho en una frase: «acertar las 8 preguntas» o, si se exigiera menos, «aprobar con 6 de 8 aciertos»
+    function textoParaAprobar() {
+      return ACIERTOS_PARA_APROBAR >= PREGUNTAS_POR_EXAMEN ? 'acertar las ' + PREGUNTAS_POR_EXAMEN + ' preguntas' : 'aprobar con ' + ACIERTOS_PARA_APROBAR + ' de ' + PREGUNTAS_POR_EXAMEN + ' aciertos';
+    }
+
+    // Descripción para lectores de pantalla de la imagen de una pregunta: la de la misión que usa esa imagen
+    function descripcionDeImagenDeExamen(ruta) {
+      const mision = listaMisiones.find(function (candidata) { return candidata.imagen && candidata.imagen.ruta === ruta; });
+      return mision ? mision.imagen.texto : 'Ilustración de la pregunta';
+    }
+
+    // Prepara las preguntas de un intento: de cada misión de la etapa se eligen al azar las preguntas que le tocan (hasta sumar PREGUNTAS_POR_EXAMEN) y las
+    // opciones de cada pregunta de test se barajan. Con la misma semilla sale siempre el mismo intento; en el juego la semilla cambia en cada intento.
+    function prepararIntentoDeExamen(numeroEtapa, semilla) {
+      const aleatorio = crearGeneradorAleatorio(semilla);
+      const banco = EXAMENES_DE_BLOQUE[numeroEtapa];
+      const misiones = listaEtapas[numeroEtapa - 1].misiones;
+      const porMision = Math.ceil(PREGUNTAS_POR_EXAMEN / misiones.length);
+      let elegidas = [];
+      misiones.forEach(function (numeroMision) {
+        const deLaMision = banco.filter(function (pregunta) { return pregunta.mision === numeroMision; });
+        elegidas = elegidas.concat(mezclarConSemilla(deLaMision, aleatorio).slice(0, porMision));
+      });
+      return elegidas.slice(0, PREGUNTAS_POR_EXAMEN).map(function (pregunta) {
+        const opciones = pregunta.tipo === 'test'
+          ? mezclarConSemilla(pregunta.opciones.map(function (texto, posicion) { return { texto: texto, original: posicion }; }), aleatorio)
+          : [{ texto: 'Verdadero', original: true }, { texto: 'Falso', original: false }];
+        return { pregunta: pregunta, opciones: opciones, elegida: -1 };
+      });
+    }
+
+    // Indica si la respuesta elegida en una pregunta del intento es la correcta
+    function respuestaDeExamenCorrecta(item) {
+      return item.elegida >= 0 && item.opciones[item.elegida].original === item.pregunta.correcta;
+    }
+
+    // Vuelve a montar el examen que se ha empezado (con la misma semilla salen las mismas preguntas y las mismas opciones) y le pone las respuestas ya elegidas
+    function reconstruirExamenEnCurso(datos) {
+      const preguntas = prepararIntentoDeExamen(datos.etapa, datos.semilla);
+      preguntas.forEach(function (item, posicion) {
+        const elegida = datos.elegidas[posicion];
+        item.elegida = (elegida >= 0 && elegida < item.opciones.length) ? elegida : -1;
+      });
+      return { etapa: datos.etapa, semilla: datos.semilla, preguntas: preguntas, indice: Math.min(datos.indice, preguntas.length - 1), terminado: false, resultado: null };
+    }
+
+    // Guarda en el perfil cómo va el examen (respuestas elegidas y pregunta actual) para poder retomarlo si se sale o se recarga la página
+    function guardarExamenEnCurso() {
+      if (!examenActual || examenActual.terminado || !estadoJuego || !estadoJuego.examenEnCurso) { return; }
+      estadoJuego.examenEnCurso.elegidas = examenActual.preguntas.map(function (item) { return item.elegida; });
+      estadoJuego.examenEnCurso.indice = examenActual.indice;
+      guardarProgreso();
+    }
+
+    // Abre el examen de una etapa. Solo se puede si se han completado sus misiones y solo se puede hacer una vez al día: si hoy ya se ha empezado y se
+    // terminó, no se abre; si está a medias, se retoma el mismo. La semilla es opcional (solo la usan las pruebas).
+    function abrirExamenDeBloque(numeroEtapa, semilla) {
+      if (!estadoJuego) { irAPerfiles(); return; }
+      if (!EXAMENES_DE_BLOQUE[numeroEtapa] || !examenDisponible(numeroEtapa)) {
+        mostrarVista('vista-mapa');
+        decirGuia(frase('examen-no-disponible', { n: numeroEtapa }), 'pensando');
+        return;
+      }
+      const datosDelDia = { total: PREGUNTAS_POR_EXAMEN, necesarios: ACIERTOS_PARA_APROBAR };
+      // Si hay un examen a medias de hoy, se sigue con ese: no se puede ver otro intento distinto el mismo día
+      const aMedias = examenEnCursoDeHoy();
+      if (aMedias) {
+        examenActual = reconstruirExamenEnCurso(aMedias);
+        mostrarVista('vista-examen');
+        pintarExamenDeBloque();
+        decirGuia(frase('examen-en-curso', { n: aMedias.etapa }), 'contento');
+        return;
+      }
+      const registro = registroDeExamen(numeroEtapa);
+      if (examenHechoHoy(numeroEtapa)) {
+        mostrarVista('vista-mapa');
+        if (examenCerradoPorReloj(numeroEtapa)) { decirGuia(frase('examen-reloj-atrasado', { n: numeroEtapa, fecha: fechaLegible(registro.ultimoDia) }), 'pensando'); return; }
+        decirGuia(frase('examen-hoy-hecho', { n: numeroEtapa, aciertos: registro.ultimo, total: datosDelDia.total, necesarios: datosDelDia.necesarios }), 'pensando');
+        return;
+      }
+      // Empieza el intento de hoy: queda anotado ya (aunque se salga sin terminar) y se guarda cómo va para poder retomarlo
+      const hoy = fechaLocalIso();
+      const semillaDelIntento = (semilla !== undefined) ? semilla : ((Date.now() ^ Math.imul(registro.intentos + 1, 2654435761)) >>> 0);
+      if (!estadoJuego.examenes) { estadoJuego.examenes = {}; }
+      estadoJuego.examenes[numeroEtapa] = { aprobado: registro.aprobado, mejor: registro.mejor, ultimo: registro.ultimo, intentos: Math.min(999, registro.intentos + 1), heredado: registro.heredado, ultimoDia: hoy };
+      estadoJuego.examenEnCurso = { etapa: numeroEtapa, semilla: semillaDelIntento, elegidas: new Array(PREGUNTAS_POR_EXAMEN).fill(-1), indice: 0, dia: hoy };
+      guardarProgreso();
+      examenActual = reconstruirExamenEnCurso(estadoJuego.examenEnCurso);
+      mostrarVista('vista-examen');
+      pintarExamenDeBloque();
+      decirGuia(frase('examen-inicio', { n: numeroEtapa, total: datosDelDia.total, necesarios: datosDelDia.necesarios }), 'contento');
+    }
+
+    // Pinta la pantalla del examen: el título y, según el momento, la pregunta actual o el resultado
+    function pintarExamenDeBloque() {
+      if (!examenActual) { return; }
+      const contenedor = document.getElementById('contenido-examen-bloque');
+      contenedor.innerHTML = '';
+      const etapa = listaEtapas[examenActual.etapa - 1];
+      document.getElementById('titulo-examen-bloque').textContent = 'Examen del bloque ' + etapa.numero + ': ' + (etapa.nombre.split(': ')[1] || etapa.nombre);
+      if (examenActual.terminado) { pintarResultadoDeExamen(contenedor); } else { pintarPreguntaDeExamen(contenedor); }
+    }
+
+    // Pinta la pregunta actual: el progreso, el enunciado (con su imagen si la tiene), las opciones y los botones para moverse
+    function pintarPreguntaDeExamen(contenedor) {
+      const total = examenActual.preguntas.length;
+      const posicion = examenActual.indice;
+      const item = examenActual.preguntas[posicion];
+      const pregunta = item.pregunta;
+
+      contenedor.appendChild(nodoDeExamen('p', 'examen-progreso', 'Pregunta ' + (posicion + 1) + ' de ' + total + ' · Misión ' + pregunta.mision + ': ' + listaMisiones[pregunta.mision - 1].titulo));
+      const barra = nodoDeExamen('div', 'examen-barra');
+      barra.setAttribute('role', 'progressbar');
+      barra.setAttribute('aria-label', 'Progreso del examen');
+      barra.setAttribute('aria-valuemin', '0');
+      barra.setAttribute('aria-valuemax', String(total));
+      barra.setAttribute('aria-valuenow', String(posicion));
+      const relleno = nodoDeExamen('div', 'examen-barra-relleno');
+      relleno.style.width = Math.round((posicion / total) * 100) + '%';
+      barra.appendChild(relleno);
+      contenedor.appendChild(barra);
+
+      const conjunto = document.createElement('fieldset');
+      conjunto.className = 'examen-pregunta';
+      const leyenda = nodoDeExamen('legend', '', pregunta.enunciado);
+      leyenda.id = 'enunciado-examen';
+      leyenda.tabIndex = -1;
+      conjunto.appendChild(leyenda);
+      if (pregunta.imagen) {
+        const figura = nodoDeExamen('figure', 'examen-figura');
+        figura.appendChild(crearImagenDeIlustracion(pregunta.imagen, descripcionDeImagenDeExamen(pregunta.imagen)));
+        conjunto.appendChild(figura);
+      }
+      const opciones = nodoDeExamen('div', 'examen-opciones');
+      item.opciones.forEach(function (opcion, posicionOpcion) {
+        const etiqueta = nodoDeExamen('label', 'examen-opcion');
+        const boton = document.createElement('input');
+        boton.type = 'radio';
+        boton.name = 'respuesta-examen';
+        boton.value = String(posicionOpcion);
+        boton.checked = (item.elegida === posicionOpcion);
+        boton.addEventListener('change', function () { elegirRespuestaDeExamen(posicionOpcion); });
+        etiqueta.appendChild(boton);
+        etiqueta.appendChild(nodoDeExamen('span', '', opcion.texto));
+        opciones.appendChild(etiqueta);
+      });
+      conjunto.appendChild(opciones);
+      contenedor.appendChild(conjunto);
+
+      const fila = nodoDeExamen('div', 'fila-botones');
+      const anterior = botonDeExamen('Anterior', 'boton-claro', 'examen-anterior');
+      anterior.disabled = (posicion === 0);
+      const siguiente = botonDeExamen(posicion === total - 1 ? 'Terminar el examen' : 'Siguiente', 'boton-primario', 'examen-siguiente');
+      siguiente.id = 'boton-examen-siguiente';
+      siguiente.disabled = (item.elegida < 0);
+      fila.appendChild(anterior);
+      fila.appendChild(siguiente);
+      fila.appendChild(botonDeExamen('Salir del examen', 'boton-claro', 'examen-salir'));
+      contenedor.appendChild(fila);
+    }
+
+    // Anota la opción que ha elegido la persona en la pregunta actual y activa el botón de seguir
+    function elegirRespuestaDeExamen(posicionOpcion) {
+      if (!examenActual || examenActual.terminado) { return; }
+      examenActual.preguntas[examenActual.indice].elegida = posicionOpcion;
+      guardarExamenEnCurso();
+      const siguiente = document.getElementById('boton-examen-siguiente');
+      if (siguiente) { siguiente.disabled = false; }
+    }
+
+    // Pasa a la pregunta anterior (-1) o a la siguiente (1) y lleva el foco al enunciado
+    function moverEnExamen(paso) {
+      if (!examenActual || examenActual.terminado) { return; }
+      examenActual.indice = Math.max(0, Math.min(examenActual.preguntas.length - 1, examenActual.indice + paso));
+      guardarExamenEnCurso();
+      pintarExamenDeBloque();
+      const enunciado = document.getElementById('enunciado-examen');
+      if (enunciado) { enunciado.focus({ preventScroll: true }); }
+    }
+
+    // «Siguiente»: pasa a la pregunta siguiente o, si era la última y están todas contestadas, termina el examen
+    function avanzarEnExamen() {
+      if (!examenActual || examenActual.terminado) { return; }
+      const actual = examenActual.preguntas[examenActual.indice];
+      if (actual.elegida < 0) { return; }
+      if (examenActual.indice < examenActual.preguntas.length - 1) { moverEnExamen(1); return; }
+      if (examenActual.preguntas.every(function (item) { return item.elegida >= 0; })) { terminarExamenDeBloque(); }
+    }
+
+    // Guarda el resultado del intento en el perfil: se queda el mejor resultado, se anota el último y, si se llega al mínimo, el examen queda aprobado.
+    // El intento ya se contó al empezarlo. Devuelve si este intento aprueba y si es la primera vez que se aprueba (que es cuando se abre la etapa siguiente).
+    function registrarResultadoDeExamen(numeroEtapa, aciertos) {
+      const anterior = registroDeExamen(numeroEtapa);
+      const aprueba = aciertos >= ACIERTOS_PARA_APROBAR;
+      if (!estadoJuego.examenes) { estadoJuego.examenes = {}; }
+      estadoJuego.examenes[numeroEtapa] = {
+        aprobado: anterior.aprobado || aprueba,
+        mejor: Math.max(anterior.mejor, aciertos),
+        ultimo: aciertos,
+        intentos: Math.max(1, anterior.intentos),
+        heredado: anterior.heredado && !aprueba,
+        ultimoDia: anterior.ultimoDia || fechaLocalIso()
+      };
+      estadoJuego.examenEnCurso = null;
+      guardarProgreso();
+      return { aprobado: aprueba, primeraVez: aprueba && !anterior.aprobado };
+    }
+
+    // Termina el intento: cuenta los aciertos, guarda el resultado, muestra la pantalla de resultado y Byte lo celebra o anima
+    function terminarExamenDeBloque() {
+      const numeroEtapa = examenActual.etapa;
+      const total = examenActual.preguntas.length;
+      const aciertos = examenActual.preguntas.filter(respuestaDeExamenCorrecta).length;
+      const registro = registrarResultadoDeExamen(numeroEtapa, aciertos);
+      examenActual.terminado = true;
+      examenActual.resultado = { aciertos: aciertos, aprobado: registro.aprobado, primeraVez: registro.primeraVez };
+      actualizarMarcadores();
+      pintarExamenDeBloque();
+      const datos = { aciertos: aciertos, total: total, necesarios: ACIERTOS_PARA_APROBAR };
+      if (registro.primeraVez) {
+        decirGuia(frase('etapa-' + numeroEtapa), 'celebrando');
+        lanzarConfeti(numeroEtapa === listaEtapas.length ? 130 : 90);
+        sonar('logro');
+        vibrar([40, 30, 40, 30, 120]);
+      } else if (registro.aprobado) {
+        decirGuia(frase('examen-repetido', datos), 'contento');
+      } else {
+        decirGuia(frase('examen-suspendido', datos), 'pensando');
+      }
+    }
+
+    // Texto de la respuesta correcta de una pregunta del intento
+    function textoDeLaRespuestaCorrecta(item) {
+      const correcta = item.opciones.find(function (opcion) { return opcion.original === item.pregunta.correcta; });
+      return correcta ? correcta.texto : '';
+    }
+
+    // Pinta el resultado: la nota, si se ha aprobado o no, qué se ha fallado (con la explicación y botones para repasar esa misión) y qué hacer ahora
+    function pintarResultadoDeExamen(contenedor) {
+      const resultado = examenActual.resultado;
+      const total = examenActual.preguntas.length;
+      const numeroEtapa = examenActual.etapa;
+      const ultima = (numeroEtapa === listaEtapas.length);
+
+      const tarjeta = nodoDeExamen('div', 'examen-resultado ' + (resultado.aprobado ? 'examen-aprobado' : 'examen-no-aprobado'));
+      tarjeta.appendChild(nodoDeExamen('p', 'examen-nota', resultado.aciertos + ' de ' + total));
+      tarjeta.appendChild(nodoDeExamen('h3', '', resultado.aprobado ? 'Examen aprobado' : 'Todavía no'));
+      let mensaje;
+      if (resultado.primeraVez) {
+        mensaje = ultima ? 'Has superado el último bloque: ¡has completado el curso!' : 'Has superado el bloque ' + numeroEtapa + '. Se ha desbloqueado la etapa ' + (numeroEtapa + 1) + '.';
+      } else if (resultado.aprobado) {
+        mensaje = 'Este bloque ya lo tenías superado, así que esto es un buen repaso.';
+      } else {
+        mensaje = 'Para aprobar tienes que ' + textoParaAprobar() + '. Repasa lo que has fallado y vuelve mañana: el examen solo se puede hacer una vez al día y las preguntas cambian.';
+      }
+      tarjeta.appendChild(nodoDeExamen('p', '', mensaje));
+      contenedor.appendChild(tarjeta);
+
+      const fallos = examenActual.preguntas.filter(function (item) { return !respuestaDeExamenCorrecta(item); });
+      contenedor.appendChild(nodoDeExamen('h3', 'examen-subtitulo', fallos.length === 0 ? 'Lo has contestado todo bien' : (fallos.length === 1 ? 'Qué repasar: 1 pregunta fallada' : 'Qué repasar: ' + fallos.length + ' preguntas falladas')));
+      fallos.forEach(function (item) {
+        const bloque = nodoDeExamen('article', 'examen-fallo');
+        bloque.appendChild(nodoDeExamen('p', 'examen-fallo-enunciado', item.pregunta.enunciado));
+        // Si la pregunta se apoyaba en un dibujo, se vuelve a enseñar para que el repaso tenga sentido
+        if (item.pregunta.imagen) {
+          const figura = nodoDeExamen('figure', 'examen-figura');
+          figura.appendChild(crearImagenDeIlustracion(item.pregunta.imagen, descripcionDeImagenDeExamen(item.pregunta.imagen)));
+          bloque.appendChild(figura);
+        }
+        bloque.appendChild(nodoDeExamen('p', '', 'Tu respuesta: ' + item.opciones[item.elegida].texto));
+        bloque.appendChild(nodoDeExamen('p', 'examen-correcta', 'Respuesta correcta: ' + textoDeLaRespuestaCorrecta(item)));
+        bloque.appendChild(nodoDeExamen('p', 'examen-explicacion', item.pregunta.explicacion));
+        const fila = nodoDeExamen('div', 'fila-botones');
+        fila.appendChild(botonDeExamen('Repasar la misión ' + item.pregunta.mision, 'boton-claro', 'ir-mision', { numero: item.pregunta.mision }));
+        fila.appendChild(botonDeExamen('Glosario de la misión ' + item.pregunta.mision, 'boton-claro', 'abrir-glosario', { mision: item.pregunta.mision }));
+        bloque.appendChild(fila);
+        contenedor.appendChild(bloque);
+      });
+
+      const acciones = nodoDeExamen('div', 'fila-botones');
+      if (resultado.aprobado && numeroEtapa === 1 && diplomaDisponible()) { acciones.appendChild(botonDeExamen('Ver mi diploma', 'boton-acento', 'ir-diploma')); }
+      acciones.appendChild(botonDeExamen('Volver al mapa', resultado.aprobado ? 'boton-primario' : 'boton-claro', 'ir-mapa'));
+      contenedor.appendChild(acciones);
+    }
+
+    // Sale del examen y vuelve al mapa. El examen queda guardado: se puede retomar hoy, pero no empezar otro (solo hay un intento al día).
+    function salirDelExamen() {
+      const numeroEtapa = (examenActual && !examenActual.terminado) ? examenActual.etapa : 0;
+      guardarExamenEnCurso();
+      irAlMapa();
+      if (numeroEtapa) { decirGuia(frase('examen-pausado', { n: numeroEtapa }), 'contento'); }
+    }
+
+    // Crea la tarjeta del examen de una etapa para el mapa: dice si se puede hacer, qué hay que conseguir y cómo va el perfil
+    function crearTarjetaDeExamen(etapa) {
+      const numero = etapa.numero;
+      const registro = registroDeExamen(numero);
+      const completa = etapaCompletada(numero);
+      const hechas = etapa.misiones.filter(function (numeroMision) { return estadoJuego.completadas[numeroMision - 1]; }).length;
+      const destino = (numero === listaEtapas.length) ? 'cerrar el curso' : 'abrir la etapa ' + (numero + 1);
+      const aMedias = examenEnCursoDeHoy();
+      const estaAMedias = Boolean(aMedias) && aMedias.etapa === numero;
+      const hechoHoy = examenHechoHoy(numero) && !estaAMedias;
+
+      const tarjeta = nodoDeExamen('div', 'zona-examen-bloque' + (registro.aprobado ? ' examen-bloque-aprobado' : ''));
+      tarjeta.setAttribute('data-examen-etapa', String(numero));
+      tarjeta.appendChild(nodoDeExamen('h3', '', '📝 Examen del bloque ' + numero));
+      let texto;
+      let boton;
+      if (estaAMedias) {
+        texto = 'Tienes el examen empezado: continúalo hoy. Solo hay un intento al día y, si no lo terminas hoy, cuenta como intento.';
+        boton = botonDeExamen('Continuar el examen', 'boton-primario', 'ir-examen', { etapa: numero });
+      } else if (!completa) {
+        texto = 'Se abre al completar las ' + etapa.misiones.length + ' misiones (' + hechas + ' de ' + etapa.misiones.length + ' hechas). Para ' + destino + ' tendrás que ' + textoParaAprobar() + '. Solo se puede hacer una vez al día.';
+        boton = botonDeExamen('Hacer el examen', 'boton-claro', 'ir-examen', { etapa: numero });
+        boton.disabled = true;
+      } else if (hechoHoy && examenCerradoPorReloj(numero)) {
+        texto = 'La fecha de este dispositivo va por detrás del último examen (fue el ' + fechaLegible(registro.ultimoDia) + '): hasta esa fecha no se puede repetir. Si la fecha del dispositivo está mal, díselo a tu docente.';
+        boton = botonDeExamen('No disponible', 'boton-claro', 'ir-examen', { etapa: numero });
+        boton.disabled = true;
+      } else if (hechoHoy) {
+        texto = (registro.aprobado ? '✓ Aprobado con ' + registro.mejor + ' de ' + PREGUNTAS_POR_EXAMEN + ' (tu mejor resultado). ' : 'Hoy ya lo has hecho: sacaste ' + registro.ultimo + ' de ' + PREGUNTAS_POR_EXAMEN + '. ')
+          + 'Solo se puede hacer una vez al día: ' + (registro.aprobado ? 'podrás repetirlo mañana.' : 'vuelve mañana y, mientras tanto, repasa las misiones.');
+        boton = botonDeExamen('Disponible mañana', 'boton-claro', 'ir-examen', { etapa: numero });
+        boton.disabled = true;
+      } else if (registro.aprobado) {
+        texto = registro.heredado
+          ? '✓ Etapa superada antes de que existieran los exámenes. Puedes hacer el examen para practicar (una vez al día).'
+          : '✓ Aprobado con ' + registro.mejor + ' de ' + PREGUNTAS_POR_EXAMEN + ' (tu mejor resultado). Puedes repetirlo para practicar, una vez al día.';
+        boton = botonDeExamen('Repetir el examen', 'boton-claro', 'ir-examen', { etapa: numero });
+      } else if (registro.intentos === 0) {
+        texto = 'Son ' + PREGUNTAS_POR_EXAMEN + ' preguntas de las misiones ' + etapa.misiones[0] + ' a ' + etapa.misiones[etapa.misiones.length - 1] + '. Para ' + destino + ' tienes que ' + textoParaAprobar() + '. Solo se puede hacer una vez al día.';
+        boton = botonDeExamen('Hacer el examen', 'boton-primario', 'ir-examen', { etapa: numero });
+      } else {
+        texto = 'Tu mejor resultado es ' + registro.mejor + ' de ' + PREGUNTAS_POR_EXAMEN + ' (' + registro.intentos + (registro.intentos === 1 ? ' intento' : ' intentos') + '). Todavía no lo has aprobado: para ' + destino + ' tienes que ' + textoParaAprobar() + '. Hoy puedes hacerlo otra vez, con preguntas nuevas.';
+        boton = botonDeExamen('Intentarlo de nuevo', 'boton-primario', 'ir-examen', { etapa: numero });
+      }
+      if (almacen.ajustes.desbloquearTodo && !registro.aprobado) { texto += ' (Con «desbloquear todo» activado, no es obligatorio.)'; }
+      tarjeta.appendChild(nodoDeExamen('p', '', texto));
+      tarjeta.appendChild(boton);
+      return tarjeta;
+    }
     /* =====================================================================
        12. DIPLOMA FINAL
        ===================================================================== */
@@ -6039,7 +6832,7 @@
       let maximo = 0;
 
       listaEtapas.forEach(function (etapa, posicion) {
-        if (etapaCompletada(etapa.numero)) {
+        if (bloqueSuperado(etapa.numero)) {
           logros.push(nombresDeLogro[posicion]);
           etapa.misiones.forEach(function (numero) {
             estrellas += estadoJuego.estrellasPorMision[numero - 1];
@@ -6104,6 +6897,8 @@
       if (!confirmado) { return; }
       estadoJuego.estrellasPorMision = new Array(TOTAL_MISIONES).fill(0);
       estadoJuego.completadas = new Array(TOTAL_MISIONES).fill(false);
+      estadoJuego.examenes = {};
+      estadoJuego.examenEnCurso = null;
       guardarProgreso();
       actualizarMarcadores();
       mostrarVista('vista-mapa');
@@ -6837,12 +7632,48 @@
 
     // ---------- Glosario ----------
 
+    // Misión cuyo glosario se está viendo: 0 significa el glosario completo
+    let glosarioMision = 0;
+
+    // Texto de un nodo leyendo cada fragmento por separado y uniéndolos con un espacio. Así lo que va en negrita no queda pegado a lo que le sigue
+    // («personales» y «Tu» no se convierten en «personalestu», que no se encontraría como palabra).
+    function textoDeUnNodo(nodo) {
+      const recorrido = document.createTreeWalker(nodo, NodeFilter.SHOW_TEXT);
+      const trozos = [];
+      while (recorrido.nextNode()) { trozos.push(recorrido.currentNode.nodeValue); }
+      return trozos.join(' ');
+    }
+
+    // Texto de la página de una misión, ya normalizado (minúsculas, sin tildes y sin signos) y rodeado de espacios para buscar palabras completas.
+    // Se leen el título, la teoría (sin el botón del glosario ni los enlaces a otras webs) y el título y la explicación de la actividad.
+    function textoDeLaMision(numero) {
+      const vista = document.getElementById('vista-mision-' + numero);
+      if (!vista) { return ' '; }
+      const teoria = vista.querySelector('.teoria-contenido').cloneNode(true);
+      teoria.querySelectorAll('.enlace-glosario, .recursos-externos').forEach(function (nodo) { nodo.remove(); });
+      const actividad = vista.querySelectorAll('.tarjeta-seccion')[1];
+      const introduccion = [actividad.querySelector('h3')].concat(Array.prototype.filter.call(actividad.children, function (hijo) { return hijo.tagName === 'P'; })).filter(Boolean);
+      const texto = [vista.querySelector('h2'), teoria].concat(introduccion).map(textoDeUnNodo).join(' ');
+      return ' ' + normalizarTexto(texto).replace(/[^a-z0-9]+/g, ' ') + ' ';
+    }
+
+    // Términos del glosario que aparecen en la página de una misión: se busca su nombre (antes y dentro del paréntesis) y cada uno de sus alias como palabras completas
+    function terminosDeLaMision(numero) {
+      const texto = textoDeLaMision(numero);
+      return listaGlosario.filter(function (entrada) {
+        const nombres = [entrada.termino.replace(/\(.*\)/, ''), (entrada.termino.match(/\((.*)\)/) || ['', ''])[1]].map(function (nombre) { return normalizarTexto(nombre).replace(/[^a-z0-9]+/g, ' ').trim(); });
+        return entrada.alias.concat(nombres).some(function (nombre) { return nombre !== '' && texto.indexOf(' ' + nombre + ' ') >= 0; });
+      });
+    }
+
     // Pinta la lista del glosario filtrada por lo escrito (sin distinguir tildes ni mayúsculas) y ordenada por término.
     function pintarGlosario(filtro) {
       const lista = document.getElementById('lista-glosario');
       const normalizado = normalizarTexto(filtro || '');
       // Se ordena una copia para no alterar el orden original del glosario.
-      const entradas = listaGlosario.slice().sort(function (a, b) {
+      // Si se abrió desde una misión, solo se parte de los términos que aparecen en su página; si no, de todo el glosario
+      const base = glosarioMision ? terminosDeLaMision(glosarioMision) : listaGlosario;
+      const entradas = base.slice().sort(function (a, b) {
         return normalizarTexto(a.termino).localeCompare(normalizarTexto(b.termino), 'es');
       }).filter(function (entrada) {
         if (normalizado === '') { return true; }
@@ -6881,17 +7712,36 @@
         lista.appendChild(tarjeta);
       });
 
-      document.getElementById('recuento-glosario').textContent = entradas.length === 0
-        ? 'No hay ningún término con eso. Prueba con otra palabra.'
-        : entradas.length + (entradas.length === 1 ? ' término' : ' términos');
+      // El aviso de arriba dice qué se está viendo y deja pasar al glosario completo
+      document.getElementById('zona-glosario-mision').hidden = !glosarioMision;
+      document.getElementById('titulo-glosario').textContent = glosarioMision ? 'Glosario de la misión ' + glosarioMision : 'Glosario';
+      if (glosarioMision) {
+        document.getElementById('texto-glosario-mision').textContent = base.length === 0
+          ? 'En esta misión no aparece ningún término del glosario.'
+          : (base.length === 1 ? 'Solo el término que aparece en esta misión' : 'Solo los ' + base.length + ' términos que aparecen en esta misión') + ' (el glosario completo tiene ' + listaGlosario.length + ').';
+      }
+      let recuento = entradas.length + (entradas.length === 1 ? ' término' : ' términos');
+      if (entradas.length === 0) {
+        recuento = base.length === 0 && glosarioMision ? '' : (glosarioMision ? 'No hay ningún término con eso en esta misión. Prueba con otra palabra o mira todo el glosario.' : 'No hay ningún término con eso. Prueba con otra palabra.');
+      }
+      document.getElementById('recuento-glosario').textContent = recuento;
     }
 
-    // Abre la ventana del glosario con el buscador ya relleno con un término (o vacío).
-    function abrirGlosario(termino) {
+    // Abre la ventana del glosario con el buscador ya relleno con un término (o vacío). Con el número de una misión, solo se ven los términos que aparecen en su página.
+    function abrirGlosario(termino, mision) {
       const campo = document.getElementById('campo-glosario');
+      glosarioMision = mision || 0;
       campo.value = termino || '';
       pintarGlosario(campo.value);
       abrirDialogo('ventana-glosario');
+      campo.focus();
+    }
+
+    // Pasa del glosario de una misión al glosario completo, conservando lo que se haya escrito en el buscador
+    function verGlosarioCompleto() {
+      const campo = document.getElementById('campo-glosario');
+      glosarioMision = 0;
+      pintarGlosario(campo.value);
       campo.focus();
     }
 
@@ -7078,6 +7928,23 @@
       };
     }
 
+    // Prepara la respuesta de Byte para llevar al examen de una etapa: explica si falta perfil o si todavía no se puede hacer; si no, programa la acción de abrirlo.
+    function respuestaDeAbrirExamen(numeroEtapa) {
+      if (!estadoJuego) { return { texto: frase('accion-sin-perfil'), estado: 'pensando' }; }
+      if (!EXAMENES_DE_BLOQUE[numeroEtapa]) { return { texto: frase('accion-no-existe', { total: listaMisiones.length }), estado: 'pensando' }; }
+      if (!examenDisponible(numeroEtapa)) { return { texto: frase('examen-no-disponible', { n: numeroEtapa }), estado: 'pensando' }; }
+      // Solo hay un intento al día: si hoy ya se hizo (y no está a medias), no se abre
+      if (examenHechoHoy(numeroEtapa) && !examenEnCursoDeHoy()) {
+        if (examenCerradoPorReloj(numeroEtapa)) { return { texto: frase('examen-reloj-atrasado', { n: numeroEtapa, fecha: fechaLegible(registroDeExamen(numeroEtapa).ultimoDia) }), estado: 'pensando' }; }
+        return { texto: frase('examen-hoy-hecho', { n: numeroEtapa, aciertos: registroDeExamen(numeroEtapa).ultimo, total: PREGUNTAS_POR_EXAMEN, necesarios: ACIERTOS_PARA_APROBAR }), estado: 'pensando' };
+      }
+      return {
+        texto: frase('accion-examen', { n: numeroEtapa, total: PREGUNTAS_POR_EXAMEN, necesarios: ACIERTOS_PARA_APROBAR }),
+        estado: 'contento',
+        despues: lanzarAccion(function () { abrirExamenDeBloque(numeroEtapa); })
+      };
+    }
+
     // Prepara la respuesta de Byte para llevar a una misión: explica si falta perfil, si no existe o si está bloqueada; si no, programa la acción de abrirla.
     function respuestaDeIrAMision(numero) {
       if (!estadoJuego) { return { texto: frase('accion-sin-perfil'), estado: 'pensando' }; }
@@ -7244,6 +8111,17 @@
         }, respuestaFija('chat-datos', 'sorprendido')),
 
       // 2. Órdenes: Byte hace cosas
+      // Los exámenes de bloque van antes que las órdenes y que los deberes: «hazme el examen del bloque 1» pide abrirlo, no que Byte haga un examen
+      regla('examen', 'Me preguntas cómo funcionan los exámenes de bloque, o me pides hacer uno',
+        function (c) { return c.raices(['examen del bloque', 'examen de bloque', 'examenes de bloque', 'examen de la etapa', 'examen de etapa', 'aprobar el examen', 'como apruebo', 'si suspendo', 'si no apruebo']); },
+        function (c) {
+          // «llévame al examen del bloque 2»: si hay un número y es una orden, se abre; si no, se explica cómo funcionan
+          const encontrado = /(?:bloque|etapa) (\d)/.exec(c.texto);
+          // Aquí también cuentan como orden «haz», «hazme» o «hacer»: la regla es tan concreta que no se confunde con pedir que Byte haga los deberes
+          const pideHacerlo = verboDeOrden(c) || /(^| )(haz|hazme|hacer|hago|realiza|realizar)( |$)/.test(c.texto);
+          if (encontrado && pideHacerlo && !esPreguntaDeInformacion(c)) { return respuestaDeAbrirExamen(Number(encontrado[1])); }
+          return { texto: frase('chat-examen', { total: PREGUNTAS_POR_EXAMEN, necesarios: ACIERTOS_PARA_APROBAR }), estado: 'contento' };
+        }),
       regla('accion-mision', 'Me has pedido ir a una misión o a una etapa',
         function (c) {
           const verbo = verboDeOrden(c);
@@ -7274,9 +8152,10 @@
         },
         function () {
           if (!estadoJuego) { return { texto: frase('accion-sin-perfil'), estado: 'pensando' }; }
-          const pendiente = siguienteMisionPendiente();
+          const pendiente = siguientePasoPendiente();
           if (!pendiente) { return { texto: frase('accion-todo-hecho'), estado: 'celebrando' }; }
-          return respuestaDeIrAMision(pendiente.numero);
+          if (pendiente.tipo === 'examen' || pendiente.tipo === 'espera') { return respuestaDeAbrirExamen(pendiente.etapa); }
+          return respuestaDeIrAMision(pendiente.mision.numero);
         }),
       regla('accion-pantalla', 'Me has pedido abrir una pantalla de la app',
         function (c) {
@@ -8479,6 +9358,442 @@
     document.addEventListener('auxclick', alPulsarEnlaceExterno);
 
     /* =====================================================================
+       15b. ESCUCHAR EL TEMARIO: lectura en voz alta de la teoría de cada misión
+       ===================================================================== */
+
+    // Clave de localStorage donde se guarda la velocidad de lectura elegida; vale para todo el dispositivo ("lenta", "normal" o "rapida")
+    const CLAVE_ESCUCHA = 'byte-ia-escucha';
+
+    // Clave de localStorage con la voz que ha elegido la persona (nombre e idioma de la voz); vacía significa «automática»
+    const CLAVE_VOZ_DE_ESCUCHA = 'byte-ia-escucha-voz';
+
+    // Velocidades de lectura: «ritmo» es el valor rate de la voz (1 es el ritmo normal)
+    const VELOCIDADES_DE_ESCUCHA = [
+      { id: 'lenta', nombre: 'Lenta', ritmo: 0.8 },
+      { id: 'normal', nombre: 'Normal', ritmo: 1 },
+      { id: 'rapida', nombre: 'Rápida', ritmo: 1.2 }
+    ];
+
+    // Algunos navegadores cortan una locución larga a los pocos segundos, así que el texto se lee en trozos de este tamaño como máximo
+    const MAXIMO_CARACTERES_POR_TROZO = 180;
+
+    // Estado de la lectura. «ficha» cambia cada vez que se para o se empieza de nuevo: sirve para ignorar los avisos de locuciones antiguas.
+    // «aviso» guarda el último mensaje de una lectura terminada, con la misión a la que se refiere.
+    // «claveVoz» es la voz elegida por la persona (vacía = automática); «usandoRespaldo» indica que una voz por internet falló y se sigue con una del dispositivo;
+    // «escuchandoVoces» evita registrar dos veces el aviso de que el navegador ha cargado voces.
+    const escucha = { estado: 'parada', mision: 0, trozos: [], indice: 0, velocidad: 'normal', ficha: 0, voz: null, aviso: null, claveVoz: '', usandoRespaldo: false, escuchandoVoces: false };
+
+    // ¿Puede este navegador leer en voz alta?
+    function escuchaDisponible() {
+      return ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+    }
+
+    // Lee la velocidad guardada en este dispositivo; si no hay ninguna válida, devuelve «normal»
+    function leerVelocidadDeEscucha() {
+      try {
+        const guardada = localStorage.getItem(CLAVE_ESCUCHA);
+        if (VELOCIDADES_DE_ESCUCHA.some(function (velocidad) { return velocidad.id === guardada; })) { return guardada; }
+      } catch (error) { /* sin almacenamiento: se usa la velocidad normal */ }
+      return 'normal';
+    }
+
+    // Guarda la velocidad elegida; si no se puede guardar, solo vale para esta visita
+    function guardarVelocidadDeEscucha(identificador) {
+      try { localStorage.setItem(CLAVE_ESCUCHA, identificador); } catch (error) { /* no pasa nada */ }
+    }
+
+    // Valor rate de la voz para la velocidad elegida
+    function ritmoDeEscucha() {
+      const velocidad = VELOCIDADES_DE_ESCUCHA.find(function (candidata) { return candidata.id === escucha.velocidad; });
+      return velocidad ? velocidad.ritmo : 1;
+    }
+
+    // Prepara un texto para que la voz lo lea bien: quita los emoticonos, deletrea las siglas y pasa los ordinales a palabras
+    function normalizarParaVoz(texto) {
+      const ordinales = { 1: 'primero', 2: 'segundo', 3: 'tercero', 4: 'cuarto', 5: 'quinto', 6: 'sexto' };
+      return texto
+        // Emoticonos y los caracteres invisibles que los unen o los hacen colorear (\uFE0F y \u200D)
+        .replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '')
+        // «6.º» se lee «sexto»; si el número no tiene ordinal conocido, se deja solo el número
+        .replace(/(\d)\.º/g, function (coincidencia, numero) { return ordinales[numero] || numero; })
+        // «IA» y «ESO» se deletrean para que la voz no las lea como palabras
+        .replace(/\bIA\b/g, 'I A')
+        .replace(/\bESO\b/g, 'E S O')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    // Texto de un bloque (párrafo, elemento de lista o título). Si empieza con una palabra en negrita, se lee como un título corto
+    // seguido de una pausa («Cuidado con los datos. Hay…»), porque en pantalla la negrita ya los separa.
+    function textoDeBloque(nodo) {
+      const primero = nodo.firstElementChild;
+      const empiezaConNegrita = primero && primero.tagName === 'STRONG' && nodo.firstChild === primero;
+      if (!empiezaConNegrita) { return nodo.textContent; }
+      const titulo = primero.textContent.trim();
+      const resto = nodo.textContent.slice(primero.textContent.length);
+      return titulo + (/[.!?…:]$/.test(titulo) ? ' ' : '. ') + resto;
+    }
+
+    // Bloques de texto de la teoría de una misión, en el orden en que se leen: el título y después cada título, párrafo o elemento de lista
+    function bloquesDeTeoria(numero) {
+      const vista = document.getElementById('vista-mision-' + numero);
+      const contenido = vista ? vista.querySelector('.teoria-contenido') : null;
+      if (!contenido) { return []; }
+      const copia = contenido.cloneNode(true);
+      // Se quitan las partes que no son temario: la figura, el botón del glosario y los enlaces a otras webs
+      copia.querySelectorAll('figure, .enlace-glosario, .recursos-externos').forEach(function (nodo) { nodo.remove(); });
+      // Un salto de línea se convierte en una pausa: textContent lo ignoraría y las palabras quedarían pegadas
+      copia.querySelectorAll('br').forEach(function (salto) { salto.replaceWith(' . '); });
+      const bloques = [normalizarParaVoz('Misión ' + numero + ': ' + listaMisiones[numero - 1].titulo)];
+      // Solo los bloques más internos: un párrafo dentro de un elemento de lista se leería dos veces. «div > strong» son los rótulos como «Sí puede».
+      const candidatos = copia.querySelectorAll('h3, h4, p, li, div > strong');
+      Array.prototype.filter.call(candidatos, function (nodo) { return !nodo.querySelector('h3, h4, p, li'); }).forEach(function (nodo) {
+        const texto = normalizarParaVoz(textoDeBloque(nodo));
+        if (texto) { bloques.push(texto); }
+      });
+      return bloques;
+    }
+
+    // Parte un texto largo en trozos más cortos que el máximo: primero por comas y, si aun así sobra, por palabras
+    function partirTextoLargo(texto) {
+      const partes = texto.match(/[^,]+,?\s*/g) || [texto];
+      const trozos = [];
+      partes.forEach(function (parte) {
+        let resto = parte.trim();
+        while (resto.length > MAXIMO_CARACTERES_POR_TROZO) {
+          // Se corta en el último espacio que cabe; si no hay ninguno, se corta en seco
+          let corte = resto.lastIndexOf(' ', MAXIMO_CARACTERES_POR_TROZO);
+          if (corte <= 0) { corte = MAXIMO_CARACTERES_POR_TROZO; }
+          trozos.push(resto.slice(0, corte).trim());
+          resto = resto.slice(corte).trim();
+        }
+        if (resto) { trozos.push(resto); }
+      });
+      return trozos;
+    }
+
+    // Divide los bloques en trozos de como máximo MAXIMO_CARACTERES_POR_TROZO caracteres, cortando por frases para que la voz haga pausas naturales
+    function dividirEnTrozos(bloques) {
+      const trozos = [];
+      bloques.forEach(function (bloque) {
+        // Cada bloque acaba en un signo de puntuación para que la voz haga una pausa antes del siguiente
+        const texto = /[.!?…:]$/.test(bloque) ? bloque : bloque + '.';
+        // Frases: texto hasta un signo de final de frase (con él incluido), o lo que quede al final
+        const frases = texto.match(/[^.!?…]+[.!?…]+\s*|[^.!?…]+$/g) || [texto];
+        let actual = '';
+        frases.forEach(function (frase) {
+          partirTextoLargo(frase.trim()).forEach(function (parte) {
+            // Se van juntando frases mientras quepan en un trozo
+            if (actual && (actual + ' ' + parte).length > MAXIMO_CARACTERES_POR_TROZO) { trozos.push(actual); actual = ''; }
+            actual = actual ? actual + ' ' + parte : parte;
+          });
+        });
+        if (actual) { trozos.push(actual); }
+      });
+      return trozos.filter(function (trozo) { return /[\p{L}\p{N}]/u.test(trozo); });
+    }
+
+    // Una voz es válida si trae nombre e idioma. Algunas versiones de Edge han listado voces naturales con esos datos vacíos o con la palabra «undefined»
+    // y el navegador acababa leyendo con otra voz (a veces una inglesa); esas entradas se descartan.
+    function vozValida(voz) {
+      return Boolean(voz) && typeof voz.name === 'string' && voz.name.trim() !== '' && voz.name.indexOf('undefined') < 0 && typeof voz.lang === 'string' && voz.lang.trim() !== '';
+    }
+
+    // ¿Tiene pinta de ser una voz de calidad? Por su nombre: «Natural» y «Neural» (voces de Edge), «Premium», «Enhanced» o «mejorada» y «Siri» (voces de Apple)
+    function pareceVozNatural(voz) {
+      return /natural|neural|premium|enhanced|mejorad|siri/i.test(voz.name);
+    }
+
+    // Identificador de una voz: su nombre y su idioma
+    function claveDeVoz(voz) {
+      return voz.name + '|' + voz.lang;
+    }
+
+    // Voces válidas en español que ofrece el navegador. El idioma puede venir como «es-ES» o como «es_ES», según el sistema
+    function vocesEnEspanol() {
+      // Sin soporte de voz no hay nada que listar (también protege a las funciones que se llaman al crear las barras)
+      if (!escuchaDisponible()) { return []; }
+      const voces = window.speechSynthesis.getVoices ? Array.prototype.slice.call(window.speechSynthesis.getVoices()) : [];
+      return voces.filter(function (voz) { return vozValida(voz) && /^es([-_]|$)/i.test(voz.lang); });
+    }
+
+    // ¿Es una voz de Google? En Chrome, «Google español» es la voz elegida como preferida para esta web
+    function esVozDeGoogle(voz) {
+      return /^google/i.test(voz.name);
+    }
+
+    // Puntuación de una voz para la elección automática: 10 si es de Google, 8 si parece natural, 2 si es de España y 1 si funciona en el propio dispositivo.
+    // Así «Google español» (de España) gana a todas las demás; sin ella, las voces naturales; y sin ellas, la mejor voz del propio dispositivo.
+    function puntosDeVoz(voz) {
+      return (esVozDeGoogle(voz) ? 10 : 0) + (pareceVozNatural(voz) ? 8 : 0) + (/^es[-_]ES$/i.test(voz.lang) ? 2 : 0) + (voz.localService ? 1 : 0);
+    }
+
+    // La mejor voz en español del propio dispositivo, para seguir leyendo si falla una voz por internet (por ejemplo, sin conexión); null si no hay ninguna
+    function vozLocalDeRespaldo() {
+      const locales = vocesEnEspanol().filter(function (voz) { return voz.localService; });
+      return locales.length > 0 ? locales.slice().sort(function (a, b) { return puntosDeVoz(b) - puntosDeVoz(a); })[0] : null;
+    }
+
+    // Elige la voz: la que haya elegido la persona, si sigue existiendo, y si no la mejor según puntosDeVoz (primero las naturales, luego las de España y luego las del dispositivo)
+    function elegirVozEnEspanol() {
+      const voces = vocesEnEspanol();
+      if (voces.length === 0) { return null; }
+      const elegida = voces.find(function (voz) { return claveDeVoz(voz) === escucha.claveVoz; });
+      if (elegida) { return elegida; }
+      return voces.slice().sort(function (a, b) { return puntosDeVoz(b) - puntosDeVoz(a); })[0];
+    }
+
+    // Lee la voz elegida y guardada en este dispositivo; vacía significa «automática»
+    function leerVozElegida() {
+      try { return localStorage.getItem(CLAVE_VOZ_DE_ESCUCHA) || ''; } catch (error) { return ''; }
+    }
+
+    // Guarda la voz elegida (o la borra si se vuelve a la automática); si no se puede guardar, solo vale para esta visita
+    function guardarVozElegida(clave) {
+      try {
+        if (clave) { localStorage.setItem(CLAVE_VOZ_DE_ESCUCHA, clave); } else { localStorage.removeItem(CLAVE_VOZ_DE_ESCUCHA); }
+      } catch (error) { /* no pasa nada */ }
+    }
+
+
+    // Pinta el estado de todas las barras de escucha: texto del botón, botón de parar, progreso y mensaje
+    function actualizarBarrasDeEscucha() {
+      document.querySelectorAll('.barra-escucha').forEach(function (barra) {
+        const principal = barra.querySelector('.escucha-principal');
+        if (!principal) { return; }
+        const numero = Number(barra.getAttribute('data-escucha'));
+        const esta = escucha.mision === numero && escucha.estado !== 'parada';
+        principal.textContent = esta ? (escucha.estado === 'pausada' ? '▶ Seguir' : '⏸ Pausar') : '🔊 Escuchar la teoría';
+        barra.querySelector('.escucha-parar').disabled = !esta;
+        barra.querySelector('.escucha-progreso').textContent = esta ? (escucha.indice + 1) + ' de ' + escucha.trozos.length : '';
+        let mensaje = '';
+        if (esta) { mensaje = escucha.estado === 'pausada' ? 'En pausa.' : 'Leyendo…' + (escucha.usandoRespaldo ? ' con una voz de este dispositivo.' : ''); }
+        else if (escucha.aviso && escucha.aviso.mision === numero) { mensaje = escucha.aviso.texto; }
+        barra.querySelector('.escucha-estado').textContent = mensaje;
+        barra.querySelector('.escucha-velocidad').value = escucha.velocidad;
+        barra.querySelector('.escucha-voz').value = escucha.claveVoz;
+      });
+    }
+
+    // Crea los controles de cada barra de escucha (botón principal, parar, velocidad y estado), o avisa de que el navegador no puede leer en voz alta
+    function prepararBarrasDeEscucha() {
+      escucha.velocidad = leerVelocidadDeEscucha();
+      escucha.claveVoz = leerVozElegida();
+      document.querySelectorAll('.barra-escucha').forEach(function (barra) {
+        const numero = Number(barra.getAttribute('data-escucha'));
+        barra.innerHTML = '';
+        if (!escuchaDisponible()) {
+          barra.appendChild(crearNodo('p', 'nota-escucha', 'Tu navegador no puede leer en voz alta. Prueba con otro navegador para escuchar la teoría.'));
+          return;
+        }
+        barra.appendChild(crearBoton('🔊 Escuchar la teoría', 'boton-primario escucha-principal', function () { alPulsarEscuchar(numero); }));
+        barra.appendChild(crearBoton('⏹ Parar', 'boton-claro escucha-parar', pararEscucha));
+
+        // La etiqueta y el selector de velocidad van juntos para que no se separen en pantallas estrechas
+        const grupo = crearNodo('div', 'escucha-grupo-velocidad');
+        const etiqueta = crearNodo('label', 'escucha-etiqueta', 'Velocidad');
+        etiqueta.setAttribute('for', 'escucha-velocidad-' + numero);
+        const selector = document.createElement('select');
+        selector.id = 'escucha-velocidad-' + numero;
+        selector.className = 'escucha-velocidad';
+        VELOCIDADES_DE_ESCUCHA.forEach(function (velocidad) {
+          const opcion = document.createElement('option');
+          opcion.value = velocidad.id;
+          opcion.textContent = velocidad.nombre;
+          selector.appendChild(opcion);
+        });
+        selector.addEventListener('change', function () { cambiarVelocidadDeEscucha(selector.value); });
+        grupo.appendChild(etiqueta);
+        grupo.appendChild(selector);
+        barra.appendChild(grupo);
+
+        // La voz: «Automática» elige la más natural; la persona puede elegir otra de la lista (se rellena en rellenarSelectoresDeVoz)
+        const grupoVoz = crearNodo('div', 'escucha-grupo-voz');
+        const etiquetaVoz = crearNodo('label', 'escucha-etiqueta', 'Voz');
+        etiquetaVoz.setAttribute('for', 'escucha-voz-' + numero);
+        const selectorVoz = document.createElement('select');
+        selectorVoz.id = 'escucha-voz-' + numero;
+        selectorVoz.className = 'escucha-voz';
+        selectorVoz.addEventListener('change', function () { cambiarVozDeEscucha(selectorVoz.value); });
+        grupoVoz.appendChild(etiquetaVoz);
+        grupoVoz.appendChild(selectorVoz);
+        barra.appendChild(grupoVoz);
+
+        // «role=status» hace que los lectores de pantalla anuncien los cambios («Leyendo…», «En pausa.»); el progreso se oculta porque cambiaría a cada frase
+        const estado = crearNodo('span', 'escucha-estado');
+        estado.setAttribute('role', 'status');
+        barra.appendChild(estado);
+        const progreso = crearNodo('span', 'escucha-progreso');
+        progreso.setAttribute('aria-hidden', 'true');
+        barra.appendChild(progreso);
+      });
+      rellenarSelectoresDeVoz();
+      // Muchos navegadores cargan las voces un momento después de abrir la página: se rellena de nuevo cuando avisan y, por si no avisan, pasado un segundo
+      if (escuchaDisponible() && !escucha.escuchandoVoces) {
+        escucha.escuchandoVoces = true;
+        if (window.speechSynthesis.addEventListener) { window.speechSynthesis.addEventListener('voiceschanged', rellenarSelectoresDeVoz); }
+        else { window.speechSynthesis.onvoiceschanged = rellenarSelectoresDeVoz; }
+        window.setTimeout(rellenarSelectoresDeVoz, 1000);
+      }
+      actualizarBarrasDeEscucha();
+    }
+
+    // Botón principal de una barra: empieza a leer, pausa o sigue, según lo que esté pasando en esa misión
+    function alPulsarEscuchar(numero) {
+      if (escucha.mision === numero && escucha.estado === 'leyendo') { pausarEscucha(); }
+      else if (escucha.mision === numero && escucha.estado === 'pausada') { reanudarEscucha(); }
+      else { empezarEscucha(numero); }
+    }
+
+    // Empieza a leer la teoría de una misión desde el principio (si se estaba leyendo otra cosa, se para antes)
+    function empezarEscucha(numero) {
+      pararEscucha();
+      const trozos = dividirEnTrozos(bloquesDeTeoria(numero));
+      if (trozos.length === 0) { return; }
+      // Se despliega la teoría para poder seguir el texto con los ojos mientras se escucha
+      const desplegable = document.querySelector('#vista-mision-' + numero + ' details.teoria');
+      if (desplegable) { desplegable.open = true; }
+      escucha.mision = numero;
+      escucha.trozos = trozos;
+      escucha.indice = 0;
+      escucha.estado = 'leyendo';
+      escucha.voz = elegirVozEnEspanol();
+      escucha.usandoRespaldo = false;
+      escucha.aviso = null;
+      leerTrozoActual();
+    }
+
+    // Lee el trozo en el que se está; al acabar, pasa al siguiente y, tras el último, termina
+    function leerTrozoActual() {
+      if (escucha.indice >= escucha.trozos.length) { terminarEscucha(); return; }
+      const ficha = escucha.ficha;
+      const locucion = new SpeechSynthesisUtterance(escucha.trozos[escucha.indice]);
+      locucion.lang = escucha.voz ? escucha.voz.lang : 'es-ES';
+      if (escucha.voz) { locucion.voice = escucha.voz; }
+      locucion.rate = ritmoDeEscucha();
+      // Los avisos de una locución antigua (de otra ficha) se ignoran
+      locucion.onend = function () {
+        if (ficha !== escucha.ficha) { return; }
+        escucha.indice++;
+        leerTrozoActual();
+      };
+      // Si algo interrumpe la voz desde fuera (por ejemplo, Byte empieza a hablar), la lectura se para sin volver a cancelar la voz.
+      // Si la voz falla de verdad (por ejemplo, un dispositivo sin voces), además se avisa en la barra para que no parezca que no pasa nada.
+      locucion.onerror = function (evento) {
+        if (ficha !== escucha.ficha) { return; }
+        const mision = escucha.mision;
+        const interrumpida = Boolean(evento) && (evento.error === 'interrupted' || evento.error === 'canceled');
+        // Si falla una voz por internet (por ejemplo, sin conexión), se sigue una sola vez con la mejor voz del propio dispositivo
+        if (!interrumpida && escucha.voz && !escucha.voz.localService && !escucha.usandoRespaldo) {
+          const respaldo = vozLocalDeRespaldo();
+          if (respaldo) {
+            escucha.usandoRespaldo = true;
+            escucha.voz = respaldo;
+            actualizarBarrasDeEscucha();
+            leerTrozoActual();
+            return;
+          }
+        }
+        pararEscucha(false);
+        if (!interrumpida) {
+          escucha.aviso = { mision: mision, texto: 'No se ha podido leer en voz alta en este dispositivo.' };
+          actualizarBarrasDeEscucha();
+        }
+      };
+      try { window.speechSynthesis.speak(locucion); } catch (error) { pararEscucha(false); return; }
+      actualizarBarrasDeEscucha();
+    }
+
+    // Pausa la lectura
+    function pausarEscucha() {
+      try { window.speechSynthesis.pause(); } catch (error) { /* si no se puede pausar, no pasa nada */ }
+      escucha.estado = 'pausada';
+      actualizarBarrasDeEscucha();
+    }
+
+    // Sigue leyendo después de una pausa
+    function reanudarEscucha() {
+      try { window.speechSynthesis.resume(); } catch (error) { /* si no se puede seguir, no pasa nada */ }
+      escucha.estado = 'leyendo';
+      actualizarBarrasDeEscucha();
+    }
+
+    // Para la lectura y deja todo en su estado inicial. Con «false» no se cancela la voz (cuando ya la ha interrumpido otra cosa).
+    // Se usa también como función de un botón, que la llama con el evento como primer dato: por eso solo «false» evita cancelar.
+    function pararEscucha(cancelarVoz) {
+      // Al cambiar la ficha, los avisos de la locución que se está cancelando se ignoran
+      escucha.ficha++;
+      if (cancelarVoz !== false && escuchaDisponible()) {
+        try {
+          // Algunos navegadores se quedan en pausa tras cancelar una locución pausada; se reanuda antes para que la siguiente suene
+          if (escucha.estado === 'pausada') { window.speechSynthesis.resume(); }
+          window.speechSynthesis.cancel();
+        } catch (error) { /* no pasa nada */ }
+      }
+      escucha.estado = 'parada';
+      escucha.mision = 0;
+      escucha.trozos = [];
+      escucha.indice = 0;
+      escucha.aviso = null;
+      actualizarBarrasDeEscucha();
+    }
+
+    // Termina la lectura al llegar al final y deja el mensaje «Lectura terminada.» en la barra de esa misión
+    function terminarEscucha() {
+      const mision = escucha.mision;
+      pararEscucha(false);
+      escucha.aviso = { mision: mision, texto: 'Lectura terminada.' };
+      actualizarBarrasDeEscucha();
+    }
+
+    // Cambia la velocidad: la guarda, la pone en todos los selectores y, si se está leyendo, la aplica ya volviendo a empezar el trozo actual
+    function cambiarVelocidadDeEscucha(identificador) {
+      escucha.velocidad = identificador;
+      guardarVelocidadDeEscucha(identificador);
+      if (escucha.estado === 'leyendo') {
+        escucha.ficha++;
+        try { window.speechSynthesis.cancel(); } catch (error) { /* no pasa nada */ }
+        leerTrozoActual();
+      }
+      actualizarBarrasDeEscucha();
+    }
+
+    // Rellena los selectores de voz con «Automática» y las voces en español de este dispositivo; las que funcionan por internet lo indican.
+    // Se llama al crear las barras y cada vez que el navegador avisa de que ha cargado voces.
+    function rellenarSelectoresDeVoz() {
+      const voces = vocesEnEspanol();
+      // Si ya hay voces y la elegida no está entre ellas (se desinstaló), se vuelve a la automática; mientras no haya voces cargadas no se toca
+      if (voces.length > 0 && escucha.claveVoz && !voces.some(function (voz) { return claveDeVoz(voz) === escucha.claveVoz; })) { escucha.claveVoz = ''; }
+      document.querySelectorAll('.escucha-voz').forEach(function (selector) {
+        selector.innerHTML = '';
+        const automatica = document.createElement('option');
+        automatica.value = '';
+        automatica.textContent = 'Automática (la más natural)';
+        selector.appendChild(automatica);
+        voces.forEach(function (voz) {
+          const opcion = document.createElement('option');
+          opcion.value = claveDeVoz(voz);
+          opcion.textContent = voz.name + (voz.localService ? '' : ' · por internet');
+          selector.appendChild(opcion);
+        });
+        selector.value = escucha.claveVoz;
+      });
+    }
+
+    // Cambia la voz: la guarda y, si se está leyendo, la aplica ya volviendo a empezar el trozo actual con la voz nueva
+    function cambiarVozDeEscucha(clave) {
+      escucha.claveVoz = clave;
+      guardarVozElegida(clave);
+      escucha.voz = elegirVozEnEspanol();
+      escucha.usandoRespaldo = false;
+      if (escucha.estado === 'leyendo') {
+        escucha.ficha++;
+        try { window.speechSynthesis.cancel(); } catch (error) { /* no pasa nada */ }
+        leerTrozoActual();
+      }
+      actualizarBarrasDeEscucha();
+    }
+    /* =====================================================================
        16. IMÁGENES DE RESPALDO (sin enlaces rotos)
        ===================================================================== */
 
@@ -8504,10 +9819,287 @@
       return texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    // Si una imagen no carga (por ejemplo, sin conexión), se sustituye por un dibujo vectorial con su descripción
+    // Colores de las ilustraciones. Cada dibujo lleva su propio fondo oscuro, así que se ve igual en el tema claro y en el oscuro.
+    const COLORES_DE_ILUSTRACION = { fondo: '#1B2257', panel: '#232C6B', texto: '#E8EDFF', lima: '#B8FF3C', cian: '#35E0FF', magenta: '#FF3D81', amarillo: '#FFD23F', rojo: '#FF5468', verde: '#5FE39A', papel: '#FFF6D6', tinta: '#2A2A44' };
+
+    // Texto para una ilustración: centrado en «x», con el tamaño y el color dados. Las tildes y los signos se escriben tal cual; solo se escapan &, < y >.
+    function textoDeIlustracion(x, y, contenido, tamano, color, negrita, ancla) {
+      return '<text x="' + x + '" y="' + y + '" text-anchor="' + (ancla || 'middle') + '" font-family="Arial, Helvetica, sans-serif" font-size="' + tamano + '" ' +
+        (negrita ? 'font-weight="700" ' : '') + 'fill="' + color + '">' + escaparTexto(contenido) + '</text>';
+    }
+
+    // Ilustración de la misión 1: a la izquierda un programa tradicional (una receta con pasos fijos) y a la derecha machine learning (un robot que aprende con ejemplos)
+    function dibujarIlustracionComparacion() {
+      const c = COLORES_DE_ILUSTRACION;
+      const partes = [];
+      partes.push('<rect width="640" height="300" fill="' + c.fondo + '"/>');
+      // Panel izquierdo: la receta
+      partes.push('<rect x="18" y="16" width="290" height="268" rx="18" fill="' + c.panel + '" stroke="' + c.cian + '" stroke-width="3"/>');
+      partes.push(textoDeIlustracion(163, 48, 'Programa tradicional', 21, c.cian, true));
+      partes.push('<rect x="50" y="62" width="226" height="156" rx="10" fill="' + c.papel + '"/>');
+      partes.push(textoDeIlustracion(163, 88, 'RECETA', 17, '#7A4B00', true));
+      ['Pon el agua', 'Echa la pasta', 'Espera 10 minutos'].forEach(function (paso, i) {
+        const y = 118 + i * 34;
+        partes.push('<circle cx="76" cy="' + (y - 5) + '" r="13" fill="' + c.magenta + '"/>');
+        partes.push(textoDeIlustracion(76, y, String(i + 1), 16, '#FFFFFF', true));
+        partes.push(textoDeIlustracion(98, y, paso, 17, c.tinta, false, 'start'));
+      });
+      partes.push(textoDeIlustracion(163, 254, 'Reglas fijas, paso a paso', 18, c.texto, false));
+      // Centro: «contra»
+      partes.push('<circle cx="320" cy="150" r="24" fill="' + c.magenta + '"/>');
+      partes.push(textoDeIlustracion(320, 158, 'VS', 21, '#FFFFFF', true));
+      // Panel derecho: el robot que aprende con ejemplos
+      partes.push('<rect x="332" y="16" width="290" height="268" rx="18" fill="' + c.panel + '" stroke="' + c.lima + '" stroke-width="3"/>');
+      partes.push(textoDeIlustracion(477, 48, 'Machine learning', 21, c.lima, true));
+      ['🐱', '🐱', '🐶'].forEach(function (animal, i) {
+        const x = 361 + i * 85;
+        partes.push('<rect x="' + x + '" y="62" width="62" height="62" rx="10" fill="' + c.papel + '"/>');
+        partes.push('<text x="' + (x + 31) + '" y="106" text-anchor="middle" font-size="36">' + animal + '</text>');
+        partes.push('<circle cx="' + (x + 54) + '" cy="70" r="9" fill="' + c.verde + '"/>');
+        partes.push('<path d="M' + (x + 50) + ' 70 l3 3 l6 -7" fill="none" stroke="#0B3D24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>');
+      });
+      partes.push('<path d="M477 130 v22 m-8 -8 l8 8 l8 -8" fill="none" stroke="' + c.texto + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>');
+      // Robot: antena, cabeza con ojos y sonrisa, y cuerpo
+      partes.push('<line x1="477" y1="160" x2="477" y2="170" stroke="' + c.lima + '" stroke-width="4"/><circle cx="477" cy="160" r="5" fill="' + c.amarillo + '"/>');
+      partes.push('<rect x="447" y="170" width="60" height="42" rx="10" fill="' + c.lima + '"/>');
+      partes.push('<circle cx="465" cy="188" r="6" fill="' + c.tinta + '"/><circle cx="489" cy="188" r="6" fill="' + c.tinta + '"/>');
+      partes.push('<path d="M465 200 q12 8 24 0" fill="none" stroke="' + c.tinta + '" stroke-width="3" stroke-linecap="round"/>');
+      partes.push('<rect x="456" y="214" width="42" height="18" rx="6" fill="#8FD61F"/>');
+      partes.push(textoDeIlustracion(477, 258, 'Aprende mirando ejemplos', 18, c.texto, false));
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300">' + partes.join('') + '</svg>';
+    }
+
+    // Ilustración de la misión 2: una instrucción escrita («un dragón cocinero bailando») que la IA convierte en una imagen
+    function dibujarIlustracionInstruccion() {
+      const c = COLORES_DE_ILUSTRACION;
+      const partes = [];
+      partes.push('<rect width="640" height="300" fill="' + c.fondo + '"/>');
+      // Tarjeta de la instrucción
+      partes.push(textoDeIlustracion(150, 34, '1. Tú escribes la instrucción', 18, c.cian, true));
+      partes.push('<rect x="24" y="52" width="252" height="168" rx="16" fill="#F4F4FA"/>');
+      partes.push(textoDeIlustracion(44, 82, 'Instrucción (prompt):', 15, '#4A4A66', false, 'start'));
+      partes.push(textoDeIlustracion(44, 124, '«Un dragón', 25, c.tinta, true, 'start'));
+      partes.push(textoDeIlustracion(44, 156, 'cocinero', 25, c.tinta, true, 'start'));
+      partes.push(textoDeIlustracion(44, 188, 'bailando»', 25, c.tinta, true, 'start'));
+      partes.push('<rect x="160" y="170" width="3" height="22" fill="' + c.magenta + '"/>');
+      // Flecha con la IA en medio
+      partes.push('<path d="M284 136 h72" stroke="' + c.lima + '" stroke-width="6" stroke-linecap="round"/><path d="M344 120 l18 16 l-18 16" fill="none" stroke="' + c.lima + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>');
+      partes.push('<rect x="296" y="86" width="52" height="30" rx="15" fill="' + c.magenta + '"/>');
+      partes.push(textoDeIlustracion(322, 108, 'IA', 20, '#FFFFFF', true));
+      // La imagen que crea: un dragón con gorro de cocinero bailando
+      partes.push(textoDeIlustracion(496, 34, '2. La IA crea la imagen', 18, c.lima, true));
+      partes.push('<clipPath id="marco"><rect x="372" y="48" width="248" height="190" rx="14"/></clipPath>');
+      partes.push('<g clip-path="url(#marco)"><rect x="372" y="48" width="248" height="190" fill="#8FD3FF"/><rect x="372" y="200" width="248" height="40" fill="#6BCB77"/>');
+      partes.push('<path d="M452 176 q-40 -4 -52 -36" fill="none" stroke="#4CD964" stroke-width="14" stroke-linecap="round"/>');
+      partes.push('<path d="M470 150 l-34 -36 l60 16 z" fill="#2FB44A"/>');
+      partes.push('<line x1="478" y1="196" x2="468" y2="224" stroke="#4CD964" stroke-width="11" stroke-linecap="round"/><line x1="514" y1="196" x2="526" y2="222" stroke="#4CD964" stroke-width="11" stroke-linecap="round"/>');
+      partes.push('<ellipse cx="496" cy="170" rx="50" ry="34" fill="#4CD964"/><ellipse cx="496" cy="180" rx="32" ry="20" fill="#B9F5B0"/>');
+      partes.push('<circle cx="540" cy="140" r="24" fill="#4CD964"/><ellipse cx="558" cy="148" rx="14" ry="10" fill="#4CD964"/>');
+      partes.push('<circle cx="546" cy="133" r="5" fill="#FFFFFF"/><circle cx="547" cy="134" r="2.5" fill="#222222"/><path d="M548 152 q8 6 14 -2" fill="none" stroke="#1B6B2E" stroke-width="2.5" stroke-linecap="round"/>');
+      partes.push('<circle cx="524" cy="104" r="10" fill="#FFFFFF"/><circle cx="541" cy="98" r="12" fill="#FFFFFF"/><circle cx="558" cy="104" r="10" fill="#FFFFFF"/><rect x="522" y="104" width="38" height="16" fill="#FFFFFF"/><rect x="522" y="115" width="38" height="5" fill="#D9D9E6"/>');
+      partes.push('<rect x="402" y="196" width="46" height="28" rx="7" fill="#6B7280"/><ellipse cx="425" cy="196" rx="23" ry="6" fill="#4B5563"/>');
+      partes.push('<path d="M414 188 q-6 -12 0 -22 M426 188 q-6 -12 0 -22 M438 188 q-6 -12 0 -22" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.8"/>');
+      partes.push('<text x="590" y="116" font-size="26" fill="' + c.magenta + '">♪</text><text x="392" y="100" font-size="22" fill="' + c.magenta + '">♫</text></g>');
+      partes.push(textoDeIlustracion(322, 276, 'Cuantas más pistas claras, más se parece a lo que imaginas', 16, c.texto, false));
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300">' + partes.join('') + '</svg>';
+    }
+
+    // Ilustración de la misión 3: un robot muy seguro de sí mismo que da un dato inventado
+    function dibujarIlustracionAlucinacion() {
+      const c = COLORES_DE_ILUSTRACION;
+      const partes = [];
+      partes.push('<rect width="640" height="300" fill="' + c.fondo + '"/>');
+      // Robot con gafas de sol y gesto de seguridad
+      partes.push('<line x1="110" y1="64" x2="110" y2="84" stroke="' + c.lima + '" stroke-width="5"/><circle cx="110" cy="62" r="7" fill="' + c.amarillo + '"/>');
+      partes.push('<rect x="52" y="84" width="116" height="96" rx="22" fill="' + c.lima + '"/>');
+      partes.push('<rect x="64" y="110" width="40" height="24" rx="8" fill="#14142B"/><rect x="116" y="110" width="40" height="24" rx="8" fill="#14142B"/><rect x="102" y="118" width="16" height="5" fill="#14142B"/>');
+      partes.push('<path d="M80 154 q30 24 60 0" fill="none" stroke="' + c.tinta + '" stroke-width="5" stroke-linecap="round"/>');
+      partes.push('<rect x="64" y="184" width="92" height="64" rx="14" fill="#8FD61F"/><circle cx="168" cy="206" r="13" fill="' + c.lima + '"/><rect x="164" y="190" width="9" height="20" rx="4" fill="' + c.lima + '"/>');
+      // Pregunta de la persona
+      partes.push('<rect x="236" y="20" width="384" height="46" rx="16" fill="' + c.cian + '"/>');
+      partes.push(textoDeIlustracion(428, 50, '¿Cuántos huesos tiene un gato?', 21, '#0B2A33', true));
+      // Respuesta del robot, dicha con total seguridad
+      partes.push('<path d="M196 130 l36 -10 v34 z" fill="#F4F4FA"/><rect x="226" y="84" width="394" height="108" rx="18" fill="#F4F4FA"/>');
+      partes.push(textoDeIlustracion(423, 128, 'Tiene exactamente', 27, c.tinta, true));
+      partes.push(textoDeIlustracion(423, 168, '412 huesos.', 33, '#B3243A', true));
+      // Sello de «inventado»
+      partes.push('<g transform="rotate(-6 440 224)"><rect x="318" y="204" width="244" height="40" rx="8" fill="none" stroke="' + c.rojo + '" stroke-width="5"/></g>');
+      partes.push('<g transform="rotate(-6 440 224)">' + textoDeIlustracion(440, 233, 'DATO INVENTADO', 24, c.rojo, true) + '</g>');
+      partes.push(textoDeIlustracion(400, 280, 'Lo dice muy seguro, pero no cita ninguna fuente: ¡comprueba!', 16, c.texto, false));
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300">' + partes.join('') + '</svg>';
+    }
+
+    // Dibuja un retrato sencillo dentro de un marco. Si «falso» es verdadero, el retrato lleva los fallos típicos de una imagen hecha con IA:
+    // seis dedos, pendientes distintos y letras raras en la camiseta.
+    function dibujarRetrato(x, falso, identificador) {
+      const c = COLORES_DE_ILUSTRACION;
+      const cx = x + 140;
+      const p = [];
+      p.push('<clipPath id="' + identificador + '"><rect x="' + x + '" y="46" width="280" height="196" rx="12"/></clipPath>');
+      p.push('<g clip-path="url(#' + identificador + ')"><rect x="' + x + '" y="46" width="280" height="196" fill="#CFE8FF"/>');
+      p.push('<ellipse cx="' + cx + '" cy="236" rx="78" ry="44" fill="#3B6FE0"/><rect x="' + (cx - 12) + '" y="170" width="24" height="26" fill="#F2C29B"/>');
+      p.push('<ellipse cx="' + cx + '" cy="140" rx="37" ry="43" fill="#F2C29B"/>');
+      p.push('<path d="M' + (cx - 40) + ' 132 Q' + (cx - 40) + ' 84 ' + cx + ' 86 Q' + (cx + 40) + ' 84 ' + (cx + 40) + ' 132 Q' + (cx + 22) + ' 108 ' + (cx - 4) + ' 110 Q' + (cx - 26) + ' 112 ' + (cx - 40) + ' 132 Z" fill="#3A2A20"/>');
+      p.push('<circle cx="' + (cx - 15) + '" cy="142" r="4" fill="#222222"/><circle cx="' + (cx + 15) + '" cy="142" r="4" fill="#222222"/>');
+      p.push('<path d="M' + (cx - 14) + ' 160 Q' + cx + ' 173 ' + (cx + 14) + ' 160" fill="none" stroke="#7A2E2E" stroke-width="3" stroke-linecap="round"/>');
+      // Pendientes: iguales en la imagen real y distintos en la falsa
+      p.push('<circle cx="' + (cx - 38) + '" cy="160" r="5" fill="' + c.amarillo + '"/>');
+      p.push(falso ? '<rect x="' + (cx + 31) + '" y="154" width="14" height="14" fill="' + c.rojo + '" transform="rotate(20 ' + (cx + 38) + ' 161)"/>' : '<circle cx="' + (cx + 38) + '" cy="160" r="5" fill="' + c.amarillo + '"/>');
+      // Letras de la camiseta
+      p.push('<text x="' + cx + '" y="226" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">' + (falso ? 'HQL4Ã' : 'HOLA') + '</text>');
+      // Mano que saluda: cinco dedos en la real y seis en la falsa
+      const dedos = falso ? 6 : 5;
+      p.push('<circle cx="' + (cx + 88) + '" cy="196" r="15" fill="#F2C29B"/>');
+      for (let i = 0; i < dedos; i++) {
+        const angulo = (-60 + (120 / (dedos - 1)) * i) * Math.PI / 180;
+        p.push('<line x1="' + (cx + 88) + '" y1="190" x2="' + Math.round(cx + 88 + Math.sin(angulo) * 34) + '" y2="' + Math.round(190 - Math.cos(angulo) * 34) + '" stroke="#F2C29B" stroke-width="7" stroke-linecap="round"/>');
+      }
+      p.push('</g>');
+      return p.join('');
+    }
+
+    // Ilustración de la misión 4: una imagen real al lado de otra falsa (deepfake), con los fallos señalados
+    function dibujarIlustracionUltrafalso() {
+      const c = COLORES_DE_ILUSTRACION;
+      const partes = [];
+      partes.push('<rect width="640" height="300" fill="' + c.fondo + '"/>');
+      partes.push(textoDeIlustracion(164, 32, 'REAL', 21, c.verde, true));
+      partes.push(textoDeIlustracion(476, 32, 'FALSA (hecha con IA)', 21, c.rojo, true));
+      partes.push(dibujarRetrato(24, false, 'marcoReal'));
+      partes.push(dibujarRetrato(336, true, 'marcoFalso'));
+      partes.push('<rect x="24" y="46" width="280" height="196" rx="12" fill="none" stroke="' + c.verde + '" stroke-width="4"/><rect x="336" y="46" width="280" height="196" rx="12" fill="none" stroke="' + c.rojo + '" stroke-width="4"/>');
+      // Señales de los fallos en la imagen falsa: 1 dedos, 2 pendientes, 3 letras
+      const marcas = [[564, 160, 40, 36], [438, 160, 11, 11], [514, 160, 11, 11], [476, 226, 36, 14]];
+      marcas.forEach(function (marca) {
+        partes.push('<ellipse cx="' + marca[0] + '" cy="' + marca[1] + '" rx="' + marca[2] + '" ry="' + marca[3] + '" fill="none" stroke="' + c.amarillo + '" stroke-width="3.5" stroke-dasharray="6 4"/>');
+      });
+      [[600, 118, '1'], [536, 142, '2'], [520, 212, '3']].forEach(function (insignia) {
+        partes.push('<circle cx="' + insignia[0] + '" cy="' + insignia[1] + '" r="11" fill="' + c.amarillo + '"/>' + textoDeIlustracion(insignia[0], insignia[1] + 5, insignia[2], 15, '#14142B', true));
+      });
+      partes.push(textoDeIlustracion(320, 272, '1 dedos de más  ·  2 pendientes distintos  ·  3 letras raras', 17, c.texto, false));
+      partes.push(textoDeIlustracion(320, 292, 'Pero ojo: cada vez fallan menos. Mira siempre de dónde viene la imagen.', 14, '#B4B8E0', false));
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300">' + partes.join('') + '</svg>';
+    }
+
+    // Ilustración de la misión 5: una red neuronal (capas de círculos unidos por líneas) con la entrada a la izquierda, la salida a la derecha y los parámetros en las líneas
+    function dibujarIlustracionRedNeuronal() {
+      const c = COLORES_DE_ILUSTRACION;
+      const partes = [];
+      partes.push('<rect width="640" height="300" fill="' + c.fondo + '"/>');
+      partes.push(textoDeIlustracion(320, 30, 'Una red neuronal', 21, c.cian, true));
+      const capas = [{ x: 175, ys: [95, 150, 205] }, { x: 275, ys: [75, 125, 175, 225] }, { x: 375, ys: [75, 125, 175, 225] }, { x: 475, ys: [115, 185] }];
+      // Líneas: cada neurona se une con todas las de la capa siguiente. El grosor cambia de una a otra para que se vea que cada línea lleva su propio número.
+      for (let i = 0; i < capas.length - 1; i++) {
+        capas[i].ys.forEach(function (y1, a) {
+          capas[i + 1].ys.forEach(function (y2, b) {
+            const grosor = 1 + ((a * 3 + b * 5 + i) % 4) * 0.7;
+            partes.push('<line x1="' + capas[i].x + '" y1="' + y1 + '" x2="' + capas[i + 1].x + '" y2="' + y2 + '" stroke="' + c.cian + '" stroke-opacity="0.5" stroke-width="' + grosor + '"/>');
+          });
+        });
+      }
+      // Etiquetas con el valor de algunos parámetros (los números internos que se ajustan al entrenar)
+      [[225, 85, '0,8'], [225, 138, '-0,3'], [325, 150, '1,2'], [425, 205, '0,5']].forEach(function (marca) {
+        partes.push('<rect x="' + (marca[0] - 19) + '" y="' + (marca[1] - 11) + '" width="38" height="22" rx="11" fill="' + c.amarillo + '"/>' + textoDeIlustracion(marca[0], marca[1] + 5, marca[2], 14, '#14142B', true));
+      });
+      capas.forEach(function (capa, i) {
+        capa.ys.forEach(function (y, posicion) {
+          const resaltada = (i === 3 && posicion === 0);
+          partes.push('<circle cx="' + capa.x + '" cy="' + y + '" r="14" fill="' + (resaltada ? c.lima : c.panel) + '" stroke="' + (resaltada ? c.lima : c.texto) + '" stroke-width="2.5"/>');
+        });
+      });
+      ['enlace', '«gratis»', 'prisa'].forEach(function (pista, i) { partes.push(textoDeIlustracion(153, capas[0].ys[i] + 5, pista, 16, c.texto, false, 'end')); });
+      partes.push(textoDeIlustracion(497, 121, 'Spam 92 %', 18, c.lima, true, 'start'));
+      partes.push(textoDeIlustracion(497, 191, 'No spam 8 %', 16, c.texto, false, 'start'));
+      partes.push(textoDeIlustracion(175, 258, 'Entrada', 15, '#B4B8E0', false));
+      partes.push(textoDeIlustracion(325, 258, 'Capas ocultas', 15, '#B4B8E0', false));
+      partes.push(textoDeIlustracion(475, 258, 'Salida', 15, '#B4B8E0', false));
+      partes.push(textoDeIlustracion(320, 285, 'Cada línea tiene un número: un parámetro. Entrenar es ir ajustándolos.', 16, c.texto, false));
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300">' + partes.join('') + '</svg>';
+    }
+
+    // Ilustración de la misión 7: una frase dividida en tokens (fichas de colores) y la predicción del siguiente token con sus probabilidades
+    function dibujarIlustracionTokens() {
+      const c = COLORES_DE_ILUSTRACION;
+      const partes = [];
+      partes.push('<rect width="640" height="300" fill="' + c.fondo + '"/>');
+      partes.push(textoDeIlustracion(320, 32, 'Un modelo de lenguaje lee tokens', 21, c.cian, true));
+      const fichas = ['El', 'gato', 'dur', 'mió', 'en', 'el', '?'];
+      const colores = [c.cian, c.lima, c.amarillo, c.magenta, c.verde, c.cian, null];
+      const anchos = fichas.map(function (ficha) { return 22 + 13 * ficha.length; });
+      const total = anchos.reduce(function (suma, ancho) { return suma + ancho; }, 0) + 8 * (fichas.length - 1);
+      let x = (640 - total) / 2;
+      fichas.forEach(function (ficha, i) {
+        if (colores[i]) { partes.push('<rect x="' + x + '" y="56" width="' + anchos[i] + '" height="42" rx="10" fill="' + colores[i] + '"/>' + textoDeIlustracion(x + anchos[i] / 2, 84, ficha, 24, '#14142B', true)); }
+        else { partes.push('<rect x="' + x + '" y="56" width="' + anchos[i] + '" height="42" rx="10" fill="none" stroke="' + c.texto + '" stroke-width="3" stroke-dasharray="7 5"/>' + textoDeIlustracion(x + anchos[i] / 2, 86, ficha, 26, c.texto, true)); }
+        x += anchos[i] + 8;
+      });
+      partes.push(textoDeIlustracion(320, 124, 'Cada ficha es un token: una palabra, parte de una palabra o un signo', 16, c.texto, false));
+      partes.push(textoDeIlustracion(320, 160, '¿Cuál es el siguiente token?', 19, c.amarillo, true));
+      [['sofá', 55, c.lima], ['suelo', 25, c.cian], ['jardín', 12, c.cian]].forEach(function (opcion, i) {
+        const y = 176 + i * 34;
+        partes.push(textoDeIlustracion(196, y + 18, opcion[0], 19, c.texto, true, 'end'));
+        partes.push('<rect x="208" y="' + y + '" width="' + Math.round(opcion[1] * 3.4) + '" height="26" rx="8" fill="' + opcion[2] + '"/>');
+        partes.push(textoDeIlustracion(208 + Math.round(opcion[1] * 3.4) + 10, y + 19, opcion[1] + ' %', 18, c.texto, true, 'start'));
+      });
+      partes.push(textoDeIlustracion(320, 292, 'No consulta una base de verdades: predice qué token suele ir después.', 16, c.texto, false));
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300">' + partes.join('') + '</svg>';
+    }
+
+    // Ilustración de la misión 8: un mensaje de phishing con sus tres señales de alerta marcadas
+    function dibujarIlustracionPhishing() {
+      const c = COLORES_DE_ILUSTRACION;
+      const partes = [];
+      partes.push('<rect width="640" height="300" fill="' + c.fondo + '"/>');
+      // El mensaje, dentro de la pantalla de un móvil
+      partes.push('<rect x="24" y="16" width="300" height="230" rx="18" fill="#F4F4FA"/>');
+      partes.push('<circle cx="54" cy="46" r="16" fill="#9AA0C0"/>');
+      partes.push(textoDeIlustracion(78, 44, 'Servicio de cuentas', 16, c.tinta, true, 'start'));
+      partes.push(textoDeIlustracion(78, 62, 'Mensaje · ahora', 13, '#4A4A66', false, 'start'));
+      partes.push('<rect x="38" y="80" width="272" height="150" rx="14" fill="#DDE3FF"/>');
+      partes.push(textoDeIlustracion(52, 106, '¡URGENTE! Tu cuenta', 18, '#B3243A', true, 'start'));
+      partes.push(textoDeIlustracion(52, 128, 'se bloquea hoy.', 18, '#B3243A', true, 'start'));
+      partes.push(textoDeIlustracion(52, 156, 'Escribe aquí tu', 17, c.tinta, false, 'start'));
+      partes.push(textoDeIlustracion(52, 178, 'contraseña para evitarlo:', 17, c.tinta, false, 'start'));
+      partes.push(textoDeIlustracion(52, 210, 'cuenta-segura.xyz/entra', 16, '#1A4FD0', true, 'start'));
+      partes.push('<line x1="52" y1="215" x2="246" y2="215" stroke="#1A4FD0" stroke-width="2"/>');
+      // Marcas de las tres señales sobre el mensaje
+      [[46, 90, 208, 46, '1'], [46, 163, 240, 20, '2'], [46, 196, 214, 24, '3']].forEach(function (marca) {
+        partes.push('<rect x="' + marca[0] + '" y="' + marca[1] + '" width="' + marca[2] + '" height="' + marca[3] + '" rx="8" fill="none" stroke="' + c.amarillo + '" stroke-width="3.5" stroke-dasharray="6 4"/>');
+        partes.push('<circle cx="' + (marca[0] + marca[2] + 2) + '" cy="' + (marca[1] + marca[3] / 2) + '" r="11" fill="' + c.amarillo + '"/>' + textoDeIlustracion(marca[0] + marca[2] + 2, marca[1] + marca[3] / 2 + 5, marca[4], 15, '#14142B', true));
+      });
+      // Las señales explicadas
+      partes.push(textoDeIlustracion(484, 44, 'Señales de phishing', 21, c.rojo, true));
+      [['Prisa o amenaza', '1'], ['Te pide la contraseña', '2'], ['Enlace raro', '3']].forEach(function (senal, i) {
+        const y = 92 + i * 52;
+        partes.push('<circle cx="372" cy="' + y + '" r="15" fill="' + c.amarillo + '"/>' + textoDeIlustracion(372, y + 6, senal[1], 17, '#14142B', true));
+        partes.push(textoDeIlustracion(398, y + 6, senal[0], 19, c.texto, true, 'start'));
+      });
+      partes.push('<rect x="24" y="258" width="592" height="34" rx="10" fill="#1F8A4C"/>');
+      partes.push(textoDeIlustracion(320, 281, 'No pinches. Pregunta a un adulto y entra tú por la web oficial.', 18, '#FFFFFF', true));
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300">' + partes.join('') + '</svg>';
+    }
+
+    // Ilustraciones que se usan cuando el docente no ha subido su propia imagen: cada ruta de la carpeta «imagenes» tiene su dibujo
+    const ILUSTRACIONES_DE_RESPALDO = {
+      'imagenes/mision1-comparacion.png': dibujarIlustracionComparacion,
+      'imagenes/mision2-ejemplo-instruccion.png': dibujarIlustracionInstruccion,
+      'imagenes/mision3-alucinacion.png': dibujarIlustracionAlucinacion,
+      'imagenes/mision4-ultrafalso.png': dibujarIlustracionUltrafalso,
+      'imagenes/mision5-red-neuronal.png': dibujarIlustracionRedNeuronal,
+      'imagenes/mision7-tokens.png': dibujarIlustracionTokens,
+      'imagenes/mision8-phishing.png': dibujarIlustracionPhishing
+    };
+
+    // Si una imagen no carga (porque el docente no ha subido la suya), se sustituye por la ilustración de esa imagen; si no hay ilustración, por un recuadro con su descripción
     function usarImagenDeRespaldo(imagen) {
       if (imagen.getAttribute('data-respaldo-usado') === 'si') { return; }
       imagen.setAttribute('data-respaldo-usado', 'si');
+
+      const ilustracion = ILUSTRACIONES_DE_RESPALDO[imagen.getAttribute('data-imagen-docente')];
+      if (ilustracion) {
+        imagen.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ilustracion());
+        return;
+      }
 
       const descripcion = imagen.getAttribute('alt') || 'Ilustración';
       const lineas = dividirEnLineas(descripcion, 30);
@@ -8532,6 +10124,18 @@
         '</svg>';
 
       imagen.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // Crea una imagen (por ejemplo, para una pregunta de examen) que usa la ilustración de respaldo si el docente no ha subido la suya a «imagenes»
+    function crearImagenDeIlustracion(ruta, descripcion) {
+      const imagen = document.createElement('img');
+      imagen.alt = descripcion;
+      imagen.width = 640;
+      imagen.height = 300;
+      imagen.setAttribute('data-imagen-docente', ruta);
+      imagen.addEventListener('error', function () { usarImagenDeRespaldo(imagen); });
+      imagen.src = ruta;
+      return imagen;
     }
 
     // Prepara las imágenes: si la imagen de la carpeta «imagenes» no existe, se dibuja un respaldo con su descripción
@@ -8669,11 +10273,16 @@
       if (accion === 'ir-mapa') { irAlMapa(); }
       else if (accion === 'ir-mision') { irAMision(Number(elemento.getAttribute('data-numero'))); }
       else if (accion === 'ir-diploma') { irAlDiploma(); }
+      else if (accion === 'ir-examen') { abrirExamenDeBloque(Number(elemento.getAttribute('data-etapa'))); }
+      else if (accion === 'examen-siguiente') { avanzarEnExamen(); }
+      else if (accion === 'examen-anterior') { moverEnExamen(-1); }
+      else if (accion === 'examen-salir') { salirDelExamen(); }
       else if (accion === 'ir-perfiles') { irAPerfiles(); }
       else if (accion === 'cambiar-tema') { alternarTema(); }
       else if (accion === 'ir-reto') { irAlReto(); }
       else if (accion === 'ir-rapido') { irAlRapido(); }
-      else if (accion === 'abrir-glosario') { abrirGlosario(''); }
+      else if (accion === 'abrir-glosario') { abrirGlosario('', Number(elemento.getAttribute('data-mision')) || 0); }
+      else if (accion === 'glosario-completo') { verGlosarioCompleto(); }
       else if (accion === 'cerrar-glosario') { cerrarDialogo('ventana-glosario'); }
       else if (accion === 'ir-mision-desde-glosario') { cerrarDialogo('ventana-glosario'); irAMision(Number(elemento.getAttribute('data-numero'))); }
       else if (accion === 'abrir-ajustes') { abrirAjustes(); }
@@ -8759,6 +10368,9 @@
     // Aviso de «sin conexión» en los enlaces externos
     window.addEventListener('online', actualizarAvisoConexion);
     window.addEventListener('offline', actualizarAvisoConexion);
+
+    // Al salir de la página o recargarla, la voz se calla (algunos navegadores la dejarían sonando)
+    window.addEventListener('pagehide', function () { pararEscucha(); });
 
     /* =====================================================================
        19. ARRANQUE DE LA APLICACIÓN

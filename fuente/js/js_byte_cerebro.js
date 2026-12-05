@@ -181,6 +181,23 @@
       };
     }
 
+    // Prepara la respuesta de Byte para llevar al examen de una etapa: explica si falta perfil o si todavía no se puede hacer; si no, programa la acción de abrirlo.
+    function respuestaDeAbrirExamen(numeroEtapa) {
+      if (!estadoJuego) { return { texto: frase('accion-sin-perfil'), estado: 'pensando' }; }
+      if (!EXAMENES_DE_BLOQUE[numeroEtapa]) { return { texto: frase('accion-no-existe', { total: listaMisiones.length }), estado: 'pensando' }; }
+      if (!examenDisponible(numeroEtapa)) { return { texto: frase('examen-no-disponible', { n: numeroEtapa }), estado: 'pensando' }; }
+      // Solo hay un intento al día: si hoy ya se hizo (y no está a medias), no se abre
+      if (examenHechoHoy(numeroEtapa) && !examenEnCursoDeHoy()) {
+        if (examenCerradoPorReloj(numeroEtapa)) { return { texto: frase('examen-reloj-atrasado', { n: numeroEtapa, fecha: fechaLegible(registroDeExamen(numeroEtapa).ultimoDia) }), estado: 'pensando' }; }
+        return { texto: frase('examen-hoy-hecho', { n: numeroEtapa, aciertos: registroDeExamen(numeroEtapa).ultimo, total: PREGUNTAS_POR_EXAMEN, necesarios: ACIERTOS_PARA_APROBAR }), estado: 'pensando' };
+      }
+      return {
+        texto: frase('accion-examen', { n: numeroEtapa, total: PREGUNTAS_POR_EXAMEN, necesarios: ACIERTOS_PARA_APROBAR }),
+        estado: 'contento',
+        despues: lanzarAccion(function () { abrirExamenDeBloque(numeroEtapa); })
+      };
+    }
+
     // Prepara la respuesta de Byte para llevar a una misión: explica si falta perfil, si no existe o si está bloqueada; si no, programa la acción de abrirla.
     function respuestaDeIrAMision(numero) {
       if (!estadoJuego) { return { texto: frase('accion-sin-perfil'), estado: 'pensando' }; }
@@ -347,6 +364,17 @@
         }, respuestaFija('chat-datos', 'sorprendido')),
 
       // 2. Órdenes: Byte hace cosas
+      // Los exámenes de bloque van antes que las órdenes y que los deberes: «hazme el examen del bloque 1» pide abrirlo, no que Byte haga un examen
+      regla('examen', 'Me preguntas cómo funcionan los exámenes de bloque, o me pides hacer uno',
+        function (c) { return c.raices(['examen del bloque', 'examen de bloque', 'examenes de bloque', 'examen de la etapa', 'examen de etapa', 'aprobar el examen', 'como apruebo', 'si suspendo', 'si no apruebo']); },
+        function (c) {
+          // «llévame al examen del bloque 2»: si hay un número y es una orden, se abre; si no, se explica cómo funcionan
+          const encontrado = /(?:bloque|etapa) (\d)/.exec(c.texto);
+          // Aquí también cuentan como orden «haz», «hazme» o «hacer»: la regla es tan concreta que no se confunde con pedir que Byte haga los deberes
+          const pideHacerlo = verboDeOrden(c) || /(^| )(haz|hazme|hacer|hago|realiza|realizar)( |$)/.test(c.texto);
+          if (encontrado && pideHacerlo && !esPreguntaDeInformacion(c)) { return respuestaDeAbrirExamen(Number(encontrado[1])); }
+          return { texto: frase('chat-examen', { total: PREGUNTAS_POR_EXAMEN, necesarios: ACIERTOS_PARA_APROBAR }), estado: 'contento' };
+        }),
       regla('accion-mision', 'Me has pedido ir a una misión o a una etapa',
         function (c) {
           const verbo = verboDeOrden(c);
@@ -377,9 +405,10 @@
         },
         function () {
           if (!estadoJuego) { return { texto: frase('accion-sin-perfil'), estado: 'pensando' }; }
-          const pendiente = siguienteMisionPendiente();
+          const pendiente = siguientePasoPendiente();
           if (!pendiente) { return { texto: frase('accion-todo-hecho'), estado: 'celebrando' }; }
-          return respuestaDeIrAMision(pendiente.numero);
+          if (pendiente.tipo === 'examen' || pendiente.tipo === 'espera') { return respuestaDeAbrirExamen(pendiente.etapa); }
+          return respuestaDeIrAMision(pendiente.mision.numero);
         }),
       regla('accion-pantalla', 'Me has pedido abrir una pantalla de la app',
         function (c) {

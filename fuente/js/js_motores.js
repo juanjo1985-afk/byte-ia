@@ -2,7 +2,7 @@
        5. PIEZAS REUTILIZABLES: botones de navegación y panel final
        ===================================================================== */
 
-    // Crea los botones «Volver al mapa», «Ver mi diploma» y «Siguiente misión»
+    // Crea los botones «Volver al mapa», «Ver mi diploma», «Hacer el examen del bloque» (si toca) y «Siguiente misión»
     function crearBotonesDeNavegacion(numeroMision) {
       const fragmento = document.createDocumentFragment();
 
@@ -20,6 +20,19 @@
         botonDiploma.textContent = 'Ver mi diploma';
         botonDiploma.setAttribute('data-accion', 'ir-diploma');
         fragmento.appendChild(botonDiploma);
+      }
+
+      // Si esta misión cierra su etapa y el examen de la etapa todavía no está aprobado, lo que toca ahora es el examen
+      const etapaDeLaMision = listaMisiones[numeroMision - 1].etapa;
+      // (si el examen de hoy ya está hecho, no se ofrece: hasta mañana no se puede repetir)
+      if (etapaCompletada(etapaDeLaMision) && !examenAprobado(etapaDeLaMision) && (!examenHechoHoy(etapaDeLaMision) || examenEnCursoDeHoy())) {
+        const botonExamen = document.createElement('button');
+        botonExamen.type = 'button';
+        botonExamen.className = 'boton boton-primario';
+        botonExamen.textContent = 'Hacer el examen del bloque ' + etapaDeLaMision;
+        botonExamen.setAttribute('data-accion', 'ir-examen');
+        botonExamen.setAttribute('data-etapa', String(etapaDeLaMision));
+        fragmento.appendChild(botonExamen);
       }
 
       if (numeroMision < TOTAL_MISIONES && misionDesbloqueada(numeroMision + 1)) {
@@ -974,7 +987,7 @@
             '<details class="teoria"' + (abierta ? ' open' : '') + '>' +
               '<summary>' + (mision.etiquetaTeoria || '📖 Teoría en 1 minuto') + '</summary>' +
               '<div class="teoria-contenido">' + mision.explicacion + figura +
-                '<p class="enlace-glosario"><button type="button" class="enlace-boton" data-accion="abrir-glosario">📖 ¿Algún término raro? Abre el glosario</button></p>' +
+                '<p class="enlace-glosario"><button type="button" class="enlace-boton" data-accion="abrir-glosario" data-mision="' + numero + '">📖 ¿Algún término raro? Mira el glosario de esta misión</button></p>' +
                 '<aside class="recursos-externos" data-recursos="' + numero + '"></aside>' +
               '</div>' +
             '</details>' +

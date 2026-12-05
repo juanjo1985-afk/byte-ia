@@ -26,6 +26,29 @@ CSS = (RAIZ / 'fuente' / 'estilos.css').read_text(encoding='utf-8')
 PROGRAMA = re.findall(r'<script>(.*?)</script>', HTML, re.S)[-1]
 
 
+# Bloques de JavaScript del examen (las dos páginas de examen.html y corregir.html se construyen con ellos)
+BLOQUES_EXAMEN = ['examen_preguntas.js', 'examen_claves.js', 'examen_logica.js', 'examen_alumno.js', 'examen_docente.js']
+
+
+def inventariar_examen():
+    """Devuelve {bloque: [funciones]} con las funciones de primer nivel de los bloques del examen y el comentario que lleva cada una."""
+    resultado = {}
+    for nombre in BLOQUES_EXAMEN:
+        lineas = (RAIZ / 'fuente' / 'js' / nombre).read_text(encoding='utf-8').split('\n')
+        funciones = []
+        for i, linea in enumerate(lineas):
+            coincidencia = re.match(r'^function (\w+)\s*\(([^)]*)\)', linea)
+            if not coincidencia:
+                continue
+            comentario, j = '', i - 1
+            while j >= 0 and lineas[j].startswith('//'):
+                comentario = lineas[j][2:].strip() + (' ' + comentario if comentario else '')
+                j -= 1
+            funciones.append({'nombre': coincidencia.group(1), 'parametros': coincidencia.group(2).strip(), 'comentario': comentario})
+        resultado[nombre] = funciones
+    return resultado
+
+
 def escapar(texto):
     """Prepara un texto para meterlo dentro de una celda de tabla de Markdown."""
     return str(texto).replace('|', '\\|').replace('\n', ' ')
@@ -96,7 +119,9 @@ def generar():
     """Compone el documento: rellena los marcadores de las plantillas y lo escribe en docs/DOCUMENTACION.md."""
     datos = asyncio.run(leer_datos_de_la_aplicacion())
     secciones, funciones, anidadas = inventariar()
-    nombres = {f['nombre'] for f in funciones}
+    examen = inventariar_examen()
+    nombres = {f['nombre'] for f in funciones} | {f['nombre'] for lista in examen.values() for f in lista}
+    texto_examen = ''.join((RAIZ / 'fuente' / 'js' / b).read_text(encoding='utf-8') for b in BLOQUES_EXAMEN)
     bytes_html, comprimido = len(HTML.encode('utf-8')), len(gzip.compress(HTML.encode('utf-8'), 9))
     con_punto = lambda n: f'{n:,}'.replace(',', '.')  # 482410 → 482.410
     sin_comentario = sum(1 for f in funciones if not f['comentario'])
@@ -108,6 +133,7 @@ def generar():
         'N_TIPOS_DATO': len(datos['tiposDato']), 'N_CRITERIOS': len(datos['criterios']), 'N_FUNCIONES': len(funciones), 'N_ANIDADAS': anidadas,
         'N_FUNCIONES_TOTAL': len(funciones) + anidadas, 'N_GLOSARIO': len(datos['glosario']), 'N_HERRAMIENTAS_IA': len(datos['herramientasIA']),
         'N_LET': len(re.findall(r'^    let (\w+)', PROGRAMA, re.M)), 'N_SIN_COMENTARIO': sin_comentario,
+        'N_FUNCIONES_EXAMEN': sum(len(lista) for lista in examen.values()), 'N_SIN_COMENTARIO_EXAMEN': sum(1 for lista in examen.values() for f in lista if not f['comentario']),
         'N_INNERHTML': len(re.findall(r'\.innerHTML\s*[+]?=', PROGRAMA)),
         'N_ASSERT_COMPLETA': len(re.findall(r'^\s*assert ', (RAIZ / 'pruebas' / 'prueba_completa.py').read_text(encoding='utf-8'), re.M)),
     }
@@ -154,6 +180,12 @@ def generar():
             apendice.append('### ' + escapar(titulo) + '\n')
             apendice.append(tabla(['Función', 'Descripción'], [[f"`{f['nombre']}({f['parametros']})`", f['comentario'] or '—'] for f in por_seccion[titulo]]) + '\n')
     tablas['APENDICE_FUNCIONES'] = '\n'.join(apendice)
+    apendice_examen = []
+    for bloque, lista in examen.items():
+        if lista:
+            apendice_examen.append('### ' + bloque + '\n')
+            apendice_examen.append(tabla(['Función', 'Descripción'], [[f"`{f['nombre']}({f['parametros']})`", f['comentario'] or '—'] for f in lista]) + '\n')
+    tablas['APENDICE_EXAMEN'] = '\n'.join(apendice_examen)
 
     texto = ''.join((RAIZ / 'docs' / 'plantillas' / f'parte_{p}.md').read_text(encoding='utf-8') + '\n' for p in 'abc')
     for clave, valor in {**valores, **tablas}.items():
@@ -168,7 +200,7 @@ def generar():
     citadas = {n for n in re.findall(r'`([A-Za-z_]\w*)\(', prosa)}
     faltan = sorted(n for n in citadas if n not in nombres and n not in permitidas)
     sueltas = {t for t in re.findall(r'`([A-Za-z_]\w*)`', prosa) if (re.search(r'[a-z][A-Z]', t) or re.fullmatch(r'[A-Z][A-Z0-9_]+', t) or t.startswith('lista')) and t not in nombres}
-    sin_encontrar = sorted(t for t in sueltas if not re.search(r'\b' + re.escape(t) + r'\b', PROGRAMA))
+    sin_encontrar = sorted(t for t in sueltas if not re.search(r'\b' + re.escape(t) + r'\b', PROGRAMA + texto_examen))
     print('funciones citadas en la prosa:', len(citadas), '| que NO existen:', faltan)
     print('identificadores citados que no están en el código del navegador:', sin_encontrar)
     (RAIZ / 'docs' / 'DOCUMENTACION.md').write_text(texto, encoding='utf-8')

@@ -47,7 +47,7 @@ PRUEBAS = {
     'completa': veredicto_texto('PRUEBA COMPLETA SUPERADA'),
     'regresion': veredicto_resultado, 'avatares': veredicto_resultado, 'byte': veredicto_resultado,
     'herramientas_logica': veredicto_resultado, 'herramientas_pantalla': veredicto_resultado,
-    'transparencia': veredicto_resultado, 'comodidad': veredicto_resultado, 'escuchar': veredicto_resultado, 'probador': veredicto_resultado,
+    'transparencia': veredicto_resultado, 'comodidad': veredicto_resultado, 'escuchar': veredicto_resultado, 'probador': veredicto_resultado, 'examen': veredicto_resultado, 'mision': veredicto_resultado, 'examenes_bloque': veredicto_resultado,
     'robustez': veredicto_texto('TOTAL HALLAZGOS: 0'),
     'juego': veredicto_sin_hallazgos(['ALTA', 'MEDIA', 'BAJA']),
     'textos': veredicto_texto('Total de avisos de texto: 0'),

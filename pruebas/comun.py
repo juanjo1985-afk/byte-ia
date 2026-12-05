@@ -41,7 +41,10 @@ def arrancar_servidor():
     if not origen.exists():
         sys.exit('No existe index.html: ejecuta antes  python3 herramientas/ensamblar.py')
     carpeta = tempfile.mkdtemp(prefix='byte-ia-pruebas-')
-    shutil.copy(origen, Path(carpeta) / 'index.html')
+    # Se sirven las tres páginas del proyecto (la web, el examen y la corrección)
+    for nombre in ('index.html', 'examen.html', 'corregir.html'):
+        if (RAIZ / nombre).exists():
+            shutil.copy(RAIZ / nombre, Path(carpeta) / nombre)
     puerto = _puerto_libre()
     proceso = subprocess.Popen([sys.executable, '-m', 'http.server', str(puerto), '--bind', '127.0.0.1', '--directory', carpeta],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -64,6 +67,9 @@ def arrancar_servidor():
 
 CARPETA_SITIO, URL = arrancar_servidor()
 ORIGEN = URL.rsplit('/', 1)[0]  # por ejemplo  http://127.0.0.1:43353  (sirve para distinguir lo propio de lo ajeno)
+# Direcciones de las páginas del examen (alumnado y docente)
+URL_EXAMEN = ORIGEN + '/examen.html'
+URL_CORRECCION = ORIGEN + '/corregir.html'
 RESULTADOS = []
 
 # Medidor de contraste de texto (WCAG): se ejecuta dentro de la página y devuelve los elementos con contraste insuficiente
@@ -127,3 +133,28 @@ async def preguntar(pag, pregunta):
 # Devuelve el identificador de la regla de Byte que contestaría a esa pregunta, sin pasar por el chat.
 async def regla_de(pag, pregunta):
     return await pag.evaluate("(q) => elegirRespuesta(q).regla.id", pregunta)
+
+
+# Contesta el examen de bloque que está abierto: acierta las primeras «aciertos» preguntas y falla las demás. Termina en la pantalla de resultado.
+async def hacer_examen(pag, aciertos):
+    total = await pag.evaluate("examenActual.preguntas.length")
+    for i in range(total):
+        posicion = await pag.evaluate("([i, acertar]) => { const it = examenActual.preguntas[i]; return it.opciones.findIndex(o => (o.original === it.pregunta.correcta) === acertar); }", [i, i < aciertos])
+        await pag.locator('.examen-opcion').nth(posicion).click()
+        await pag.click('#boton-examen-siguiente')
+    await pag.wait_for_selector('.examen-resultado')
+
+
+# Aprueba el examen de una etapa desde el mapa (con todas las preguntas bien) y vuelve al mapa
+async def aprobar_examen(pag, etapa):
+    await pag.click(f'[data-examen-etapa="{etapa}"] button[data-accion="ir-examen"]')
+    await pag.wait_for_selector('#contenido-examen-bloque fieldset')
+    await hacer_examen(pag, 8)
+    await pag.click('.examen-resultado ~ .fila-botones button[data-accion="ir-mapa"]')
+    await pag.wait_for_selector('#vista-mapa:not([hidden])')
+
+
+# Simula que ha pasado un día: los exámenes de bloque ya hechos y el examen a medias pasan a ser de una fecha antigua (solo se puede hacer un examen al día)
+async def pasar_un_dia(pag):
+    await pag.evaluate("() => { Object.keys(estadoJuego.examenes).forEach(k => { estadoJuego.examenes[k].ultimoDia = '2000-01-01'; }); if (estadoJuego.examenEnCurso) { estadoJuego.examenEnCurso.dia = '2000-01-01'; } guardarProgreso(); pintarMapa(); }")
+

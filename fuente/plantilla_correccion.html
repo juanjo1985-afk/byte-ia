@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corrección del examen de Byte IA (docente)</title>
+  <meta name="description" content="Página del docente para corregir el examen de Byte IA: carga las entregas del alumnado y corrige con rúbrica. No envía nada a ningún sitio.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9D%3C/text%3E%3C/svg%3E">
+  <style>
+{{examen_estilos.css}}  </style>
+</head>
+<body>
+  <header class="cabecera no-imprimir">
+    <div class="cabecera-interior">
+      <h1>Corrección del examen (docente)</h1>
+      <p class="subtitulo">Byte IA · Inteligencia artificial con criterio</p>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- Pantalla 1: cargar las entregas y ver al alumnado -->
+    <section id="pantalla-lista" aria-labelledby="titulo-lista">
+      <h2 id="titulo-lista" tabindex="-1">Corregir el examen</h2>
+      <div class="tarjeta">
+        <ol>
+          <li>Pide al alumnado el archivo de entrega (<code>.json</code>) que descarga al terminar el examen.</li>
+          <li>Cárgalos aquí. El test y el verdadero o falso se corrigen solos.</li>
+          <li>En las respuestas escritas, la página te <strong>sugiere</strong> una puntuación buscando palabras clave. Una sugerencia <strong>no cuenta hasta que la confirmes</strong>, porque buscar palabras no es entender la respuesta: tú decides.</li>
+          <li>Descarga el resumen de la clase o imprime el informe de cada alumno.</li>
+        </ol>
+        <p class="nota">Todo ocurre en este navegador: las entregas no se envían a ningún sitio. Se guardan aquí para que no pierdas la corrección; si el ordenador es compartido, pulsa «Borrar todo» al terminar.</p>
+        <p class="nota">Esta página contiene las respuestas correctas. Si la publicas en una web, cualquiera podría verlas: para un examen formal, úsala desde tu ordenador sin subirla.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>1. Carga las entregas</h3>
+        <div class="campo">
+          <label for="campo-archivos">Archivos de entrega (.json)</label>
+          <input id="campo-archivos" type="file" accept=".json,application/json" multiple>
+        </div>
+        <details>
+          <summary>O pega el contenido de una entrega</summary>
+          <textarea id="campo-pegado" aria-label="Contenido de una entrega"></textarea>
+          <div class="fila"><button id="boton-cargar-pegado" type="button">Cargar lo pegado</button></div>
+        </details>
+        <div id="mensajes-carga" role="status"></div>
+      </div>
+      <div class="tarjeta">
+        <h3>2. Alumnado</h3>
+        <p id="sin-alumnos" class="nota">Todavía no hay entregas cargadas.</p>
+        <div class="tabla-contenedor">
+          <table id="tabla-alumnos" hidden>
+            <thead><tr><th>Nombre</th><th>Curso</th><th class="numero">Test y V/F (de 6)</th><th class="numero">Escritas confirmadas (de 4)</th><th class="numero">Nota</th><th>Estado</th><th><span class="no-imprimir">Acción</span></th></tr></thead>
+            <tbody id="cuerpo-alumnos"></tbody>
+          </table>
+        </div>
+        <div class="fila">
+          <button id="boton-csv" type="button" disabled>Descargar el resumen de la clase (CSV)</button>
+          <button id="boton-borrar-todo" type="button" disabled>Borrar todo de este navegador</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pantalla 2: corrección de un alumno (la rellena el programa) -->
+    <section id="pantalla-correccion" hidden aria-label="Corrección de un alumno"></section>
+  </main>
+
+  <dialog id="dialogo-borrar" aria-labelledby="titulo-dialogo-borrar">
+    <h2 id="titulo-dialogo-borrar">¿Borrar todo?</h2>
+    <p>Se borrarán de este navegador todas las entregas y todas las correcciones. Esto no se puede deshacer. Descarga antes el resumen si lo necesitas.</p>
+    <div class="fila">
+      <button id="boton-no-borrar" type="button">No, volver</button>
+      <button id="boton-si-borrar" class="principal" type="button">Sí, borrar todo</button>
+    </div>
+  </dialog>
+
+  <script>
+{{examen_preguntas.js}}{{examen_claves.js}}{{examen_logica.js}}{{examen_docente.js}}  </script>
+</body>
+</html>
