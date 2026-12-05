@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Examen: Inteligencia artificial con criterio (Byte IA)</title>
+  <meta name="description" content="Examen de 20 preguntas sobre inteligencia artificial, de 6.º de primaria a 1.º de ESO. Se hace en el navegador y no envía nada a ningún sitio.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9D%3C/text%3E%3C/svg%3E">
+  <style>
+    /* =====================================================================
+       Examen de Byte IA: estilos comunes a examen.html (alumnado) y corregir.html (docente)
+       ===================================================================== */
+
+    /* Colores para el tema claro y el oscuro: se elige solo según el sistema */
+    :root {
+      color-scheme: light dark;
+      --fondo: #F4F4FA; --superficie: #FFFFFF; --superficie-2: #ECECF6; --tinta: #14142B; --tinta-suave: #4A4A66; --linea: #14142B;
+      --primario: #B8FF3C; --sobre-primario: #14142B; --enlace: #0050D0; --foco: #0050D0;
+      --bien: #D4F7E6; --mal: #FFE0E5; --aviso: #FFF3C4; --borde-bien: #0B7A3E; --borde-mal: #B3243A;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fondo: #07070D; --superficie: #12121F; --superficie-2: #1C1C2E; --tinta: #F2F2FA; --tinta-suave: #B4B4CC; --linea: #5A5A7A;
+        --primario: #B8FF3C; --sobre-primario: #07070D; --enlace: #7CE7FF; --foco: #7CE7FF;
+        --bien: #12362A; --mal: #3D1520; --aviso: #3A3210; --borde-bien: #5FE39A; --borde-mal: #FF8DA0;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--fondo); color: var(--tinta); font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 56rem; margin: 0 auto; padding: 1rem; }
+    h1 { font-size: 1.5rem; margin: 0; }
+    h2 { font-size: 1.25rem; margin: 1.6rem 0 0.4rem; }
+    h3 { font-size: 1.05rem; margin: 1rem 0 0.4rem; }
+    p { margin: 0 0 0.8rem; }
+    a { color: var(--enlace); }
+    [hidden] { display: none !important; }
+
+    .cabecera { background: var(--superficie); border-bottom: 3px solid var(--primario); padding: 0.9rem 1rem; }
+    .cabecera-interior { max-width: 56rem; margin: 0 auto; }
+    .subtitulo { margin: 0.2rem 0 0; color: var(--tinta-suave); font-size: 0.95rem; }
+    .tarjeta { background: var(--superficie); border: 2px solid var(--linea); border-radius: 14px; padding: 1rem; margin: 1rem 0; }
+    .nota { color: var(--tinta-suave); font-size: 0.92rem; }
+    .aviso { background: var(--aviso); border: 2px solid var(--linea); border-radius: 12px; padding: 0.7rem 0.9rem; }
+    .error { background: var(--mal); border: 2px solid var(--borde-mal); border-radius: 12px; padding: 0.6rem 0.9rem; }
+
+    /* Botones y campos: todo mide al menos 44 px de alto para poder tocarlo con el dedo */
+    button, input[type="text"], input[type="file"], select { font: inherit; color: var(--tinta); }
+    button { min-height: 44px; padding: 0 1rem; border-radius: 12px; border: 2px solid var(--linea); background: var(--superficie); font-weight: 700; cursor: pointer; }
+    button.principal { background: var(--primario); color: var(--sobre-primario); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    input[type="text"], select, textarea { background: var(--fondo); border: 2px solid var(--linea); border-radius: 10px; padding: 0.5rem 0.7rem; max-width: 100%; font: inherit; color: var(--tinta); }
+    input[type="text"], select { min-height: 44px; }
+    textarea { width: 100%; min-height: 6rem; resize: vertical; }
+    label { font-weight: 700; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+    .fila { display: flex; flex-wrap: wrap; gap: 0.6rem 0.8rem; align-items: center; margin-bottom: 0.8rem; }
+    .campo { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.8rem; }
+    .campo input[type="text"] { width: 100%; max-width: 26rem; }
+
+    /* Barra fija del examen con el cronómetro y el progreso */
+    .barra-examen { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; justify-content: space-between;
+                    background: var(--superficie); border: 2px solid var(--linea); border-radius: 12px; padding: 0.5rem 0.9rem; margin: 0.5rem 0; }
+    .barra-examen strong { font-variant-numeric: tabular-nums; }
+
+    /* Preguntas */
+    fieldset.pregunta { border: 2px solid var(--linea); border-radius: 14px; background: var(--superficie); padding: 0.9rem; margin: 0 0 1rem; min-width: 0; }
+    fieldset.pregunta legend { font-weight: 800; padding: 0 0.4rem; max-width: 100%; }
+    .enunciado { margin: 0 0 0.7rem; overflow-wrap: anywhere; }
+    .opciones { display: grid; gap: 0.5rem; }
+    label.opcion { display: flex; gap: 0.6rem; align-items: flex-start; min-height: 44px; padding: 0.5rem 0.7rem; border: 2px solid var(--linea); border-radius: 12px; background: var(--fondo); font-weight: 400; cursor: pointer; overflow-wrap: anywhere; }
+    label.opcion input { margin-top: 0.3rem; width: 1.2rem; height: 1.2rem; flex: none; }
+    label.opcion:has(input:checked) { background: var(--bien); border-color: var(--borde-bien); }
+    label.opcion:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
+    .opciones-vf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .campo-escrito { margin-bottom: 0.7rem; }
+    .campo-escrito label { display: block; margin-bottom: 0.3rem; overflow-wrap: anywhere; }
+
+    /* Tablas con desplazamiento propio para que la página nunca se desborde */
+    .tabla-contenedor { overflow-x: auto; max-width: 100%; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+    th, td { border: 1.5px solid var(--linea); padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+    th { background: var(--superficie-2); }
+    td.numero, th.numero { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Corrección (docente) */
+    .barra-resumen { position: sticky; top: 0; z-index: 5; background: var(--superficie); border: 2px solid var(--linea); border-radius: 12px; padding: 0.6rem 0.9rem; margin: 0.5rem 0; }
+    .barra-resumen p { margin: 0.1rem 0; }
+    .respuesta-alumno { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--superficie-2); border: 1.5px solid var(--linea); border-radius: 10px; padding: 0.6rem 0.8rem; margin: 0.2rem 0 0.7rem; }
+    .respuesta-alumno.vacia { font-style: italic; color: var(--tinta-suave); }
+    .criterio { border: 1.5px solid var(--linea); border-radius: 12px; padding: 0.7rem; margin: 0 0 0.7rem; background: var(--fondo); min-width: 0; }
+    .criterio legend { font-weight: 600; padding: 0 0.3rem; max-width: 100%; overflow-wrap: anywhere; }
+    .niveles { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0; }
+    label.nivel { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0.3rem 0.8rem; border: 2px solid var(--linea); border-radius: 12px; background: var(--superficie); font-weight: 700; cursor: pointer; }
+    label.nivel:has(input:checked) { background: var(--bien); border-color: var(--borde-bien); }
+    label.nivel:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
+    .estado-criterio { font-size: 0.92rem; margin: 0.2rem 0 0; }
+    .estado-criterio.confirmado { color: var(--borde-bien); font-weight: 700; }
+    .acierto { color: var(--borde-bien); font-weight: 800; }
+    .fallo { color: var(--borde-mal); font-weight: 800; }
+    .modelo { background: var(--bien); border-radius: 10px; padding: 0.6rem 0.8rem; margin: 0.5rem 0; overflow-wrap: anywhere; }
+    details { margin: 0.4rem 0; }
+    summary { cursor: pointer; font-weight: 700; padding: 0.3rem 0; }
+    pre.contenido { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--superficie-2); border: 1.5px solid var(--linea); border-radius: 10px; padding: 0.6rem; max-height: 14rem; overflow: auto; font-size: 0.85rem; }
+
+    dialog { border: 3px solid var(--linea); border-radius: 14px; background: var(--superficie); color: var(--tinta); padding: 1.2rem; max-width: min(32rem, 92vw); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+    dialog .fila { margin: 0.8rem 0 0; }
+
+    .solo-impresion { display: none; }
+    @media (max-width: 599px) { main { padding: 0.6rem; } .opciones-vf { grid-template-columns: minmax(0, 1fr); } button { flex: 1 1 auto; } }
+
+    /* Impresión del informe de corrección: solo se imprime el informe del alumno */
+    @media print {
+      body { background: #fff; color: #000; }
+      .cabecera, .no-imprimir, .barra-resumen, button, .criterio, details { display: none !important; }
+      .solo-impresion { display: block !important; }
+      table { font-size: 11pt; }
+    }
+  </style>
+</head>
+<body>
+  <header class="cabecera">
+    <div class="cabecera-interior">
+      <h1>Examen: Inteligencia artificial con criterio</h1>
+      <p class="subtitulo">Byte IA · 20 preguntas · 45 minutos · 10 puntos</p>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- Pantalla 1: datos del alumno y normas -->
+    <section id="pantalla-inicio" aria-labelledby="titulo-inicio">
+      <h2 id="titulo-inicio">Antes de empezar</h2>
+      <div class="tarjeta">
+        <ul>
+          <li>Tienes <strong>45 minutos</strong>. Hay 20 preguntas: test, verdadero o falso, respuesta corta y dos casos prácticos.</li>
+          <li>Las preguntas están <strong>agrupadas en 4 bloques</strong>, los mismos de las etapas de la web: Primaria, Subimos de nivel, Modo experto y Laboratorio.</li>
+          <li>Solo se puede hacer <strong>un examen al día</strong>.</li>
+          <li>Las respuestas incorrectas no restan puntos.</li>
+          <li>Tus respuestas se guardan <strong>solo en este navegador</strong> y no se envían a ningún sitio. Si se cierra la página, podrás continuar donde lo dejaste.</li>
+          <li>Al terminar descargarás un archivo que tienes que <strong>entregar a tu docente</strong>. La nota la pone tu docente.</li>
+        </ul>
+      </div>
+      <div id="aviso-borrador" class="aviso" hidden>
+        <p id="texto-borrador"></p>
+        <div class="fila">
+          <button id="boton-continuar" class="principal" type="button">Continuar el examen</button>
+          <button id="boton-descartar" type="button">Empezar otro desde cero</button>
+        </div>
+      </div>
+      <form id="formulario-inicio" class="tarjeta" novalidate>
+        <div class="campo">
+          <label for="campo-nombre">Nombre y apellidos</label>
+          <input id="campo-nombre" type="text" maxlength="60" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="campo-curso">Curso (opcional)</label>
+          <input id="campo-curso" type="text" maxlength="30" autocomplete="off">
+        </div>
+        <div class="fila">
+          <label for="casilla-cronometro"><input type="checkbox" id="casilla-cronometro" checked> Mostrar el cronómetro</label>
+        </div>
+        <p id="error-inicio" class="error" role="alert" hidden></p>
+        <button type="submit" class="principal">Empezar el examen</button>
+      </form>
+    </section>
+
+    <!-- Pantalla 2: el examen -->
+    <section id="pantalla-examen" aria-labelledby="titulo-examen" hidden>
+      <h2 id="titulo-examen" tabindex="-1">Examen</h2>
+      <div class="barra-examen">
+        <span id="nombre-alumno"></span>
+        <span id="zona-cronometro"><span>Tiempo restante: </span><strong id="cronometro" role="timer" aria-live="off">45:00</strong></span>
+        <span id="progreso">Contestadas: 0 de 20</span>
+      </div>
+      <p id="aviso-tiempo" class="aviso" role="status" hidden></p>
+      <form id="formulario-examen" novalidate></form>
+      <div class="fila">
+        <button id="boton-entregar" class="principal" type="button">Terminar y entregar</button>
+      </div>
+    </section>
+
+    <!-- Pantalla 3: examen entregado -->
+    <section id="pantalla-final" aria-labelledby="titulo-final" hidden>
+      <h2 id="titulo-final" tabindex="-1">Examen entregado</h2>
+      <div class="tarjeta">
+        <p id="resumen-final"></p>
+        <p><strong>Último paso:</strong> descarga el archivo y entrégaselo a tu docente. Si no puedes descargarlo, copia su contenido y pégalo donde te indique.</p>
+        <div class="fila">
+          <button id="boton-descargar" class="principal" type="button">Descargar mi archivo de entrega</button>
+          <button id="boton-copiar" type="button">Copiar el contenido</button>
+        </div>
+        <p id="estado-copia" role="status"></p>
+        <textarea id="contenido-entrega" readonly hidden aria-label="Contenido del archivo de entrega"></textarea>
+      </div>
+      <div class="fila">
+        <button id="boton-otro" type="button">Empezar otro examen</button>
+      </div>
+      <p id="nota-otro-examen" class="nota" role="status" hidden>Solo se puede hacer un examen al día: podrás empezar otro mañana.</p>
+    </section>
+  </main>
+
+  <dialog id="dialogo-entrega" aria-labelledby="titulo-dialogo-entrega">
+    <h2 id="titulo-dialogo-entrega">¿Entregar el examen?</h2>
+    <p id="texto-dialogo-entrega"></p>
+    <div class="fila">
+      <button id="boton-seguir" type="button">Seguir revisando</button>
+      <button id="boton-confirmar-entrega" class="principal" type="button">Entregar ahora</button>
+    </div>
+  </dialog>
+
+  <dialog id="dialogo-reiniciar" aria-labelledby="titulo-dialogo-reiniciar">
+    <h2 id="titulo-dialogo-reiniciar">¿Empezar otro examen?</h2>
+    <p>Se borrarán de este navegador las respuestas de este examen. Asegúrate de haber descargado antes tu archivo de entrega.</p>
+    <div class="fila">
+      <button id="boton-no-reiniciar" type="button">No, volver</button>
+      <button id="boton-si-reiniciar" class="principal" type="button">Sí, empezar otro</button>
+    </div>
+  </dialog>
+
+  <script>
+'use strict';
+
+/* =====================================================================
+   EXAMEN: datos comunes de las preguntas
+   Los usan las dos páginas: la del alumnado (examen.html) y la del docente (corregir.html).
+   Aquí NO están las respuestas correctas: esas viven solo en examen_claves.js, que solo se incluye en la página del docente.
+   ===================================================================== */
+
+// Datos generales del examen y del archivo de entrega que descarga el alumnado
+const DATOS_DEL_EXAMEN = {
+  titulo: 'Examen: Inteligencia artificial con criterio (Byte IA)',
+  minutos: 45,
+  puntos: 10,
+  formato: 'byte-ia-examen',
+  version: 1
+};
+
+// Número máximo de caracteres de cada respuesta escrita
+const MAXIMO_TEXTO = 4000;
+
+// Bloques del examen: son los mismos cuatro bloques de avance (etapas) de la web de Byte IA. Cada pregunta pertenece al bloque de la misión cuya teoría evalúa.
+const BLOQUES_DEL_EXAMEN = [
+  { id: 1, titulo: 'Bloque 1: Primaria', misiones: 'Misiones 1 a 4' },
+  { id: 2, titulo: 'Bloque 2: Subimos de nivel', misiones: 'Misiones 5 a 8' },
+  { id: 3, titulo: 'Bloque 3: Modo experto', misiones: 'Misiones 9 a 12' },
+  { id: 4, titulo: 'Bloque 4: Laboratorio', misiones: 'Misiones 13 y 14' }
+];
+
+// Las 20 preguntas. «numero» es el identificador de la pregunta (es el que usa el archivo de entrega y no cambia); «bloque» es el bloque al que pertenece. «tipo»: «test» (una opción), «vf» (verdadero o falso) o «escrita» (una o varias cajas de texto, que son los «campos»).
+const PREGUNTAS_DEL_EXAMEN = [
+  { numero: 1, bloque: 1, tipo: 'test', puntos: 0.5, enunciado: '¿Qué diferencia hay entre un programa tradicional y uno que usa machine learning?',
+    opciones: ['El programa tradicional aprende mirando ejemplos y el de machine learning sigue reglas escritas por una persona.',
+               'El programa tradicional sigue reglas fijas escritas por una persona; el de machine learning aprende a partir de muchos ejemplos.',
+               'El programa tradicional necesita muchos datos; el de machine learning no necesita ninguno.',
+               'No hay diferencia: los dos funcionan igual y solo cambia el nombre.'] },
+  { numero: 2, bloque: 2, tipo: 'test', puntos: 0.5, enunciado: 'Un grupo de alumnos entrena un modelo para reconocer perros con muy pocas fotos, y casi todas son de perros pequeños. ¿Qué es lo más probable?',
+    opciones: ['Funcionará perfectamente con cualquier perro, porque los modelos nunca se equivocan.',
+               'Funcionará mejor cuantas menos fotos tenga, porque tendrá menos que aprender.',
+               'Los ejemplos no influyen en el resultado: solo importa que el modelo sea potente.',
+               'Fallará con los perros que no se parezcan a los de sus ejemplos, porque aprende de los datos que se le dan.'] },
+  { numero: 3, bloque: 2, tipo: 'test', puntos: 0.5, enunciado: 'En machine learning, ¿qué es el modelo?',
+    opciones: ['El conjunto de ejemplos con el que se entrena (el dataset).',
+               'La persona que escribe las reglas del programa.',
+               'Lo que se obtiene después del entrenamiento y que luego hace predicciones con datos nuevos.',
+               'El texto que escribes para pedirle algo a una IA (el prompt).'] },
+  { numero: 4, bloque: 3, tipo: 'test', puntos: 0.5, enunciado: 'Quieres saber si una función de tu móvil usa IA o solo reglas fijas. Según la web, ¿cuál de estas preguntas te ayuda a distinguirlo?',
+    opciones: ['¿Mejora o cambia según cómo la uso?', '¿Tiene pantalla táctil?', '¿Es de una marca muy conocida?', '¿Funciona sin conexión a internet?'] },
+  { numero: 5, bloque: 1, tipo: 'test', puntos: 0.5, enunciado: '¿Qué es una alucinación de una IA generativa?',
+    opciones: ['Un vídeo o una imagen falsos que parecen reales (un deepfake).',
+               'Cuando se inventa algo, como un dato o una cita, y lo cuenta con seguridad.',
+               'Un fallo por el que la IA se apaga o deja de responder.',
+               'Una respuesta que la IA se niega a dar por seguridad.'] },
+  { numero: 6, bloque: 2, tipo: 'test', puntos: 0.5, enunciado: 'Según la web, ¿por qué un modelo de lenguaje puede repetir un bulo?',
+    opciones: ['Porque consulta una base de datos de verdades que contiene errores.',
+               'Porque quiere engañar a quien le pregunta.',
+               'Porque predice qué palabras suelen ir después de otras y los bulos aparecen muchísimo en los textos con los que aprendió.',
+               'Porque solo conoce las noticias de los últimos días.'] },
+  { numero: 7, bloque: 2, tipo: 'test', puntos: 0.5, enunciado: 'Una IA te da una cifra muy exacta y no dice de dónde sale. ¿Qué es lo más adecuado, según la web?',
+    opciones: ['Fiarte, porque una cifra tan exacta debe de ser cierta.',
+               'Preguntarle a la misma IA si está segura y creer su respuesta sin más.',
+               'Quedarte con la respuesta si te da la razón en lo que querías oír.',
+               'Pedirle la fuente y contrastar la cifra con dos fuentes fiables.'] },
+  { numero: 8, bloque: 3, tipo: 'test', puntos: 0.5, enunciado: 'Una aplicación de dictado entiende bien a casi todo el mundo, pero falla mucho con las personas de una zona cuyo acento casi no aparecía en sus ejemplos. ¿Qué problema muestra?',
+    opciones: ['Un sesgo: sus datos no representaban a todo el mundo.', 'Una alucinación: se ha inventado palabras.', 'Un deepfake: ha creado un audio falso.', 'Una huella digital: ha guardado datos de esas personas.'] },
+  { numero: 9, bloque: 1, tipo: 'test', puntos: 0.5, enunciado: '¿Cuál de estas cosas NO deberías contarle a una IA, según la web?',
+    opciones: ['Una duda sobre cómo se forman las nubes.', 'Una idea para empezar un cuento.', 'Tu contraseña y la dirección de tu casa.', 'Que te explique una resta con un ejemplo.'] },
+  { numero: 10, bloque: 3, tipo: 'test', puntos: 0.5, enunciado: 'La web propone tres preguntas antes de usar una IA. ¿Cuál de estas NO es una de ellas?',
+    opciones: ['¿Estoy aprendiendo?', '¿Estoy protegiendo mis datos?', '¿He comprobado lo que dice?', '¿Es la IA más potente que existe?'] },
+  { numero: 11, bloque: 1, tipo: 'vf', puntos: 0.25, enunciado: 'Una IA puede funcionar sin necesidad de personas que la creen y la revisen.' },
+  { numero: 12, bloque: 3, tipo: 'vf', puntos: 0.25, enunciado: 'Para hablar de un tema personal o emocional conviene acudir a alguien de confianza, porque un chatbot no sustituye a una persona.' },
+  { numero: 13, bloque: 1, tipo: 'vf', puntos: 0.25, enunciado: 'Una IA suele usar un tono más dudoso cuando se está inventando un dato que cuando acierta.' },
+  { numero: 14, bloque: 3, tipo: 'vf', puntos: 0.25, enunciado: 'Un sistema de recomendación puede acabar enseñándote cada vez más contenido parecido: es lo que se llama filtro burbuja.' },
+  { numero: 15, bloque: 1, tipo: 'escrita', puntos: 0.5, enunciado: 'Explica por qué se dice que una IA «no lee la mente» y qué consecuencia tiene eso cuando le escribes una instrucción.',
+    campos: [{ id: 'r', etiqueta: 'Tu respuesta' }] },
+  { numero: 16, bloque: 2, tipo: 'escrita', puntos: 0.5, enunciado: 'Explica con tus palabras qué es la huella digital y por qué conviene pensar antes de publicar algo.',
+    campos: [{ id: 'r', etiqueta: 'Tu respuesta' }] },
+  { numero: 17, bloque: 4, tipo: 'escrita', puntos: 0.5, enunciado: 'Menciona dos detalles en los que suelen fallar las imágenes creadas con IA y explica por qué, aun así, no basta con fijarse en ellos para saber si una imagen es falsa.',
+    campos: [{ id: 'r', etiqueta: 'Tu respuesta' }] },
+  { numero: 18, bloque: 2, tipo: 'escrita', puntos: 0.5, enunciado: 'Responde a las dos preguntas.',
+    campos: [{ id: 'a', etiqueta: '(a) ¿Qué debes hacer si una IA te dice algo que te incomoda o te asusta?' },
+             { id: 'b', etiqueta: '(b) ¿Por qué no debes subir fotos ni audios de otras personas sin su permiso?' }] },
+  { numero: 19, bloque: 2, tipo: 'escrita', puntos: 1, enunciado: 'Marcos tiene que preparar un resumen sobre el sistema solar para sus compañeros de 6.º de primaria. Le escribe a una IA: «Háblame del sistema solar».',
+    campos: [{ id: 'a', etiqueta: '(a) Indica dos problemas de esa instrucción.' },
+             { id: 'b', etiqueta: '(b) Reescríbela incluyendo al menos tres ingredientes de una buena instrucción y señala cuáles has usado.' }] },
+  { numero: 20, bloque: 4, tipo: 'escrita', puntos: 1, enunciado: 'Ana recibe por un grupo de mensajes un audio con la voz de su profesora que dice que mañana no hay clase. El audio le resulta raro. Además, Ana tiene que hacer un trabajo y piensa pedirle a una IA que lo escriba entero y copiarlo tal cual, sin revisarlo.',
+    campos: [{ id: 'a', etiqueta: '(a) ¿Qué puede ser ese audio y qué debería hacer Ana para comprobarlo?' },
+             { id: 'b', etiqueta: '(b) Señala dos errores de Ana al pensar en usar la IA para el trabajo y explica cómo corregirlos.' }] }
+];
+
+// Las preguntas ordenadas por bloque (y, dentro de cada bloque, por identificador): es el orden en que se ven en pantalla y el que da la numeración visible
+const PREGUNTAS_EN_ORDEN = PREGUNTAS_DEL_EXAMEN.slice().sort(function (a, b) { return (a.bloque - b.bloque) || (a.numero - b.numero); });
+
+// Número con el que se ve una pregunta (de 1 a 20, siguiendo el orden de los bloques). Es distinto del identificador interno, que no cambia.
+function numeroVisible(pregunta) {
+  return PREGUNTAS_EN_ORDEN.indexOf(pregunta) + 1;
+}
+
+// Preguntas de un bloque, en el orden en que se ven
+function preguntasDelBloque(idBloque) {
+  return PREGUNTAS_EN_ORDEN.filter(function (pregunta) { return pregunta.bloque === idBloque; });
+}
+
+// Suma de los puntos de las preguntas de un bloque
+function puntosDeBloque(idBloque) {
+  return preguntasDelBloque(idBloque).reduce(function (suma, pregunta) { return suma + pregunta.puntos; }, 0);
+}
+
+// Nombre del formato de una pregunta, para que se vea qué hay que hacer: Test, Verdadero o falso, Respuesta corta o Caso práctico
+function etiquetaDeTipo(pregunta) {
+  if (pregunta.tipo === 'test') { return 'Test'; }
+  if (pregunta.tipo === 'vf') { return 'Verdadero o falso'; }
+  return pregunta.puntos >= 1 ? 'Caso práctico' : 'Respuesta corta';
+}
+/* =====================================================================
+   EXAMEN: lógica común a la página del alumnado y a la del docente
+   ===================================================================== */
+
+// Letra de una opción de test: 0 es la A, 1 la B, 2 la C y 3 la D
+function letraDeOpcion(indice) {
+  return 'ABCD'.charAt(indice);
+}
+
+// Pregunta con ese número, o null si no existe
+function buscarPregunta(numero) {
+  return PREGUNTAS_DEL_EXAMEN.find(function (pregunta) { return pregunta.numero === numero; }) || null;
+}
+
+// Quita los caracteres de control (menos el salto de línea), recorta los espacios de los extremos y limita la longitud
+function limpiarTexto(texto, maximo) {
+  const comoTexto = (texto === undefined || texto === null) ? '' : String(texto);
+  // Intervalos: del 0 al 9 y del 11 al 31 y el 127; el 10 es el salto de línea y se conserva
+  return comoTexto.replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '').trim().slice(0, maximo);
+}
+
+// Normaliza un texto para buscar palabras: minúsculas, sin tildes y con todo lo que no sea letra o número convertido en un espacio
+function normalizarTexto(texto) {
+  // NFD separa cada letra de su tilde; el intervalo \u0300–\u036f son las tildes sueltas, que se eliminan
+  return String(texto).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// Fecha local (AAAA-MM-DD) de un instante dado en milisegundos. Las fechas en este formato se pueden comparar como texto.
+function fechaLocalDe(milisegundos) {
+  const dia = new Date(milisegundos);
+  return dia.getFullYear() + '-' + String(dia.getMonth() + 1).padStart(2, '0') + '-' + String(dia.getDate()).padStart(2, '0');
+}
+
+// Redondea unos puntos a dos decimales (evita cosas como 0,1 + 0,2 = 0,30000000000000004)
+function redondearPuntos(valor) {
+  return Math.round(valor * 100) / 100;
+}
+
+// Puntos como texto en español: 0,5; 0,25; 5
+function formatearPuntos(valor) {
+  return String(redondearPuntos(valor)).replace('.', ',');
+}
+
+// Segundos como minutos y segundos: 75 → «1:15»
+function formatearTiempo(segundos) {
+  const total = Math.max(0, Math.round(segundos));
+  return Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0');
+}
+
+// Identificador corto y estable de un texto, con el algoritmo de resumen FNV-1a de 32 bits (sirve para reconocer una entrega)
+function crearIdentificador(texto) {
+  let valor = 2166136261;
+  for (let posicion = 0; posicion < texto.length; posicion++) {
+    // Se mezcla cada carácter con XOR y se multiplica por el primo 16777619 (Math.imul mantiene los 32 bits)
+    valor ^= texto.charCodeAt(posicion);
+    valor = Math.imul(valor, 16777619);
+  }
+  // «>>> 0» convierte el resultado en un entero de 32 bits sin signo
+  return (valor >>> 0).toString(16);
+}
+
+// Nombre del archivo de entrega: examen-ia-nombre-del-alumno.json (sin tildes ni signos, de 30 caracteres como máximo)
+function nombreDeArchivo(nombre) {
+  const base = normalizarTexto(nombre).replace(/ /g, '-').slice(0, 30).replace(/-+$/, '');
+  return 'examen-ia-' + (base || 'alumno') + '.json';
+}
+
+// Construye el contenido del archivo de entrega a partir de lo que ha respondido el alumno
+function construirEntrega(alumno, respuestas, inicio, fin) {
+  return {
+    formato: DATOS_DEL_EXAMEN.formato,
+    version: DATOS_DEL_EXAMEN.version,
+    alumno: { nombre: alumno.nombre, curso: alumno.curso },
+    inicio: inicio,
+    fin: fin,
+    segundos: Math.max(0, Math.round((fin - inicio) / 1000)),
+    respuestas: respuestas
+  };
+}
+
+// Comprueba y limpia un archivo de entrega que llega de fuera. Devuelve { entrega, errores }: la entrega ya saneada (o null si no sirve) y los problemas encontrados.
+// Todo lo que se guarda se vuelve a construir desde cero, así que nada raro que traiga el archivo pasa a la entrega.
+function validarEntrega(bruto) {
+  if (!bruto || typeof bruto !== 'object' || bruto.formato !== DATOS_DEL_EXAMEN.formato) {
+    return { entrega: null, errores: ['No es un archivo de entrega del examen de Byte IA.'] };
+  }
+  if (bruto.version !== DATOS_DEL_EXAMEN.version) {
+    return { entrega: null, errores: ['La versión del archivo no es compatible con esta página.'] };
+  }
+  const datosAlumno = (bruto.alumno && typeof bruto.alumno === 'object') ? bruto.alumno : {};
+  const nombre = limpiarTexto(datosAlumno.nombre, 60).replace(/\n/g, ' ');
+  if (nombre === '') {
+    return { entrega: null, errores: ['Falta el nombre del alumno o de la alumna.'] };
+  }
+  const respuestasBrutas = (bruto.respuestas && typeof bruto.respuestas === 'object') ? bruto.respuestas : {};
+  const respuestas = {};
+  PREGUNTAS_DEL_EXAMEN.forEach(function (pregunta) {
+    const valor = respuestasBrutas[String(pregunta.numero)];
+    if (pregunta.tipo === 'test') {
+      respuestas[pregunta.numero] = (typeof valor === 'string' && /^[A-D]$/.test(valor)) ? valor : '';
+    } else if (pregunta.tipo === 'vf') {
+      respuestas[pregunta.numero] = (valor === 'V' || valor === 'F') ? valor : '';
+    } else {
+      const objeto = (valor && typeof valor === 'object') ? valor : {};
+      const campos = {};
+      pregunta.campos.forEach(function (campo) { campos[campo.id] = limpiarTexto(objeto[campo.id], MAXIMO_TEXTO); });
+      respuestas[pregunta.numero] = campos;
+    }
+  });
+  const inicio = Number.isFinite(bruto.inicio) ? bruto.inicio : 0;
+  const fin = Number.isFinite(bruto.fin) ? bruto.fin : 0;
+  const segundos = Number.isFinite(bruto.segundos) ? Math.max(0, Math.min(86400, Math.round(bruto.segundos))) : 0;
+  return {
+    entrega: { id: crearIdentificador(nombre + '|' + inicio), nombre: nombre, curso: limpiarTexto(datosAlumno.curso, 30).replace(/\n/g, ' '), inicio: inicio, fin: fin, segundos: segundos, respuestas: respuestas },
+    errores: []
+  };
+}
+
+// Prepara un texto para una celda de CSV. Si empieza por «=», «+», «-» o «@» una hoja de cálculo podría tratarlo como una fórmula,
+// así que se le antepone un apóstrofo; después se encierra entre comillas y se duplican las comillas que lleve dentro.
+function neutralizarCelda(texto) {
+  let celda = String(texto);
+  if (/^[=+\-@\t\r]/.test(celda)) { celda = "'" + celda; }
+  return '"' + celda.replace(/"/g, '""') + '"';
+}
+
+// Convierte una lista de filas (listas de celdas) en un texto CSV con «;» como separador, que es el que espera una hoja de cálculo en español
+function crearCSV(filas) {
+  return filas.map(function (fila) { return fila.map(neutralizarCelda).join(';'); }).join('\r\n');
+}
+
+// Descarga un texto como archivo. El BOM del principio («\uFEFF») hace que Excel lea bien las tildes de un CSV.
+function descargarTexto(nombre, texto, tipo, conBOM) {
+  const contenido = (conBOM ? '\uFEFF' : '') + texto;
+  const archivo = new Blob([contenido], { type: tipo + ';charset=utf-8' });
+  const direccion = URL.createObjectURL(archivo);
+  const enlace = document.createElement('a');
+  enlace.href = direccion;
+  enlace.download = nombre;
+  document.body.appendChild(enlace);
+  enlace.click();
+  document.body.removeChild(enlace);
+  window.setTimeout(function () { URL.revokeObjectURL(direccion); }, 1000);
+}
+
+// Copia un texto al portapapeles; si el navegador no deja, selecciona el contenido de la caja de texto indicada para que se copie a mano. Devuelve una promesa con true o false.
+function copiarAlPortapapeles(texto, caja) {
+  // Si no se puede copiar solo, enseña la caja de texto con el contenido seleccionado para que se copie a mano
+  function alternativa() {
+    caja.hidden = false;
+    caja.focus();
+    caja.select();
+    return false;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(texto).then(function () { return true; }, alternativa);
+  }
+  return Promise.resolve(alternativa());
+}
+
+// Atajo para buscar un elemento por su identificador
+function porId(identificador) {
+  return document.getElementById(identificador);
+}
+
+// Crea un elemento con una clase y un texto; el texto se pone con textContent, así que nunca se interpreta como HTML
+function crearNodo(etiqueta, clase, texto) {
+  const nodo = document.createElement(etiqueta);
+  if (clase) { nodo.className = clase; }
+  if (texto !== undefined && texto !== null) { nodo.textContent = texto; }
+  return nodo;
+}
+
+// Lee un valor guardado en este navegador (convertido desde JSON); null si no hay nada o no se puede leer
+function leerAlmacenado(clave) {
+  try {
+    const texto = localStorage.getItem(clave);
+    return texto ? JSON.parse(texto) : null;
+  } catch (error) { return null; }
+}
+
+// Guarda un valor en este navegador; si no se puede, solo vale mientras la página esté abierta
+function guardarAlmacenado(clave, valor) {
+  try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (error) { /* no pasa nada */ }
+}
+
+// Borra un valor guardado en este navegador
+function borrarAlmacenado(clave) {
+  try { localStorage.removeItem(clave); } catch (error) { /* no pasa nada */ }
+}
+
+// Abre una ventana emergente (<dialog>) en modo modal
+function abrirDialogo(identificador) {
+  const dialogo = porId(identificador);
+  if (typeof dialogo.showModal === 'function') { dialogo.showModal(); } else { dialogo.setAttribute('open', ''); }
+}
+
+// Cierra una ventana emergente (<dialog>)
+function cerrarDialogo(identificador) {
+  const dialogo = porId(identificador);
+  if (typeof dialogo.close === 'function') { dialogo.close(); } else { dialogo.removeAttribute('open'); }
+}
+/* =====================================================================
+   EXAMEN (alumnado): hacer el examen, guardarlo en el navegador y descargar el archivo de entrega
+   ===================================================================== */
+
+// Claves de localStorage: el examen empezado (borrador) y el examen ya entregado
+const CLAVE_BORRADOR = 'byte-ia-examen-borrador';
+const CLAVE_ENTREGA = 'byte-ia-examen-entrega';
+
+// Segundos que quedan cuando se avisa de que el tiempo se acaba
+const SEGUNDOS_DE_AVISO = 300;
+
+// Estado del examen. «respuestas» guarda, por número de pregunta, la letra (test), V o F (verdadero/falso) o un objeto con los textos (escritas).
+const estado = { nombre: '', curso: '', inicio: 0, cronometro: true, respuestas: {}, temporizador: null, guardado: null, avisado5: false, avisado0: false, entrega: null };
+
+// Muestra una de las tres pantallas (inicio, examen o final) y oculta las demás; lleva el foco al título de la que se muestra
+function mostrarPantalla(identificador) {
+  ['pantalla-inicio', 'pantalla-examen', 'pantalla-final'].forEach(function (pantalla) { porId(pantalla).hidden = (pantalla !== identificador); });
+  const titulo = porId(identificador === 'pantalla-examen' ? 'titulo-examen' : (identificador === 'pantalla-final' ? 'titulo-final' : 'titulo-inicio'));
+  titulo.setAttribute('tabindex', '-1');
+  titulo.focus();
+  window.scrollTo(0, 0);
+}
+
+// Respuesta en blanco de una pregunta: una cadena vacía en el test y el verdadero/falso, y un objeto con una cadena vacía por campo en las escritas
+function respuestaVacia(pregunta) {
+  if (pregunta.tipo !== 'escrita') { return ''; }
+  const campos = {};
+  pregunta.campos.forEach(function (campo) { campos[campo.id] = ''; });
+  return campos;
+}
+
+// Rellena con respuestas en blanco las preguntas que no tengan respuesta (por ejemplo, al empezar)
+function prepararRespuestas() {
+  PREGUNTAS_DEL_EXAMEN.forEach(function (pregunta) {
+    if (estado.respuestas[pregunta.numero] === undefined) { estado.respuestas[pregunta.numero] = respuestaVacia(pregunta); }
+  });
+}
+
+// ¿Está contestada la pregunta? En las escritas basta con que un campo tenga texto
+function estaContestada(pregunta) {
+  const respuesta = estado.respuestas[pregunta.numero];
+  if (typeof respuesta === 'string') { return respuesta !== ''; }
+  return Object.keys(respuesta).some(function (campo) { return respuesta[campo].trim() !== ''; });
+}
+
+// Lista de números de las preguntas que todavía no tienen respuesta
+function preguntasSinContestar() {
+  return PREGUNTAS_DEL_EXAMEN.filter(function (pregunta) { return !estaContestada(pregunta); }).map(function (pregunta) { return pregunta.numero; });
+}
+
+// Actualiza el texto «Contestadas: X de 20» de la barra
+function actualizarProgreso() {
+  const total = PREGUNTAS_DEL_EXAMEN.length;
+  porId('progreso').textContent = 'Contestadas: ' + (total - preguntasSinContestar().length) + ' de ' + total;
+}
+
+// Guarda en este navegador el examen empezado, para poder continuar si se cierra la página
+function guardarBorrador() {
+  guardarAlmacenado(CLAVE_BORRADOR, { nombre: estado.nombre, curso: estado.curso, inicio: estado.inicio, cronometro: estado.cronometro, respuestas: estado.respuestas });
+}
+
+// Guarda el borrador medio segundo después de la última respuesta, para no guardar con cada letra que se escribe
+function programarGuardado() {
+  window.clearTimeout(estado.guardado);
+  estado.guardado = window.setTimeout(guardarBorrador, 500);
+}
+
+// Se ejecuta cuando el alumno cambia una respuesta: la anota, actualiza el progreso y programa el guardado
+function alCambiarRespuesta(numero, campo, valor) {
+  if (campo === null) { estado.respuestas[numero] = valor; } else { estado.respuestas[numero][campo] = valor; }
+  actualizarProgreso();
+  programarGuardado();
+}
+
+// Crea el título de una pregunta: su número (siguiendo el orden de los bloques), su formato y los puntos que vale
+function crearTituloDePregunta(pregunta) {
+  return numeroVisible(pregunta) + '. ' + etiquetaDeTipo(pregunta) + ' (' + formatearPuntos(pregunta.puntos) + (pregunta.puntos === 1 ? ' punto)' : ' puntos)');
+}
+
+// Crea una pregunta de test: el enunciado y cuatro opciones A, B, C y D para elegir una
+function crearPreguntaTest(pregunta) {
+  const conjunto = crearNodo('fieldset', 'pregunta');
+  conjunto.appendChild(crearNodo('legend', '', crearTituloDePregunta(pregunta)));
+  conjunto.appendChild(crearNodo('p', 'nota', 'Elige la única respuesta correcta.'));
+  conjunto.appendChild(crearNodo('p', 'enunciado', pregunta.enunciado));
+  const opciones = crearNodo('div', 'opciones');
+  pregunta.opciones.forEach(function (texto, indice) {
+    const letra = letraDeOpcion(indice);
+    const etiqueta = crearNodo('label', 'opcion');
+    const boton = document.createElement('input');
+    boton.type = 'radio';
+    boton.name = 'pregunta-' + pregunta.numero;
+    boton.value = letra;
+    boton.checked = (estado.respuestas[pregunta.numero] === letra);
+    boton.addEventListener('change', function () { alCambiarRespuesta(pregunta.numero, null, letra); });
+    etiqueta.appendChild(boton);
+    etiqueta.appendChild(crearNodo('span', '', letra + ') ' + texto));
+    opciones.appendChild(etiqueta);
+  });
+  conjunto.appendChild(opciones);
+  return conjunto;
+}
+
+// Crea una pregunta de verdadero o falso: la afirmación y dos opciones
+function crearPreguntaVerdaderoFalso(pregunta) {
+  const conjunto = crearNodo('fieldset', 'pregunta');
+  conjunto.appendChild(crearNodo('legend', '', crearTituloDePregunta(pregunta)));
+  conjunto.appendChild(crearNodo('p', 'nota', 'Marca si la afirmación es verdadera o falsa.'));
+  conjunto.appendChild(crearNodo('p', 'enunciado', pregunta.enunciado));
+  const opciones = crearNodo('div', 'opciones opciones-vf');
+  [['V', 'Verdadero'], ['F', 'Falso']].forEach(function (par) {
+    const etiqueta = crearNodo('label', 'opcion');
+    const boton = document.createElement('input');
+    boton.type = 'radio';
+    boton.name = 'pregunta-' + pregunta.numero;
+    boton.value = par[0];
+    boton.checked = (estado.respuestas[pregunta.numero] === par[0]);
+    boton.addEventListener('change', function () { alCambiarRespuesta(pregunta.numero, null, par[0]); });
+    etiqueta.appendChild(boton);
+    etiqueta.appendChild(crearNodo('span', '', par[1]));
+    opciones.appendChild(etiqueta);
+  });
+  conjunto.appendChild(opciones);
+  return conjunto;
+}
+
+// Crea una pregunta escrita: el enunciado y una caja de texto por cada campo
+function crearPreguntaEscrita(pregunta) {
+  const conjunto = crearNodo('fieldset', 'pregunta');
+  conjunto.appendChild(crearNodo('legend', '', crearTituloDePregunta(pregunta)));
+  conjunto.appendChild(crearNodo('p', 'nota', 'Responde con frases completas.'));
+  conjunto.appendChild(crearNodo('p', 'enunciado', pregunta.enunciado));
+  pregunta.campos.forEach(function (campo) {
+    const zona = crearNodo('div', 'campo-escrito');
+    const identificador = 'pregunta-' + pregunta.numero + '-' + campo.id;
+    const etiqueta = crearNodo('label', '', campo.etiqueta);
+    etiqueta.setAttribute('for', identificador);
+    const caja = document.createElement('textarea');
+    caja.id = identificador;
+    caja.maxLength = MAXIMO_TEXTO;
+    caja.rows = 5;
+    caja.value = estado.respuestas[pregunta.numero][campo.id];
+    caja.addEventListener('input', function () { alCambiarRespuesta(pregunta.numero, campo.id, caja.value); });
+    zona.appendChild(etiqueta);
+    zona.appendChild(caja);
+    conjunto.appendChild(zona);
+  });
+  return conjunto;
+}
+
+// Pinta todo el examen agrupado por bloques: cada bloque con su título, las misiones que evalúa y cuánto vale, y debajo sus preguntas
+function pintarExamen() {
+  const formulario = porId('formulario-examen');
+  formulario.innerHTML = '';
+  BLOQUES_DEL_EXAMEN.forEach(function (bloque) {
+    const preguntas = preguntasDelBloque(bloque.id);
+    formulario.appendChild(crearNodo('h2', '', bloque.titulo));
+    formulario.appendChild(crearNodo('p', 'nota', bloque.misiones + ' · ' + preguntas.length + (preguntas.length === 1 ? ' pregunta' : ' preguntas') + ' · ' + formatearPuntos(puntosDeBloque(bloque.id)) + ' puntos'));
+    preguntas.forEach(function (pregunta) {
+      const crear = pregunta.tipo === 'test' ? crearPreguntaTest : (pregunta.tipo === 'vf' ? crearPreguntaVerdaderoFalso : crearPreguntaEscrita);
+      formulario.appendChild(crear(pregunta));
+    });
+  });
+  actualizarProgreso();
+}
+
+// Actualiza el cronómetro. Se calcula con la hora de inicio, no sumando segundos, así sigue bien aunque se recargue la página o el navegador se quede en segundo plano.
+function actualizarCronometro() {
+  const transcurridos = Math.floor((Date.now() - estado.inicio) / 1000);
+  const restantes = DATOS_DEL_EXAMEN.minutos * 60 - transcurridos;
+  porId('cronometro').textContent = restantes >= 0 ? formatearTiempo(restantes) : '0:00';
+  const aviso = porId('aviso-tiempo');
+  if (restantes <= 0 && !estado.avisado0) {
+    estado.avisado0 = true;
+    aviso.textContent = 'Se ha acabado el tiempo. Termina la pregunta en la que estés y entrega el examen.';
+    aviso.hidden = false;
+  } else if (restantes <= SEGUNDOS_DE_AVISO && restantes > 0 && !estado.avisado5) {
+    estado.avisado5 = true;
+    aviso.textContent = 'Quedan 5 minutos.';
+    aviso.hidden = false;
+  }
+}
+
+// Pone en marcha el cronómetro: lo actualiza cada segundo y lo muestra u oculta según lo que haya elegido el alumno
+function iniciarCronometro() {
+  porId('zona-cronometro').hidden = !estado.cronometro;
+  window.clearInterval(estado.temporizador);
+  actualizarCronometro();
+  estado.temporizador = window.setInterval(actualizarCronometro, 1000);
+}
+
+// Detiene el cronómetro
+function detenerCronometro() {
+  window.clearInterval(estado.temporizador);
+  estado.temporizador = null;
+}
+
+// Pasa a la pantalla del examen con los datos que haya en el estado (se usa al empezar y al continuar)
+function abrirExamen() {
+  prepararRespuestas();
+  porId('nombre-alumno').textContent = estado.nombre + (estado.curso ? ' (' + estado.curso + ')' : '');
+  porId('aviso-tiempo').hidden = true;
+  estado.avisado5 = false;
+  estado.avisado0 = false;
+  pintarExamen();
+  mostrarPantalla('pantalla-examen');
+  iniciarCronometro();
+}
+
+// Empieza un examen nuevo con el nombre escrito en el formulario; si no hay nombre, avisa y no empieza
+function empezarExamen(evento) {
+  evento.preventDefault();
+  const nombre = limpiarTexto(porId('campo-nombre').value, 60).replace(/\n/g, ' ');
+  const error = porId('error-inicio');
+  if (nombre === '') {
+    error.textContent = 'Escribe tu nombre y apellidos para empezar.';
+    error.hidden = false;
+    porId('campo-nombre').focus();
+    return;
+  }
+  error.hidden = true;
+  estado.nombre = nombre;
+  estado.curso = limpiarTexto(porId('campo-curso').value, 30).replace(/\n/g, ' ');
+  estado.cronometro = porId('casilla-cronometro').checked;
+  estado.inicio = Date.now();
+  estado.respuestas = {};
+  guardarBorrador();
+  abrirExamen();
+}
+
+// Comprueba que un borrador guardado tiene la forma esperada (por si alguien tocó el almacenamiento) y devuelve sus datos limpios o null
+function leerBorradorValido() {
+  const borrador = leerAlmacenado(CLAVE_BORRADOR);
+  if (!borrador || typeof borrador.nombre !== 'string' || borrador.nombre.trim() === '' || !Number.isFinite(borrador.inicio) || typeof borrador.respuestas !== 'object' || borrador.respuestas === null) { return null; }
+  const respuestas = {};
+  PREGUNTAS_DEL_EXAMEN.forEach(function (pregunta) {
+    const valor = borrador.respuestas[pregunta.numero];
+    if (pregunta.tipo === 'test') { respuestas[pregunta.numero] = (typeof valor === 'string' && /^[A-D]$/.test(valor)) ? valor : ''; }
+    else if (pregunta.tipo === 'vf') { respuestas[pregunta.numero] = (valor === 'V' || valor === 'F') ? valor : ''; }
+    else {
+      const objeto = (valor && typeof valor === 'object') ? valor : {};
+      const campos = {};
+      pregunta.campos.forEach(function (campo) { campos[campo.id] = limpiarTexto(objeto[campo.id], MAXIMO_TEXTO); });
+      respuestas[pregunta.numero] = campos;
+    }
+  });
+  return { nombre: limpiarTexto(borrador.nombre, 60), curso: limpiarTexto(borrador.curso, 30), inicio: borrador.inicio, cronometro: borrador.cronometro !== false, respuestas: respuestas };
+}
+
+// Continúa el examen guardado en este navegador
+function continuarExamen() {
+  const borrador = leerBorradorValido();
+  if (!borrador) { porId('aviso-borrador').hidden = true; return; }
+  estado.nombre = borrador.nombre;
+  estado.curso = borrador.curso;
+  estado.inicio = borrador.inicio;
+  estado.cronometro = borrador.cronometro;
+  estado.respuestas = borrador.respuestas;
+  abrirExamen();
+}
+
+// Descarta el examen guardado y vuelve a mostrar el formulario vacío
+function descartarBorrador() {
+  borrarAlmacenado(CLAVE_BORRADOR);
+  porId('aviso-borrador').hidden = true;
+  porId('campo-nombre').focus();
+}
+
+// Abre la ventana de confirmación de la entrega, diciendo cuántas preguntas faltan por contestar
+function pedirEntrega() {
+  // Se avisa con los números que se ven en pantalla (los del orden de los bloques), de menor a mayor
+  const faltan = preguntasSinContestar().map(function (numero) { return numeroVisible(buscarPregunta(numero)); }).sort(function (a, b) { return a - b; });
+  porId('texto-dialogo-entrega').textContent = faltan.length === 0
+    ? 'Has contestado todas las preguntas. Cuando entregues no podrás cambiar las respuestas.'
+    : 'Te quedan ' + faltan.length + (faltan.length === 1 ? ' pregunta' : ' preguntas') + ' sin contestar (' + faltan.join(', ') + '). Cuando entregues no podrás cambiar las respuestas.';
+  abrirDialogo('dialogo-entrega');
+}
+
+// Entrega el examen: construye el archivo, lo guarda en este navegador, para el cronómetro y muestra la pantalla final
+function entregarExamen() {
+  cerrarDialogo('dialogo-entrega');
+  window.clearTimeout(estado.guardado);
+  detenerCronometro();
+  estado.entrega = construirEntrega({ nombre: estado.nombre, curso: estado.curso }, estado.respuestas, estado.inicio, Date.now());
+  guardarAlmacenado(CLAVE_ENTREGA, estado.entrega);
+  borrarAlmacenado(CLAVE_BORRADOR);
+  pintarPantallaFinal();
+}
+
+// Pinta la pantalla final con el resumen de lo entregado y el contenido del archivo
+function pintarPantallaFinal() {
+  const entrega = estado.entrega;
+  const total = PREGUNTAS_DEL_EXAMEN.length;
+  const contestadas = PREGUNTAS_DEL_EXAMEN.filter(function (pregunta) {
+    const valor = entrega.respuestas[pregunta.numero];
+    return typeof valor === 'string' ? valor !== '' : Object.keys(valor).some(function (campo) { return String(valor[campo]).trim() !== ''; });
+  }).length;
+  porId('resumen-final').textContent = entrega.alumno.nombre + ', has contestado ' + contestadas + ' de ' + total + ' preguntas en ' + formatearTiempo(entrega.segundos) + ' minutos.';
+  porId('contenido-entrega').value = JSON.stringify(entrega, null, 2);
+  porId('contenido-entrega').hidden = true;
+  porId('estado-copia').textContent = '';
+  // Un examen al día: el botón de empezar otro solo funciona a partir de mañana
+  const puede = puedeEmpezarOtroExamen();
+  porId('boton-otro').disabled = !puede;
+  porId('nota-otro-examen').hidden = puede;
+  mostrarPantalla('pantalla-final');
+}
+
+// Descarga el archivo de entrega
+function descargarEntrega() {
+  descargarTexto(nombreDeArchivo(estado.entrega.alumno.nombre), JSON.stringify(estado.entrega, null, 2), 'application/json', false);
+}
+
+// Copia el contenido del archivo de entrega y avisa de si ha podido
+function copiarEntrega() {
+  copiarAlPortapapeles(porId('contenido-entrega').value, porId('contenido-entrega')).then(function (copiado) {
+    porId('estado-copia').textContent = copiado ? 'Copiado.' : 'No he podido copiarlo solo: está seleccionado, cópialo con Ctrl+C (o mantén pulsado en el móvil).';
+  });
+}
+
+// Solo se puede hacer un examen al día: se puede empezar otro únicamente si hoy es una fecha POSTERIOR a la de la entrega. Se compara con «posterior» y no con
+// «distinta» para que atrasar el reloj del dispositivo no sirva para repetirlo.
+function puedeEmpezarOtroExamen() {
+  if (!estado.entrega) { return true; }
+  return fechaLocalDe(Date.now()) > fechaLocalDe(estado.entrega.fin);
+}
+
+// Borra el examen entregado de este navegador y vuelve a la pantalla de inicio (solo si ya es otro día)
+function empezarOtroExamen() {
+  if (!puedeEmpezarOtroExamen()) { cerrarDialogo('dialogo-reiniciar'); return; }
+  cerrarDialogo('dialogo-reiniciar');
+  borrarAlmacenado(CLAVE_ENTREGA);
+  borrarAlmacenado(CLAVE_BORRADOR);
+  estado.entrega = null;
+  estado.respuestas = {};
+  porId('campo-nombre').value = '';
+  porId('campo-curso').value = '';
+  porId('aviso-borrador').hidden = true;
+  mostrarPantalla('pantalla-inicio');
+}
+
+// Prepara la página: engancha los botones y muestra la pantalla que toque (examen entregado, examen empezado o inicio)
+function iniciar() {
+  porId('formulario-inicio').addEventListener('submit', empezarExamen);
+  porId('boton-continuar').addEventListener('click', continuarExamen);
+  porId('boton-descartar').addEventListener('click', descartarBorrador);
+  porId('boton-entregar').addEventListener('click', pedirEntrega);
+  porId('boton-seguir').addEventListener('click', function () { cerrarDialogo('dialogo-entrega'); });
+  porId('boton-confirmar-entrega').addEventListener('click', entregarExamen);
+  porId('boton-descargar').addEventListener('click', descargarEntrega);
+  porId('boton-copiar').addEventListener('click', copiarEntrega);
+  porId('boton-otro').addEventListener('click', function () { if (puedeEmpezarOtroExamen()) { abrirDialogo('dialogo-reiniciar'); } });
+  porId('boton-no-reiniciar').addEventListener('click', function () { cerrarDialogo('dialogo-reiniciar'); });
+  porId('boton-si-reiniciar').addEventListener('click', empezarOtroExamen);
+  // Si el navegador se cierra sin querer, lo último que se ha escrito se guarda igualmente
+  window.addEventListener('pagehide', function () { if (estado.temporizador !== null) { guardarBorrador(); } });
+
+  const entrega = validarEntrega(leerAlmacenado(CLAVE_ENTREGA));
+  if (entrega.entrega) {
+    // Ya hay un examen entregado en este navegador: se vuelve a ofrecer su archivo
+    estado.entrega = leerAlmacenado(CLAVE_ENTREGA);
+    pintarPantallaFinal();
+    return;
+  }
+  const borrador = leerBorradorValido();
+  if (borrador) {
+    porId('texto-borrador').textContent = 'Hay un examen empezado a nombre de ' + borrador.nombre + '. ¿Quieres continuarlo?';
+    porId('aviso-borrador').hidden = false;
+  }
+}
+
+iniciar();
+  </script>
+</body>
+</html>

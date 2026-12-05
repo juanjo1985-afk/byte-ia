@@ -1,0 +1,109 @@
+    /* =====================================================================
+       Examen de Byte IA: estilos comunes a examen.html (alumnado) y corregir.html (docente)
+       ===================================================================== */
+
+    /* Colores para el tema claro y el oscuro: se elige solo según el sistema */
+    :root {
+      color-scheme: light dark;
+      --fondo: #F4F4FA; --superficie: #FFFFFF; --superficie-2: #ECECF6; --tinta: #14142B; --tinta-suave: #4A4A66; --linea: #14142B;
+      --primario: #B8FF3C; --sobre-primario: #14142B; --enlace: #0050D0; --foco: #0050D0;
+      --bien: #D4F7E6; --mal: #FFE0E5; --aviso: #FFF3C4; --borde-bien: #0B7A3E; --borde-mal: #B3243A;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fondo: #07070D; --superficie: #12121F; --superficie-2: #1C1C2E; --tinta: #F2F2FA; --tinta-suave: #B4B4CC; --linea: #5A5A7A;
+        --primario: #B8FF3C; --sobre-primario: #07070D; --enlace: #7CE7FF; --foco: #7CE7FF;
+        --bien: #12362A; --mal: #3D1520; --aviso: #3A3210; --borde-bien: #5FE39A; --borde-mal: #FF8DA0;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--fondo); color: var(--tinta); font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 56rem; margin: 0 auto; padding: 1rem; }
+    h1 { font-size: 1.5rem; margin: 0; }
+    h2 { font-size: 1.25rem; margin: 1.6rem 0 0.4rem; }
+    h3 { font-size: 1.05rem; margin: 1rem 0 0.4rem; }
+    p { margin: 0 0 0.8rem; }
+    a { color: var(--enlace); }
+    [hidden] { display: none !important; }
+
+    .cabecera { background: var(--superficie); border-bottom: 3px solid var(--primario); padding: 0.9rem 1rem; }
+    .cabecera-interior { max-width: 56rem; margin: 0 auto; }
+    .subtitulo { margin: 0.2rem 0 0; color: var(--tinta-suave); font-size: 0.95rem; }
+    .tarjeta { background: var(--superficie); border: 2px solid var(--linea); border-radius: 14px; padding: 1rem; margin: 1rem 0; }
+    .nota { color: var(--tinta-suave); font-size: 0.92rem; }
+    .aviso { background: var(--aviso); border: 2px solid var(--linea); border-radius: 12px; padding: 0.7rem 0.9rem; }
+    .error { background: var(--mal); border: 2px solid var(--borde-mal); border-radius: 12px; padding: 0.6rem 0.9rem; }
+
+    /* Botones y campos: todo mide al menos 44 px de alto para poder tocarlo con el dedo */
+    button, input[type="text"], input[type="file"], select { font: inherit; color: var(--tinta); }
+    button { min-height: 44px; padding: 0 1rem; border-radius: 12px; border: 2px solid var(--linea); background: var(--superficie); font-weight: 700; cursor: pointer; }
+    button.principal { background: var(--primario); color: var(--sobre-primario); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    input[type="text"], select, textarea { background: var(--fondo); border: 2px solid var(--linea); border-radius: 10px; padding: 0.5rem 0.7rem; max-width: 100%; font: inherit; color: var(--tinta); }
+    input[type="text"], select { min-height: 44px; }
+    textarea { width: 100%; min-height: 6rem; resize: vertical; }
+    label { font-weight: 700; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+    .fila { display: flex; flex-wrap: wrap; gap: 0.6rem 0.8rem; align-items: center; margin-bottom: 0.8rem; }
+    .campo { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.8rem; }
+    .campo input[type="text"] { width: 100%; max-width: 26rem; }
+
+    /* Barra fija del examen con el cronómetro y el progreso */
+    .barra-examen { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; justify-content: space-between;
+                    background: var(--superficie); border: 2px solid var(--linea); border-radius: 12px; padding: 0.5rem 0.9rem; margin: 0.5rem 0; }
+    .barra-examen strong { font-variant-numeric: tabular-nums; }
+
+    /* Preguntas */
+    fieldset.pregunta { border: 2px solid var(--linea); border-radius: 14px; background: var(--superficie); padding: 0.9rem; margin: 0 0 1rem; min-width: 0; }
+    fieldset.pregunta legend { font-weight: 800; padding: 0 0.4rem; max-width: 100%; }
+    .enunciado { margin: 0 0 0.7rem; overflow-wrap: anywhere; }
+    .opciones { display: grid; gap: 0.5rem; }
+    label.opcion { display: flex; gap: 0.6rem; align-items: flex-start; min-height: 44px; padding: 0.5rem 0.7rem; border: 2px solid var(--linea); border-radius: 12px; background: var(--fondo); font-weight: 400; cursor: pointer; overflow-wrap: anywhere; }
+    label.opcion input { margin-top: 0.3rem; width: 1.2rem; height: 1.2rem; flex: none; }
+    label.opcion:has(input:checked) { background: var(--bien); border-color: var(--borde-bien); }
+    label.opcion:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
+    .opciones-vf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .campo-escrito { margin-bottom: 0.7rem; }
+    .campo-escrito label { display: block; margin-bottom: 0.3rem; overflow-wrap: anywhere; }
+
+    /* Tablas con desplazamiento propio para que la página nunca se desborde */
+    .tabla-contenedor { overflow-x: auto; max-width: 100%; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+    th, td { border: 1.5px solid var(--linea); padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+    th { background: var(--superficie-2); }
+    td.numero, th.numero { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Corrección (docente) */
+    .barra-resumen { position: sticky; top: 0; z-index: 5; background: var(--superficie); border: 2px solid var(--linea); border-radius: 12px; padding: 0.6rem 0.9rem; margin: 0.5rem 0; }
+    .barra-resumen p { margin: 0.1rem 0; }
+    .respuesta-alumno { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--superficie-2); border: 1.5px solid var(--linea); border-radius: 10px; padding: 0.6rem 0.8rem; margin: 0.2rem 0 0.7rem; }
+    .respuesta-alumno.vacia { font-style: italic; color: var(--tinta-suave); }
+    .criterio { border: 1.5px solid var(--linea); border-radius: 12px; padding: 0.7rem; margin: 0 0 0.7rem; background: var(--fondo); min-width: 0; }
+    .criterio legend { font-weight: 600; padding: 0 0.3rem; max-width: 100%; overflow-wrap: anywhere; }
+    .niveles { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0; }
+    label.nivel { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0.3rem 0.8rem; border: 2px solid var(--linea); border-radius: 12px; background: var(--superficie); font-weight: 700; cursor: pointer; }
+    label.nivel:has(input:checked) { background: var(--bien); border-color: var(--borde-bien); }
+    label.nivel:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
+    .estado-criterio { font-size: 0.92rem; margin: 0.2rem 0 0; }
+    .estado-criterio.confirmado { color: var(--borde-bien); font-weight: 700; }
+    .acierto { color: var(--borde-bien); font-weight: 800; }
+    .fallo { color: var(--borde-mal); font-weight: 800; }
+    .modelo { background: var(--bien); border-radius: 10px; padding: 0.6rem 0.8rem; margin: 0.5rem 0; overflow-wrap: anywhere; }
+    details { margin: 0.4rem 0; }
+    summary { cursor: pointer; font-weight: 700; padding: 0.3rem 0; }
+    pre.contenido { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--superficie-2); border: 1.5px solid var(--linea); border-radius: 10px; padding: 0.6rem; max-height: 14rem; overflow: auto; font-size: 0.85rem; }
+
+    dialog { border: 3px solid var(--linea); border-radius: 14px; background: var(--superficie); color: var(--tinta); padding: 1.2rem; max-width: min(32rem, 92vw); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+    dialog .fila { margin: 0.8rem 0 0; }
+
+    .solo-impresion { display: none; }
+    @media (max-width: 599px) { main { padding: 0.6rem; } .opciones-vf { grid-template-columns: minmax(0, 1fr); } button { flex: 1 1 auto; } }
+
+    /* Impresión del informe de corrección: solo se imprime el informe del alumno */
+    @media print {
+      body { background: #fff; color: #000; }
+      .cabecera, .no-imprimir, .barra-resumen, button, .criterio, details { display: none !important; }
+      .solo-impresion { display: block !important; }
+      table { font-size: 11pt; }
+    }

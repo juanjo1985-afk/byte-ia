@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Examen: Inteligencia artificial con criterio (Byte IA)</title>
+  <meta name="description" content="Examen de 20 preguntas sobre inteligencia artificial, de 6.º de primaria a 1.º de ESO. Se hace en el navegador y no envía nada a ningún sitio.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9D%3C/text%3E%3C/svg%3E">
+  <style>
+{{examen_estilos.css}}  </style>
+</head>
+<body>
+  <header class="cabecera">
+    <div class="cabecera-interior">
+      <h1>Examen: Inteligencia artificial con criterio</h1>
+      <p class="subtitulo">Byte IA · 20 preguntas · 45 minutos · 10 puntos</p>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- Pantalla 1: datos del alumno y normas -->
+    <section id="pantalla-inicio" aria-labelledby="titulo-inicio">
+      <h2 id="titulo-inicio">Antes de empezar</h2>
+      <div class="tarjeta">
+        <ul>
+          <li>Tienes <strong>45 minutos</strong>. Hay 20 preguntas: test, verdadero o falso, respuesta corta y dos casos prácticos.</li>
+          <li>Las preguntas están <strong>agrupadas en 4 bloques</strong>, los mismos de las etapas de la web: Primaria, Subimos de nivel, Modo experto y Laboratorio.</li>
+          <li>Solo se puede hacer <strong>un examen al día</strong>.</li>
+          <li>Las respuestas incorrectas no restan puntos.</li>
+          <li>Tus respuestas se guardan <strong>solo en este navegador</strong> y no se envían a ningún sitio. Si se cierra la página, podrás continuar donde lo dejaste.</li>
+          <li>Al terminar descargarás un archivo que tienes que <strong>entregar a tu docente</strong>. La nota la pone tu docente.</li>
+        </ul>
+      </div>
+      <div id="aviso-borrador" class="aviso" hidden>
+        <p id="texto-borrador"></p>
+        <div class="fila">
+          <button id="boton-continuar" class="principal" type="button">Continuar el examen</button>
+          <button id="boton-descartar" type="button">Empezar otro desde cero</button>
+        </div>
+      </div>
+      <form id="formulario-inicio" class="tarjeta" novalidate>
+        <div class="campo">
+          <label for="campo-nombre">Nombre y apellidos</label>
+          <input id="campo-nombre" type="text" maxlength="60" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="campo-curso">Curso (opcional)</label>
+          <input id="campo-curso" type="text" maxlength="30" autocomplete="off">
+        </div>
+        <div class="fila">
+          <label for="casilla-cronometro"><input type="checkbox" id="casilla-cronometro" checked> Mostrar el cronómetro</label>
+        </div>
+        <p id="error-inicio" class="error" role="alert" hidden></p>
+        <button type="submit" class="principal">Empezar el examen</button>
+      </form>
+    </section>
+
+    <!-- Pantalla 2: el examen -->
+    <section id="pantalla-examen" aria-labelledby="titulo-examen" hidden>
+      <h2 id="titulo-examen" tabindex="-1">Examen</h2>
+      <div class="barra-examen">
+        <span id="nombre-alumno"></span>
+        <span id="zona-cronometro"><span>Tiempo restante: </span><strong id="cronometro" role="timer" aria-live="off">45:00</strong></span>
+        <span id="progreso">Contestadas: 0 de 20</span>
+      </div>
+      <p id="aviso-tiempo" class="aviso" role="status" hidden></p>
+      <form id="formulario-examen" novalidate></form>
+      <div class="fila">
+        <button id="boton-entregar" class="principal" type="button">Terminar y entregar</button>
+      </div>
+    </section>
+
+    <!-- Pantalla 3: examen entregado -->
+    <section id="pantalla-final" aria-labelledby="titulo-final" hidden>
+      <h2 id="titulo-final" tabindex="-1">Examen entregado</h2>
+      <div class="tarjeta">
+        <p id="resumen-final"></p>
+        <p><strong>Último paso:</strong> descarga el archivo y entrégaselo a tu docente. Si no puedes descargarlo, copia su contenido y pégalo donde te indique.</p>
+        <div class="fila">
+          <button id="boton-descargar" class="principal" type="button">Descargar mi archivo de entrega</button>
+          <button id="boton-copiar" type="button">Copiar el contenido</button>
+        </div>
+        <p id="estado-copia" role="status"></p>
+        <textarea id="contenido-entrega" readonly hidden aria-label="Contenido del archivo de entrega"></textarea>
+      </div>
+      <div class="fila">
+        <button id="boton-otro" type="button">Empezar otro examen</button>
+      </div>
+      <p id="nota-otro-examen" class="nota" role="status" hidden>Solo se puede hacer un examen al día: podrás empezar otro mañana.</p>
+    </section>
+  </main>
+
+  <dialog id="dialogo-entrega" aria-labelledby="titulo-dialogo-entrega">
+    <h2 id="titulo-dialogo-entrega">¿Entregar el examen?</h2>
+    <p id="texto-dialogo-entrega"></p>
+    <div class="fila">
+      <button id="boton-seguir" type="button">Seguir revisando</button>
+      <button id="boton-confirmar-entrega" class="principal" type="button">Entregar ahora</button>
+    </div>
+  </dialog>
+
+  <dialog id="dialogo-reiniciar" aria-labelledby="titulo-dialogo-reiniciar">
+    <h2 id="titulo-dialogo-reiniciar">¿Empezar otro examen?</h2>
+    <p>Se borrarán de este navegador las respuestas de este examen. Asegúrate de haber descargado antes tu archivo de entrega.</p>
+    <div class="fila">
+      <button id="boton-no-reiniciar" type="button">No, volver</button>
+      <button id="boton-si-reiniciar" class="principal" type="button">Sí, empezar otro</button>
+    </div>
+  </dialog>
+
+  <script>
+{{examen_preguntas.js}}{{examen_logica.js}}{{examen_alumno.js}}  </script>
+</body>
+</html>

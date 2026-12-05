@@ -151,12 +151,48 @@
 
     // ---------- Glosario ----------
 
+    // Misión cuyo glosario se está viendo: 0 significa el glosario completo
+    let glosarioMision = 0;
+
+    // Texto de un nodo leyendo cada fragmento por separado y uniéndolos con un espacio. Así lo que va en negrita no queda pegado a lo que le sigue
+    // («personales» y «Tu» no se convierten en «personalestu», que no se encontraría como palabra).
+    function textoDeUnNodo(nodo) {
+      const recorrido = document.createTreeWalker(nodo, NodeFilter.SHOW_TEXT);
+      const trozos = [];
+      while (recorrido.nextNode()) { trozos.push(recorrido.currentNode.nodeValue); }
+      return trozos.join(' ');
+    }
+
+    // Texto de la página de una misión, ya normalizado (minúsculas, sin tildes y sin signos) y rodeado de espacios para buscar palabras completas.
+    // Se leen el título, la teoría (sin el botón del glosario ni los enlaces a otras webs) y el título y la explicación de la actividad.
+    function textoDeLaMision(numero) {
+      const vista = document.getElementById('vista-mision-' + numero);
+      if (!vista) { return ' '; }
+      const teoria = vista.querySelector('.teoria-contenido').cloneNode(true);
+      teoria.querySelectorAll('.enlace-glosario, .recursos-externos').forEach(function (nodo) { nodo.remove(); });
+      const actividad = vista.querySelectorAll('.tarjeta-seccion')[1];
+      const introduccion = [actividad.querySelector('h3')].concat(Array.prototype.filter.call(actividad.children, function (hijo) { return hijo.tagName === 'P'; })).filter(Boolean);
+      const texto = [vista.querySelector('h2'), teoria].concat(introduccion).map(textoDeUnNodo).join(' ');
+      return ' ' + normalizarTexto(texto).replace(/[^a-z0-9]+/g, ' ') + ' ';
+    }
+
+    // Términos del glosario que aparecen en la página de una misión: se busca su nombre (antes y dentro del paréntesis) y cada uno de sus alias como palabras completas
+    function terminosDeLaMision(numero) {
+      const texto = textoDeLaMision(numero);
+      return listaGlosario.filter(function (entrada) {
+        const nombres = [entrada.termino.replace(/\(.*\)/, ''), (entrada.termino.match(/\((.*)\)/) || ['', ''])[1]].map(function (nombre) { return normalizarTexto(nombre).replace(/[^a-z0-9]+/g, ' ').trim(); });
+        return entrada.alias.concat(nombres).some(function (nombre) { return nombre !== '' && texto.indexOf(' ' + nombre + ' ') >= 0; });
+      });
+    }
+
     // Pinta la lista del glosario filtrada por lo escrito (sin distinguir tildes ni mayúsculas) y ordenada por término.
     function pintarGlosario(filtro) {
       const lista = document.getElementById('lista-glosario');
       const normalizado = normalizarTexto(filtro || '');
       // Se ordena una copia para no alterar el orden original del glosario.
-      const entradas = listaGlosario.slice().sort(function (a, b) {
+      // Si se abrió desde una misión, solo se parte de los términos que aparecen en su página; si no, de todo el glosario
+      const base = glosarioMision ? terminosDeLaMision(glosarioMision) : listaGlosario;
+      const entradas = base.slice().sort(function (a, b) {
         return normalizarTexto(a.termino).localeCompare(normalizarTexto(b.termino), 'es');
       }).filter(function (entrada) {
         if (normalizado === '') { return true; }
@@ -195,17 +231,36 @@
         lista.appendChild(tarjeta);
       });
 
-      document.getElementById('recuento-glosario').textContent = entradas.length === 0
-        ? 'No hay ningún término con eso. Prueba con otra palabra.'
-        : entradas.length + (entradas.length === 1 ? ' término' : ' términos');
+      // El aviso de arriba dice qué se está viendo y deja pasar al glosario completo
+      document.getElementById('zona-glosario-mision').hidden = !glosarioMision;
+      document.getElementById('titulo-glosario').textContent = glosarioMision ? 'Glosario de la misión ' + glosarioMision : 'Glosario';
+      if (glosarioMision) {
+        document.getElementById('texto-glosario-mision').textContent = base.length === 0
+          ? 'En esta misión no aparece ningún término del glosario.'
+          : (base.length === 1 ? 'Solo el término que aparece en esta misión' : 'Solo los ' + base.length + ' términos que aparecen en esta misión') + ' (el glosario completo tiene ' + listaGlosario.length + ').';
+      }
+      let recuento = entradas.length + (entradas.length === 1 ? ' término' : ' términos');
+      if (entradas.length === 0) {
+        recuento = base.length === 0 && glosarioMision ? '' : (glosarioMision ? 'No hay ningún término con eso en esta misión. Prueba con otra palabra o mira todo el glosario.' : 'No hay ningún término con eso. Prueba con otra palabra.');
+      }
+      document.getElementById('recuento-glosario').textContent = recuento;
     }
 
-    // Abre la ventana del glosario con el buscador ya relleno con un término (o vacío).
-    function abrirGlosario(termino) {
+    // Abre la ventana del glosario con el buscador ya relleno con un término (o vacío). Con el número de una misión, solo se ven los términos que aparecen en su página.
+    function abrirGlosario(termino, mision) {
       const campo = document.getElementById('campo-glosario');
+      glosarioMision = mision || 0;
       campo.value = termino || '';
       pintarGlosario(campo.value);
       abrirDialogo('ventana-glosario');
+      campo.focus();
+    }
+
+    // Pasa del glosario de una misión al glosario completo, conservando lo que se haya escrito en el buscador
+    function verGlosarioCompleto() {
+      const campo = document.getElementById('campo-glosario');
+      glosarioMision = 0;
+      pintarGlosario(campo.value);
       campo.focus();
     }
 

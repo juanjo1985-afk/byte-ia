@@ -11,11 +11,16 @@
       if (accion === 'ir-mapa') { irAlMapa(); }
       else if (accion === 'ir-mision') { irAMision(Number(elemento.getAttribute('data-numero'))); }
       else if (accion === 'ir-diploma') { irAlDiploma(); }
+      else if (accion === 'ir-examen') { abrirExamenDeBloque(Number(elemento.getAttribute('data-etapa'))); }
+      else if (accion === 'examen-siguiente') { avanzarEnExamen(); }
+      else if (accion === 'examen-anterior') { moverEnExamen(-1); }
+      else if (accion === 'examen-salir') { salirDelExamen(); }
       else if (accion === 'ir-perfiles') { irAPerfiles(); }
       else if (accion === 'cambiar-tema') { alternarTema(); }
       else if (accion === 'ir-reto') { irAlReto(); }
       else if (accion === 'ir-rapido') { irAlRapido(); }
-      else if (accion === 'abrir-glosario') { abrirGlosario(''); }
+      else if (accion === 'abrir-glosario') { abrirGlosario('', Number(elemento.getAttribute('data-mision')) || 0); }
+      else if (accion === 'glosario-completo') { verGlosarioCompleto(); }
       else if (accion === 'cerrar-glosario') { cerrarDialogo('ventana-glosario'); }
       else if (accion === 'ir-mision-desde-glosario') { cerrarDialogo('ventana-glosario'); irAMision(Number(elemento.getAttribute('data-numero'))); }
       else if (accion === 'abrir-ajustes') { abrirAjustes(); }

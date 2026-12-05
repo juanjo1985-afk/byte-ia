@@ -13,9 +13,14 @@ fuente, en castellano y comentado, está en la carpeta `fuente/` y se ensambla c
 - **Byte**, una guía con la que se puede chatear. Es un bot de reglas, no una IA generativa: si no sabe algo, lo dice. Entiende erratas y jerga, recuerda de qué se hablaba, obedece órdenes («llévame a la misión 5», «pon el modo claro») y explica cómo ha decidido con el botón «¿Por qué has dicho eso?».
 - **Herramientas de Byte**: detector de datos personales, mejorador de prompts, comprobador de bulos y repaso de los términos del glosario. Todo se calcula en el dispositivo.
 - **Perfiles** de alumnado en el mismo dispositivo, con un avatar personalizable: 6 skins y piezas sueltas (cabeza, cara, color y efecto) que se **desbloquean al subir de nivel**.
-- **Reto del día** con racha, **modo rápido** de 30 segundos, **glosario** de 28 términos y **tarjeta de progreso** para compartir (sin nombre).
+- **Escuchar el temario**: cada misión tiene una barra para **oír su teoría en voz alta**, con pausa, parada, tres velocidades (lenta, normal y rápida) y selector de voz. Es útil para quien lee con dificultad o prefiere escuchar. Elige sola la voz en español más natural que encuentre: «Google español» en Chrome, las voces «Natural» en Edge y las «mejoradas» o «premium» en Safari (si están descargadas), y recuerda la que elijas. Necesita un navegador con voz en español.
+- **Examen de 20 preguntas** con corrección asistida para el docente (`examen.html` y `corregir.html`): el test se corrige solo y las respuestas escritas se corrigen con una rúbrica. Ver «Examen en la web» más abajo.
+- **Exámenes por bloques** (uno al final de cada etapa): hay que aprobar el examen de una etapa para abrir la siguiente. Ver «Exámenes por bloques» más abajo.
+- **Reto del día** con racha, **modo rápido** de 30 segundos, **glosario** de 28 términos y **tarjeta de progreso** para compartir (sin nombre). En cada misión, el botón del glosario enseña solo los términos que aparecen en esa página, con la opción de ver todos.
 - Mapa de las **IA más conocidas** y para qué se usa cada una, con las edades mínimas.
 - Tema claro y oscuro, sonidos, vibración y voz opcionales, y diseño adaptable a cualquier pantalla.
+
+La web aprovecha el ancho de la pantalla: en un portátil o un ordenador las misiones de cada etapa se ven en una sola fila, y en tableta y móvil se adaptan.
 
 ## Cómo publicarlo con GitHub Pages
 
@@ -32,6 +37,8 @@ Con una cuenta gratuita, GitHub Pages solo funciona con repositorios públicos. 
 ```
 byte-ia/
 ├── index.html            La aplicación completa (generada: no se edita a mano)
+├── examen.html           El examen para el alumnado (generada; no contiene las respuestas)
+├── (corregir.html)       La corrección del docente, CON las respuestas: se genera en tu ordenador y NO se sube (está en .gitignore)
 ├── README.md             Este archivo
 ├── requisitos.txt        Dependencia de las pruebas (Playwright)
 ├── .gitignore  .nojekyll
@@ -39,15 +46,16 @@ byte-ia/
 │   ├── plantilla.html    Esqueleto del documento, con marcadores {{nombre.ext}}
 │   ├── estilos.css       Todos los estilos
 │   ├── html/             Trozos de HTML (barra superior, guía, ventana del vídeo, diapositivas)
-│   └── js/               El programa, dividido en 17 bloques
+│   └── js/               El programa: 20 bloques de la web y 5 del examen
 ├── herramientas/
 │   ├── ensamblar.py      Genera index.html a partir de fuente/
-│   └── generar_documentacion.py   Genera docs/DOCUMENTACION.md a partir del código
-├── pruebas/              14 pruebas con Playwright y ejecutar_todas.py
+│   ├── generar_documentacion.py   Genera docs/DOCUMENTACION.md a partir del código
+│   └── probador-de-voces.html     Página para oír y comparar las voces de un dispositivo (se puede abrir desde el móvil o el iPad)
+├── pruebas/              19 pruebas con Playwright y ejecutar_todas.py
 ├── docs/                 DOCUMENTACION.md y sus plantillas
 ├── fuentes/              (opcional) Tipografías propias: unbounded.ttf, inter.ttf y jetbrains-mono.ttf
 ├── explicacion.mp4       (opcional) Vídeo de la ventana «Ver explicación animada»
-└── imagenes/             (opcional) Ilustraciones del docente para las misiones 1 a 4
+└── imagenes/             (opcional) Ilustraciones del docente para las misiones 1 a 5, 7 y 8
     ├── mision1-comparacion.png
     ├── mision2-ejemplo-instruccion.png
     ├── mision3-alucinacion.png
@@ -55,7 +63,7 @@ byte-ia/
 ```
 
 - Si no existe `explicacion.mp4`, la ventana muestra una explicación en diapositivas.
-- Si no existe una imagen de `imagenes/`, se dibuja un marcador con su descripción. Si la subes con ese nombre, se usa sola. Si ya habías subido imágenes con los nombres antiguos (`mision2-ejemplo-prompt.png`, `mision4-deepfake.png`), renómbralas.
+- Las misiones 1 a 5, 7 y 8 llevan una ilustración dibujada en el propio código, así que no necesitas subir nada. Si prefieres usar tus propias imágenes, súbelas a `imagenes/` con esos nombres y se usarán en su lugar. Si ya habías subido imágenes con los nombres antiguos (`mision2-ejemplo-prompt.png`, `mision4-deepfake.png`), renómbralas.
 - Mientras no existan las carpetas opcionales, el navegador mostrará algún aviso 404 en la consola: es normal.
 
 ## Tipografías propias (opcional)
@@ -91,6 +99,45 @@ python3 herramientas/generar_documentacion.py     # regenera docs/DOCUMENTACION.
 - **Cada función lleva un comentario** que explica qué hace, y las líneas complejas (expresiones regulares, aritmética de bits, algoritmos) llevan el suyo.
 - El texto que escribe el alumnado nunca se inserta como HTML: se usa `textContent`.
 
+## Elegir la voz
+
+Si la voz que elige sola no te gusta, hay dos formas de cambiarla:
+
+- En la barra **«Escuchar la teoría»** de cualquier misión, el selector **Voz** lista las voces en español de tu dispositivo. La elección se recuerda.
+- Con la página `herramientas/probador-de-voces.html` puedes oír cada voz con un texto de la propia web, probar velocidad y tono, y marcar tus favoritas. Una vez publicada la web, se abre en `https://TU-USUARIO.github.io/byte-ia/herramientas/probador-de-voces.html`, también desde un móvil o un iPad. No guarda nada fuera de tu navegador.
+
+Las voces dependen de cada dispositivo. En **Chrome** (ordenador y Chromebook) la web usa «Google español», que necesita internet. Para mejorarlas: en **Edge** (Windows) aparecen voces «Online (Natural)»; en **iPhone y iPad**, *Ajustes → Accesibilidad → Contenido leído → Voces* permite descargar voces de calidad mejorada o premium; en **Android**, mantén actualizados los «Servicios de voz de Google».
+
+## Exámenes por bloques
+
+Cada etapa termina con un examen. **Para abrir la etapa siguiente (y conseguir el diploma de la etapa 1) hay que completar sus misiones y aprobar el examen, y se aprueba «completo»: hay que acertar las 8 preguntas.**
+
+- **Agrupado por bloques:** hay un examen por etapa, con preguntas de las misiones de esa etapa (2 de cada misión; 4 de cada una en la etapa 4). Cada pregunta dice de qué misión es. Solo se puede hacer **después de completar las misiones previas** de su bloque.
+- **Solo se puede hacer una vez al día.** Si no se aprueba, hay que esperar a mañana. Aprobarlo también gasta el día: repetirlo para practicar tampoco se puede hasta mañana. **Atrasar la fecha del dispositivo no reabre el examen** (se considera hecho si el último fue hoy o en una fecha posterior); adelantarla no se puede impedir sin servidor, pero tampoco da ventaja, porque el intento «extra» gasta el día siguiente.
+- **Si se sale a mitad, se guarda:** se puede retomar el mismo examen (mismas preguntas y respuestas ya dadas) el mismo día, también después de recargar la página, pero no se puede empezar otro distinto. Un examen sin terminar de un día anterior ya no se retoma: cuenta como un intento sin resultado.
+- Las preguntas se sacan de un banco de 49 y las opciones se barajan, así que cada día salen preguntas distintas. Algunas se apoyan en un dibujo de las misiones.
+- **Si no se aprueba**, la pantalla de resultado enseña **qué se ha fallado**, la respuesta correcta y su explicación, con botones para **repasar esa misión** y **ver su glosario**. Mientras tanto, la etapa siguiente sigue bloqueada. Se guarda el mejor resultado.
+- **Quien ya tenía progreso no pierde nada:** las etapas que había completado antes de que existieran los exámenes cuentan como superadas. La exigencia se aplica a lo que complete a partir de ahora.
+- **Para docentes:** el ajuste «Desbloquear todas las etapas y no exigir los exámenes de bloque» (pantalla de perfiles) salta el bloqueo.
+- Byte sabe explicarlo («¿cómo funciona el examen del bloque?») y llevarte a él («hazme el examen del bloque 1»), y si hoy ya se hizo, te lo dice.
+
+**Ajustar la exigencia.** Acertar las 8 es lo más estricto; con un intento al día, un solo fallo significa esperar a mañana. Si te parece demasiado, cambia `ACIERTOS_PARA_APROBAR` en `fuente/js/js_datos_examenes.js` (por ejemplo, 6 sería el 75 %) y ejecuta `python3 herramientas/ensamblar.py`. Las pruebas de `pruebas/prueba_examenes_bloque.py` están escritas para 8 de 8.
+
+**Límites.** Es una evaluación **formativa**: las preguntas y las respuestas están en el código de la página y el límite diario se apoya en la fecha del dispositivo (que se puede adelantar o cambiar borrando los datos del navegador), así que no sirve para certificar ni es a prueba de trampas. Para una evaluación formal, usa el examen del docente (más abajo). Las 49 preguntas están basadas en el temario pero **no se han probado todavía con alumnado**.
+
+## Examen en la web
+
+Hay un examen de **20 preguntas** (10 de test, 4 de verdadero o falso, 4 de respuesta corta y 2 casos prácticos; 45 minutos; 10 puntos) basado exclusivamente en el temario de la web. Son dos páginas:
+
+- **`examen.html`** es para el alumnado. Se sube a GitHub Pages con el resto y se comparte el enlace (`https://TU-USUARIO.github.io/byte-ia/examen.html`). Las 20 preguntas están **agrupadas en los 4 bloques** de las etapas (Primaria, Subimos de nivel, Modo experto y Laboratorio) y numeradas del 1 al 20 siguiendo los bloques; cada pregunta dice su formato. **Solo se puede hacer un examen al día** por dispositivo: tras entregar, el botón de empezar otro se activa a partir del día siguiente. Guarda las respuestas en el navegador mientras se hace, y al terminar descarga un archivo `examen-ia-nombre.json` que el alumno entrega a su docente. **No contiene las respuestas correctas.**
+- **`corregir.html`** es para el docente. Se carga con los archivos de entrega: el test y el verdadero o falso se corrigen solos, y las respuestas escritas se corrigen con una rúbrica de criterios y puntos. Se pueden descargar los resultados de la clase en CSV (una columna por bloque) e imprimir un informe por alumno.
+
+**Cómo se corrigen las respuestas escritas.** La página sugiere una puntuación buscando palabras clave, pero **no entiende la respuesta**: puede puntuar una respuesta equivocada que use una palabra clave, o no reconocer una buena escrita con otras palabras. Por eso **una sugerencia nunca cuenta en la nota hasta que el docente la confirma**, y la nota se muestra siempre en dos versiones: la confirmada y la que saldría si se aceptaran todas las sugerencias. La corrección es del docente; la página solo le ahorra tiempo. Las sugerencias se han probado con respuestas de ejemplo, no con respuestas reales de alumnado.
+
+**Importante: `corregir.html` contiene las respuestas correctas.** Por eso está en `.gitignore` y **no debe subirse a GitHub**: se genera en tu ordenador con `python3 herramientas/ensamblar.py` (o se guarda aparte) y se abre con doble clic; funciona sin internet. Todo ocurre en el navegador: las entregas no se envían a ningún sitio. Se guardan en el ordenador del docente para no perder la corrección; si es compartido, pulsa «Borrar todo» al terminar.
+
+**Limitaciones.** No hay servidor, así que la entrega es un archivo que el alumnado lleva a su docente, y no hay garantía de integridad: el archivo no está firmado y el cronómetro es del propio navegador. Para un examen formal, hazlo con supervisión.
+
 ## Comodidad y accesibilidad
 
 En **Ajustes** hay dos opciones que valen para todo el dispositivo: **Texto cómodo** (más espacio entre líneas y letras, y tipografía sencilla en los títulos) y **Menos movimiento** (sin animaciones ni confeti). Byte también las cambia si se lo pides («activa el texto cómodo», «quita las animaciones»).
@@ -100,6 +147,7 @@ En **Ajustes** hay dos opciones que valen para todo el dispositivo: **Texto cóm
 - El progreso, los perfiles y los ajustes se guardan **solo en el navegador del dispositivo** (`localStorage`). No hay servidor ni cuentas.
 - El chat con Byte funciona en el propio dispositivo: lo que se escribe no se envía a ningún sitio.
 - La página **no pide nada a otras webs**: ni tipografías, ni imágenes, ni estadísticas. Lo único que ve quien la aloja (GitHub Pages) es la dirección IP de cada visita, como en cualquier web.
+- La **lectura en voz alta** usa las voces de tu dispositivo o de tu navegador y elige la más natural. En Chrome («Google español») y en Edge (voces «Natural») las voces funcionan por internet: tu navegador envía a Google o a Microsoft el texto que se lee, que es el temario y las respuestas de Byte, nunca lo que escribes tú. El selector de voz marca como «por internet» las que lo hacen, y se puede elegir una del dispositivo. Sin conexión, la lectura sigue con una voz del dispositivo.
 - Hay una página de **Privacidad** (enlace al pie de la web) con todo esto explicado en lenguaje claro.
 - Los enlaces de «Para saber más» pasan por un aviso antes de salir de la web, y solo se abren si la persona lo confirma.
 - Los perfiles se pueden guardar en un archivo y cargar en otro dispositivo (**Herramientas para adolescentes**).

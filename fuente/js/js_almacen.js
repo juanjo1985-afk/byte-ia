@@ -8,6 +8,9 @@
     // Perfil que está jugando ahora (null si todavía no se ha elegido ninguno)
     let estadoJuego = null;
 
+    // Examen de bloque que se está haciendo ahora (null si no hay ninguno)
+    let examenActual = null;
+
     // Crea un identificador único para un perfil: una «p» seguida de la hora actual y de un número aleatorio, los dos en base 36.
     function generarIdentificador() {
       return 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1000000).toString(36);
@@ -100,6 +103,45 @@
       }
     }
 
+    // Normaliza los resultados de los exámenes de bloque de un perfil: por etapa, si está aprobado, el mejor resultado, los intentos y si se aprobó «por herencia».
+    // Un perfil anterior a los exámenes (sin este dato) conserva lo que ya tenía: cada etapa que ya había completado cuenta como superada. A partir de ahí, los
+    // exámenes se exigen con normalidad. Un perfil nuevo empieza con el dato vacío (un objeto), así que no hereda nada.
+    function normalizarExamenes(valor, completadas) {
+      const resultado = {};
+      const hayRegistros = Boolean(valor) && typeof valor === 'object' && !Array.isArray(valor);
+      listaEtapas.forEach(function (etapa) {
+        const clave = String(etapa.numero);
+        const registro = (hayRegistros && Object.prototype.hasOwnProperty.call(valor, clave)) ? valor[clave] : null;
+        if (registro && typeof registro === 'object') {
+          resultado[clave] = {
+            aprobado: Boolean(registro.aprobado),
+            mejor: acotarEntero(registro.mejor, 0, PREGUNTAS_POR_EXAMEN),
+            ultimo: acotarEntero(registro.ultimo, 0, PREGUNTAS_POR_EXAMEN),
+            intentos: acotarEntero(registro.intentos, 0, 999),
+            heredado: Boolean(registro.heredado),
+            ultimoDia: (typeof registro.ultimoDia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(registro.ultimoDia)) ? registro.ultimoDia : ''
+          };
+        } else if (!hayRegistros && etapa.misiones.every(function (numeroMision) { return completadas[numeroMision - 1]; })) {
+          resultado[clave] = { aprobado: true, mejor: 0, ultimo: 0, intentos: 0, heredado: true, ultimoDia: '' };
+        }
+      });
+      return resultado;
+    }
+
+    // Normaliza el examen que se ha empezado y no se ha terminado: etapa, semilla (con ella se vuelven a sacar las mismas preguntas), respuestas elegidas
+    // hasta ahora, pregunta en la que se estaba y día en que se empezó. Si los datos no sirven, no hay examen a medias (null).
+    function normalizarExamenEnCurso(valor) {
+      if (!valor || typeof valor !== 'object' || Array.isArray(valor)) { return null; }
+      const etapa = Math.round(Number(valor.etapa));
+      if (!(etapa >= 1 && etapa <= listaEtapas.length) || typeof valor.dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor.dia)) { return null; }
+      const elegidas = (Array.isArray(valor.elegidas) ? valor.elegidas : []).slice(0, PREGUNTAS_POR_EXAMEN).map(function (posicion) {
+        const numero = Math.round(Number(posicion));
+        return (numero >= 0 && numero <= 3) ? numero : -1;
+      });
+      while (elegidas.length < PREGUNTAS_POR_EXAMEN) { elegidas.push(-1); }
+      return { etapa: etapa, semilla: (Number(valor.semilla) || 0) >>> 0, elegidas: elegidas, indice: acotarEntero(valor.indice, 0, PREGUNTAS_POR_EXAMEN - 1), dia: valor.dia };
+    }
+
     // Convierte unos datos cualquiera (guardados o importados) en un perfil válido, o null si no sirven
     function normalizarPerfil(datos) {
       if (!datos || typeof datos !== 'object') { return null; }
@@ -134,6 +176,9 @@
         perfil.estrellasPorMision.push(Math.max(0, Math.min(ESTRELLAS_POR_MISION, estrellas)));
         perfil.completadas.push(Array.isArray(datos.completadas) ? Boolean(datos.completadas[posicion]) : false);
       }
+      // Los exámenes se normalizan al final porque dependen de qué misiones están completadas
+      perfil.examenes = normalizarExamenes(datos.examenes, perfil.completadas);
+      perfil.examenEnCurso = normalizarExamenEnCurso(datos.examenEnCurso);
       return perfil;
     }
 
@@ -257,7 +302,58 @@
       });
     }
 
-    // La etapa 1 siempre está abierta; cada una de las demás se abre al completar la anterior.
+    // Resultado del examen de una etapa en el perfil activo: { aprobado, mejor, intentos, heredado }
+    function registroDeExamen(numeroEtapa) {
+      const vacio = { aprobado: false, mejor: 0, ultimo: 0, intentos: 0, heredado: false, ultimoDia: '' };
+      return (estadoJuego && estadoJuego.examenes && estadoJuego.examenes[numeroEtapa]) || vacio;
+    }
+
+    // Indica si el perfil activo ha aprobado el examen de una etapa
+    function examenAprobado(numeroEtapa) {
+      return registroDeExamen(numeroEtapa).aprobado;
+    }
+
+    // Indica si el examen de una etapa ya está hecho por hoy: se empezó hoy o en una fecha POSTERIOR. Solo se puede hacer una vez al día, aunque se salga sin
+    // terminarlo o ya esté aprobado. Se compara con «igual o posterior» y no solo con «igual» para que atrasar el reloj del dispositivo no reabra el examen.
+    function examenHechoHoy(numeroEtapa) {
+      const ultimoDia = registroDeExamen(numeroEtapa).ultimoDia;
+      return ultimoDia !== '' && ultimoDia >= fechaLocalIso();
+    }
+
+    // Indica si el examen está cerrado porque el reloj del dispositivo va por detrás de la fecha del último examen (es decir, se ha atrasado la fecha)
+    function examenCerradoPorReloj(numeroEtapa) {
+      return registroDeExamen(numeroEtapa).ultimoDia > fechaLocalIso();
+    }
+
+    // Fecha legible (día/mes/año) a partir de una fecha AAAA-MM-DD
+    function fechaLegible(fechaIso) {
+      return fechaIso.split('-').reverse().join('/');
+    }
+
+    // Examen empezado hoy y todavía sin terminar (null si no hay). Si es de un día anterior ya no se puede retomar: ese intento se dio por usado y se borra.
+    // Un examen con fecha posterior a la de hoy (por haber atrasado el reloj) se sigue pudiendo retomar, pero no sirve para empezar otro.
+    function examenEnCursoDeHoy() {
+      const enCurso = estadoJuego ? estadoJuego.examenEnCurso : null;
+      if (!enCurso) { return null; }
+      if (enCurso.dia < fechaLocalIso()) {
+        estadoJuego.examenEnCurso = null;
+        guardarProgreso();
+        return null;
+      }
+      return enCurso;
+    }
+
+    // El examen de una etapa se puede hacer cuando se han completado todas sus misiones
+    function examenDisponible(numeroEtapa) {
+      return etapaCompletada(numeroEtapa);
+    }
+
+    // Una etapa está superada cuando se han completado sus misiones y se ha aprobado su examen. Con el ajuste de desbloquear todo (para docentes), el examen no se exige.
+    function bloqueSuperado(numeroEtapa) {
+      return etapaCompletada(numeroEtapa) && (almacen.ajustes.desbloquearTodo || examenAprobado(numeroEtapa));
+    }
+
+    // La etapa 1 siempre está abierta; cada una de las demás se abre al superar la anterior (completar sus misiones y aprobar su examen).
     // Si una etapa ya tiene misiones completadas (por ejemplo, tras migrar datos antiguos), también se considera abierta.
     function etapaDesbloqueada(numeroEtapa) {
       if (!estadoJuego) { return false; }
@@ -265,7 +361,7 @@
       const tieneProgreso = listaEtapas[numeroEtapa - 1].misiones.some(function (numeroMision) {
         return estadoJuego.completadas[numeroMision - 1];
       });
-      return tieneProgreso || etapaCompletada(numeroEtapa - 1);
+      return tieneProgreso || bloqueSuperado(numeroEtapa - 1);
     }
 
     // Una misión está desbloqueada cuando lo está su etapa.
@@ -273,9 +369,9 @@
       return etapaDesbloqueada(listaMisiones[numeroMision - 1].etapa);
     }
 
-    // El diploma se consigue al completar la primera etapa
+    // El diploma se consigue al superar la primera etapa: completar sus misiones y aprobar su examen
     function diplomaDisponible() {
-      return etapaCompletada(1);
+      return bloqueSuperado(1);
     }
 
     // Nivel del jugador (NPC, Aprendiz, Pro, Crack, Leyenda) según sus estrellas
@@ -296,6 +392,25 @@
       for (let posicion = 0; posicion < listaMisiones.length; posicion++) {
         const mision = listaMisiones[posicion];
         if (!estadoJuego.completadas[posicion] && misionDesbloqueada(mision.numero)) { return mision; }
+      }
+      return null;
+    }
+
+    // Siguiente cosa que le toca hacer al perfil activo: la primera misión desbloqueada sin completar o, si no hay ninguna, el examen de la primera etapa
+    // completada que todavía no ha aprobado. Devuelve { tipo: 'mision', mision }, { tipo: 'examen', etapa }, { tipo: 'espera', etapa } (si el examen ya se ha
+    // hecho hoy y hay que esperar a mañana) o null si no queda nada.
+    function siguientePasoPendiente() {
+      const mision = siguienteMisionPendiente();
+      if (mision) { return { tipo: 'mision', mision: mision }; }
+      if (!estadoJuego) { return null; }
+      for (let posicion = 0; posicion < listaEtapas.length; posicion++) {
+        const numeroEtapa = listaEtapas[posicion].numero;
+        if (etapaCompletada(numeroEtapa) && !examenAprobado(numeroEtapa)) {
+          // Si hoy ya se ha hecho (y no está a medias), no se puede repetir hasta mañana: lo que toca es esperar
+          const aMedias = examenEnCursoDeHoy();
+          if (examenHechoHoy(numeroEtapa) && !(aMedias && aMedias.etapa === numeroEtapa)) { return { tipo: 'espera', etapa: numeroEtapa }; }
+          return { tipo: 'examen', etapa: numeroEtapa };
+        }
       }
       return null;
     }
@@ -345,21 +460,14 @@
       const etapasAhora = listaEtapas.map(function (etapa) { return etapaCompletada(etapa.numero); });
       let claveFrase = 'mision-completada';
       let piezasDeConfeti = 26;
-      if (!etapasAntes[0] && etapasAhora[0]) {
-        claveFrase = 'etapa-1';
-        piezasDeConfeti = 90;
-      } else if (!etapasAntes[1] && etapasAhora[1]) {
-        claveFrase = 'etapa-2';
-        piezasDeConfeti = 90;
-      } else if (!etapasAntes[2] && etapasAhora[2]) {
-        claveFrase = 'etapa-3';
-        piezasDeConfeti = 100;
-      } else if (!etapasAntes[3] && etapasAhora[3]) {
-        claveFrase = 'etapa-4';
-        piezasDeConfeti = 130;
+      // Al completar las misiones de una etapa, Byte avisa del examen: completar la etapa no basta para abrir la siguiente
+      const etapaTerminada = etapasAhora.findIndex(function (terminada, posicionEtapa) { return terminada && !etapasAntes[posicionEtapa]; });
+      if (etapaTerminada >= 0) {
+        claveFrase = 'bloque-listo';
+        piezasDeConfeti = 60;
       }
       const nivelAhora = nivelDelJugador(totalEstrellasGanadas()).indice;
-      let textoGuia = frase(claveFrase, { estrellas: estrellas + (estrellas === 1 ? ' estrella' : ' estrellas') });
+      let textoGuia = frase(claveFrase, { estrellas: estrellas + (estrellas === 1 ? ' estrella' : ' estrellas'), n: etapaTerminada + 1 });
       if (nivelAhora > nivelAntes) {
         textoGuia += ' ' + frase('subida-de-nivel', { n: nivelAhora + 1, nombre: listaNivelesJugador[nivelAhora].nombre });
         piezasDeConfeti = Math.max(piezasDeConfeti, 70);

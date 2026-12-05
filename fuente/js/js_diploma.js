@@ -17,7 +17,7 @@
       let maximo = 0;
 
       listaEtapas.forEach(function (etapa, posicion) {
-        if (etapaCompletada(etapa.numero)) {
+        if (bloqueSuperado(etapa.numero)) {
           logros.push(nombresDeLogro[posicion]);
           etapa.misiones.forEach(function (numero) {
             estrellas += estadoJuego.estrellasPorMision[numero - 1];
@@ -82,6 +82,8 @@
       if (!confirmado) { return; }
       estadoJuego.estrellasPorMision = new Array(TOTAL_MISIONES).fill(0);
       estadoJuego.completadas = new Array(TOTAL_MISIONES).fill(false);
+      estadoJuego.examenes = {};
+      estadoJuego.examenEnCurso = null;
       guardarProgreso();
       actualizarMarcadores();
       mostrarVista('vista-mapa');

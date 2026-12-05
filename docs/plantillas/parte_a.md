@@ -37,10 +37,11 @@
 | Elemento | Detalle |
 |---|---|
 | `index.html` | Archivo ensamblado y publicable: {{TAM_HTML}}. Contiene un `<style>` y dos `<script>` en línea. |
+| `examen.html` y `corregir.html` | Las dos páginas del examen: la del alumnado (sin respuestas) y la del docente (con claves y rúbricas). Las genera el ensamblador. |
 | `README.md` | El README del proyecto. |
-| `fuente/` | Código fuente: `plantilla.html`, `estilos.css`, 4 trozos de HTML en `fuente/html/` y 18 archivos de JavaScript en `fuente/js/`. |
+| `fuente/` | Código fuente: `plantilla.html`, `estilos.css`, 4 trozos de HTML en `fuente/html/` y 25 archivos de JavaScript en `fuente/js/` (20 de la web y 5 del examen). Hay además dos plantillas más, para las páginas del examen. |
 | `herramientas/` | `ensamblar.py` (genera `index.html`), `generar_documentacion.py` (genera este documento) y `probador-de-voces.html` (página independiente para oír y comparar las voces de un dispositivo). |
-| `pruebas/` | 16 pruebas de Python con Playwright, el módulo `comun.py` y `ejecutar_todas.py`. |
+| `pruebas/` | 19 pruebas de Python con Playwright, el módulo `comun.py` y `ejecutar_todas.py`. |
 
 **Qué NO se ha podido analizar:**
 
@@ -64,6 +65,8 @@
 - **Herramientas de Byte**: detector de datos personales, mejorador de prompts, comprobador de bulos y repaso del glosario. Funcionan íntegramente en el navegador.
 - **Perfiles locales** (hasta {{MAX_PERFILES}} por dispositivo) con exportación e importación en JSON.
 - **Escuchar el temario**: cada misión tiene una barra para oír su teoría en voz alta, con pausa, parada, tres velocidades y selector de voz. Elige sola la voz en español más natural: «Google español» en Chrome, las voces «Natural» en Edge y las «mejoradas» en Safari (ver [11](#11-seguridad-y-riesgos)).
+- **Examen** de 20 preguntas (`examen.html`) con **corrección asistida** para el docente (`corregir.html`): el test se corrige solo y las respuestas escritas se corrigen con rúbrica, con sugerencias que el docente confirma (ver [6.13](#613-examen-en-la-web)).
+- **Exámenes de bloque**: un examen al final de cada etapa que hay que aprobar para abrir la siguiente (ver [6.15](#615-exámenes-de-bloque)).
 - **Avatares** compuestos por piezas que se desbloquean por nivel.
 - **Ajustes de accesibilidad**: tema claro/oscuro, «Texto cómodo» y «Menos movimiento».
 - **Sin peticiones a otras webs** al cargar: no hay CDN, ni tipografías remotas, ni analítica.
@@ -78,12 +81,12 @@
 | Framework / librerías | Ninguno. **0** dependencias en tiempo de ejecución; no hay `<script src>` ni `<link>` a hojas externas | **[Hecho]** |
 | Runtime | Navegador. No hay Node.js en tiempo de ejecución | **[Hecho]** |
 | Módulos | Ninguno: **0** `import`/`export`/`require`. Todo vive en el ámbito global de un único `<script>` | **[Hecho]** |
-| «Base de datos» | `localStorage` (7 claves, ver [7.2](#72-almacenamiento-localstorage)) | **[Hecho]** |
+| «Base de datos» | `localStorage` (10 claves, ver [7.2](#72-almacenamiento-localstorage)) | **[Hecho]** |
 | APIs del navegador | `<dialog>`/`showModal`, History API, Canvas 2D y `Path2D`, `Blob`/`FileReader`/`URL.createObjectURL`, Web Audio, Speech Synthesis, Vibration, Clipboard, Web Share, `matchMedia` | **[Hecho]** |
 | Estilos | Un único CSS en línea: {{N_VARIABLES_CSS}} variables en `:root`, {{N_MEDIA}} `@media`, {{N_KEYFRAMES}} `@keyframes`, 3 `@font-face` | **[Hecho]** |
 | Tipografías | Unbounded (títulos), Inter (texto), JetBrains Mono (cifras), leídas de la carpeta opcional `fuentes/`; si faltan, tipografías del sistema | **[Hecho]** |
 | Build | `herramientas/ensamblar.py` (Python 3): sustituye los marcadores de `fuente/plantilla.html` por los bloques y escribe `index.html` | **[Hecho]** |
-| Testing | Python 3.12.3 + Playwright 1.63.0 (Chromium, fijado en `requisitos.txt`): 16 scripts `pruebas/prueba_*.py` y `pruebas/ejecutar_todas.py`. No hay Jest, Vitest ni similares | **[Hecho]** |
+| Testing | Python 3.12.3 + Playwright 1.63.0 (Chromium, fijado en `requisitos.txt`): 19 scripts `pruebas/prueba_*.py` y `pruebas/ejecutar_todas.py`. No hay Jest, Vitest ni similares | **[Hecho]** |
 | Linting / formato | Ninguno configurado | **[Hecho]** |
 | Comprobación de sintaxis | `node --check` (Node v22.23.5), usado a mano; **no** forma parte de ningún script | **[Hecho]** |
 | Despliegue | Archivos estáticos. GitHub Pages según el README; no hay workflow de CI/CD | **[Hecho]** (README) / **No determinado** (configuración real) |
@@ -127,7 +130,7 @@ python3 -m http.server 8000      # y abrir http://localhost:8000/index.html
 | Ruta | Para qué sirve |
 |---|---|
 | `fuentes/unbounded.ttf`, `fuentes/inter.ttf`, `fuentes/jetbrains-mono.ttf` | Tipografías propias. Sin ellas se usan las del sistema y el navegador registra 404 |
-| `imagenes/mision1-comparacion.png`, `mision2-ejemplo-instruccion.png`, `mision3-alucinacion.png`, `mision4-ultrafalso.png` | Ilustraciones de las misiones 1 a 4. Sin ellas se dibuja un marcador SVG con la descripción |
+| `imagenes/mision1-comparacion.png`, `mision2-ejemplo-instruccion.png`, `mision3-alucinacion.png`, `mision4-ultrafalso.png`, `mision5-red-neuronal.png`, `mision7-tokens.png`, `mision8-phishing.png` | Ilustraciones de las misiones 1 a 5, 7 y 8. Sin ellas se usa una ilustración dibujada en SVG dentro del código; si se suben, las sustituyen |
 | `explicacion.mp4` | Vídeo de la ventana «Ver explicación animada». Sin él se muestra una explicación en diapositivas |
 
 ### 4.3 Variables de entorno

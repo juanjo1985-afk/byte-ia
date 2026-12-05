@@ -36,11 +36,12 @@
 
 | Elemento | Detalle |
 |---|---|
-| `index.html` | Archivo ensamblado y publicable: 525 KB (537.709 bytes, unos 132 KB comprimidos con gzip y 9.263 líneas). Contiene un `<style>` y dos `<script>` en línea. |
+| `index.html` | Archivo ensamblado y publicable: 619 KB (633.594 bytes, unos 156 KB comprimidos con gzip y 10.405 líneas). Contiene un `<style>` y dos `<script>` en línea. |
+| `examen.html` y `corregir.html` | Las dos páginas del examen: la del alumnado (sin respuestas) y la del docente (con claves y rúbricas). Las genera el ensamblador. |
 | `README.md` | El README del proyecto. |
-| `fuente/` | Código fuente: `plantilla.html`, `estilos.css`, 4 trozos de HTML en `fuente/html/` y 18 archivos de JavaScript en `fuente/js/`. |
+| `fuente/` | Código fuente: `plantilla.html`, `estilos.css`, 4 trozos de HTML en `fuente/html/` y 25 archivos de JavaScript en `fuente/js/` (20 de la web y 5 del examen). Hay además dos plantillas más, para las páginas del examen. |
 | `herramientas/` | `ensamblar.py` (genera `index.html`), `generar_documentacion.py` (genera este documento) y `probador-de-voces.html` (página independiente para oír y comparar las voces de un dispositivo). |
-| `pruebas/` | 16 pruebas de Python con Playwright, el módulo `comun.py` y `ejecutar_todas.py`. |
+| `pruebas/` | 19 pruebas de Python con Playwright, el módulo `comun.py` y `ejecutar_todas.py`. |
 
 **Qué NO se ha podido analizar:**
 
@@ -60,10 +61,12 @@
 **Rasgos principales** **[Hecho]**:
 
 - **No tiene backend ni cuentas.** Todo el estado (apodo, avatar, estrellas, racha, repaso, ajustes) se guarda en `localStorage` del navegador.
-- **Byte**, una guía con chat. Es un **bot de reglas**, no una IA generativa: una lista de 44 reglas que se prueban por orden (sección 14b del código). Puede explicar cómo ha decidido cada respuesta.
+- **Byte**, una guía con chat. Es un **bot de reglas**, no una IA generativa: una lista de 45 reglas que se prueban por orden (sección 14b del código). Puede explicar cómo ha decidido cada respuesta.
 - **Herramientas de Byte**: detector de datos personales, mejorador de prompts, comprobador de bulos y repaso del glosario. Funcionan íntegramente en el navegador.
 - **Perfiles locales** (hasta 12 por dispositivo) con exportación e importación en JSON.
 - **Escuchar el temario**: cada misión tiene una barra para oír su teoría en voz alta, con pausa, parada, tres velocidades y selector de voz. Elige sola la voz en español más natural: «Google español» en Chrome, las voces «Natural» en Edge y las «mejoradas» en Safari (ver [11](#11-seguridad-y-riesgos)).
+- **Examen** de 20 preguntas (`examen.html`) con **corrección asistida** para el docente (`corregir.html`): el test se corrige solo y las respuestas escritas se corrigen con rúbrica, con sugerencias que el docente confirma (ver [6.13](#613-examen-en-la-web)).
+- **Exámenes de bloque**: un examen al final de cada etapa que hay que aprobar para abrir la siguiente (ver [6.15](#615-exámenes-de-bloque)).
 - **Avatares** compuestos por piezas que se desbloquean por nivel.
 - **Ajustes de accesibilidad**: tema claro/oscuro, «Texto cómodo» y «Menos movimiento».
 - **Sin peticiones a otras webs** al cargar: no hay CDN, ni tipografías remotas, ni analítica.
@@ -78,12 +81,12 @@
 | Framework / librerías | Ninguno. **0** dependencias en tiempo de ejecución; no hay `<script src>` ni `<link>` a hojas externas | **[Hecho]** |
 | Runtime | Navegador. No hay Node.js en tiempo de ejecución | **[Hecho]** |
 | Módulos | Ninguno: **0** `import`/`export`/`require`. Todo vive en el ámbito global de un único `<script>` | **[Hecho]** |
-| «Base de datos» | `localStorage` (7 claves, ver [7.2](#72-almacenamiento-localstorage)) | **[Hecho]** |
+| «Base de datos» | `localStorage` (10 claves, ver [7.2](#72-almacenamiento-localstorage)) | **[Hecho]** |
 | APIs del navegador | `<dialog>`/`showModal`, History API, Canvas 2D y `Path2D`, `Blob`/`FileReader`/`URL.createObjectURL`, Web Audio, Speech Synthesis, Vibration, Clipboard, Web Share, `matchMedia` | **[Hecho]** |
-| Estilos | Un único CSS en línea: 40 variables en `:root`, 14 `@media`, 13 `@keyframes`, 3 `@font-face` | **[Hecho]** |
+| Estilos | Un único CSS en línea: 42 variables en `:root`, 17 `@media`, 13 `@keyframes`, 3 `@font-face` | **[Hecho]** |
 | Tipografías | Unbounded (títulos), Inter (texto), JetBrains Mono (cifras), leídas de la carpeta opcional `fuentes/`; si faltan, tipografías del sistema | **[Hecho]** |
 | Build | `herramientas/ensamblar.py` (Python 3): sustituye los marcadores de `fuente/plantilla.html` por los bloques y escribe `index.html` | **[Hecho]** |
-| Testing | Python 3.12.3 + Playwright 1.63.0 (Chromium, fijado en `requisitos.txt`): 16 scripts `pruebas/prueba_*.py` y `pruebas/ejecutar_todas.py`. No hay Jest, Vitest ni similares | **[Hecho]** |
+| Testing | Python 3.12.3 + Playwright 1.63.0 (Chromium, fijado en `requisitos.txt`): 19 scripts `pruebas/prueba_*.py` y `pruebas/ejecutar_todas.py`. No hay Jest, Vitest ni similares | **[Hecho]** |
 | Linting / formato | Ninguno configurado | **[Hecho]** |
 | Comprobación de sintaxis | `node --check` (Node v22.23.5), usado a mano; **no** forma parte de ningún script | **[Hecho]** |
 | Despliegue | Archivos estáticos. GitHub Pages según el README; no hay workflow de CI/CD | **[Hecho]** (README) / **No determinado** (configuración real) |
@@ -127,7 +130,7 @@ python3 -m http.server 8000      # y abrir http://localhost:8000/index.html
 | Ruta | Para qué sirve |
 |---|---|
 | `fuentes/unbounded.ttf`, `fuentes/inter.ttf`, `fuentes/jetbrains-mono.ttf` | Tipografías propias. Sin ellas se usan las del sistema y el navegador registra 404 |
-| `imagenes/mision1-comparacion.png`, `mision2-ejemplo-instruccion.png`, `mision3-alucinacion.png`, `mision4-ultrafalso.png` | Ilustraciones de las misiones 1 a 4. Sin ellas se dibuja un marcador SVG con la descripción |
+| `imagenes/mision1-comparacion.png`, `mision2-ejemplo-instruccion.png`, `mision3-alucinacion.png`, `mision4-ultrafalso.png`, `mision5-red-neuronal.png`, `mision7-tokens.png`, `mision8-phishing.png` | Ilustraciones de las misiones 1 a 5, 7 y 8. Sin ellas se usa una ilustración dibujada en SVG dentro del código; si se suben, las sustituyen |
 | `explicacion.mp4` | Vídeo de la ventana «Ver explicación animada». Sin él se muestra una explicación en diapositivas |
 
 ### 4.3 Variables de entorno
@@ -198,7 +201,7 @@ No hay servidor de desarrollo, ni modo producción, ni linter: se ensambla, se p
  fuente/  plantilla.html + estilos.css + html/*.html + js/*.js
     │
     ▼   python3 herramientas/ensamblar.py
- index.html  ───────────────►  GitHub Pages
+ index.html + examen.html  ───►  GitHub Pages   (corregir.html: solo en el ordenador del docente)
     ▲
     └── pruebas/ (Playwright + Chromium) sirven una copia de index.html y la prueban
 
@@ -229,8 +232,15 @@ En ejecución es una *single-page app* sin framework: el HTML contiene las vista
 | `fuente/js/js_herramientas_logica.js`, `js_herramientas.js` | Lógica y pantalla de las herramientas de Byte |
 | `fuente/js/js_mejoras.js` | Privacidad, aviso de salida y ajustes de lectura |
 | `fuente/js/js_escuchar.js` | Escuchar el temario: lectura en voz alta de la teoría de cada misión, elección de voz y selector |
-| `fuente/js/js_imagenes_video.js` | Imágenes de respaldo y ventana del vídeo con su explicación en diapositivas |
+| `fuente/js/js_imagenes_video.js` | Las siete ilustraciones SVG de las misiones 1 a 5, 7 y 8 (con un recuadro genérico de respaldo para otras imágenes) y la ventana del vídeo con su explicación en diapositivas |
 | `fuente/js/js_eventos.js` | Eventos globales y arranque |
+| `fuente/plantilla_examen.html`, `fuente/plantilla_correccion.html` | Esqueletos de las páginas `examen.html` (alumnado) y `corregir.html` (docente) |
+| `fuente/examen_estilos.css` | Estilos comunes de las dos páginas del examen |
+| `fuente/js/examen_preguntas.js` | Las 20 preguntas (sin respuestas): común a las dos páginas |
+| `fuente/js/examen_claves.js` | Respuestas correctas, explicaciones, respuestas modelo y criterios de corrección: **solo entra en `corregir.html`** |
+| `fuente/js/examen_logica.js` | Lógica común: validar entregas, limpiar texto, formato de puntos, CSV |
+| `fuente/js/examen_alumno.js`, `examen_docente.js` | Programa de cada página |
+| `examen.html`, `corregir.html` | Páginas generadas del examen (`corregir.html` está en `.gitignore`) |
 | `herramientas/ensamblar.py` | Ensamblador (ver 6.3) |
 | `herramientas/generar_documentacion.py`, `docs/` | Generador de esta documentación, sus plantillas y el resultado |
 | `herramientas/probador-de-voces.html` | Página independiente (no forma parte de la web) para oír las voces de un dispositivo, compararlas y marcar favoritas. Usa la misma regla de elección automática que la web |
@@ -238,11 +248,11 @@ En ejecución es una *single-page app* sin framework: el HTML contiene las vista
 
 ### 6.3 Cómo se ensambla `index.html`
 
-**[Hecho]** `herramientas/ensamblar.py` es autosuficiente (solo necesita Python 3):
+**[Hecho]** `herramientas/ensamblar.py` es autosuficiente (solo necesita Python 3) y genera tres páginas (`index.html`, `examen.html` y `corregir.html`), cada una con su plantilla:
 
-1. Lee `fuente/plantilla.html`, que contiene el esqueleto del documento con marcadores del tipo `{{nombre.ext}}`.
+1. Lee la plantilla de cada página (`fuente/plantilla.html`, `plantilla_examen.html` y `plantilla_correccion.html`), que contiene el esqueleto del documento con marcadores del tipo `{{nombre.ext}}`.
 2. Sustituye cada marcador por el contenido de su bloque (`.css` en `fuente/`, `.html` en `fuente/html/`, `.js` en `fuente/js/`), en una sola pasada, de modo que el contenido de un bloque nunca se vuelve a interpretar como marcador. Si falta un bloque, se detiene con un aviso claro.
-3. Comprueba que `'use strict'` aparece una sola vez y escribe `index.html` en la raíz.
+3. Comprueba que `'use strict'` aparece una sola vez en cada página y escribe la página en la raíz.
 
 El orden de los bloques del `<script>` lo fija la plantilla (importa: se ejecutan en secuencia, y `js_datos.js` abre con `'use strict'`):
 
@@ -251,6 +261,7 @@ El orden de los bloques del `<script>` lo fija la plantilla (importa: se ejecuta
 Secciones del programa resultante (los números son los de los comentarios del código):
 
 - 1. DATOS DEL JUEGO
+- 1c. EXÁMENES DE BLOQUE: preguntas
 - 1b. FRASES DE LA GUÍA, EN TONO CHILL (cercano, con jerga)
 - 2b. AVATARES: aspectos y piezas que se desbloquean al subir de nivel (en SVG y en lienzo)
 - 2. ESTADO, PERFILES GUARDADOS Y TEMA
@@ -265,6 +276,7 @@ Secciones del programa resultante (los números son los de los comentarios del c
 - 10. MAPA DE LAS IA (misión 10): guía con filtros por categoría
 - 10b. MOTOR 5: CAZA DE ERRORES EN IMÁGENES (misión 13)
 - 11. CONSTRUCCIÓN DE LAS VISTAS DE LAS MISIONES Y REGISTRO DE ACTIVIDADES
+- 5b. EXÁMENES DE BLOQUE: preparar el intento, hacerlo y ver el resultado
 - 12. DIPLOMA FINAL
 - 13. AJUSTES DE LA GUÍA, RETO DEL DÍA, MODO RÁPIDO Y TARJETA PARA COMPARTIR
 - 14. CHAT CON LA GUÍA (robot de reglas) Y GLOSARIO
@@ -341,7 +353,7 @@ Misiones y etapas:
 
 ### 6.7 Byte: el cerebro de reglas **[Hecho]**
 
-- Byte **no genera texto**: `elegirRespuesta(pregunta)` recorre `reglasDeByte` (lista de 44 objetos `{ id, descripcion, detectar, responder }`) y devuelve la **primera** que encaja. La última (`sin-respuesta`) siempre encaja.
+- Byte **no genera texto**: `elegirRespuesta(pregunta)` recorre `reglasDeByte` (lista de 45 objetos `{ id, descripcion, detectar, responder }`) y devuelve la **primera** que encaja. La última (`sin-respuesta`) siempre encaja.
 - **Normalización** (`normalizarPregunta`): minúsculas, sin tildes, letras repetidas colapsadas y jerga expandida (`JERGA_ABREVIADA`: «q» → «que», «xq» → «porque»…).
 - **Tolerancia a erratas:** `palabraParecida` usa distancia de edición con intercambio de letras (máx. 1 error en palabras de 5-7 letras, 2 en ≥ 8; misma primera letra). `NO_CONFUNDIR` lista palabras normales que nunca se toman por una herramienta o término («clave», «copiloto», «cursos»…).
 - **Memoria** (`memoriaByte`): recuerda el último término del glosario o herramienta durante 3 turnos para entender seguimientos («explícamelo más fácil», «¿y la edad?»).
@@ -356,47 +368,48 @@ Orden completo de las reglas (de mayor a menor prioridad):
 | 1 | `peligro` | Detecto un tema grave y lo primero es que hables con una persona |
 | 2 | `apoyo` | Parece que lo estás pasando mal y te acerco a alguien que puede ayudarte |
 | 3 | `datos` | Parece que has escrito un dato personal y te aviso de que no lo compartas |
-| 4 | `accion-mision` | Me has pedido ir a una misión o a una etapa |
-| 5 | `accion-continuar` | Me has pedido seguir donde lo dejaste |
-| 6 | `accion-pantalla` | Me has pedido abrir una pantalla de la app |
-| 7 | `accion-ajuste` | Me has pedido cambiar un ajuste |
-| 8 | `accion-herramienta` | Me has pedido abrir una de mis herramientas |
-| 9 | `queja` | Parece que estás cansado o aburrido y te contesto con calma |
-| 10 | `saludo` | Me has saludado |
-| 11 | `despedida` | Te estás despidiendo |
-| 12 | `gracias` | Me das las gracias |
-| 13 | `insulto` | Me has insultado y respondo con calma, sin entrar al trapo |
-| 14 | `nombre` | Me preguntas cómo me llamo |
-| 15 | `creador` | Me preguntas quién me creó |
-| 16 | `quien-eres` | Me preguntas qué soy |
-| 17 | `chiste` | Me pides un chiste y te digo que no tengo |
-| 18 | `seguimiento-facil` | Me preguntas por lo último que te expliqué y te lo cuento más fácil |
-| 19 | `seguimiento-ejemplo` | Me pides un ejemplo de lo último que te expliqué |
-| 20 | `seguimiento-mision` | Me preguntas dónde practicar lo último que te expliqué |
-| 21 | `seguimiento-herramienta` | Me preguntas más sobre la herramienta de la que hablábamos |
-| 22 | `deberes` | Me pides que te haga el trabajo y te explico por qué no |
-| 23 | `materia` | Me preguntas por una asignatura que no es la mía |
-| 24 | `capacidades` | Me preguntas qué sé hacer |
-| 25 | `pista` | Estás atascado y te doy la pista de la misión en la que estés |
-| 26 | `progreso` | Me preguntas cómo vas y miro tus estrellas |
-| 27 | `avatar` | Me preguntas por tu avatar y cómo se desbloquea |
-| 28 | `misiones` | Me preguntas cuántas misiones hay |
-| 29 | `etapas` | Me preguntas por qué algo está bloqueado |
-| 30 | `como-se-juega` | Me preguntas cómo se juega |
-| 31 | `diploma` | Me preguntas por el diploma |
-| 32 | `compartir` | Me preguntas por la tarjeta de compartir |
-| 33 | `ajustes` | Me preguntas por los ajustes |
-| 34 | `privacidad` | Me preguntas por tu privacidad |
-| 35 | `reto` | Me preguntas por el reto del día |
-| 36 | `rapido` | Me preguntas por el modo rápido |
-| 37 | `foto-falsa` | Me preguntas cómo saber si una imagen es falsa |
-| 38 | `comprobar-bulo` | Me preguntas cómo comprobar una noticia o un bulo |
-| 39 | `herramienta-concreta` | Me preguntas por una herramienta de IA concreta |
-| 40 | `herramientas-general` | Me preguntas qué IA usar y te recomiendo según lo que quieras hacer |
-| 41 | `edad` | Me preguntas por la edad para usar una herramienta |
-| 42 | `glosario` | Me pides el glosario y te lo abro |
-| 43 | `termino` | Has nombrado un término que está en mi glosario |
-| 44 | `sin-respuesta` | Ninguna de mis reglas encajaba y prefiero decírtelo antes que inventarme algo |
+| 4 | `examen` | Me preguntas cómo funcionan los exámenes de bloque, o me pides hacer uno |
+| 5 | `accion-mision` | Me has pedido ir a una misión o a una etapa |
+| 6 | `accion-continuar` | Me has pedido seguir donde lo dejaste |
+| 7 | `accion-pantalla` | Me has pedido abrir una pantalla de la app |
+| 8 | `accion-ajuste` | Me has pedido cambiar un ajuste |
+| 9 | `accion-herramienta` | Me has pedido abrir una de mis herramientas |
+| 10 | `queja` | Parece que estás cansado o aburrido y te contesto con calma |
+| 11 | `saludo` | Me has saludado |
+| 12 | `despedida` | Te estás despidiendo |
+| 13 | `gracias` | Me das las gracias |
+| 14 | `insulto` | Me has insultado y respondo con calma, sin entrar al trapo |
+| 15 | `nombre` | Me preguntas cómo me llamo |
+| 16 | `creador` | Me preguntas quién me creó |
+| 17 | `quien-eres` | Me preguntas qué soy |
+| 18 | `chiste` | Me pides un chiste y te digo que no tengo |
+| 19 | `seguimiento-facil` | Me preguntas por lo último que te expliqué y te lo cuento más fácil |
+| 20 | `seguimiento-ejemplo` | Me pides un ejemplo de lo último que te expliqué |
+| 21 | `seguimiento-mision` | Me preguntas dónde practicar lo último que te expliqué |
+| 22 | `seguimiento-herramienta` | Me preguntas más sobre la herramienta de la que hablábamos |
+| 23 | `deberes` | Me pides que te haga el trabajo y te explico por qué no |
+| 24 | `materia` | Me preguntas por una asignatura que no es la mía |
+| 25 | `capacidades` | Me preguntas qué sé hacer |
+| 26 | `pista` | Estás atascado y te doy la pista de la misión en la que estés |
+| 27 | `progreso` | Me preguntas cómo vas y miro tus estrellas |
+| 28 | `avatar` | Me preguntas por tu avatar y cómo se desbloquea |
+| 29 | `misiones` | Me preguntas cuántas misiones hay |
+| 30 | `etapas` | Me preguntas por qué algo está bloqueado |
+| 31 | `como-se-juega` | Me preguntas cómo se juega |
+| 32 | `diploma` | Me preguntas por el diploma |
+| 33 | `compartir` | Me preguntas por la tarjeta de compartir |
+| 34 | `ajustes` | Me preguntas por los ajustes |
+| 35 | `privacidad` | Me preguntas por tu privacidad |
+| 36 | `reto` | Me preguntas por el reto del día |
+| 37 | `rapido` | Me preguntas por el modo rápido |
+| 38 | `foto-falsa` | Me preguntas cómo saber si una imagen es falsa |
+| 39 | `comprobar-bulo` | Me preguntas cómo comprobar una noticia o un bulo |
+| 40 | `herramienta-concreta` | Me preguntas por una herramienta de IA concreta |
+| 41 | `herramientas-general` | Me preguntas qué IA usar y te recomiendo según lo que quieras hacer |
+| 42 | `edad` | Me preguntas por la edad para usar una herramienta |
+| 43 | `glosario` | Me pides el glosario y te lo abro |
+| 44 | `termino` | Has nombrado un término que está en mi glosario |
+| 45 | `sin-respuesta` | Ninguna de mis reglas encajaba y prefiero decírtelo antes que inventarme algo |
 
 ### 6.8 Herramientas de Byte **[Hecho]**
 
@@ -415,8 +428,9 @@ Un avatar es un texto `cabeza.cara.color.efecto` (por ejemplo `capucha.visor.lim
 
 - Dos temas mediante `data-tema="claro|oscuro"` en `<html>`. Un script en la cabecera lo aplica **antes de pintar** (guardado en `chispa-ia-tema`; si no, el del sistema; si no, oscuro).
 - `data-texto="comodo"` y `data-movimiento="reducido"` se aplican igual, desde `chispa-ia-comodidad`.
-- Tokens de diseño: 40 variables en `:root` (`--fondo`, `--superficie`, `--tinta`, `--primario`, `--acento`, `--foco`, `--fuente-titulos`…).
-- Puntos de ruptura en el CSS: anchos de 400, 599/600, 720, 767 y 860 px y una regla para pantallas de menos de 560 px de alto. Hay reglas específicas para `prefers-reduced-motion` y para impresión (solo se imprime el diploma). El JavaScript usa además `(min-width: 860px)` para decidir si la teoría de una misión se abre sola.
+- Tokens de diseño: 42 variables en `:root` (`--fondo`, `--superficie`, `--tinta`, `--primario`, `--acento`, `--foco`, `--fuente-titulos`…).
+- Puntos de ruptura en el CSS: anchos de 400, 599/600, 640, 720, 767, 860, 1000 y 1100 px y una regla para pantallas de menos de 560 px de alto. Hay reglas específicas para `prefers-reduced-motion` y para impresión (solo se imprime el diploma). El JavaScript usa además `(min-width: 860px)` para decidir si la teoría de una misión se abre sola.
+- **Ancho de la pantalla [Hecho]:** el contenido usa hasta `--ancho-maximo` (1480 px) con un margen a los lados de `--margen-lateral` (entre 1 y 2,5 rem), y la barra de arriba usa el mismo ancho para que queden alineados. En cada etapa las misiones van 4 por fila desde 1100 px, 2 + 2 entre 640 y 1099 px y 1 por fila en móvil (así nunca queda una suelta); reto, modo rápido y herramientas van en una fila desde 1000 px. Las pantallas de formulario (perfiles, reto, modo rápido y diploma) se limitan a 820 px para que se lean bien.
 
 ### 6.11 Flujo de datos
 
@@ -444,6 +458,58 @@ Cada pantalla de misión tiene, bajo el título, una barra (`.barra-escucha`) qu
 - **Controles:** botón principal (escuchar, pausar o seguir), parar y velocidad (se guarda en `byte-ia-escucha`). Cambiar la velocidad mientras se lee vuelve a empezar el trozo actual con el ritmo nuevo.
 - **Se calla sola:** al cambiar de pantalla (`mostrarVista()`), al reconstruir las pantallas, al salir de la página (`pagehide`) y si otra cosa interrumpe la voz (por ejemplo, Byte al hablar). Un contador (`ficha`) hace que los avisos de locuciones antiguas se ignoren, y una interrupción externa no vuelve a cancelar la voz del otro.
 - **Si falla:** sin soporte del navegador, la barra explica el motivo y no muestra botones; si la voz falla al leer y no hay respaldo, se avisa en la barra.
+
+### 6.13 Examen en la web
+
+**[Hecho]** El examen son **dos páginas independientes** que comparten las preguntas pero no las respuestas:
+
+| Página | Para quién | Qué contiene | Se publica |
+|---|---|---|---|
+| `examen.html` | Alumnado | Las 20 preguntas agrupadas en 4 bloques, el cronómetro y la descarga del archivo de entrega. **No contiene respuestas** | Sí |
+| `corregir.html` | Docente | Las preguntas, las claves, las rúbricas y la corrección | **No** por defecto: está en `.gitignore` |
+
+Se construyen con los bloques `examen_*.js`: `examen_preguntas.js` es común y `examen_claves.js` solo entra en `corregir.html`. Todo ocurre en el navegador: no hay servidor y nada se envía.
+
+1. **Hacer el examen.** El alumnado entra en `examen.html`, escribe su nombre y responde. `guardarBorrador()` guarda cada respuesta en el navegador (`byte-ia-examen-borrador`) y el cronómetro se calcula desde la hora de inicio, así que sigue contando si se recarga la página.
+2. **Entregar.** `entregarExamen()` construye el archivo de entrega (formato en [7.6](#76-archivo-de-entrega-del-examen)), lo guarda en `byte-ia-examen-entrega` y ofrece descargarlo o copiarlo. Una vez entregado no se puede rehacer sin confirmar.
+3. **Cargar.** El docente carga uno o varios archivos en `corregir.html`. `validarEntrega()` reconstruye cada entrega desde cero: descarta formatos y versiones desconocidos, limita la longitud de los textos y vacía los valores no válidos.
+4. **Test y verdadero o falso.** `calcularResumen()` los corrige solos comparando con `CLAVES_DEL_EXAMEN`.
+5. **Respuestas escritas.** Cada pregunta tiene criterios con niveles de puntos. `sugerirNivel()` propone un nivel buscando grupos de palabras clave (expresiones regulares sobre el texto sin tildes ni signos). **Una sugerencia no cuenta en la nota hasta que el docente la confirma**: la barra de puntos distingue «nota con lo confirmado» de «si confirmaras todas las sugerencias».
+6. **Resultados.** El docente puede descargar el resumen de la clase en CSV (`descargarResumen()`) o imprimir el informe de cada alumno.
+
+**Agrupado por bloques y un examen al día [Hecho].** Las 20 preguntas se ven en los cuatro bloques de las etapas (`BLOQUES_DEL_EXAMEN`): cada pregunta tiene un `bloque` (la misión cuya teoría evalúa: bloque 1 → 1, 5, 9, 11, 13 y 15; bloque 2 → 2, 3, 6, 7, 16, 18 y 19; bloque 3 → 4, 8, 10, 12 y 14; bloque 4 → 17 y 20, que valen 2,5, 4, 2 y 1,5 puntos). La pregunta 18 mezcla las misiones 4 y 8 y la 20, las 13 y 4/12: se asignan al bloque de la última. **El `numero` de cada pregunta es un identificador interno que no cambia** (es la clave del archivo de entrega y de las claves de corrección, así que los archivos ya descargados siguen valiendo); lo que ve el alumnado es `numeroVisible()`, del 1 al 20 en el orden de los bloques. `corregir.html` usa la misma numeración y reparte los puntos por bloque (`calcularResumen().bloques`, una columna por bloque en el CSV). Tras entregar, `puedeEmpezarOtroExamen()` solo permite empezar otro si hoy es una fecha **posterior** a la de la entrega (atrasar el reloj no sirve).
+
+**Qué es y qué no es la corrección de las respuestas escritas.** Es una ayuda para ir más rápido, no un corrector. Busca palabras, no entiende la respuesta: puede sugerir puntos a una respuesta equivocada que contenga una palabra clave (por ejemplo, «adivina»), y puede no reconocer una buena respuesta escrita con otras palabras. Por eso la decisión final es siempre del docente.
+
+### 6.14 Glosario de cada misión e ilustraciones
+
+**[Hecho]** El botón «¿Algún término raro? Mira el glosario de esta misión» (`data-accion="abrir-glosario"` con `data-mision`) abre el glosario con **solo los términos que aparecen en la página de esa misión**, con el título «Glosario de la misión N», un aviso que dice cuántos son y un botón «Ver todo el glosario». El botón «Glosario» de la pantalla principal y el de Byte siguen abriendo los 28 términos.
+
+- **Cómo se detectan.** `textoDeLaMision()` junta el título, la teoría (sin el botón del glosario ni los enlaces a otras webs) y el título y la explicación de la actividad; lo normaliza (minúsculas, sin tildes, sin signos). `terminosDeLaMision()` busca como palabras completas el nombre del término (antes y dentro del paréntesis) y cada uno de sus alias. `textoDeUnNodo()` lee cada fragmento de texto por separado: sin eso, una negrita seguida de texto («personales» y «Tu») quedaría pegada y no se encontraría el término.
+- **Qué cuenta como «aparecer».** Todo el texto de la teoría, también el de los recuadros plegables. No se lee el contenido de los juegos (las tarjetas cambian en cada partida).
+- **Todos los términos salen en alguna misión [Hecho].** Se añadió al temario la teoría de los que faltaban, en la misión donde el glosario los sitúa: Algoritmo (11), Parámetro, Red neuronal y Falso positivo (5), Token y Lectura lateral (7), IA generativa (10) y Phishing (8, que antes apuntaba a la 5). La prueba `mision` comprueba que ninguno falta.
+- **Mantenimiento.** Si se cambia el texto de una misión, cambia su lista de términos. La prueba `mision` tiene escrita la lista de cada misión: habrá que actualizarla.
+
+**Ilustraciones de las misiones 1 a 5, 7 y 8.** Son dibujos SVG hechos en el código (`dibujarIlustracionComparacion()`, `dibujarIlustracionInstruccion()`, `dibujarIlustracionAlucinacion()`, `dibujarIlustracionUltrafalso()`, `dibujarIlustracionRedNeuronal()`, `dibujarIlustracionTokens()` y `dibujarIlustracionPhishing()`), con su propio fondo para verse igual en el tema claro y en el oscuro. Se usan cuando no existe la imagen de `imagenes/`: si el docente sube la suya con el nombre previsto, se usa esa. Cada imagen lleva una descripción para lectores de pantalla y un pie de foto que explica lo que se ve. Una imagen sin ilustración propia sigue teniendo un recuadro genérico con su descripción.
+
+### 6.15 Exámenes de bloque
+
+**[Hecho]** Cada etapa termina con un examen. **Una etapa está superada cuando se han completado sus misiones y se ha aprobado su examen** (`bloqueSuperado(n)`), y solo entonces se abre la siguiente (`etapaDesbloqueada(n)`) y, en la etapa 1, el diploma (`diplomaDisponible()`). **Se aprueba «completo»: hay que acertar las 8 preguntas** (`ACIERTOS_PARA_APROBAR = PREGUNTAS_POR_EXAMEN`). **Solo se puede hacer un examen al día.**
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| Banco | `js_datos_examenes.js` | `EXAMENES_DE_BLOQUE`: 49 preguntas por etapa (12, 13, 12 y 12), 43 de test y 6 de verdadero o falso, 6 con imagen. `PREGUNTAS_POR_EXAMEN` (8) y `ACIERTOS_PARA_APROBAR` (8) |
+| Estado | `js_almacen.js` | `registroDeExamen()`, `examenAprobado()`, `examenDisponible()`, `bloqueSuperado()`, `examenHechoHoy()`, `examenEnCursoDeHoy()`, `siguientePasoPendiente()`, `normalizarExamenes()` y `normalizarExamenEnCurso()` |
+| Intento y pantalla | `js_examenes_bloque.js` | `prepararIntentoDeExamen()`, `abrirExamenDeBloque()`, `reconstruirExamenEnCurso()`, `guardarExamenEnCurso()`, `pintarExamenDeBloque()`, `terminarExamenDeBloque()`, `registrarResultadoDeExamen()` y `crearTarjetaDeExamen()` (la tarjeta del mapa) |
+
+- **Agrupado por misiones del bloque.** `prepararIntentoDeExamen(etapa, semilla)` reparte las 8 preguntas entre las misiones de la etapa (2 por misión; 4 en la etapa 4, que solo tiene dos), las ordena por misión, las elige al azar con `crearGeneradorAleatorio()` y baraja las opciones de test. Cada pregunta muestra su misión y su título. Con la misma semilla sale el mismo intento (así se prueba y así se retoma).
+- **Un examen al día [Hecho].** Al abrir el examen se anota el día (`ultimoDia`, con `fechaLocalIso()`) y el intento (`intentos`), aunque no se termine. Si el último examen fue **hoy o en una fecha posterior** (`examenHechoHoy()`), no se abre y Byte lo explica; la tarjeta del mapa pasa a «Disponible mañana» y `siguientePasoPendiente()` devuelve `{ tipo: 'espera' }` (el héroe avisa de que se vuelva mañana). Aprobar también gasta el día: repetirlo para practicar tampoco se puede hasta mañana. **Atrasar el reloj no reabre el examen:** se compara con «igual o posterior» y no solo con «igual», y si la fecha del dispositivo va por detrás de la del último examen (`examenCerradoPorReloj()`) la tarjeta y Byte lo explican, con la fecha. Adelantar el reloj no se puede impedir sin servidor (no se distingue de que pase el tiempo), pero no da ventaja: el intento «extra» queda anotado con esa fecha futura y gasta el día siguiente.
+- **Retomar [Hecho].** El examen en marcha se guarda en el perfil (`examenEnCurso = { etapa, semilla, elegidas, indice, dia }`) con cada respuesta y cada cambio de pregunta. «Salir del examen», recargar la página o cerrar el navegador no lo pierden: al volver (el mismo día) se reconstruye con la misma semilla y las respuestas ya dadas, y no se puede empezar otro distinto. Si es de un día anterior, `examenEnCursoDeHoy()` lo descarta: ese intento ya estaba contado, sin resultado.
+- **Resultado.** `registrarResultadoDeExamen()` guarda en `examenes[etapa] = { aprobado, mejor, ultimo, intentos, heredado, ultimoDia }`. Aprobar una vez basta: suspender después no quita el aprobado y se conserva el mejor resultado.
+- **Si no se aprueba**, la pantalla de resultado enseña cada pregunta fallada con la respuesta correcta, su explicación y botones para repasar esa misión y ver su glosario (que usa el glosario por misión de 6.14). No hay «intentarlo de nuevo» hasta el día siguiente.
+- **Migración [Hecho].** `normalizarExamenes()` trata de forma distinta un perfil anterior a los exámenes (sin el campo): cada etapa que ya tenía completada cuenta como superada (`heredado: true`). Un perfil nuevo empieza con el campo vacío (`{}`), así que no hereda nada. Los datos alterados se limitan (`mejor` y `ultimo` entre 0 y 8, `intentos` de 0 a 999, `ultimoDia` solo si es una fecha) y se descartan las etapas que no existen; `normalizarExamenEnCurso()` descarta un examen a medias con datos malos y limita las respuestas guardadas.
+- **Ajuste de docente.** Con «desbloquear todo» (`almacen.ajustes.desbloquearTodo`) no se exige el examen.
+- **Integración.** El botón «Continuar» y Byte (regla `examen`, que va antes que las órdenes y los deberes, y `continuar`) llevan al examen cuando es lo que toca; al terminar la última misión de una etapa se ofrece el examen (si hoy no está ya hecho); el borrado de progreso también borra los resultados y el examen a medias; «atrás» desde el examen vuelve al mapa.
 
 ---
 
@@ -474,6 +540,9 @@ Al recargar, la aplicación vuelve siempre a `#perfiles`. Una misión bloqueada 
 | `chispa-ia-tema` | `"claro"` o `"oscuro"` | Actual |
 | `chispa-ia-comodidad` | `{ "texto": bool, "movimiento": bool }` | Actual |
 | `byte-ia-escucha-voz` | Nombre e idioma de la voz elegida, con el formato `nombre\|idioma` (vacío o ausente = automática) | Actual |
+| `byte-ia-examen-borrador` | Examen empezado: nombre, curso, hora de inicio, cronómetro y respuestas | Actual (`examen.html`) |
+| `byte-ia-examen-entrega` | Entrega ya hecha, con el mismo formato que el archivo descargable | Actual (`examen.html`) |
+| `byte-ia-correccion` | Entregas cargadas, criterios confirmados y comentarios del docente (**datos del alumnado**) | Actual (`corregir.html`) |
 | `byte-ia-escucha` | `"lenta"`, `"normal"` o `"rapida"` (velocidad de la lectura en voz alta) | Actual |
 | `chispa-ia-perfiles-v2`, `chispa-ia-progreso` | Formatos antiguos | Solo lectura, para migrar |
 
@@ -520,11 +589,16 @@ Los botones llevan `data-accion="…"`; un único *listener* de `click` en `js_e
 | `ir-mapa` | `irAlMapa()` |
 | `ir-mision` | `irAMision(Number(elemento.getAttribute('data-numero')))` |
 | `ir-diploma` | `irAlDiploma()` |
+| `ir-examen` | `abrirExamenDeBloque(Number(elemento.getAttribute('data-etapa')))` |
+| `examen-siguiente` | `avanzarEnExamen()` |
+| `examen-anterior` | `moverEnExamen(-1)` |
+| `examen-salir` | `salirDelExamen()` |
 | `ir-perfiles` | `irAPerfiles()` |
 | `cambiar-tema` | `alternarTema()` |
 | `ir-reto` | `irAlReto()` |
 | `ir-rapido` | `irAlRapido()` |
-| `abrir-glosario` | `abrirGlosario('')` |
+| `abrir-glosario` | `abrirGlosario('', Number(elemento.getAttribute('data-mision')) \|\| 0)` |
+| `glosario-completo` | `verGlosarioCompleto()` |
 | `cerrar-glosario` | `cerrarDialogo('ventana-glosario')` |
 | `ir-mision-desde-glosario` | `cerrarDialogo('ventana-glosario'); irAMision(Number(elemento.getAttribute('data-numero')))` |
 | `abrir-ajustes` | `abrirAjustes()` |
@@ -565,11 +639,41 @@ Hay 4 recursos en `listaRecursos`. Se abren en pestaña nueva con `noopener nore
 | Inteligencia Artificial: uso seguro y responsable | INCIBE e Internet Segura for Kids | `https://www.incibe.es/menores/tematicas/inteligencia-artificial` |
 | Teachable Machine | Google | `https://teachablemachine.withgoogle.com/` |
 
+### 7.6 Archivo de entrega del examen
+
+`examen.html` descarga un archivo `examen-ia-<nombre sin tildes>.json` con esta forma. Solo lleva lo que el alumno respondió: ni notas ni respuestas correctas.
+
+```json
+{
+  "formato": "byte-ia-examen",
+  "version": 1,
+  "alumno": { "nombre": "Lucía Pérez", "curso": "6.º A" },
+  "inicio": 1733300000000,
+  "fin": 1733302700000,
+  "segundos": 2700,
+  "respuestas": {
+    "1": "B",
+    "11": "V",
+    "15": { "r": "texto de la respuesta" },
+    "18": { "a": "texto del apartado a", "b": "texto del apartado b" }
+  }
+}
+```
+
+| Campo | Límite o valor válido |
+|---|---|
+| `nombre` | 1 a 60 caracteres (obligatorio) |
+| `curso` | Hasta 30 caracteres |
+| Test (preguntas 1 a 10) | `A`, `B`, `C` o `D`; vacío si no contestó |
+| Verdadero o falso (11 a 14) | `V` o `F`; vacío si no contestó |
+| Escritas (15 a 20) | Un objeto con un texto de hasta 4000 caracteres por apartado (`r`, o `a` y `b`) |
+| Archivo | Hasta 1 MB; la página del docente admite hasta 200 entregas |
+
 ---
 
 ## 8. Componentes, funciones y clases principales
 
-**[Hecho]** No hay clases (`class`), componentes de framework ni *hooks*. Todo son **276 funciones de primer nivel** más constantes y datos, en el ámbito global del script. El índice completo está en el [Apéndice A](#apéndice-a-índice-completo-de-funciones); aquí van los grupos principales.
+**[Hecho]** No hay clases (`class`), componentes de framework ni *hooks*. Todo son **324 funciones de primer nivel** más constantes y datos, en el ámbito global del script. El índice completo está en el [Apéndice A](#apéndice-a-índice-completo-de-funciones); aquí van los grupos principales.
 
 ### 8.1 Datos (constantes)
 
@@ -626,7 +730,8 @@ Hay 4 recursos en `listaRecursos`. Se abren en pestaña nueva con `noopener nore
 | `verboDeOrden`, `esPreguntaDeInformacion`, `lanzarAccion`, `respuestaDeIrAMision`, `respuestaDeAjuste` | Órdenes que Byte ejecuta |
 | `explicarRegla(datos)` | Explicación en lenguaje claro de cómo decidió |
 | `anadirMensajeChat`, `responderEnChat`, `abrirChat`, `cerrarChat`, `alternarChat`, `pintarSugerenciasChat`, `reiniciarChat` | Interfaz del chat |
-| `pintarGlosario(filtro)`, `abrirGlosario(termino)` | Ventana del glosario |
+| `pintarGlosario(filtro)`, `abrirGlosario(termino, mision)`, `verGlosarioCompleto()` | Ventana del glosario; con el número de una misión solo enseña los términos que aparecen en su página |
+| `terminosDeLaMision(n)`, `textoDeLaMision(n)`, `textoDeUnNodo(nodo)` | Detectan qué términos del glosario aparecen en la página de una misión |
 
 ### 8.5 Herramientas de Byte (`js_herramientas_logica.js` y `js_herramientas.js`)
 
@@ -704,7 +809,7 @@ Aspectos ya montados (`aspectosAvatar`):
 
 ### 8.8 Cómo añadir un término al glosario **[Hecho, deducido de la estructura]**
 
-1. Añadir un objeto a `listaGlosario` con `termino`, `alias` (en minúsculas y sin tildes), `definicion`, `ejemplo` y `mision` (número de la misión donde se practica).
+1. Añadir un objeto a `listaGlosario` con `termino`, `alias` (en minúsculas y sin tildes), `definicion`, `ejemplo` y `mision` (número de la misión donde se practica). Si el término (o uno de sus alias) aparece en el texto de una misión, saldrá solo en el glosario de esa misión: no hay que hacer nada más.
 2. Añadir en `explicacionesFaciles` una clave **idéntica** a `termino`. Si falta, `facil` usa la definición.
 3. El repaso lo recoge solo: su identificador sale de `identificadorDeTermino()` y se guarda en `repaso`. El texto de la pregunta tapa el nombre y sus alias con `ocultarTermino()`.
 
@@ -726,6 +831,31 @@ Añadir una **misión** nueva: **No documentado** (implica `listaMisiones`, `lis
 | `alPulsarEscuchar(numero)`, `empezarEscucha(numero)`, `pausarEscucha()`, `reanudarEscucha()`, `pararEscucha()`, `terminarEscucha()` | Control de la lectura |
 | `leerTrozoActual()` | Pide a la voz el trozo actual y encadena el siguiente |
 | `cambiarVelocidadDeEscucha(identificador)` | Cambia y guarda la velocidad |
+
+### 8.10 Examen en la web (`examen_*.js`)
+
+Las funciones de las dos páginas del examen. El índice completo está en el [Apéndice B](#apéndice-b-índice-de-funciones-del-examen).
+
+| Bloque | Funciones principales |
+|---|---|
+| `examen_logica.js` (común) | `validarEntrega()`, `construirEntrega()`, `limpiarTexto()`, `normalizarTexto()`, `formatearPuntos()`, `crearCSV()`, `neutralizarCelda()`, `descargarTexto()`, `copiarAlPortapapeles()` |
+| `examen_alumno.js` | `empezarExamen()`, `pintarExamen()`, `alCambiarRespuesta()`, `guardarBorrador()`, `actualizarCronometro()`, `pedirEntrega()`, `entregarExamen()`, `descargarEntrega()` |
+| `examen_docente.js` | `cargarArchivos()`, `incorporarEntrega()`, `calcularResumen()`, `sugerirNivel()`, `abrirCorreccion()`, `elegirNivel()`, `aceptarSugerencias()`, `descargarResumen()`, `borrarTodo()` |
+
+### 8.11 Exámenes de bloque (`js_datos_examenes.js` y `js_examenes_bloque.js`)
+
+| Función | Qué hace |
+|---|---|
+| `preguntaDeTest()`, `preguntaVerdaderoFalso()` | Crean las preguntas del banco |
+| `prepararIntentoDeExamen(etapa, semilla)` | Elige las preguntas de un intento y baraja las opciones |
+| `abrirExamenDeBloque(etapa, semilla)` | Abre el examen si las misiones de la etapa están completas y hoy no se ha hecho; si está a medias, lo retoma |
+| `reconstruirExamenEnCurso()`, `guardarExamenEnCurso()` | Guardan y recuperan el examen a medias (con la semilla salen las mismas preguntas) |
+| `textoParaAprobar()` | Dice qué hay que conseguir («acertar las 8 preguntas») |
+| `elegirRespuestaDeExamen()`, `moverEnExamen()`, `avanzarEnExamen()` | Navegación dentro del examen |
+| `terminarExamenDeBloque()`, `registrarResultadoDeExamen()` | Cuentan los aciertos y guardan el resultado en el perfil |
+| `pintarResultadoDeExamen()`, `salirDelExamen()` | Resultado con el repaso, y salida con confirmación si ya se había contestado |
+| `crearTarjetaDeExamen(etapa)` | Tarjeta del mapa: bloqueado, disponible, suspendido, aprobado o heredado |
+| `respuestaDeAbrirExamen(etapa)` | Respuesta de Byte para llevar al examen |
 
 
 ---
@@ -767,6 +897,12 @@ Con la etapa 1 completada (`diplomaDisponible()`), `irAlDiploma()` muestra el di
 **9.11 Escuchar el temario**
 En la pantalla de una misión, «🔊 Escuchar la teoría» (`alPulsarEscuchar()` → `empezarEscucha()`) despliega la teoría y la lee por trozos con la voz del dispositivo. El mismo botón pausa y sigue; «Parar» corta; los selectores cambian la velocidad y la voz (por defecto, «Automática», que elige la más natural). La lectura se detiene sola al cambiar de pantalla, al salir de la página o si Byte empieza a hablar.
 
+**9.12 Hacer el examen**
+En `examen.html`, el alumnado escribe su nombre (`empezarExamen()`), responde con el cronómetro en marcha y, si cierra la página, puede continuar donde lo dejó (`continuarExamen()`). Al acabar, `pedirEntrega()` avisa de las preguntas sin contestar y `entregarExamen()` genera el archivo, que descarga y entrega a su docente.
+
+**9.13 Corregir el examen**
+En `corregir.html`, el docente carga los archivos (`cargarArchivos()`), ve la lista con los puntos del test ya corregidos y abre a cada alumno (`abrirCorreccion()`). En cada respuesta escrita compara con la respuesta modelo, elige los puntos de cada criterio (`elegirNivel()`) o confirma las sugerencias (`aceptarSugerencias()`), y al final descarga el resumen en CSV o imprime el informe.
+
 ---
 
 ## 10. Testing
@@ -786,7 +922,7 @@ python3 pruebas/prueba_byte.py                 # una suelta, mostrando cada comp
 
 | Prueba (`pruebas/prueba_….py`) | Qué cubre | Resultado |
 |---|---|---|
-| `completa` | Recorrido completo: 14 misiones, perfiles, copia e importación, chat, glosario, reto y racha, modo rápido, tarjeta de compartir | Superada (136 `assert`), sin errores de consola |
+| `completa` | Recorrido completo: 14 misiones, perfiles, copia e importación, chat, glosario, reto y racha, modo rápido, tarjeta de compartir | Superada (149 `assert`), sin errores de consola |
 | `regresion` | «Atrás» del navegador, chat, nombres de perfil, accesibilidad, imágenes sin servicios externos | 55 de 55 |
 | `avatares` | Combinaciones de avatar, candados por nivel, guardado, etiqueta «Nuevo», lienzo | 37 de 37 |
 | `byte` | Erratas y jerga, falsos positivos, memoria, órdenes, ajustes por voz, sin perfil, transparencia | 62 de 62 |
@@ -795,6 +931,9 @@ python3 pruebas/prueba_byte.py                 # una suelta, mostrando cada comp
 | `transparencia` | Sin peticiones externas, privacidad, racha con descanso, aviso de salida, textos neutros, compartir | 60 de 60 |
 | `comodidad` | «Texto cómodo», «Menos movimiento», órdenes de Byte, sin `localStorage`, maquetación | 29 de 29 |
 | `escuchar` | Escuchar el temario con voces falsas que imitan Edge, Safari y Chrome (en Windows y en Mac): barras de las 14 misiones, texto leído, pausa y parada, velocidad, elección y selector de voz, entradas rotas, respaldo sin internet, voces que cargan tarde, parada automática, sin voz y adaptación desde 320 px hasta letra al 200 % | 80 de 80 |
+| `examen` | Examen en la web (`examen.html` y `corregir.html`): que el alumnado no tiene las claves, guardado automático y cronómetro, entrega y archivo, validación de archivos malos y HTML inyectado, corrección automática del test, **que las sugerencias nunca cuentan sin confirmar**, qué sugiere en 16 respuestas de ejemplo, persistencia, CSV sin fórmulas peligrosas, impresión, adaptación a 5 tamaños (con letra al 200 %) y contraste en los dos temas; la agrupación por bloques (4 bloques, numeración del 1 al 20, formato y puntos de cada bloque, puntos por bloque en la corrección y en el CSV) y un solo examen al día, con el reloj atrasado | 91 de 91 |
+| `mision` | Página de cada misión: el glosario con solo los términos de esa página (14 misiones, con una **comprobación independiente** en Python), las 4 ilustraciones, y el aprovechamiento del ancho de pantalla (de 390 a 2560 px: columnas, alineación, centrado y que no se desborde nada) | 52 de 52 |
+| `examenes_bloque` | Exámenes de bloque: el banco (49 preguntas bien formadas), el reparto por misiones y el barajado de cada intento (reproducible con semilla), el bloqueo, el umbral (7 de 8 no aprueba, 8 de 8 sí), **un examen al día** (también con el reloj simulado a 3 y a 24 horas), retomar el examen a medias (tras salir y tras recargar), el examen sin terminar de ayer, el mejor resultado y los intentos, la migración de perfiles anteriores y de datos alterados, el ajuste de docente, el borrado, la interfaz (navegar, salir, atrás, imágenes, repaso), Byte, que **atrasar el reloj (un día, un mes o cinco años) no reabre el examen**, que adelantarlo no da ventaja, y el contraste y el móvil en los dos temas | 102 de 102 |
 | `probador` | Probador de voces: lista, filtro, marca de la elección automática, escuchar con el ajuste, favoritas, resumen copiable, accesibilidad y pantallas | 26 de 26 |
 | `robustez` | `localStorage` bloqueado o corrupto, nombres raros, máximo de perfiles, imágenes, vídeo, impresión | 0 hallazgos |
 | `juego` | Táctil, doble clic, estrellas, salir de una misión, reloj del modo rápido, desbloqueos | 0 hallazgos |
@@ -802,6 +941,10 @@ python3 pruebas/prueba_byte.py                 # una suelta, mostrando cada comp
 | `contraste` | Contraste de texto (WCAG 4,5:1 / 3:1) en 2 temas y en las pantallas, ventanas y herramientas principales | 0 elementos insuficientes |
 | `maquetacion` | Desbordes con tipografía ancha forzada y letra al 200 % | 0 desbordes |
 | `pantallas` | Desbordes y tamaño de botones en 7 tamaños de pantalla | 0 graves y 7 avisos esperados (fila deslizable de sugerencias del chat) |
+
+**Nota sobre `examenes_bloque`** **[Hecho]**: con averías provocadas a propósito se comprobó que la prueba detecta quince fallos graves, entre ellos: no aplicar el límite diario, no retomar el examen a medias, no caducar el de ayer, bajar el umbral, ignorar el examen al abrir etapas, perder el mejor resultado, heredar siempre, no guardar el progreso del examen, no contar el intento al empezar y no validar los datos guardados. La propia prueba cazó dos fallos reales de Byte (la regla de deberes interceptaba «hazme el examen del bloque 1» y «quiero hacer el examen de la etapa 1» llevaba a la misión 1), y al revisarla se descubrió que un caso de datos malos pasaba por la razón equivocada y se corrigió. **Las 49 preguntas no se han probado con alumnado.**
+
+**Nota sobre `examen`** **[Hecho]**: se comprobó con una prueba de mutación (averías provocadas a propósito) que la prueba detecta siete fallos graves: filtrar las claves a la página del alumnado, hacer que las sugerencias cuenten como nota, no neutralizar HTML, dejar pasar fórmulas en el CSV, no guardar el borrador, desbordar las tablas y bajar el contraste. **La calidad de las sugerencias solo se ha probado con respuestas de ejemplo escritas para la prueba, no con respuestas reales de alumnado.**
 
 **Nota sobre `escuchar`** **[Hecho]**: la voz del navegador no se prueba de verdad (se sustituye por voces falsas que anotan lo que se les pide y que imitan lo documentado de Edge, Safari y Chrome); por eso no se puede comprobar cómo suena, ni que Edge y Safari reales ofrezcan esos nombres de voz. En este entorno no hay motor de Safari (WebKit) ni de Firefox, así que **solo se ha probado en Chromium**. Se comprobó con una prueba de mutación que detecta tres averías provocadas a propósito (no pararse al cambiar de pantalla, leer enlaces y trozos demasiado largos). La prueba de maquetación descubrió, además, que el selector de voz medía 19 px de alto (ya corregido). Esta prueba y la de `comodidad` descubrieron un desborde real del selector de velocidad con letra al 200 % en móvil, que ya está corregido.
 
@@ -828,7 +971,7 @@ No se afirma que exista ninguna vulnerabilidad confirmada: **No determinado** (n
 |---|---|---|---|---|
 | 1 | **No hay secretos, claves ni tokens** en el código ni en los scripts. No hay variables de entorno | **[Hecho]** | — | — |
 | 2 | **0 dependencias en tiempo de ejecución** y ninguna petición a terceros al cargar | **[Hecho]** | Sin riesgo de cadena de suministro en el artefacto publicado | — |
-| 3 | **59** asignaciones a `.innerHTML`. Tras revisarlas, las que llevan partes variables usan solo datos constantes del propio código (títulos de misión, nombres de etapa, texto de tarjetas) | **[Hecho]** (revisión con script y a mano; no es una prueba formal) | XSS si algún día se mezcla texto de la persona | Todo lo que escribe la persona (nombre, chat, herramientas) entra con `textContent` o `createTextNode`. Una prueba inyecta `<img onerror>` y `<script>` y comprueba que no se ejecutan |
+| 3 | **60** asignaciones a `.innerHTML`. Tras revisarlas, las que llevan partes variables usan solo datos constantes del propio código (títulos de misión, nombres de etapa, texto de tarjetas) | **[Hecho]** (revisión con script y a mano; no es una prueba formal) | XSS si algún día se mezcla texto de la persona | Todo lo que escribe la persona (nombre, chat, herramientas) entra con `textContent` o `createTextNode`. Una prueba inyecta `<img onerror>` y `<script>` y comprueba que no se ejecutan |
 | 4 | **No hay `Content-Security-Policy`** (ni `<meta>` ni cabecera) | **[Hecho]** | Menos defensa en profundidad ante un fallo de inyección | — |
 | 5 | La validación del nombre es **distinta** al crear (lista blanca de caracteres) y al importar (solo recorta a 20 caracteres) | **[Hecho]** | Un archivo de copia manipulado puede traer nombres con símbolos | Se muestran siempre con `textContent` |
 | 6 | Importación de copias | **[Hecho]** | Archivos malformados o enormes | Límite de 1 MB, máx. 12 perfiles, cada perfil pasa por `normalizarPerfil`, `try/catch` general |
@@ -843,6 +986,14 @@ No se afirma que exista ninguna vulnerabilidad confirmada: **No determinado** (n
 | 15 | La IP de quien visita la web la recibe el alojamiento (GitHub Pages) | **[Inferencia]** | Privacidad | La página «Privacidad» lo explica; la web no pide nada a otros dominios |
 | 16 | El contenido educativo, incluidas edades mínimas de herramientas de IA, lo redactó una IA y **no lo ha revisado una persona experta** | **[Hecho]** (según el desarrollo) | Información incorrecta o desactualizada | Fecha de revisión visible (`FECHA_REVISION_HERRAMIENTAS`), enlaces a fuentes institucionales |
 | 17 | La lectura en voz alta usa `speechSynthesis`. El código prefiere «Google español» y, si no está, las voces que parecen naturales. Tanto «Google español» (Chrome) como las voces «Natural» (Edge) son **voces por internet**: el navegador envía el texto leído a Google o a Microsoft | **[Hecho]** (la regla de elección; que la voz «Google español» es remota consta en el código de Chromium, y que las voces «Online» de Edge usan la nube, en Microsoft) / **[Inferencia]** (que otros navegadores hagan lo mismo con sus voces «por internet») | Que el texto leído llegue a Google o a Microsoft | Solo se lee el temario y las respuestas de Byte, nunca lo que escribe la persona; la página de Privacidad lo explica, el selector marca «por internet» las voces que lo hacen y se puede elegir una del dispositivo; sin conexión se usa una voz local |
+| 18 | `corregir.html` contiene las respuestas correctas y las rúbricas | **[Hecho]** | Si se publica en una web, cualquiera (incluido el alumnado) podría verlas | Está en `.gitignore`; el README lo advierte; `examen.html` no las contiene y una prueba lo comprueba |
+| 19 | Los archivos de entrega los crea el alumnado y llegan de fuera | **[Hecho]** | Datos mal formados, textos enormes, HTML o scripts | `validarEntrega()` reconstruye la entrega: formato y versión, longitudes máximas y valores válidos; todo se muestra con `textContent`; límite de 1 MB y de 200 entregas; probado con archivos malos e inyección |
+| 20 | El resumen en CSV lleva nombres escritos por el alumnado | **[Hecho]** | Inyección de fórmulas en una hoja de cálculo (celdas que empiezan por `=`, `+`, `-` o `@`) | `neutralizarCelda()` antepone un apóstrofo y entrecomilla; probado |
+| 21 | Las entregas y las correcciones se guardan en el navegador del docente | **[Hecho]** | Datos del alumnado en un ordenador compartido | Se avisa en la página; «Borrar todo» los elimina; no salen del navegador |
+| 22 | El archivo de entrega no está firmado y el cronómetro es del navegador | **[Hecho]** | El alumnado podría editar su archivo o su reloj: no hay garantía de integridad | Sin mitigar: hacer el examen con supervisión; si se necesita integridad, hace falta un servidor o la entrega por una plataforma educativa |
+| 23 | Las preguntas y las respuestas correctas de los exámenes de bloque están en el código de `index.html` | **[Hecho]** | Quien abra las herramientas del navegador puede verlas | Es una evaluación formativa para repasar, no un examen vigilado ni una certificación. Para una evaluación formal, el examen del docente (`examen.html` y `corregir.html`) |
+| 24 | El bloqueo y el límite de un examen al día se pueden saltar en parte | **[Hecho]** | Con «desbloquear todo», editando el almacenamiento del navegador o adelantando la fecha del dispositivo se abren las etapas sin examen o se consigue un intento «extra» | **Atrasar la fecha no sirve:** el examen se considera hecho si el último fue hoy o en una fecha posterior, y una prueba lo comprueba (un día, un mes y cinco años). Adelantarla no se puede impedir sin servidor, pero no da ventaja (el intento extra gasta el día siguiente). El «desbloquear todo» es intencionado para docentes. Si el dispositivo tuvo la fecha mal al hacer un examen, el docente puede usar «desbloquear todo» |
+| 25 | Los resultados de los exámenes guardados pueden venir alterados (importación o almacenamiento editado) | **[Hecho]** | Valores imposibles (mejor de 999) o campos que no son un objeto | `normalizarExamenes()` limita y descarta; probado |
 
 ---
 
@@ -851,17 +1002,24 @@ No se afirma que exista ninguna vulnerabilidad confirmada: **No determinado** (n
 Todos **[Hecho]** salvo que se indique.
 
 1. **Sin herramientas de calidad:** no hay linter ni formateador para el JavaScript, ni flujo de CI (integración continua). Las pruebas hay que lanzarlas a mano.
-2. **Ámbito global.** 276 funciones de primer nivel (más 29 anidadas) y 27 variables mutables globales en un solo script, sin módulos. Riesgo de colisión de nombres, y las pruebas dependen de acceder a ese ámbito con `page.evaluate`.
+2. **Ámbito global.** 324 funciones de primer nivel (más 29 anidadas) y 29 variables mutables globales en un solo script, sin módulos. Riesgo de colisión de nombres, y las pruebas dependen de acceder a ese ámbito con `page.evaluate`.
 3. **Nombres heredados.** Las claves de `localStorage`, el archivo exportado (`chispa-ia-perfiles.json`) y alguna clase CSS siguen llamándose «chispa» (nombre anterior de la guía). Se mantienen por compatibilidad con datos ya guardados.
 4. **Validación de nombres duplicada y distinta** entre `crearPerfilNuevo()` y `normalizarPerfil()` (ver la fila 5 de la sección 11).
 5. **Pruebas con textos exactos y solo en Chromium**, y con dos estilos de comprobación (`prueba()` con resultado y `hallazgo()` con gravedad). Dos pruebas repiten utilidades de `comun.py`.
-6. **Tamaño.** `index.html` pesa 525 KB (537.709 bytes, unos 132 KB comprimidos con gzip y 9.263 líneas) (todo en un archivo) y construye las 14 pantallas de misión al arrancar. No se ha vuelto a medir el rendimiento de la versión final: **No determinado**.
+6. **Tamaño.** `index.html` pesa 619 KB (633.594 bytes, unos 156 KB comprimidos con gzip y 10.405 líneas) (todo en un archivo) y construye las 14 pantallas de misión al arrancar. No se ha vuelto a medir el rendimiento de la versión final: **No determinado**.
 7. **Tipografías sin incluir.** Hasta que se suba la carpeta `fuentes/`, el navegador pide tres archivos que devuelven 404.
 8. **Errores silenciosos** en el guardado (ver la fila 13 de la sección 11) y diálogos nativos (`window.confirm`).
 9. **Convención de nombres** (decisión de diseño, no deuda): todos los identificadores del proyecto están en español. Se conservan en inglés solo los nombres que impone la plataforma (`addEventListener`, `textContent`, `type`, `files`…), los acrónimos (`html`, `svg`, `url`, `iso`) y las palabras ya aceptadas en castellano (`chat`, `spam`, `avatar`, `audio`, `vídeo`).
-10. **Comentarios.** Las 305 funciones del programa y todas las de Python llevan comentario, y las líneas complejas (expresiones regulares, aritmética de bits, algoritmos) están explicadas. Como no hay una herramienta que lo exija, conviene vigilarlo en las revisiones.
+10. **Comentarios.** Las 353 funciones del programa y todas las de Python llevan comentario, y las líneas complejas (expresiones regulares, aritmética de bits, algoritmos) están explicadas. Como no hay una herramienta que lo exija, conviene vigilarlo en las revisiones.
 
 11. **Lectura en voz alta.** Sin voces instaladas no hay lectura (se avisa en la barra). «Google español» solo existe en Chrome (ordenador y Chromebook) y necesita internet; en Edge y Safari no está. Se informa de que Chrome puede cortar a media frase las locuciones largas de sus voces remotas (con otra voz de Google); el corte en trozos de 180 caracteres lo evita en velocidad normal, pero a velocidad «Lenta» un trozo podría acercarse a los 15 segundos, que es donde se suele citar el corte: **no se ha comprobado con la voz real**. Si ocurriera, la lectura se quedaría parada, y habría que acortar los trozos al frenar la voz o añadir un reloj de seguridad. **No se ha probado con Edge ni Safari reales**: la elección se probó con listas simuladas basadas en lo que documentan Microsoft, Google y Apple, y la regla se apoya en los nombres de voz («Natural», «mejorada», «premium», «Siri»), que pueden cambiar. Un informe de usuarios indica que algunas voces Siri en español de México se paran con textos largos; el corte en trozos de 180 caracteres lo mitiga, pero no se ha comprobado. La pausa puede no funcionar en algunos navegadores móviles **[Inferencia]**. La calidad de la voz la pone el dispositivo, no la web. Solo se lee la teoría de las misiones, no el glosario, las herramientas ni el chat (Byte lo lee si se activa la voz en Ajustes).
+
+12. **Corrección de las respuestas escritas: solo sugerencias.** Las sugerencias buscan palabras clave y se han probado con respuestas de ejemplo, no con respuestas reales. Pueden dar puntos a una respuesta equivocada con una palabra clave y no reconocer una buena respuesta con otras palabras; por eso nunca cuentan sin que el docente las confirme.
+13. **Examen sin servidor.** No hay envío automático: el docente recibe los archivos a mano. No hay garantía de integridad (ver la fila 22 de la sección 11) y un solo examen no admite variantes.
+
+14. **Glosario de cada misión.** Depende del texto de la teoría: un término que solo aparece en las actividades (por ejemplo, «phishing» en las tarjetas de spam) no sale, y si se cambia el texto de una misión cambia su lista. Los 28 términos aparecen en alguna misión (se añadió el temario que faltaba), pero cada uno solo sale en la misión que lo explica.
+
+15. **Exámenes de bloque sin pilotar.** Las 49 preguntas están basadas en el temario pero no se han probado con alumnado; la exigencia (acertar las 8 preguntas, con un intento al día) la fijó el autor siguiendo la petición y es muy estricta: un solo fallo significa esperar un día; con 3 a 6 preguntas por misión, quien repite muchas veces acaba viendo casi todo el banco. Solo 7 de las 14 misiones tienen ilustración y solo 6 preguntas se apoyan en una imagen. Es evaluación formativa: no es segura frente a quien mire el código.
 
 ---
 
@@ -883,6 +1041,11 @@ Todos **[Hecho]** salvo que se indique.
 | **Baja** | Sustituir `window.confirm` por un diálogo propio accesible y `execCommand('copy')` por una alternativa vigente | Obsolescencia |
 | **Baja** | Medir cobertura de código con la herramienta de cobertura de Playwright | Saber qué falta probar |
 | **Alta** | Probar la lectura en voz alta en un Chrome, un Edge y un Safari reales (Windows, Chromebook, iPad, iPhone), sobre todo a velocidad «Lenta» con «Google español» con `herramientas/probador-de-voces.html` y ajustar la regla de nombres si hace falta | Es lo único que no se ha podido comprobar y es donde más se nota la calidad de la voz |
+| **Alta** | Probar los exámenes de bloque con alumnado real: ajustar la dificultad y el mínimo para aprobar, y ampliar el banco (hoy 49 preguntas) | Hoy no se han pilotado |
+| **Media** | Probar el examen con respuestas reales de alumnado y ajustar los grupos de palabras de las sugerencias (`examen_claves.js`) | Hoy solo se han probado con ejemplos escritos a propósito |
+| **Media** | Probar `examen.html` y `corregir.html` en Firefox, Safari y una tableta | Hoy solo hay Chromium |
+| **Baja** | Variantes del examen (mezclar el orden de las opciones o crear varios modelos) | Reducir copias |
+| **Baja** | Si se necesita integridad: entrega por una plataforma educativa o un servidor que firme las entregas | Ver la fila 22 de la sección 11 |
 | **Baja** | Ampliar la lectura en voz alta al glosario y a las herramientas, resaltar la frase que se está leyendo y permitir órdenes como «léeme la misión 3» a Byte | Mejor experiencia para quien lee con dificultad |
 | **Baja** | Avisar a la persona si falla el guardado en `localStorage` | Evita pérdida silenciosa |
 | **Baja** | Quitar de `prueba_avatares.py` y `prueba_regresion.py` las utilidades repetidas y usar las de `comun.py` | Menos duplicación |
@@ -916,13 +1079,21 @@ Información que **no puede deducirse del código** y conviene añadir a mano:
 6. ¿Se publicarán las carpetas opcionales `fuentes/` e `imagenes/` y el vídeo `explicacion.mp4`?
 7. ¿Se quiere añadir el flujo de integración continua recomendado en la sección 13?
 8. ¿Se quiere ampliar la lectura en voz alta (glosario, herramientas, resaltado de lo que se lee)?
-9. ¿Se mantienen los nombres heredados «chispa» o se migran las claves de almacenamiento?
+9. ¿`corregir.html` se usará solo en el ordenador del docente, o se quiere protegerlo con una clave y publicarlo?
+10. ¿Se mantienen los nombres heredados «chispa» o se migran las claves de almacenamiento?
 
 ---
 
 ## Apéndice A. Índice completo de funciones
 
-Generado automáticamente a partir del código del `<script>` principal de `index.html` (276 funciones de primer nivel), agrupadas por sección. La descripción es el comentario que precede a la función en el código; «—» indica que no tiene comentario. **No incluye** funciones anidadas ni las del `<script>` de la cabecera (que aplica tema y ajustes de lectura antes de pintar).
+Generado automáticamente a partir del código del `<script>` principal de `index.html` (324 funciones de primer nivel), agrupadas por sección. La descripción es el comentario que precede a la función en el código; «—» indica que no tiene comentario. **No incluye** funciones anidadas ni las del `<script>` de la cabecera (que aplica tema y ajustes de lectura antes de pintar).
+
+### 1c. EXÁMENES DE BLOQUE: preguntas
+
+| Función | Descripción |
+|---|---|
+| `preguntaDeTest(mision, enunciado, opciones, correcta, explicacion, imagen)` | Crea una pregunta de test. «correcta» es la posición de la respuesta buena dentro de «opciones» (al hacer el examen las opciones se barajan). «imagen» es la ruta de una de las ilustraciones de las misiones, si la pregunta se apoya en una. |
+| `preguntaVerdaderoFalso(mision, enunciado, esVerdadero, explicacion)` | Crea una pregunta de verdadero o falso; «esVerdadero» dice si la afirmación es cierta |
 
 ### 2b. AVATARES: aspectos y piezas que se desbloquean al subir de nivel (en SVG y en lienzo)
 
@@ -955,6 +1126,8 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `rachaDeDias(perfil)` | Días seguidos jugando el reto del día (con un día de descanso por semana) |
 | `retoDelDiaHecho()` | Indica si el perfil activo ya ha jugado hoy el reto del día. |
 | `registrarRetoDelDia()` | Anota que hoy se ha jugado el reto del día y actualiza la racha: suma 1 si se jugó ayer (o anteayer, si el descanso está libre) y, si no, empieza de nuevo. |
+| `normalizarExamenes(valor, completadas)` | Normaliza los resultados de los exámenes de bloque de un perfil: por etapa, si está aprobado, el mejor resultado, los intentos y si se aprobó «por herencia». Un perfil anterior a los exámenes (sin este dato) conserva lo que ya tenía: cada etapa que ya había completado cuenta como superada. A partir de ahí, los exámenes se exigen con normalidad. Un perfil nuevo empieza con el dato vacío (un objeto), así que no hereda nada. |
+| `normalizarExamenEnCurso(valor)` | Normaliza el examen que se ha empezado y no se ha terminado: etapa, semilla (con ella se vuelven a sacar las mismas preguntas), respuestas elegidas hasta ahora, pregunta en la que se estaba y día en que se empezó. Si los datos no sirven, no hay examen a medias (null). |
 | `normalizarPerfil(datos)` | Convierte unos datos cualquiera (guardados o importados) en un perfil válido, o null si no sirven |
 | `convertirPerfilAntiguo(datos, correspondencia)` | Pasa un perfil de una versión antigua a la actual. «correspondencia» dice dónde va cada misión antigua |
 | `cargarProgreso()` | Lee los perfiles guardados (si el navegador no lo permite, se juega igualmente sin guardar) |
@@ -966,11 +1139,20 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `totalEstrellasGanadas()` | Estrellas totales del perfil activo (0 si todavía no hay ninguno elegido). |
 | `cantidadMisionesCompletadas()` | Número de misiones que ha completado el perfil activo. |
 | `etapaCompletada(numeroEtapa)` | Indica si el perfil activo ha completado todas las misiones de una etapa. |
-| `etapaDesbloqueada(numeroEtapa)` | La etapa 1 siempre está abierta; cada una de las demás se abre al completar la anterior. Si una etapa ya tiene misiones completadas (por ejemplo, tras migrar datos antiguos), también se considera abierta. |
+| `registroDeExamen(numeroEtapa)` | Resultado del examen de una etapa en el perfil activo: { aprobado, mejor, intentos, heredado } |
+| `examenAprobado(numeroEtapa)` | Indica si el perfil activo ha aprobado el examen de una etapa |
+| `examenHechoHoy(numeroEtapa)` | Indica si el examen de una etapa ya está hecho por hoy: se empezó hoy o en una fecha POSTERIOR. Solo se puede hacer una vez al día, aunque se salga sin terminarlo o ya esté aprobado. Se compara con «igual o posterior» y no solo con «igual» para que atrasar el reloj del dispositivo no reabra el examen. |
+| `examenCerradoPorReloj(numeroEtapa)` | Indica si el examen está cerrado porque el reloj del dispositivo va por detrás de la fecha del último examen (es decir, se ha atrasado la fecha) |
+| `fechaLegible(fechaIso)` | Fecha legible (día/mes/año) a partir de una fecha AAAA-MM-DD |
+| `examenEnCursoDeHoy()` | Examen empezado hoy y todavía sin terminar (null si no hay). Si es de un día anterior ya no se puede retomar: ese intento se dio por usado y se borra. Un examen con fecha posterior a la de hoy (por haber atrasado el reloj) se sigue pudiendo retomar, pero no sirve para empezar otro. |
+| `examenDisponible(numeroEtapa)` | El examen de una etapa se puede hacer cuando se han completado todas sus misiones |
+| `bloqueSuperado(numeroEtapa)` | Una etapa está superada cuando se han completado sus misiones y se ha aprobado su examen. Con el ajuste de desbloquear todo (para docentes), el examen no se exige. |
+| `etapaDesbloqueada(numeroEtapa)` | La etapa 1 siempre está abierta; cada una de las demás se abre al superar la anterior (completar sus misiones y aprobar su examen). Si una etapa ya tiene misiones completadas (por ejemplo, tras migrar datos antiguos), también se considera abierta. |
 | `misionDesbloqueada(numeroMision)` | Una misión está desbloqueada cuando lo está su etapa. |
-| `diplomaDisponible()` | El diploma se consigue al completar la primera etapa |
+| `diplomaDisponible()` | El diploma se consigue al superar la primera etapa: completar sus misiones y aprobar su examen |
 | `nivelDelJugador(estrellas)` | Nivel del jugador (NPC, Aprendiz, Pro, Crack, Leyenda) según sus estrellas |
 | `siguienteMisionPendiente()` | Primera misión desbloqueada que todavía no se ha completado (para el botón «Continuar») |
+| `siguientePasoPendiente()` | Siguiente cosa que le toca hacer al perfil activo: la primera misión desbloqueada sin completar o, si no hay ninguna, el examen de la primera etapa completada que todavía no ha aprobado. Devuelve { tipo: 'mision', mision }, { tipo: 'examen', etapa }, { tipo: 'espera', etapa } (si el examen ya se ha hecho hoy y hay que esperar a mañana) o null si no queda nada. |
 | `textoEstrellas(cantidad)` | Devuelve las estrellas como texto; por ejemplo, «★★☆» para 2 de 3. |
 | `calcularEstrellas(aciertos, total)` | Estrellas según los aciertos a la primera: siempre 1 por completar, 2 si hay al menos la mitad, 3 si son todos |
 | `calcularEstrellasPorIntentos(intentos)` | Estrellas según los intentos necesarios para acertar una pregunta |
@@ -1040,7 +1222,7 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 
 | Función | Descripción |
 |---|---|
-| `crearBotonesDeNavegacion(numeroMision)` | Crea los botones «Volver al mapa», «Ver mi diploma» y «Siguiente misión» |
+| `crearBotonesDeNavegacion(numeroMision)` | Crea los botones «Volver al mapa», «Ver mi diploma», «Hacer el examen del bloque» (si toca) y «Siguiente misión» |
 | `pintarPanelFinal(contenedor, datos)` | Panel de fin de misión |
 
 ### 6. MOTOR 1: JUEGO DE TARJETAS (misiones 1, 4, 5, 8 y 11)
@@ -1104,6 +1286,31 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `registrarActividades()` | Crea las pantallas de las misiones y registra cada actividad. Se vuelve a llamar si cambia el nombre de la guía. |
 | `reconstruirActividades()` | Borra y vuelve a crear las pantallas y actividades (hace falta al cambiar el nombre de la guía) |
 
+### 5b. EXÁMENES DE BLOQUE: preparar el intento, hacerlo y ver el resultado
+
+| Función | Descripción |
+|---|---|
+| `nodoDeExamen(etiqueta, clase, texto)` | Crea un elemento con una clase y un texto. El texto se pone con textContent, así que nunca se interpreta como HTML. |
+| `botonDeExamen(texto, clase, accion, datos)` | Crea un botón de la web que se maneja con data-accion (el manejador de clics de js_eventos.js lo atiende) |
+| `textoParaAprobar()` | Lo que hay que conseguir para aprobar, dicho en una frase: «acertar las 8 preguntas» o, si se exigiera menos, «aprobar con 6 de 8 aciertos» |
+| `descripcionDeImagenDeExamen(ruta)` | Descripción para lectores de pantalla de la imagen de una pregunta: la de la misión que usa esa imagen |
+| `prepararIntentoDeExamen(numeroEtapa, semilla)` | Prepara las preguntas de un intento: de cada misión de la etapa se eligen al azar las preguntas que le tocan (hasta sumar PREGUNTAS_POR_EXAMEN) y las opciones de cada pregunta de test se barajan. Con la misma semilla sale siempre el mismo intento; en el juego la semilla cambia en cada intento. |
+| `respuestaDeExamenCorrecta(item)` | Indica si la respuesta elegida en una pregunta del intento es la correcta |
+| `reconstruirExamenEnCurso(datos)` | Vuelve a montar el examen que se ha empezado (con la misma semilla salen las mismas preguntas y las mismas opciones) y le pone las respuestas ya elegidas |
+| `guardarExamenEnCurso()` | Guarda en el perfil cómo va el examen (respuestas elegidas y pregunta actual) para poder retomarlo si se sale o se recarga la página |
+| `abrirExamenDeBloque(numeroEtapa, semilla)` | Abre el examen de una etapa. Solo se puede si se han completado sus misiones y solo se puede hacer una vez al día: si hoy ya se ha empezado y se terminó, no se abre; si está a medias, se retoma el mismo. La semilla es opcional (solo la usan las pruebas). |
+| `pintarExamenDeBloque()` | Pinta la pantalla del examen: el título y, según el momento, la pregunta actual o el resultado |
+| `pintarPreguntaDeExamen(contenedor)` | Pinta la pregunta actual: el progreso, el enunciado (con su imagen si la tiene), las opciones y los botones para moverse |
+| `elegirRespuestaDeExamen(posicionOpcion)` | Anota la opción que ha elegido la persona en la pregunta actual y activa el botón de seguir |
+| `moverEnExamen(paso)` | Pasa a la pregunta anterior (-1) o a la siguiente (1) y lleva el foco al enunciado |
+| `avanzarEnExamen()` | «Siguiente»: pasa a la pregunta siguiente o, si era la última y están todas contestadas, termina el examen |
+| `registrarResultadoDeExamen(numeroEtapa, aciertos)` | Guarda el resultado del intento en el perfil: se queda el mejor resultado, se anota el último y, si se llega al mínimo, el examen queda aprobado. El intento ya se contó al empezarlo. Devuelve si este intento aprueba y si es la primera vez que se aprueba (que es cuando se abre la etapa siguiente). |
+| `terminarExamenDeBloque()` | Termina el intento: cuenta los aciertos, guarda el resultado, muestra la pantalla de resultado y Byte lo celebra o anima |
+| `textoDeLaRespuestaCorrecta(item)` | Texto de la respuesta correcta de una pregunta del intento |
+| `pintarResultadoDeExamen(contenedor)` | Pinta el resultado: la nota, si se ha aprobado o no, qué se ha fallado (con la explicación y botones para repasar esa misión) y qué hacer ahora |
+| `salirDelExamen()` | Sale del examen y vuelve al mapa. El examen queda guardado: se puede retomar hoy, pero no empezar otro (solo hay un intento al día). |
+| `crearTarjetaDeExamen(etapa)` | Crea la tarjeta del examen de una etapa para el mapa: dice si se puede hacer, qué hay que conseguir y cómo va el perfil |
+
 ### 12. DIPLOMA FINAL
 
 | Función | Descripción |
@@ -1154,8 +1361,12 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `cerrarChat(devolverFoco)` | Cierra el panel del chat y, salvo que se indique lo contrario, devuelve el foco al orbe. |
 | `alternarChat()` | Abre el chat si está cerrado y lo cierra si está abierto. |
 | `enviarPregunta(textoVisible, preguntaInterna)` | Envía una pregunta a Byte: la muestra como mensaje de la persona, obtiene la respuesta con las reglas y la publica en el chat. |
+| `textoDeUnNodo(nodo)` | Texto de un nodo leyendo cada fragmento por separado y uniéndolos con un espacio. Así lo que va en negrita no queda pegado a lo que le sigue («personales» y «Tu» no se convierten en «personalestu», que no se encontraría como palabra). |
+| `textoDeLaMision(numero)` | Texto de la página de una misión, ya normalizado (minúsculas, sin tildes y sin signos) y rodeado de espacios para buscar palabras completas. Se leen el título, la teoría (sin el botón del glosario ni los enlaces a otras webs) y el título y la explicación de la actividad. |
+| `terminosDeLaMision(numero)` | Términos del glosario que aparecen en la página de una misión: se busca su nombre (antes y dentro del paréntesis) y cada uno de sus alias como palabras completas |
 | `pintarGlosario(filtro)` | Pinta la lista del glosario filtrada por lo escrito (sin distinguir tildes ni mayúsculas) y ordenada por término. |
-| `abrirGlosario(termino)` | Abre la ventana del glosario con el buscador ya relleno con un término (o vacío). |
+| `abrirGlosario(termino, mision)` | Abre la ventana del glosario con el buscador ya relleno con un término (o vacío). Con el número de una misión, solo se ven los términos que aparecen en su página. |
+| `verGlosarioCompleto()` | Pasa del glosario de una misión al glosario completo, conservando lo que se haya escrito en el buscador |
 
 ### 14b. CEREBRO DE BYTE: una lista de reglas que se prueban por orden
 
@@ -1177,6 +1388,7 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `numeroDeMision(c)` | Extrae de la pregunta el número de «misión N»; devuelve 0 si no aparece. |
 | `numeroDeEtapa(c)` | Extrae de la pregunta el número de «etapa N»; devuelve 0 si no aparece. |
 | `lanzarAccion(accion)` | La acción se hace un instante después de contestar, para que se lea la respuesta antes de cerrar el chat |
+| `respuestaDeAbrirExamen(numeroEtapa)` | Prepara la respuesta de Byte para llevar al examen de una etapa: explica si falta perfil o si todavía no se puede hacer; si no, programa la acción de abrirlo. |
 | `respuestaDeIrAMision(numero)` | Prepara la respuesta de Byte para llevar a una misión: explica si falta perfil, si no existe o si está bloqueada; si no, programa la acción de abrirla. |
 | `quiereApagar(c)` | Indica si la orden pide desactivar algo («desactiva», «apaga», «quita», «sin»…). |
 | `quiereEncender(c)` | Indica si la orden pide activar algo («activa», «enciende», «pon», «quiero»…). |
@@ -1299,7 +1511,17 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 |---|---|
 | `dividirEnLineas(texto, maximoCaracteres)` | Divide un texto en líneas cortas para dibujarlo dentro del SVG de respaldo |
 | `escaparTexto(texto)` | Escapa los caracteres &, < y > de un texto para poder meterlo en un SVG sin que se interprete como código. |
-| `usarImagenDeRespaldo(imagen)` | Si una imagen no carga (por ejemplo, sin conexión), se sustituye por un dibujo vectorial con su descripción |
+| `textoDeIlustracion(x, y, contenido, tamano, color, negrita, ancla)` | Texto para una ilustración: centrado en «x», con el tamaño y el color dados. Las tildes y los signos se escriben tal cual; solo se escapan &, < y >. |
+| `dibujarIlustracionComparacion()` | Ilustración de la misión 1: a la izquierda un programa tradicional (una receta con pasos fijos) y a la derecha machine learning (un robot que aprende con ejemplos) |
+| `dibujarIlustracionInstruccion()` | Ilustración de la misión 2: una instrucción escrita («un dragón cocinero bailando») que la IA convierte en una imagen |
+| `dibujarIlustracionAlucinacion()` | Ilustración de la misión 3: un robot muy seguro de sí mismo que da un dato inventado |
+| `dibujarRetrato(x, falso, identificador)` | Dibuja un retrato sencillo dentro de un marco. Si «falso» es verdadero, el retrato lleva los fallos típicos de una imagen hecha con IA: seis dedos, pendientes distintos y letras raras en la camiseta. |
+| `dibujarIlustracionUltrafalso()` | Ilustración de la misión 4: una imagen real al lado de otra falsa (deepfake), con los fallos señalados |
+| `dibujarIlustracionRedNeuronal()` | Ilustración de la misión 5: una red neuronal (capas de círculos unidos por líneas) con la entrada a la izquierda, la salida a la derecha y los parámetros en las líneas |
+| `dibujarIlustracionTokens()` | Ilustración de la misión 7: una frase dividida en tokens (fichas de colores) y la predicción del siguiente token con sus probabilidades |
+| `dibujarIlustracionPhishing()` | Ilustración de la misión 8: un mensaje de phishing con sus tres señales de alerta marcadas |
+| `usarImagenDeRespaldo(imagen)` | Si una imagen no carga (porque el docente no ha subido la suya), se sustituye por la ilustración de esa imagen; si no hay ilustración, por un recuadro con su descripción |
+| `crearImagenDeIlustracion(ruta, descripcion)` | Crea una imagen (por ejemplo, para una pregunta de examen) que usa la ilustración de respaldo si el docente no ha subido la suya a «imagenes» |
 | `prepararImagenes()` | Prepara las imágenes: si la imagen de la carpeta «imagenes» no existe, se dibuja un respaldo con su descripción |
 
 ### 17. VENTANA DEL VÍDEO Y EXPLICACIÓN EN DIAPOSITIVAS
@@ -1319,5 +1541,121 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | Función | Descripción |
 |---|---|
 | `iniciarAplicacion()` | Arranca la aplicación: aplica los ajustes de lectura y el tema, carga los perfiles guardados, prepara el historial del navegador, el avatar y el chat, crea las pantallas de las misiones y abre la pantalla de perfiles. |
+
+
+---
+
+## Apéndice B. Índice de funciones del examen
+
+Generado automáticamente a partir de los bloques `fuente/js/examen_*.js` (89 funciones de primer nivel), agrupadas por bloque. La descripción es el comentario que precede a la función. Los datos de las preguntas y de las claves no son funciones y no aparecen.
+
+### examen_preguntas.js
+
+| Función | Descripción |
+|---|---|
+| `numeroVisible(pregunta)` | Número con el que se ve una pregunta (de 1 a 20, siguiendo el orden de los bloques). Es distinto del identificador interno, que no cambia. |
+| `preguntasDelBloque(idBloque)` | Preguntas de un bloque, en el orden en que se ven |
+| `puntosDeBloque(idBloque)` | Suma de los puntos de las preguntas de un bloque |
+| `etiquetaDeTipo(pregunta)` | Nombre del formato de una pregunta, para que se vea qué hay que hacer: Test, Verdadero o falso, Respuesta corta o Caso práctico |
+
+### examen_logica.js
+
+| Función | Descripción |
+|---|---|
+| `letraDeOpcion(indice)` | Letra de una opción de test: 0 es la A, 1 la B, 2 la C y 3 la D |
+| `buscarPregunta(numero)` | Pregunta con ese número, o null si no existe |
+| `limpiarTexto(texto, maximo)` | Quita los caracteres de control (menos el salto de línea), recorta los espacios de los extremos y limita la longitud |
+| `normalizarTexto(texto)` | Normaliza un texto para buscar palabras: minúsculas, sin tildes y con todo lo que no sea letra o número convertido en un espacio |
+| `fechaLocalDe(milisegundos)` | Fecha local (AAAA-MM-DD) de un instante dado en milisegundos. Las fechas en este formato se pueden comparar como texto. |
+| `redondearPuntos(valor)` | Redondea unos puntos a dos decimales (evita cosas como 0,1 + 0,2 = 0,30000000000000004) |
+| `formatearPuntos(valor)` | Puntos como texto en español: 0,5; 0,25; 5 |
+| `formatearTiempo(segundos)` | Segundos como minutos y segundos: 75 → «1:15» |
+| `crearIdentificador(texto)` | Identificador corto y estable de un texto, con el algoritmo de resumen FNV-1a de 32 bits (sirve para reconocer una entrega) |
+| `nombreDeArchivo(nombre)` | Nombre del archivo de entrega: examen-ia-nombre-del-alumno.json (sin tildes ni signos, de 30 caracteres como máximo) |
+| `construirEntrega(alumno, respuestas, inicio, fin)` | Construye el contenido del archivo de entrega a partir de lo que ha respondido el alumno |
+| `validarEntrega(bruto)` | Comprueba y limpia un archivo de entrega que llega de fuera. Devuelve { entrega, errores }: la entrega ya saneada (o null si no sirve) y los problemas encontrados. Todo lo que se guarda se vuelve a construir desde cero, así que nada raro que traiga el archivo pasa a la entrega. |
+| `neutralizarCelda(texto)` | Prepara un texto para una celda de CSV. Si empieza por «=», «+», «-» o «@» una hoja de cálculo podría tratarlo como una fórmula, así que se le antepone un apóstrofo; después se encierra entre comillas y se duplican las comillas que lleve dentro. |
+| `crearCSV(filas)` | Convierte una lista de filas (listas de celdas) en un texto CSV con «;» como separador, que es el que espera una hoja de cálculo en español |
+| `descargarTexto(nombre, texto, tipo, conBOM)` | Descarga un texto como archivo. El BOM del principio («\uFEFF») hace que Excel lea bien las tildes de un CSV. |
+| `copiarAlPortapapeles(texto, caja)` | Copia un texto al portapapeles; si el navegador no deja, selecciona el contenido de la caja de texto indicada para que se copie a mano. Devuelve una promesa con true o false. |
+| `porId(identificador)` | Atajo para buscar un elemento por su identificador |
+| `crearNodo(etiqueta, clase, texto)` | Crea un elemento con una clase y un texto; el texto se pone con textContent, así que nunca se interpreta como HTML |
+| `leerAlmacenado(clave)` | Lee un valor guardado en este navegador (convertido desde JSON); null si no hay nada o no se puede leer |
+| `guardarAlmacenado(clave, valor)` | Guarda un valor en este navegador; si no se puede, solo vale mientras la página esté abierta |
+| `borrarAlmacenado(clave)` | Borra un valor guardado en este navegador |
+| `abrirDialogo(identificador)` | Abre una ventana emergente (<dialog>) en modo modal |
+| `cerrarDialogo(identificador)` | Cierra una ventana emergente (<dialog>) |
+
+### examen_alumno.js
+
+| Función | Descripción |
+|---|---|
+| `mostrarPantalla(identificador)` | Muestra una de las tres pantallas (inicio, examen o final) y oculta las demás; lleva el foco al título de la que se muestra |
+| `respuestaVacia(pregunta)` | Respuesta en blanco de una pregunta: una cadena vacía en el test y el verdadero/falso, y un objeto con una cadena vacía por campo en las escritas |
+| `prepararRespuestas()` | Rellena con respuestas en blanco las preguntas que no tengan respuesta (por ejemplo, al empezar) |
+| `estaContestada(pregunta)` | ¿Está contestada la pregunta? En las escritas basta con que un campo tenga texto |
+| `preguntasSinContestar()` | Lista de números de las preguntas que todavía no tienen respuesta |
+| `actualizarProgreso()` | Actualiza el texto «Contestadas: X de 20» de la barra |
+| `guardarBorrador()` | Guarda en este navegador el examen empezado, para poder continuar si se cierra la página |
+| `programarGuardado()` | Guarda el borrador medio segundo después de la última respuesta, para no guardar con cada letra que se escribe |
+| `alCambiarRespuesta(numero, campo, valor)` | Se ejecuta cuando el alumno cambia una respuesta: la anota, actualiza el progreso y programa el guardado |
+| `crearTituloDePregunta(pregunta)` | Crea el título de una pregunta: su número (siguiendo el orden de los bloques), su formato y los puntos que vale |
+| `crearPreguntaTest(pregunta)` | Crea una pregunta de test: el enunciado y cuatro opciones A, B, C y D para elegir una |
+| `crearPreguntaVerdaderoFalso(pregunta)` | Crea una pregunta de verdadero o falso: la afirmación y dos opciones |
+| `crearPreguntaEscrita(pregunta)` | Crea una pregunta escrita: el enunciado y una caja de texto por cada campo |
+| `pintarExamen()` | Pinta todo el examen agrupado por bloques: cada bloque con su título, las misiones que evalúa y cuánto vale, y debajo sus preguntas |
+| `actualizarCronometro()` | Actualiza el cronómetro. Se calcula con la hora de inicio, no sumando segundos, así sigue bien aunque se recargue la página o el navegador se quede en segundo plano. |
+| `iniciarCronometro()` | Pone en marcha el cronómetro: lo actualiza cada segundo y lo muestra u oculta según lo que haya elegido el alumno |
+| `detenerCronometro()` | Detiene el cronómetro |
+| `abrirExamen()` | Pasa a la pantalla del examen con los datos que haya en el estado (se usa al empezar y al continuar) |
+| `empezarExamen(evento)` | Empieza un examen nuevo con el nombre escrito en el formulario; si no hay nombre, avisa y no empieza |
+| `leerBorradorValido()` | Comprueba que un borrador guardado tiene la forma esperada (por si alguien tocó el almacenamiento) y devuelve sus datos limpios o null |
+| `continuarExamen()` | Continúa el examen guardado en este navegador |
+| `descartarBorrador()` | Descarta el examen guardado y vuelve a mostrar el formulario vacío |
+| `pedirEntrega()` | Abre la ventana de confirmación de la entrega, diciendo cuántas preguntas faltan por contestar |
+| `entregarExamen()` | Entrega el examen: construye el archivo, lo guarda en este navegador, para el cronómetro y muestra la pantalla final |
+| `pintarPantallaFinal()` | Pinta la pantalla final con el resumen de lo entregado y el contenido del archivo |
+| `descargarEntrega()` | Descarga el archivo de entrega |
+| `copiarEntrega()` | Copia el contenido del archivo de entrega y avisa de si ha podido |
+| `puedeEmpezarOtroExamen()` | Solo se puede hacer un examen al día: se puede empezar otro únicamente si hoy es una fecha POSTERIOR a la de la entrega. Se compara con «posterior» y no con «distinta» para que atrasar el reloj del dispositivo no sirva para repetirlo. |
+| `empezarOtroExamen()` | Borra el examen entregado de este navegador y vuelve a la pantalla de inicio (solo si ya es otro día) |
+| `iniciar()` | Prepara la página: engancha los botones y muestra la pantalla que toque (examen entregado, examen empezado o inicio) |
+
+### examen_docente.js
+
+| Función | Descripción |
+|---|---|
+| `claveDeCriterio(pregunta, criterio)` | Identificador de un criterio dentro de la corrección de un alumno: «15:c1» |
+| `todosLosCriterios()` | Devuelve la lista de criterios de todas las preguntas escritas, cada uno con su pregunta |
+| `sanearCorreccion(bruta)` | Limpia las correcciones guardadas: solo se conservan los criterios que existen y con un nivel que ese criterio admite |
+| `leerEstado()` | Lee del navegador las entregas y correcciones guardadas, volviendo a validarlas por si alguien tocó el almacenamiento |
+| `guardarEstado()` | Guarda en el navegador las entregas y las correcciones |
+| `buscarAlumno(identificador)` | Busca un alumno por el identificador de su entrega |
+| `incorporarEntrega(bruto, etiqueta)` | Añade una entrega a la lista si es válida. Devuelve { ok, texto } con el resultado para mostrárselo al docente. |
+| `incorporarTexto(texto, etiqueta)` | Interpreta un texto como entrega: lo convierte desde JSON y lo incorpora; si el texto no es JSON válido, lo dice |
+| `leerArchivo(archivo)` | Lee un archivo seleccionado y devuelve una promesa con { ok, texto } de haberlo incorporado |
+| `pintarMensajes(resultados)` | Muestra los resultados de una carga: un resumen y una línea por cada archivo (en rojo los que han fallado) |
+| `cargarArchivos(archivos)` | Carga los archivos elegidos uno detrás de otro, guarda y vuelve a pintar la lista |
+| `cargarPegado()` | Carga el contenido de una entrega pegado en la caja de texto |
+| `describirRespuesta(pregunta, respuesta)` | Texto de una respuesta de test o de verdadero/falso con la que se pueda leer: la letra y la opción, o «Verdadero» / «Falso»; «—» si está en blanco |
+| `sugerirNivel(criterio, texto)` | Nivel que se sugiere para un criterio a partir de un texto: se cuentan los grupos de palabras que aparecen. Es solo una ayuda: no entiende la respuesta, solo busca palabras, y por eso nunca cuenta como nota hasta que el docente la confirma. |
+| `nivelSugerido(alumno, pregunta, criterio)` | Nivel sugerido para un criterio y un alumno concretos: se busca en el campo de la respuesta al que se refiere el criterio |
+| `calcularResumen(alumno)` | Calcula los puntos de un alumno: lo corregido automáticamente (test y verdadero/falso), lo confirmado por el docente en las respuestas escritas, y lo que sumarían las sugerencias de los criterios que aún no se han confirmado. También los reparte por bloques. |
+| `describirEstado(resumen)` | Texto del estado de la corrección de un alumno: completa o provisional (con cuántos criterios faltan) |
+| `pintarLista()` | Pinta la tabla de alumnado con sus puntos y el botón para corregir a cada uno; activa o desactiva los botones de resumen y de borrado |
+| `crearTablaObjetiva(alumno)` | Crea la tabla con la corrección automática de las preguntas de test y de verdadero o falso: lo que respondió, la respuesta correcta y los puntos |
+| `sincronizarCriterio(alumno, pregunta, criterio)` | Pone al día un criterio en pantalla: marca el nivel confirmado (si lo hay) y escribe si está confirmado o, si no, qué sugiere la página |
+| `elegirNivel(alumno, pregunta, criterio, nivel)` | El docente confirma un nivel para un criterio: se guarda, se actualiza el criterio y se recalculan los puntos |
+| `aceptarSugerencias(alumno, pregunta)` | Confirma de una vez las sugerencias de todos los criterios aún sin confirmar de una pregunta (el docente puede cambiarlas después) |
+| `crearCriterio(alumno, pregunta, criterio)` | Crea un criterio de corrección: su texto, los niveles de puntos para elegir, y el estado con la sugerencia |
+| `crearBloqueEscrito(alumno, pregunta)` | Crea el bloque de una pregunta escrita: el enunciado, lo que respondió el alumno, la respuesta modelo y los criterios para puntuar |
+| `construirInforme(alumno)` | Construye el informe para imprimir: datos del alumno, puntos de cada pregunta, comentario y nota |
+| `actualizarResumen(alumno)` | Pone al día la barra de puntos de arriba y el informe de impresión con lo confirmado hasta ahora |
+| `abrirCorreccion(identificador)` | Abre la corrección de un alumno: su resumen de puntos, la corrección automática, las preguntas escritas con su rúbrica, el comentario y los botones de navegación |
+| `volverALista()` | Vuelve a la lista de alumnado, con los puntos al día |
+| `irAlVecino(paso)` | Pasa al alumno anterior (-1) o al siguiente (1) de la lista ordenada por nombre |
+| `descargarResumen()` | Descarga el resumen de la clase en CSV: una fila por alumno con los puntos de cada bloque y la nota |
+| `borrarTodo()` | Borra todas las entregas y correcciones de este navegador |
+| `iniciar()` | Prepara la página: lee lo guardado, engancha los botones y pinta la lista |
 
 
