@@ -1,0 +1,24 @@
+BORRADOR - PENDIENTE DE REVISION POR UNA PERSONA CON CRITERIO LEGAL
+(No es asesoramiento juridico. Rellena el titular de los derechos antes de publicar.)
+
+Byte IA Academy - licencia propuesta
+
+1) CODIGO (carpetas fuente/, herramientas/, pruebas/ y los archivos generados index.html, examen.html y corregir.html)
+   Licencia MIT.
+   Copyright (c) 2026 [TITULAR DE LOS DERECHOS]
+
+   Se concede permiso, libre de cargos, a cualquier persona que obtenga una copia de este software y de los archivos de
+   documentacion asociados, para utilizar el software sin restriccion, incluyendo los derechos de usar, copiar, modificar,
+   fusionar, publicar, distribuir, sublicenciar y/o vender copias, bajo las siguientes condiciones: el aviso de copyright
+   anterior y este aviso de permiso se incluiran en todas las copias o partes sustanciales del software.
+   EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTIA DE NINGUN TIPO.
+
+2) CONTENIDOS EDUCATIVOS (textos de las misiones, preguntas, glosario, guia docente)
+   Creative Commons Atribucion-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0).
+   https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es
+   La mision 18 incluye material basado en el metodo 4D (Anthropic), publicado con CC BY-NC-SA 4.0:
+   debe revisarse la atribucion con una persona ajena a Anthropic (ver docs/ATRIBUCIONES_PARA_REVISION.md).
+
+3) TIPOGRAFIAS (carpeta tipografias/)
+   Unbounded, Inter y JetBrains Mono, con licencia SIL Open Font License 1.1. Conserva los archivos de licencia que
+   vienen con cada descarga.

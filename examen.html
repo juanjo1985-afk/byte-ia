@@ -116,6 +116,25 @@
       .solo-impresion { display: block !important; }
       table { font-size: 11pt; }
     }
+
+    /* Accesibilidad (WCAG 2.2, 2.5.8): la casilla del cronómetro mide al menos 24 × 24 px y su etiqueta es fácil de pulsar */
+    #casilla-cronometro { width: 1.5rem; height: 1.5rem; margin-right: 0.4rem; vertical-align: middle; accent-color: currentColor; }
+    label[for="casilla-cronometro"] { display: inline-flex; align-items: center; min-height: 2rem; cursor: pointer; }
+    /* Contraste alto y colores forzados (mejora recomendada): solo se activan si el sistema lo pide */
+    @media (prefers-contrast: more) {
+      :root { --linea: currentColor; }
+      .aviso, .examen-correcta { border-width: 3px; }
+    }
+    @media (forced-colors: active) {
+      .aviso, .examen-correcta, button { border: 2px solid ButtonText; }
+      :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+    }
+
+    input[type="radio"], input[type="checkbox"] { width: 1.5rem; height: 1.5rem; flex-shrink: 0; }
+
+    /* Alternativa a :has() para navegadores antiguos (las clases las ponen los scripts del examen) */
+    label.opcion.marcada, label.nivel.marcada { background: var(--bien); border-color: var(--borde-bien); }
+    label.opcion.con-foco, label.nivel.con-foco { outline: 3px solid var(--foco); outline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -149,7 +168,7 @@
       </div>
       <form id="formulario-inicio" class="tarjeta" novalidate>
         <div class="campo">
-          <label for="campo-nombre">Nombre y apellidos</label>
+          <label for="campo-nombre">Nombre o apodo (el que te haya indicado tu docente)</label>
           <input id="campo-nombre" type="text" maxlength="60" autocomplete="off">
         </div>
         <div class="campo">
@@ -748,7 +767,7 @@ function empezarExamen(evento) {
   const nombre = limpiarTexto(porId('campo-nombre').value, 60).replace(/\n/g, ' ');
   const error = porId('error-inicio');
   if (nombre === '') {
-    error.textContent = 'Escribe tu nombre y apellidos para empezar.';
+    error.textContent = 'Escribe tu nombre o el apodo que te haya indicado tu docente para empezar.';
     error.hidden = false;
     porId('campo-nombre').focus();
     return;
@@ -905,6 +924,31 @@ function iniciar() {
 }
 
 iniciar();
+
+// Alternativa para navegadores antiguos sin :has(): marca con clases la opción elegida y la que tiene el foco del teclado (el CSS usa :has() cuando existe)
+(function () {
+  function etiquetaDe(entrada) { return entrada.closest ? entrada.closest('label.examen-opcion, label.opcion, label.nivel') : null; }
+  function refrescarTodo() {
+    document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(function (entrada) {
+      const etiqueta = etiquetaDe(entrada);
+      if (etiqueta) { etiqueta.classList.toggle('marcada', entrada.checked); }
+    });
+  }
+  let pendiente = false;
+  function pedirRefresco() { if (pendiente) { return; } pendiente = true; requestAnimationFrame(function () { pendiente = false; refrescarTodo(); }); }
+  document.addEventListener('change', function (evento) { if (evento.target && evento.target.tagName === 'INPUT') { refrescarTodo(); } });
+  document.addEventListener('focusin', function (evento) {
+    const entrada = evento.target; const etiqueta = entrada && entrada.tagName === 'INPUT' ? etiquetaDe(entrada) : null;
+    if (!etiqueta) { return; }
+    let visible = true; try { visible = entrada.matches(':focus-visible'); } catch (error) { visible = true; }
+    etiqueta.classList.toggle('con-foco', visible);
+  });
+  document.addEventListener('focusout', function (evento) {
+    const etiqueta = evento.target && evento.target.tagName === 'INPUT' ? etiquetaDe(evento.target) : null;
+    if (etiqueta) { etiqueta.classList.remove('con-foco'); }
+  });
+  if (window.MutationObserver) { new MutationObserver(pedirRefresco).observe(document.documentElement, { childList: true, subtree: true }); }
+})();
   </script>
 </body>
 </html>

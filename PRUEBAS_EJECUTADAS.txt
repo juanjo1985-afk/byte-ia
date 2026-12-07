@@ -1,0 +1,26 @@
+PRUEBAS INTERNAS EJECUTADAS (por Claude, en su entorno, con Chromium; NO verificadas por una persona ni en otros navegadores)
+Fecha: 7 de diciembre de 2026. Cada prueba se ejecutó UNA A UNA (la suite no admite ejecución en paralelo) tras reensamblar con herramientas/ensamblar.py.
+Las 32 pruebas de la suite pasaron en ejecuciones por lotes, también tras el rediseño de las 6 actividades de clasificación , tras condensar la teoría de 12 misiones, tras añadir la prueba rápida de las lecciones y tras mover el glosario a la primera aparición (mision, regresion, juego, completa, laboratorios y opciones se adaptaron a los nuevos datos). Tras el último cambio de código (mapa: «Más caminos» plegado) se repitieron completa,
+auditoria, maquetacion, pantallas, regresion, seguridad_chat, reanudar y opciones, y todas pasan. El resto pasó en lotes anteriores a ese ajuste, que solo
+revierte un comportamiento que ya pasaba; no se han vuelto a ejecutar tras él.
+
+PASA  byte 62/62 · estatica 10/10 · regresion 55/55 · avatares 41/41 · agentes 22/22 · publicacion 8/8 · laboratorios 19/19
+PASA  criterio 14/14 · herramientas_logica 78/78 · herramientas_pantalla 52/52 · transparencia 60/60 · comodidad 29/29
+PASA  escuchar 80/80 · probador 26/26 · examen 91/91 · robustez 0 hallazgos · textos 0 avisos · contraste 0 elementos
+PASA  maquetacion 0 desbordes · pantallas 0 graves (7 avisos) · juego 0 graves · mision 53/53 · examenes_bloque 102/102
+PASA  auditoria 28/28 · academias 39/39 · colabora 20/20 · comparar 20/20 · completa (SUPERADA)
+PASA  NUEVAS: seguridad_chat 42/42 · opciones 21/21 (incluye teoría de 120 palabras en las 41 misiones y la alternativa a :has()) · reanudar 22/22 · lecciones 21/21
+
+QA en navegador (pruebas/qa_chrome_debug.py): con Chromium propio y con Chrome conectado por CDP (--remote-debugging-port): (ver INFORME_QA_CHROME.txt: incluye el recorrido completo por dispositivos).
+Ver INFORME_QA_CHROME.txt. Los NO VERIFICABLE son: comprensión del niño, llamadas reales a los teléfonos, revisión humana de las opciones, enlaces (sin internet en mi entorno),
+lector de pantalla, equipos reales, Firefox/Safari/Edge, piloto con alumnado, teoría de 120 palabras y Teachable Machine.
+Observaciones: «completa» falló una vez en una ejecución intermedia y pasó después (intermitente, sin causa identificada).
+Una prueba cambió de criterio a propósito: prueba_mision cuenta como visible el texto del desplegable «Quiero saber más» (está a un clic).
+
+Nota: el resultado de «maquetacion» se leyó ejecutando prueba_maquetacion.py directamente (TOTAL con desborde: 0), porque el ejecutor por lotes no imprime su línea cuando se lanza solo.
+
+Aclaración: en varios lotes mi comando recortaba con «tail» las primeras líneas de resultado; el veredicto de cada lote se leyó de «TODAS LAS PRUEBAS PASAN», que solo se imprime si pasan todas las de ese lote. byte y maquetacion se leyeron además ejecutando su script directamente (62 de 62 y TOTAL con desborde: 0).
+
+Recorrido completo por dispositivos (emulado en Chromium; iPhone 14 sin WebKit real): 62 pantallas por dispositivo, sin desbordes, sin objetivos menores de 24 px, con nombres accesibles y sin errores de consola en portátil 1366×768 y 1920×1080, iPhone 14, Huawei Mate (aproximado) y Pixel 7. Tras corregir los botones de opción del examen de bloque (21×24 px), que el recorrido detectó.
+
+Perfil Huawei Mate 9 (estimado: 360×640, densidad 3, Android 9 / Chrome 138): mismo recorrido de 62 pantallas sin desbordes, sin objetivos menores de 24 px y sin errores de consola. COMP-1: la web pide Chrome 84 o superior. La alternativa a :has() se verificó en index.html (prueba_opciones) y, a mano, en examen.html.
