@@ -1,7 +1,7 @@
-INFORME QA EN NAVEGADOR — 2026-12-07 19:30
+INFORME QA EN NAVEGADOR — 2026-12-07 21:28
 Modo: Chromium propio, versión 158.0.8127.88
-Dirección: http://127.0.0.1:53369/index.html
-PASA 48 · AVISO 3 · FALLA 0 · NO VERIFICABLE 15
+Dirección: http://127.0.0.1:38335/index.html
+PASA 61 · AVISO 3 · FALLA 0 · NO VERIFICABLE 15
 
 PASA            V-01    consola sin errores al cargar
 PASA            V-02    sin peticiones fallidas (404) al cargar
@@ -35,34 +35,47 @@ NO VERIFICABLE  A-15d   recorrido completo con lector de pantalla (NVDA o VoiceO
 PASA            R-11    la ruta recomendada tiene las 41 misiones, sin repetir, y pone 38, 19, 40 y 41 antes de la etapa 5
 PASA            R-17    reanudar actividades: avance guardado en el perfil y saneado
 PASA            RN-8    carga hasta poder escribir el apodo, normal: 0.2 s
-PASA            RN-8    carga hasta poder escribir el apodo, CPU 4×: 0.9 s
-PASA            RN-8    carga hasta poder escribir el apodo, CPU 6× + 3G lenta: 1.6 s
+PASA            RN-8    carga hasta poder escribir el apodo, CPU 4×: 0.7 s
+PASA            RN-8    carga hasta poder escribir el apodo, CPU 6× + 3G lenta: 1.1 s
 NO VERIFICABLE  RN-8b   rendimiento en equipos reales del centro  [solo simulado; medir en equipos reales]
-PASA            D-portatil-1 Portátil 1366×768 (Chrome): sin desborde horizontal en las 62 pantallas medidas
+PASA            D-portatil-1 Portátil 1366×768 (Chrome): sin desborde horizontal en las 29 pantallas medidas
 PASA            D-portatil-2 Portátil 1366×768 (Chrome): ningún objetivo menor de 24 × 24 px
 PASA            D-portatil-3 Portátil 1366×768 (Chrome): todos los botones y enlaces con nombre accesible
 PASA            D-portatil-4 Portátil 1366×768 (Chrome): sin errores de consola en todo el recorrido
-PASA            D-portatil-1 Portátil 1920×1080 (Chrome): sin desborde horizontal en las 62 pantallas medidas
+PASA            D-portatil-8 Portátil 1366×768 (Chrome): los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-portatil-9 Portátil 1366×768 (Chrome): el menú «Más caminos» se despliega y la página crece
+PASA            D-portatil-1 Portátil 1920×1080 (Chrome): sin desborde horizontal en las 29 pantallas medidas
 PASA            D-portatil-2 Portátil 1920×1080 (Chrome): ningún objetivo menor de 24 × 24 px
 PASA            D-portatil-3 Portátil 1920×1080 (Chrome): todos los botones y enlaces con nombre accesible
 PASA            D-portatil-4 Portátil 1920×1080 (Chrome): sin errores de consola en todo el recorrido
-PASA            D-iphone14-1 iPhone 14: sin desborde horizontal en las 62 pantallas medidas
+PASA            D-portatil-8 Portátil 1920×1080 (Chrome): los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-portatil-9 Portátil 1920×1080 (Chrome): el menú «Más caminos» se despliega y la página crece
+PASA            D-iphone14-1 iPhone 14: sin desborde horizontal en las 29 pantallas medidas
 PASA            D-iphone14-2 iPhone 14: ningún objetivo menor de 24 × 24 px
 PASA            D-iphone14-3 iPhone 14: todos los botones y enlaces con nombre accesible
 PASA            D-iphone14-4 iPhone 14: sin errores de consola en todo el recorrido
-AVISO           D-iphone14-5 iPhone 14: objetivos menores de 44 px (guía táctil de Apple, solo informativo): 100  [100 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+PASA            D-iphone14-8 iPhone 14: los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-iphone14-9 iPhone 14: el menú «Más caminos» se despliega y la página crece
+PASA            D-iphone14-10 iPhone 14: con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
+AVISO           D-iphone14-5 iPhone 14: objetivos menores de 44 px (guía táctil de Apple, solo informativo): 74  [74 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: globo-cerrar 44x44', 'herramienta bulos: INPUT 24x24']]
 NO VERIFICABLE  D-iphone14-7 iPhone 14 en Safari/WebKit real (barra, muesca, 100vh, voz)  [instala WebKit en tu equipo o prueba en un iPhone]
-PASA            D-huawei-1 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): sin desborde horizontal en las 62 pantallas medidas
+PASA            D-huawei-1 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): sin desborde horizontal en las 29 pantallas medidas
 PASA            D-huawei-2 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): ningún objetivo menor de 24 × 24 px
 PASA            D-huawei-3 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): todos los botones y enlaces con nombre accesible
 PASA            D-huawei-4 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): sin errores de consola en todo el recorrido
-AVISO           D-huawei-5 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): objetivos menores de 44 px (guía táctil de Apple, solo informativo): 71  [71 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+PASA            D-huawei-8 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-huawei-9 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): el menú «Más caminos» se despliega y la página crece
+PASA            D-huawei-10 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
+AVISO           D-huawei-5 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): objetivos menores de 44 px (guía táctil de Apple, solo informativo): 73  [73 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: globo-cerrar 44x44', 'herramienta bulos: INPUT 24x24']]
 NO VERIFICABLE  D-huawei-7 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html) en el dispositivo físico (tacto, voz, teclado en pantalla)  [esto es emulación]
-PASA            D-pixel7-1 Pixel 7 (Android de referencia): sin desborde horizontal en las 62 pantallas medidas
+PASA            D-pixel7-1 Pixel 7 (Android de referencia): sin desborde horizontal en las 29 pantallas medidas
 PASA            D-pixel7-2 Pixel 7 (Android de referencia): ningún objetivo menor de 24 × 24 px
 PASA            D-pixel7-3 Pixel 7 (Android de referencia): todos los botones y enlaces con nombre accesible
 PASA            D-pixel7-4 Pixel 7 (Android de referencia): sin errores de consola en todo el recorrido
-AVISO           D-pixel7-5 Pixel 7 (Android de referencia): objetivos menores de 44 px (guía táctil de Apple, solo informativo): 80  [80 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+PASA            D-pixel7-8 Pixel 7 (Android de referencia): los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-pixel7-9 Pixel 7 (Android de referencia): el menú «Más caminos» se despliega y la página crece
+PASA            D-pixel7-10 Pixel 7 (Android de referencia): con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
+AVISO           D-pixel7-5 Pixel 7 (Android de referencia): objetivos menores de 44 px (guía táctil de Apple, solo informativo): 75  [75 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: globo-cerrar 44x44', 'herramienta bulos: INPUT 24x24']]
 NO VERIFICABLE  D-pixel7-7 Pixel 7 (Android de referencia) en el dispositivo físico (tacto, voz, teclado en pantalla)  [esto es emulación]
 NO VERIFICABLE  X-1     Firefox y Edge (y Safari real si no tienes WebKit instalado)  [fuera del alcance de este script]
 NO VERIFICABLE  X-2     piloto con 6 a 8 alumnos de 1.º de ESO (prueba 18)  [fuera del alcance de este script]

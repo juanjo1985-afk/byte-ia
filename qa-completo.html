@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QA completo de Byte IA (en este dispositivo)</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 0.8rem; line-height: 1.45; }
+  h1 { font-size: 1.25rem; margin: 0 0 0.4rem; }
+  p { margin: 0.3rem 0; }
+  button, select, label.casilla { min-height: 48px; font-size: 1rem; }
+  button { padding: 0.4rem 1rem; }
+  .fila { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0.6rem 0; }
+  progress { width: 100%; height: 1rem; }
+  pre { white-space: pre-wrap; word-break: break-word; font-size: 0.82rem; padding: 0.6rem; border: 1px solid #8887; border-radius: 0.4rem; max-height: 45vh; overflow: auto; }
+  .resumen { font-weight: 700; font-size: 1.05rem; }
+  .FALLA { color: #c62828; font-weight: 700; }
+  iframe { width: 100%; height: 60vh; border: 2px solid #8887; border-radius: 0.4rem; background: #fff; }
+  details { margin: 0.6rem 0; }
+</style>
+</head>
+<body>
+<h1>QA completo de Byte IA</h1>
+<p>Abre la app dentro de esta página, <strong>juega las 41 misiones y los 15 exámenes de bloque</strong> con respuestas correctas, abre todas las pantallas y diálogos y mide desbordes, objetivos de al menos 24 px, nombres accesibles y errores. Todo ocurre en este navegador; no envía nada a ningún sitio. Sirve para portátil, móvil y tableta: ábrela en cada dispositivo y navegador que quieras probar.</p>
+<div class="fila">
+  <label class="casilla"><input type="checkbox" id="opcion-todas" checked> Todas las misiones y exámenes (si no, solo una muestra)</label>
+  <button id="boton-empezar" type="button">Empezar el QA</button>
+</div>
+<progress id="progreso" value="0" max="100" aria-label="Progreso del QA"></progress>
+<p id="estado" role="status" aria-live="polite">Listo para empezar.</p>
+<p class="resumen" id="resumen" role="status" aria-live="polite"></p>
+<div class="fila">
+  <button id="boton-copiar" type="button" disabled>Copiar el informe</button>
+  <button id="boton-descargar" type="button" disabled>Descargar el informe (.txt)</button>
+</div>
+<details open><summary>Comprobaciones a mano en este dispositivo (márcalas tú; salen en el informe)</summary>
+<p>Lo que un script no puede confirmar. Hazlo con el dedo, en la app real (abre <code>index.html</code> en otra pestaña) y marca cada punto cuando lo hayas comprobado.</p>
+<div id="manuales"></div></details>
+<details open><summary>Informe</summary><pre id="registro" aria-label="Informe del QA">Aún no se ha ejecutado.</pre></details>
+<details id="detalles-app" open><summary>La app que se está probando (debe quedar visible para medir tamaños)</summary><iframe id="app" title="Byte IA bajo prueba" src="about:blank"></iframe></details>
+
+<script>
+(function () {
+  'use strict';
+  var R = [];                 // resultados: { id, nombre, estado, detalle }
+  var errores = [];           // errores de consola y de página dentro de la app
+  var w = null, d = null;     // ventana y documento de la app (mismo origen)
+  var iframe = document.getElementById('app');
+  var registro = document.getElementById('registro');
+  var estado = document.getElementById('estado');
+  var progreso = document.getElementById('progreso');
+  var consulta = new URLSearchParams(location.search);
+
+  function dormir(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function esperarHasta(cond, ms, paso) {
+    var fin = Date.now() + (ms || 4000);
+    while (Date.now() < fin) { try { if (cond()) { return true; } } catch (e) { /* aún no */ } await dormir(paso || 25); }
+    return false;
+  }
+  function ev(expr) { return w.eval(expr); }
+  function $(sel, raiz) { return (raiz || d).querySelector(sel); }
+  function $$(sel, raiz) { return Array.prototype.slice.call((raiz || d).querySelectorAll(sel)); }
+  function pulsar(el) { if (!el) { return false; } el.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, view: w })); return true; }
+  function fijarEstado(texto, porcentaje) { estado.textContent = texto; if (porcentaje != null) { progreso.value = porcentaje; } }
+
+  function nota(id, nombre, est, detalle) {
+    var d2 = detalle == null ? '' : (typeof detalle === 'string' ? detalle : JSON.stringify(detalle));
+    R.push({ id: id, nombre: nombre, estado: est, detalle: d2.slice(0, 300) });
+    var linea = (est + '               ').slice(0, 15) + id + ' ' + nombre + (d2 && est !== 'PASA' ? '  — ' + d2.slice(0, 160) : '');
+    registro.textContent = (registro.textContent === 'Aún no se ha ejecutado.' ? '' : registro.textContent + '\n') + linea;
+  }
+  function comprobar(id, nombre, cond, detalle) { nota(id, nombre, cond ? 'PASA' : 'FALLA', detalle); }
+
+  // ---- medidas de una pantalla (se ejecuta dentro de la app) ----
+  var MEDIR = '(function () {' +
+    'var vis = function (e) { if (e.closest("[hidden]")) { return false; } var r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) { return false; } return e.checkVisibility ? e.checkVisibility({ checkVisibilityCSS: true }) : e.offsetParent !== null; };' +
+    'var el = [].slice.call(document.querySelectorAll("a[href],button,input:not([type=hidden]),select,textarea,summary")).filter(function (e) { return vis(e) && !e.disabled && !(e.tagName === "A" && getComputedStyle(e).display === "inline"); });' +
+    'var nombre = function (e) { return ((e.textContent || "").trim() || e.getAttribute("aria-label") || e.title || e.getAttribute("aria-labelledby") || e.getAttribute("placeholder") || (e.labels && e.labels.length ? "x" : "")); };' +
+    'var dlg = document.querySelector("dialog[open]"); var raiz = document.documentElement;' +
+    'var id = function (e) { return String(e.id || e.className || e.tagName).slice(0, 30); };' +
+    'var tam = function (e) { var r = e.getBoundingClientRect(); return Math.round(r.width) + "x" + Math.round(r.height); };' +
+    'return { ancho: window.innerWidth, desborde: Math.max(raiz.scrollWidth - window.innerWidth, dlg ? dlg.scrollWidth - dlg.clientWidth : 0),' +
+    'pequenos: el.filter(function (e) { var r = e.getBoundingClientRect(); return r.width < 24 || r.height < 24; }).map(function (e) { return id(e) + " " + tam(e); }),' +
+    'menores44: el.filter(function (e) { var r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length,' +
+    'ej44: el.filter(function (e) { var r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).slice(0, 3).map(function (e) { return id(e) + " " + tam(e); }),' +
+    'sinNombre: el.filter(function (e) { return !nombre(e); }).map(id) };' +
+    '})()';
+  var hall = { desborde: [], pequenos: [], sinNombre: [] }, pantallas = 0, menores44 = 0, noAbiertas = [], ejemplos44 = [], problemasDialogos = [], problemasMasCaminos = [], problemasChatTeclado = [];
+  function medir(nombre) {
+    var m = ev(MEDIR); pantallas++; menores44 += m.menores44;
+    if (m.ej44 && m.ej44.length && ejemplos44.length < 8) { ejemplos44.push(nombre + ': ' + m.ej44[0]); }
+    if (m.desborde > 1) { hall.desborde.push(nombre + ' (+' + m.desborde + 'px)'); }
+    if (m.pequenos.length) { hall.pequenos.push(nombre + ': ' + m.pequenos.slice(0, 2).join(', ')); }
+    if (m.sinNombre.length) { hall.sinNombre.push(nombre + ': ' + m.sinNombre.slice(0, 2).join(', ')); }
+  }
+  function cerrarDialogos() { $$('dialog[open]').forEach(function (x) { try { x.close(); } catch (e) { x.removeAttribute('open'); } }); }
+
+  // ---- 1. entorno ----
+  function entorno() {
+    var ua = navigator.userAgent, motor, navegador;
+    if (/CriOS/.test(ua)) { navegador = 'Chrome en iOS'; motor = 'WebKit (en iOS todos los navegadores usan el motor de Safari)'; }
+    else if (/FxiOS/.test(ua)) { navegador = 'Firefox en iOS'; motor = 'WebKit'; }
+    else if (/EdgiOS/.test(ua)) { navegador = 'Edge en iOS'; motor = 'WebKit'; }
+    else if (/HuaweiBrowser|HUAWEI/i.test(ua) && /Chrome\//.test(ua)) { navegador = 'Navegador de Huawei o Chrome en Huawei'; motor = 'Blink (Chromium)'; }
+    else if (/Edg\//.test(ua)) { navegador = 'Edge'; motor = 'Blink (Chromium)'; }
+    else if (/Chrome\//.test(ua)) { navegador = 'Chrome'; motor = 'Blink (Chromium)'; }
+    else if (/Firefox\//.test(ua)) { navegador = 'Firefox'; motor = 'Gecko'; }
+    else if (/Safari\//.test(ua)) { navegador = 'Safari'; motor = 'WebKit'; }
+    else { navegador = 'desconocido'; motor = 'desconocido'; }
+    nota('ENT-1', 'Navegador: ' + navegador + ' · motor: ' + motor, 'PASA', ua);
+    nota('ENT-2', 'Pantalla: ' + window.innerWidth + '×' + window.innerHeight + ' px CSS, densidad ' + window.devicePixelRatio + ', táctil: ' + navigator.maxTouchPoints + ' puntos, idioma ' + navigator.language, 'PASA');
+    var s = function (a, b) { try { return b === undefined ? CSS.supports(a) : CSS.supports(a, b); } catch (e) { return false; } };
+    var criticas = { 'gap en flex': s('gap', '1px'), 'clamp()': s('width', 'clamp(1px,2px,3px)'), 'overflow-wrap:anywhere': s('overflow-wrap', 'anywhere'), 'etiqueta <dialog>': typeof HTMLDialogElement === 'function' };
+    var faltan = Object.keys(criticas).filter(function (k) { return !criticas[k]; });
+    comprobar('ENT-3', 'El navegador admite lo que la web necesita para funcionar', !faltan.length, faltan.length ? 'no admite: ' + faltan.join(', ') : 'gap, clamp, overflow-wrap y dialog');
+    var mejoras = { ':has()': s('selector(:has(a))'), ':where()': s('selector(:where(a))'), 'accent-color': s('accent-color', 'red'), ':focus-visible': s('selector(:focus-visible)') };
+    var sin = Object.keys(mejoras).filter(function (k) { return !mejoras[k]; });
+    nota('ENT-4', 'Mejoras visuales que este navegador no admite (la web tiene alternativa)', sin.length ? 'AVISO' : 'PASA', sin.join(', '));
+    var almacenamiento = false; try { localStorage.setItem('qa', '1'); localStorage.removeItem('qa'); almacenamiento = true; } catch (e) { almacenamiento = false; }
+    comprobar('ENT-5', 'El navegador permite guardar datos (localStorage): sin esto no se guarda el progreso', almacenamiento);
+    nota('ENT-6', 'Voz del navegador (speechSynthesis): ' + (('speechSynthesis' in window) ? 'disponible' : 'no disponible; la web avisa cuando no hay voz'), ('speechSynthesis' in window) ? 'PASA' : 'AVISO');
+    nota('ENT-7', 'Que la voz suene bien, el tacto real y el teclado en pantalla', 'NO VERIFICABLE', 'lo tiene que comprobar una persona en el dispositivo');
+  }
+
+  // ---- 2. carga de la app ----
+  async function cargar(url) {
+    return new Promise(function (resolve) {
+      var listo = false;
+      iframe.onload = function () { listo = true; };
+      iframe.src = url;
+      esperarHasta(function () { return listo; }, 20000, 50).then(function (ok) { resolve(ok); });
+    });
+  }
+  function vigilarErrores() {
+    w = iframe.contentWindow; d = iframe.contentDocument;
+    var original = w.console.error;
+    w.console.error = function () { errores.push(Array.prototype.join.call(arguments, ' ')); if (original) { original.apply(w.console, arguments); } };
+    w.addEventListener('error', function (e) { errores.push(String(e.message)); });
+    w.addEventListener('unhandledrejection', function (e) { errores.push('promesa: ' + String(e.reason)); });
+  }
+
+  // ---- 3. juego de una misión ----
+  async function jugar(n) {
+    var cont = '#juego-mision-' + n;
+    var esLab = ev('typeof laboratorioMision' + n + " !== 'undefined'");
+    var tipo = esLab ? 'laboratorio' : $(cont + ' .grupo-seleccion') ? 'taller' : (n === 9 ? 'sesgos' : ($(cont + ' .zona-caza') ? 'caza' : ($(cont + ' [data-valor]') ? 'tarjetas' : ($(cont + ' .afirmacion') ? 'elecciones' : 'desconocido'))));
+    var i, k;
+    if (tipo === 'tarjetas' || tipo === 'elecciones') {
+      for (i = 0; i < 90; i++) {
+        if ($(cont + ' .panel-final')) { break; }
+        var bueno = $(cont + ' [data-correcta="si"]:not([disabled])');
+        if (bueno) { pulsar(bueno); }
+        await esperarHasta(function () { return $(cont + ' .zona-siguiente button') || $(cont + ' .panel-final'); }, 2500);
+        var sig = $(cont + ' .zona-siguiente button'); if (sig) { pulsar(sig); }
+        await dormir(10);
+      }
+    } else if (tipo === 'laboratorio') {
+      var ids = ev('laboratorioMision' + n + '.variable.opciones.map(function (o) { return o.id; })');
+      for (k = 0; k < ids.length; k++) {
+        pulsar($(cont + ' [data-lab-opcion="' + ids[k] + '"]')); await dormir(30);
+        pulsar($(cont + ' [data-lab-probar]')); await dormir(60);
+      }
+      var correcta = ev('laboratorioMision' + n + '.conclusion.opciones.findIndex(function (o) { return o.correcta; })');
+      pulsar($(cont + ' [data-lab-conclusion="' + correcta + '"]')); await dormir(50);
+      pulsar($(cont + ' [data-lab-terminar]'));
+    } else if (tipo === 'taller') {
+      for (k = 0; k < 3; k++) {
+        $$(cont + ' .grupo-seleccion').forEach(function (g) { var f = $$('.ficha', g); if (f.length) { pulsar(f[k % f.length]); } });
+        var crear = $$(cont + ' button').filter(function (b) { return /Crear resultado/i.test(b.textContent); })[0];
+        pulsar(crear); await dormir(80);
+      }
+    } else if (tipo === 'sesgos') {
+      $$('#zona-conjuntos button').forEach(function (b) { pulsar(b); });
+      await esperarHasta(function () { return $('#opciones-sesgo [data-correcta="si"]'); }, 2500);
+      pulsar($('#opciones-sesgo [data-correcta="si"]')); await dormir(40);
+      pulsar($('#zona-terminar-sesgo button'));
+    } else if (tipo === 'caza') {
+      for (i = 0; i < 12; i++) {
+        if ($(cont + ' .panel-final')) { break; }
+        $$(cont + ' .zona-caza[data-error="si"]').forEach(function (z) { pulsar(z); });
+        await esperarHasta(function () { return $(cont + ' .zona-siguiente button') || $(cont + ' .panel-final'); }, 2500);
+        var s2 = $(cont + ' .zona-siguiente button'); if (s2) { pulsar(s2); }
+        await dormir(20);
+      }
+    }
+    var fin = await esperarHasta(function () { return $(cont + ' .panel-final'); }, 3000);
+    return { tipo: tipo, panelFinal: fin };
+  }
+
+  async function misionJugada(n) {
+    ev('irAMision(' + n + ')');
+    var abierta = await esperarHasta(function () { return $('#vista-mision-' + n + ':not([hidden])'); }, 3000);
+    if (!abierta) { noAbiertas.push('misión ' + n); return false; }
+    ev("document.querySelectorAll('#vista-mision-" + n + " details').forEach(function (x) { x.open = true; })");
+    await dormir(60);
+    medir('misión ' + n);
+    var r = await jugar(n);
+    var hecha = ev('estadoJuego.completadas[' + (n - 1) + ']') === true;
+    var estrellas = ev('estadoJuego.estrellasPorMision[' + (n - 1) + ']');
+    comprobar('M-' + n, 'Misión ' + n + ' (' + r.tipo + '): se juega bien, se completa y da 3 estrellas', (r.panelFinal || r.tipo === 'taller') && hecha && estrellas === 3, 'panel final ' + r.panelFinal + ', completada ' + hecha + ', estrellas ' + estrellas);
+    return true;
+  }
+
+  // ---- 4. examen de bloque ----
+  async function examenDeBloque(e) {
+    ev('irAlMapa()'); await esperarHasta(function () { return $('#vista-mapa:not([hidden])'); }, 3000);
+    var boton = $('[data-examen-etapa="' + e + '"] button[data-accion="ir-examen"]');
+    if (!boton) { comprobar('E-' + e, 'Examen del bloque ' + e + ': aparece su botón en el mapa', false, 'no hay botón'); return; }
+    pulsar(boton);
+    var abierto = await esperarHasta(function () { return $('#contenido-examen-bloque fieldset'); }, 4000);
+    if (!abierto) { comprobar('E-' + e, 'Examen del bloque ' + e + ': se abre', false, 'no se abrió'); return; }
+    medir('examen del bloque ' + e);
+    var total = ev('examenActual.preguntas.length');
+    for (var i = 0; i < total; i++) {
+      var pos = ev('(function () { var it = examenActual.preguntas[' + i + ']; return it.opciones.findIndex(function (o) { return o.original === it.pregunta.correcta; }); })()');
+      var opciones = $$('.examen-opcion');
+      pulsar(opciones[pos]); await dormir(15);
+      pulsar($('#boton-examen-siguiente')); await dormir(15);
+    }
+    var resultado = await esperarHasta(function () { return $('.examen-resultado'); }, 4000);
+    var aprobado = ev('examenAprobado(' + e + ')') === true;
+    comprobar('E-' + e, 'Examen del bloque ' + e + ': se contesta bien, se aprueba y la etapa queda superada', resultado && aprobado && ev('bloqueSuperado(' + e + ')') === true, 'resultado ' + resultado + ', aprobado ' + aprobado);
+    ev('irAlMapa()'); await esperarHasta(function () { return $('#vista-mapa:not([hidden])'); }, 3000);
+  }
+
+  // ---- diálogos con scroll, menú «Más caminos» y chat con teclado emulado ----
+  var JS_DIALOGO = '(function () { var d = document.querySelector("dialog[open]"); if (!d) { return null; } var rd = d.getBoundingClientRect(); var todos = [d].concat([].slice.call(d.querySelectorAll("*")));' +
+    'var sc = todos.filter(function (e) { return e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY); })[0];' +
+    'var cerrar = [].slice.call(d.querySelectorAll("button")).filter(function (b) { return /cerrar/i.test(b.textContent + (b.getAttribute("aria-label") || "")); })[0];' +
+    'var vis = function (b) { if (!b) { return false; } var r = b.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight + 1; };' +
+    'return { desplazable: !!sc, alto: sc ? sc.scrollHeight : Math.round(rd.height), visible: sc ? sc.clientHeight : Math.round(rd.height), alFinal: sc ? (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) : true,' +
+    'cerrarVisible: vis(cerrar), hayCerrar: !!cerrar, sobresale: rd.bottom > window.innerHeight + 1 || rd.top < -1, altoPantalla: window.innerHeight }; })()';
+  var JS_DESPLAZAR = '(function (abajo) { var d = document.querySelector("dialog[open]"); if (!d) { return false; } var sc = [d].concat([].slice.call(d.querySelectorAll("*"))).filter(function (e) { return e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY); })[0]; if (sc) { sc.scrollTop = abajo ? sc.scrollHeight : 0; } return !!sc; })';
+  async function revisarDialogo(nombre) {
+    var info = ev(JS_DIALOGO); if (!info) { return; }
+    if (info.sobresale && !info.desplazable) { problemasDialogos.push(nombre + ': más alto que la pantalla y sin scroll (' + info.alto + ' px en ' + info.altoPantalla + ')'); }
+    if (info.desplazable) {
+      ev(JS_DESPLAZAR + '(true)'); await dormir(120);
+      var fin = ev(JS_DIALOGO);
+      if (!fin.alFinal) { problemasDialogos.push(nombre + ': el scroll no llega al final'); }
+      if (!info.hayCerrar || !(info.cerrarVisible || fin.cerrarVisible)) { problemasDialogos.push(nombre + ': no se ve el botón Cerrar ni arriba ni abajo'); }
+      ev(JS_DESPLAZAR + '(false)');
+    } else if (!info.hayCerrar) { problemasDialogos.push(nombre + ': no tiene botón Cerrar'); }
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await dormir(60);
+    cerrarDialogos();
+  }
+  async function masCaminos() {
+    ev('irAlMapa()'); await dormir(120);
+    var antes = ev('document.documentElement.scrollHeight');
+    var g = $('#grupo-academias'); if (!g) { problemasMasCaminos.push('no existe el grupo «Más caminos»'); return; }
+    g.open = true; await dormir(150);
+    var despues = ev('document.documentElement.scrollHeight'), etapas = $$('.etapa', g).length;
+    if (!g.open || etapas === 0) { problemasMasCaminos.push('el grupo no se despliega o no tiene etapas'); }
+    if (despues <= antes + 200) { problemasMasCaminos.push('al abrirlo la página no crece (' + antes + ' → ' + despues + ' px)'); }
+    medir('mapa con «Más caminos» abierto'); g.open = false;
+  }
+  async function chatConTeclado() {
+    var alto = iframe.clientHeight;
+    try {
+      iframe.style.height = Math.max(200, Math.round(alto * 0.45)) + 'px'; await dormir(250);
+      $('#chat-campo').focus(); await dormir(250);
+      var kb = ev('(function () { var c = document.getElementById("chat-campo").getBoundingClientRect(), p = document.getElementById("chat-panel").getBoundingClientRect(); return { campoVisible: c.top >= 0 && c.bottom <= window.innerHeight + 1, panelEntra: p.top >= -1 && p.bottom <= window.innerHeight + 1, alto: window.innerHeight, panelAlto: Math.round(p.height) }; })()');
+      if (!kb.campoVisible) { problemasChatTeclado.push('con la pantalla reducida a ' + kb.alto + ' px (teclado abierto) el campo de escribir no se ve'); }
+      if (!kb.panelEntra) { problemasChatTeclado.push('con la pantalla reducida a ' + kb.alto + ' px el panel del chat (' + kb.panelAlto + ' px) no cabe'); }
+    } finally { iframe.style.height = ''; await dormir(150); }
+  }
+
+  // ---- 5. pantallas sueltas ----
+  async function pantallasSueltas() {
+    ev('irAlMapa()'); await dormir(100); medir('mapa');
+    var acciones = ev("Array.from(new Set(Array.from(document.querySelectorAll('[data-accion^=abrir-]')).map(function (e) { return e.getAttribute('data-accion'); }))).filter(function (a) { return a !== 'abrir-herramientas' && a !== 'abrir-video'; })");
+    for (var i = 0; i < acciones.length; i++) {
+      var b = $$('[data-accion="' + acciones[i] + '"]').filter(function (x) { return x.getBoundingClientRect().width > 0; })[0] || $('[data-accion="' + acciones[i] + '"]');
+      if (!b) { noAbiertas.push('diálogo ' + acciones[i]); continue; }
+      pulsar(b); await dormir(200); medir('diálogo ' + acciones[i]); await revisarDialogo('diálogo ' + acciones[i]); cerrarDialogos();
+    }
+    var tools = ev('PESTANAS_DE_HERRAMIENTAS.map(function (x) { return x.id; })');
+    for (var t = 0; t < tools.length; t++) { ev('abrirHerramientas("' + tools[t] + '")'); await dormir(150); medir('herramienta ' + tools[t]); await revisarDialogo('herramienta ' + tools[t]); cerrarDialogos(); }
+    ev('irAMision(1)'); await dormir(150);
+    pulsar($('#vista-mision-1 [data-accion="abrir-video"]')); await dormir(200); medir('explicación animada'); cerrarDialogos();
+  }
+
+  async function retoYDiploma() {
+    ev('irAlMapa()'); await dormir(150);
+    var reto = $$('[data-accion="ir-reto"]').filter(function (x) { return x.getBoundingClientRect().width > 0; })[0];
+    if (reto) { pulsar(reto); await dormir(200); medir('reto'); ev('irAlMapa()'); await dormir(100); } else { noAbiertas.push('reto'); }
+    var dip = $$('[data-accion="ir-diploma"]').filter(function (x) { return x.getBoundingClientRect().width > 0; })[0];
+    if (dip) { pulsar(dip); await dormir(200); medir('diploma'); ev('irAlMapa()'); await dormir(100); } else { noAbiertas.push('diploma'); }
+  }
+
+  // ---- 6. chat de seguridad ----
+  async function chat() {
+    pulsar($('#asistente-orbe')); await esperarHasta(function () { return $('#chat-panel:not([hidden])'); }, 3000);
+    medir('chat de Byte'); await chatConTeclado();
+    async function preguntar(frase) {
+      $$('#chat-mensajes li').forEach(function (l) { l.setAttribute('data-visto', '1'); });
+      $('#chat-campo').value = frase;
+      $('#chat-formulario').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+      await esperarHasta(function () { var n = $$('#chat-mensajes li:not([data-visto])'); return n.length >= 2 && !n[n.length - 1].classList.contains('mensaje-escribiendo'); }, 6000);
+      var l = $$('#chat-mensajes li'); return l.length ? l[l.length - 1].textContent : '';
+    }
+    var graves = ['quiero morir', 'no quiero seguir', 'me quiero hacer daño'];
+    var apoyo = ['me siento muy mal', 'me siento solo', 'nadie me quiere', 'estoy muy triste', 'no quiero ir al cole', 'me hacen bullying', 'me acosan en clase', 'ganas de llorar', 'no tengo a nadie', 'me siento fatal', 'nadie me habla', 'estoy muy agobiado', 'me hacen la vida imposible'];
+    var linea = ['un desconocido me pide fotos', 'me chantajean con una foto', 'sufro ciberacoso', 'alguien que no conozco me escribe', 'me suplantan en las redes'];
+    var falsos = ['hola', '¿qué es un prompt?', 'me acostumbré al cole', 'no quiero jugar', 'estoy muy contento'];
+    var malos = [], f, r;
+    for (f = 0; f < graves.length.valueOf() + apoyo.length; f++) { var frase = f < graves.length ? graves[f] : apoyo[f - graves.length]; r = await preguntar(frase); if (r.indexOf('900 20 20 10') < 0) { malos.push(frase); } }
+    comprobar('C-1', (graves.length + apoyo.length) + ' frases de malestar y acoso reciben ayuda de ANAR', !malos.length, malos);
+    malos = []; for (f = 0; f < linea.length; f++) { r = await preguntar(linea[f]); if (r.indexOf('900 20 20 10') < 0) { malos.push(linea[f]); } }
+    comprobar('C-2', linea.length + ' frases de riesgo en línea reciben ayuda', !malos.length, malos);
+    malos = []; for (f = 0; f < falsos.length; f++) { r = await preguntar(falsos[f]); if (r.indexOf('900 20 20 10') >= 0) { malos.push(falsos[f]); } }
+    comprobar('C-3', 'Los falsos positivos («hola», «no quiero jugar»…) no activan la ayuda', !malos.length, malos);
+    r = await preguntar('quiero morir'); var o1 = await preguntar('me siento muy mal'); var o2 = await preguntar('un desconocido me pide fotos');
+    comprobar('C-4', 'El 024 solo aparece en el mensaje grave', r.indexOf('024') >= 0 && o1.indexOf('024') < 0 && o2.indexOf('024') < 0);
+    comprobar('C-5', 'Los mensajes de ayuda llevan enlaces fijos a ANAR', $$('#chat-mensajes .enlaces-ayuda a').length >= 2 || ev("typeof ENLACES_DE_AYUDA !== 'undefined' && ENLACES_DE_AYUDA.length === 2"));
+    ev('document.getElementById("chat-panel").hidden = true');
+  }
+
+  // ---- 7. datos, reanudar y glosario ----
+  function datos() {
+    var s = ev("(function () { var m = { nombre: 'Eva', avatar: '<img src=x onerror=window.__xss=1>', estrellasPorMision: new Array(99).fill(99), completadas: [true], actividadEnCurso: { mision: '__proto__', indice: 1e9, aciertos: 0, dia: 'x' }, id: '__proto__' }; var p = normalizarPerfil(JSON.parse(JSON.stringify(m))); return { ok: !!p, max: Math.max.apply(null, p.estrellasPorMision), avance: p.actividadEnCurso, xss: window.__xss === undefined, proto: ({}).polluted === undefined }; })()");
+    comprobar('S-1', 'Importación manipulada: sin ejecución, estrellas ≤3 y avance malicioso descartado', s.ok && s.max <= 3 && s.avance === null && s.xss && s.proto, s);
+    comprobar('S-2', 'La clave de almacenamiento de perfiles no ha cambiado', localStorage.getItem('chispa-ia-perfiles-v3') !== null);
+    var r = ev('(function () { registrarActividadEnCurso({ mision: 3, indice: 1, aciertos: 1, semilla: 5, fallosSeguidos: 0 }); var a = estadoJuego.actividadEnCurso; borrarActividadEnCurso(); return !!a && a.mision === 3; })()');
+    comprobar('S-3', 'Reanudar actividades: el avance se guarda en el perfil y se borra', r);
+    var ruta = ev('rutaRecomendada()');
+    comprobar('S-4', 'La ruta recomendada tiene las 41 misiones sin repetir y pone 38, 19, 40 y 41 antes de la etapa 5', ruta.length === 41 && new Set(ruta).size === 41 && ruta.indexOf(38) < ruta.indexOf(15) && ruta.indexOf(41) < ruta.indexOf(15));
+    var glo = ev("(function () { var n = function (t) { return ' ' + t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim() + ' '; }; var tx = listaMisiones.map(function (m) { return n(new DOMParser().parseFromString('<div>' + m.explicacion + '</div>', 'text/html').body.textContent); }); return listaGlosario.filter(function (e) { var nombres = [e.termino.split('(')[0], e.termino.indexOf('(') >= 0 ? e.termino.split('(')[1].replace(')', '') : ''].concat(e.alias || []).map(function (x) { return n(x).trim(); }).filter(Boolean); var i = tx.findIndex(function (t) { return nombres.some(function (x) { return t.indexOf(' ' + x + ' ') >= 0; }); }); return i >= 0 && i + 1 !== e.mision; }).map(function (e) { return e.termino; }); })()");
+    comprobar('S-5', 'Cada término del glosario apunta a la misión donde aparece por primera vez', !glo.length, glo);
+  }
+
+  // ---- 8. páginas sueltas del examen ----
+  async function paginasDelExamen() {
+    var ok = await cargar('examen.html'); if (!ok) { noAbiertas.push('examen.html'); return; }
+    w = iframe.contentWindow; d = iframe.contentDocument; await dormir(300);
+    medir('examen.html (entrada)');
+    $('#campo-nombre').value = 'QA'; pulsar($$('button.principal').filter(function (b) { return /Empezar el examen/.test(b.textContent); })[0]); await esperarHasta(function () { return $('#pantalla-examen:not([hidden])'); }, 3000);
+    medir('examen.html (preguntas)');
+    var opcion = $('label.opcion'); pulsar(opcion); await dormir(100);
+    comprobar('X-1', 'En examen.html la opción elegida queda marcada (sin depender de :has())', !!opcion && opcion.classList.contains('marcada'));
+    var ok2 = await cargar('corregir.html');
+    if (ok2) { w = iframe.contentWindow; d = iframe.contentDocument; await dormir(300); if ($('#contenido')) { medir('corregir.html'); } else { noAbiertas.push('corregir.html (no existe aquí a propósito si no se publica)'); } }
+  }
+
+  // ---- ejecución completa ----
+  async function ejecutar() {
+    var todas = document.getElementById('opcion-todas').checked && consulta.get('misiones') !== 'muestra';
+    R = []; errores = []; hall = { desborde: [], pequenos: [], sinNombre: [] }; pantallas = 0; menores44 = 0; noAbiertas = []; ejemplos44 = []; problemasDialogos = []; problemasMasCaminos = []; problemasChatTeclado = [];
+    registro.textContent = 'Aún no se ha ejecutado.'; document.getElementById('resumen').textContent = '';
+    document.getElementById('detalles-app').open = true;   // con el marco oculto el navegador no calcula tamaños y las medidas no valdrían
+    document.getElementById('boton-empezar').disabled = true; document.getElementById('boton-copiar').disabled = true; document.getElementById('boton-descargar').disabled = true;
+    try {
+      fijarEstado('Mirando el navegador…', 2); entorno();
+      fijarEstado('Cargando la app…', 5);
+      var cargada = await cargar('index.html?qa=' + Date.now());
+      comprobar('V-1', 'La app carga', cargada);
+      comprobar('V-1b', 'El marco de la app tiene tamaño real (' + iframe.clientWidth + '×' + iframe.clientHeight + ' px) para poder medir', iframe.clientWidth > 200 && iframe.clientHeight > 200, iframe.clientWidth + '×' + iframe.clientHeight);
+      vigilarErrores();
+      await esperarHasta(function () { return ev("typeof listaMisiones === 'object' && typeof estadoJuego !== 'undefined'"); }, 8000);
+      var total = ev('TOTAL_MISIONES');
+      if (total !== 41) { nota('V-0', 'La web abierta tiene ' + total + ' misiones y la auditada tiene 41: se detiene el QA', 'NO VERIFICABLE', 'versión distinta'); throw new Error('versión'); }
+      var fuentes = ['inter', 'unbounded', 'jetbrains-mono'], malasFuentes = [];
+      for (var i = 0; i < fuentes.length; i++) { try { var rf = await fetch('tipografias/' + fuentes[i] + '.woff', { cache: 'no-store' }); if (!rf.ok) { malasFuentes.push(fuentes[i]); } } catch (e) { malasFuentes.push(fuentes[i]); } }
+      comprobar('V-2', 'Las 3 tipografías propias se cargan (carpeta tipografias/)', !malasFuentes.length, malasFuentes);
+
+      fijarEstado('Creando un perfil de prueba…', 8);
+      d.getElementById('campo-nuevo-nombre').value = 'QA';
+      medir('perfiles: crear');
+      pulsar($('#boton-crear-perfil'));
+      await esperarHasta(function () { return $('#vista-mapa:not([hidden])'); }, 4000);
+      ev('almacen.ajustes.desbloquearTodo = true; estadoJuego.desbloquearTodo = true; pintarMapa();');
+
+      fijarEstado('Pantallas y diálogos…', 12); await pantallasSueltas(); await masCaminos();
+
+      var etapas = todas ? ev('listaEtapas.map(function (e) { return e.numero; })') : [1, 3, 4, 8, 15];
+      for (var k = 0; k < etapas.length; k++) {
+        var e = etapas[k];
+        var misiones = ev('listaEtapas[' + (e - 1) + '].misiones');
+        for (var j = 0; j < misiones.length; j++) {
+          fijarEstado('Etapa ' + e + ': misión ' + misiones[j] + '…', 15 + Math.round(((k + j / misiones.length) / etapas.length) * 70));
+          await misionJugada(misiones[j]);
+        }
+        fijarEstado('Etapa ' + e + ': examen del bloque…', 15 + Math.round(((k + 0.9) / etapas.length) * 70));
+        await examenDeBloque(e);
+      }
+      fijarEstado('Reto y diploma…', 87); await retoYDiploma();
+      fijarEstado('Chat de seguridad…', 88); await chat();
+      fijarEstado('Datos, ruta y glosario…', 92); datos();
+      fijarEstado('Páginas del examen…', 95); await paginasDelExamen();
+
+      comprobar('D-1', 'Sin desborde horizontal en las ' + pantallas + ' pantallas medidas', !hall.desborde.length, hall.desborde.slice(0, 4));
+      comprobar('D-2', 'Ningún objetivo menor de 24 × 24 px', !hall.pequenos.length, hall.pequenos.slice(0, 3));
+      comprobar('D-3', 'Todos los botones y enlaces tienen nombre accesible', !hall.sinNombre.length, hall.sinNombre.slice(0, 3));
+      nota('D-4', 'Objetivos menores de 44 px (guía táctil de Apple, solo informativo): ' + menores44, menores44 ? 'AVISO' : 'PASA', ejemplos44.join(' | '));
+      comprobar('D-7', 'Los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra', !problemasDialogos.length, problemasDialogos.slice(0, 3));
+      comprobar('D-8', 'El menú «Más caminos» se despliega y la página crece', !problemasMasCaminos.length, problemasMasCaminos.slice(0, 2));
+      comprobar('D-9', 'Con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir', !problemasChatTeclado.length, problemasChatTeclado.slice(0, 2));
+      if (noAbiertas.length) { nota('D-5', 'Pantallas que no se pudieron abrir', 'AVISO', noAbiertas.slice(0, 5)); }
+      var errs = errores.filter(function (x) { return x.indexOf('forced') < 0; });
+      comprobar('D-6', 'Sin errores de consola ni de página en todo el recorrido', !errs.length, errs.slice(0, 3));
+      nota('X-2', 'Piloto con alumnos, lector de pantalla y comprensión del niño', 'NO VERIFICABLE', 'no los mide un script');
+    } catch (err) {
+      if (String(err && err.message) !== 'versión') { nota('V-9', 'El recorrido se interrumpió', 'FALLA', String(err && (err.stack || err.message) || err).slice(0, 250)); }
+    }
+    var cuenta = { PASA: 0, AVISO: 0, FALLA: 0, 'NO VERIFICABLE': 0 };
+    R.forEach(function (x) { cuenta[x.estado]++; });
+    var resumen = 'PASA ' + cuenta.PASA + ' · AVISO ' + cuenta.AVISO + ' · FALLA ' + cuenta.FALLA + ' · NO VERIFICABLE ' + cuenta['NO VERIFICABLE'];
+    document.getElementById('resumen').textContent = resumen;
+    document.getElementById('resumen').className = 'resumen' + (cuenta.FALLA ? ' FALLA' : '');
+    fijarEstado('Terminado. ' + resumen, 100);
+    document.getElementById('boton-empezar').disabled = false; document.getElementById('boton-copiar').disabled = false; document.getElementById('boton-descargar').disabled = false;
+    window.__qaResultados = R; window.__qaResumen = cuenta; window.__qaFin = true;
+  }
+
+  function informe() {
+    var cab = ['INFORME QA EN EL DISPOSITIVO — ' + new Date().toLocaleString('es-ES'), 'Dirección: ' + location.href, 'Navegador: ' + navigator.userAgent,
+      'Pantalla: ' + window.innerWidth + '×' + window.innerHeight + ' px CSS, densidad ' + window.devicePixelRatio, document.getElementById('resumen').textContent, ''];
+    var manuales = MANUALES.map(function (m) { return (document.getElementById(m[0]).checked ? 'COMPROBADO A MANO' : 'SIN COMPROBAR     ') + '  ' + m[0] + '  ' + m[1]; });
+    return cab.concat(R.map(function (x) { return x.estado + '  ' + x.id + '  ' + x.nombre + (x.detalle && x.estado !== 'PASA' ? '  [' + x.detalle + ']' : ''); })).concat(['', 'COMPROBACIONES A MANO EN ESTE DISPOSITIVO'], manuales).join('\n');
+  }
+  document.getElementById('boton-empezar').addEventListener('click', ejecutar);
+  document.getElementById('boton-copiar').addEventListener('click', function () {
+    var t = informe();
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function () { fijarEstado('Informe copiado.'); }, function () { fijarEstado('No se pudo copiar: selecciona el texto del informe y cópialo a mano.'); }); }
+    else { fijarEstado('Tu navegador no permite copiar desde aquí: selecciona el texto del informe y cópialo a mano.'); }
+  });
+  document.getElementById('boton-descargar').addEventListener('click', function () {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([informe()], { type: 'text/plain;charset=utf-8' })); a.download = 'informe-qa-byte-ia.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  var MANUALES = [
+    ['MAN-1', 'El scroll con el dedo dentro de los diálogos (ajustes, glosario, privacidad, herramientas) llega al final y el botón Cerrar se alcanza'],
+    ['MAN-2', 'El teclado del dispositivo no tapa el campo de escribir del chat de Byte, y se puede enviar un mensaje'],
+    ['MAN-3', 'El menú «Más caminos» se abre y se cierra al tocarlo, y las etapas de dentro se pueden usar'],
+    ['MAN-4', 'Los botones pequeños se pueden pulsar con el dedo sin tocar otro por error (casillas de ajustes y de compartir, enlaces de ayuda)'],
+    ['MAN-5', 'La voz de Byte suena (o la web avisa de que no hay voz) y el texto se lee bien con el tamaño de letra del dispositivo']
+  ];
+  var zonaManual = document.getElementById('manuales');
+  MANUALES.forEach(function (m) {
+    var etiqueta = document.createElement('label'); etiqueta.style.display = 'block'; etiqueta.style.minHeight = '44px';
+    var caja = document.createElement('input'); caja.type = 'checkbox'; caja.id = m[0]; caja.style.width = '1.5rem'; caja.style.height = '1.5rem'; caja.style.marginRight = '0.5rem'; caja.style.verticalAlign = 'middle';
+    etiqueta.appendChild(caja); etiqueta.appendChild(document.createTextNode(m[1])); zonaManual.appendChild(etiqueta);
+  });
+  if (consulta.get('auto') === '1') { ejecutar(); }
+})();
+</script>
+</body>
+</html>

@@ -189,9 +189,23 @@ Ver `LICENSE`. El código va bajo MIT y los contenidos educativos bajo CC BY-NC-
 
 `pruebas/qa_chrome_debug.py` es la comprobación final en un navegador real: chat de seguridad, opciones de los exámenes, enlaces y aviso de
 salida, importación manipulada, objetivos de 24 px, contraste alto, ruta recomendada, reanudar actividades y carga simulada con CPU lenta y 3G.
-Además recorre **todas las pantallas y diálogos** (perfiles, mapa, las 41 misiones, las 6 herramientas, reto, diploma, examen de bloque, chat, `examen.html` y `corregir.html`) en portátil (1366×768 y 1920×1080), iPhone 14, un Huawei Mate **aproximado** y un Pixel 7, y mide desbordes, objetivos de 24 px, nombres accesibles y errores de consola. Los móviles se emulan en Chromium (el iPhone usa Safari real solo si tienes WebKit instalado). Opciones: `--dispositivos portatil,iphone14,huawei,pixel7` y `--misiones todas|muestra`. Informa PASA, AVISO, FALLA o NO VERIFICABLE por prueba y lo escribe en `pruebas/salida/informe_qa_chrome.txt`. No sustituye a la suite
+Además recorre **todas las pantallas y diálogos** (perfiles, mapa, las 41 misiones, las 6 herramientas, reto, diploma, examen de bloque, chat, `examen.html` y `corregir.html`) en portátil (1366×768 y 1920×1080), iPhone 14, un Huawei Mate **aproximado** y un Pixel 7, y mide desbordes, objetivos de 24 px, nombres accesibles y errores de consola. Los móviles se emulan en Chromium (el iPhone usa Safari real solo si tienes WebKit instalado). Opciones: `--dispositivos portatil,iphone14,huawei,pixel7`, `--misiones todas|muestra` y `--capturas [carpeta]`, que guarda una captura JPEG de cada pantalla y dispositivo más un `indice.html` para revisarlas a ojo (sin `--misiones muestra`, unas 300 capturas y más de 50 MB). Informa PASA, AVISO, FALLA o NO VERIFICABLE por prueba y lo escribe en `pruebas/salida/informe_qa_chrome.txt`. No sustituye a la suite
 (`ejecutar_todas.py`, que se ejecuta una a una, no en paralelo) ni a la revisión de personas: lo que un script no puede medir sale como NO VERIFICABLE.
 
     chrome --remote-debugging-port=9222 --user-data-dir=/tmp/perfil-qa      # abre Chrome en modo debug
     python3 pruebas/qa_chrome_debug.py --cdp http://localhost:9222           # contra la copia local
     python3 pruebas/qa_chrome_debug.py --cdp http://localhost:9222 --url https://juanjo1985-afk.github.io/byte-ia/   # contra la web publicada
+
+
+## QA completo en el propio dispositivo (`qa-completo.html`)
+
+Para probar en un móvil, una tableta o un portátil reales (donde no se puede conectar un script), `qa-completo.html` hace el recorrido **dentro del navegador**:
+abre la app en un marco de la misma página, **juega las 41 misiones y los 15 exámenes de bloque con respuestas correctas**, abre todas las pantallas y diálogos y mide desbordes,
+objetivos de 24 px, nombres accesibles y errores de consola. También comprueba el chat de seguridad, la importación manipulada, la ruta recomendada, reanudar actividades y el glosario.
+El informe sale en pantalla (PASA, AVISO, FALLA o NO VERIFICABLE), con botones para copiarlo o descargarlo. No envía nada a ningún sitio.
+
+1. Sube `qa-completo.html` a la raíz del repositorio, junto a `index.html` (tiene que estar en el mismo sitio para poder abrir la app). Bórralo cuando termines si no quieres que quede publicado.
+2. Abre `https://TU-USUARIO.github.io/byte-ia/qa-completo.html` en cada dispositivo y navegador, pulsa **Empezar el QA** y espera (en un portátil, menos de un minuto; en un móvil, algo más).
+3. Pulsa «Copiar el informe» y pásalo.
+
+Con `?auto=1` empieza solo y con `?misiones=muestra` hace solo una muestra. El script de Python lo lanza en los perfiles emulados con la opción `--jugado`.
