@@ -1527,3 +1527,16 @@
     /* Alternativa a :has() para navegadores antiguos (las clases las pone js_mejoras.js) */
     .examen-opcion.marcada { background: var(--primario-suave); border-color: var(--linea-fuerte); }
     .examen-opcion.con-foco { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+    /* Chat con poca altura (por ejemplo, con el teclado del móvil abierto): el panel y el orbe caben en la pantalla y la zona de mensajes se encoge y se desplaza, así el campo de escribir siempre se ve */
+    @media (max-height: 560px) {
+      .chat-panel { max-height: calc(100vh - 110px); }
+      .chat-mensajes { min-height: 0; }
+    }
+
+    /* Pantallas muy bajas (teclado abierto en un móvil, móvil en horizontal): el chat ocupa toda la pantalla, con la zona de mensajes encogida y el campo de escribir siempre a la vista */
+    @media (max-height: 420px) {
+      .chat-panel { position: fixed; top: 8px; right: 8px; bottom: 8px; left: 8px; width: auto; max-height: none; }
+      .chat-cabecera { padding: 0.4rem 0.8rem; }
+      .chat-subtitulo { font-size: 0.7rem; }
+    }

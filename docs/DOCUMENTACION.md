@@ -36,7 +36,7 @@
 
 | Elemento | Detalle |
 |---|---|
-| `index.html` | Archivo ensamblado y publicable: 918 KB (940.042 bytes, unos 230 KB comprimidos con gzip y 13.945 líneas). Contiene un `<style>` y dos `<script>` en línea. |
+| `index.html` | Archivo ensamblado y publicable: 919 KB (941.127 bytes, unos 230 KB comprimidos con gzip y 13.960 líneas). Contiene un `<style>` y dos `<script>` en línea. |
 | `examen.html` y `corregir.html` | Las dos páginas del examen: la del alumnado (sin respuestas) y la del docente (con claves y rúbricas). Las genera el ensamblador. |
 | `README.md` | El README del proyecto. |
 | `fuente/` | Código fuente: `plantilla.html`, `estilos.css`, 4 trozos de HTML en `fuente/html/` y 25 archivos de JavaScript en `fuente/js/` (20 de la web y 5 del examen). Hay además dos plantillas más, para las páginas del examen. |
@@ -83,7 +83,7 @@
 | Módulos | Ninguno: **0** `import`/`export`/`require`. Todo vive en el ámbito global de un único `<script>` | **[Hecho]** |
 | «Base de datos» | `localStorage` (10 claves, ver [7.2](#72-almacenamiento-localstorage)) | **[Hecho]** |
 | APIs del navegador | `<dialog>`/`showModal`, History API, Canvas 2D y `Path2D`, `Blob`/`FileReader`/`URL.createObjectURL`, Web Audio, Speech Synthesis, Vibration, Clipboard, Web Share, `matchMedia` | **[Hecho]** |
-| Estilos | Un único CSS en línea: 42 variables en `:root`, 21 `@media`, 13 `@keyframes`, 3 `@font-face` | **[Hecho]** |
+| Estilos | Un único CSS en línea: 42 variables en `:root`, 23 `@media`, 13 `@keyframes`, 3 `@font-face` | **[Hecho]** |
 | Tipografías | Unbounded (títulos), Inter (texto), JetBrains Mono (cifras), leídas de la carpeta opcional `tipografias/`; si faltan, tipografías del sistema | **[Hecho]** |
 | Build | `herramientas/ensamblar.py` (Python 3): sustituye los marcadores de `fuente/plantilla.html` por los bloques y escribe `index.html` | **[Hecho]** |
 | Testing | Python 3.12.3 + Playwright 1.63.0 (Chromium, fijado en `requisitos.txt`): 28 scripts `pruebas/prueba_*.py` y `pruebas/ejecutar_todas.py`. No hay Jest, Vitest ni similares | **[Hecho]** |
@@ -1056,7 +1056,7 @@ Todos **[Hecho]** salvo que se indique.
 3. **Nombres heredados.** Las claves de `localStorage`, el archivo exportado (`chispa-ia-perfiles.json`) y alguna clase CSS siguen llamándose «chispa» (nombre anterior de la guía). Se mantienen por compatibilidad con datos ya guardados.
 4. **Validación de nombres duplicada y distinta** entre `crearPerfilNuevo()` y `normalizarPerfil()` (ver la fila 5 de la sección 11).
 5. **Pruebas con textos exactos y solo en Chromium**, y con dos estilos de comprobación (`prueba()` con resultado y `hallazgo()` con gravedad). Dos pruebas repiten utilidades de `comun.py`.
-6. **Tamaño.** `index.html` pesa 918 KB (940.042 bytes, unos 230 KB comprimidos con gzip y 13.945 líneas) (todo en un archivo) y construye las 14 pantallas de misión al arrancar. No se ha vuelto a medir el rendimiento de la versión final: **No determinado**.
+6. **Tamaño.** `index.html` pesa 919 KB (941.127 bytes, unos 230 KB comprimidos con gzip y 13.960 líneas) (todo en un archivo) y construye las 14 pantallas de misión al arrancar. No se ha vuelto a medir el rendimiento de la versión final: **No determinado**.
 7. **Tipografías sin incluir.** Hasta que se suba la carpeta `tipografias/`, el navegador pide tres archivos que devuelven 404.
 8. **Errores silenciosos** en el guardado (ver la fila 13 de la sección 11) y diálogos nativos (`window.confirm`).
 9. **Convención de nombres** (decisión de diseño, no deuda): todos los identificadores del proyecto están en español. Se conservan en inglés solo los nombres que impone la plataforma (`addEventListener`, `textContent`, `type`, `files`…), los acrónimos (`html`, `svg`, `url`, `iso`) y las palabras ya aceptadas en castellano (`chat`, `spam`, `avatar`, `audio`, `vídeo`).

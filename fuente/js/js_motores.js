@@ -152,7 +152,7 @@
         const opcionesTarjeta = mezclarConSemilla(tarjeta.opciones || configuracion.opciones, crearGeneradorAleatorio(semillaDeTarjetas + indice * 7919));
         let botonesHtml = '';
         opcionesTarjeta.forEach(function (opcion) {
-          botonesHtml += '<button type="button" class="boton ' + opcion.clase + '" data-valor="' + opcion.valor + '">' + opcion.texto + '</button>';
+          botonesHtml += '<button type="button" class="boton ' + opcion.clase + '" data-valor="' + opcion.valor + '" data-correcta="' + (opcion.valor === tarjeta.categoria ? 'si' : 'no') + '">' + opcion.texto + '</button>';
         });
 
         contenedor.innerHTML =
@@ -767,6 +767,7 @@
         const boton = document.createElement('button');
         boton.type = 'button';
         boton.className = 'afirmacion';
+        boton.setAttribute('data-correcta', opcion.correcta ? 'si' : 'no');   // solo para las pruebas automáticas
         boton.textContent = opcion.texto;
         if (opcionesSesgoFalladas.indexOf(posicion) >= 0) {
           boton.disabled = true;
@@ -951,6 +952,7 @@
           grupo.setAttribute('role', 'button');
           grupo.setAttribute('tabindex', '0');
           grupo.setAttribute('aria-label', zona.etiqueta);
+          grupo.setAttribute('data-error', zona.error ? 'si' : 'no');   // solo para las pruebas automáticas
           grupo.setAttribute('aria-pressed', 'false');
           const circulo = document.createElementNS(espacio, 'circle');
           circulo.setAttribute('cx', String(zona.cx));
