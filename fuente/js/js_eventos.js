@@ -8,7 +8,13 @@
       if (!elemento) { return; }
       const accion = elemento.getAttribute('data-accion');
 
-      if (accion === 'ir-mapa') { irAlMapa(); }
+      if (accion === 'cerrar-globo') {
+        ocultarGloboGuia();
+      } else if (accion === 'saltar-contenido') {
+        // El enlace de salto lleva el foco al contenido sin tocar la dirección de la página (que usa la almohadilla para navegar)
+        evento.preventDefault();
+        document.getElementById('contenido-principal').focus();
+      } else if (accion === 'ir-mapa') { irAlMapa(); }
       else if (accion === 'ir-mision') { irAMision(Number(elemento.getAttribute('data-numero'))); }
       else if (accion === 'ir-diploma') { irAlDiploma(); }
       else if (accion === 'ir-examen') { abrirExamenDeBloque(Number(elemento.getAttribute('data-etapa'))); }

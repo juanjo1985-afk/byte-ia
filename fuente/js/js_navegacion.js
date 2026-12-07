@@ -67,10 +67,7 @@
         cabecera.appendChild(avatar);
         cabecera.appendChild(nombre);
 
-        const datos = document.createElement('p');
-        datos.className = 'datos-perfil';
-        datos.textContent = totalEstrellasDe(perfil) + ' estrellas. Misiones completadas: ' +
-          perfil.completadas.filter(Boolean).length + ' de ' + TOTAL_MISIONES + '.';
+        // Las estrellas y las misiones de cada perfil no se enseñan aquí: en un equipo compartido evitan comparaciones entre compañeros
 
         const botones = document.createElement('div');
         botones.className = 'fila-botones-perfil';
@@ -92,7 +89,6 @@
         botones.appendChild(botonJugar);
         botones.appendChild(botonBorrar);
         tarjeta.appendChild(cabecera);
-        tarjeta.appendChild(datos);
         tarjeta.appendChild(botones);
         contenedor.appendChild(tarjeta);
       });
@@ -110,17 +106,9 @@
         mostrarAviso('aviso-perfiles', 'Escribe tu nombre o un apodo para crear el perfil.', false);
         return;
       }
-      if (nombre.split(' ').length >= 3) {
-        mostrarAviso('aviso-perfiles', 'Escudo de privacidad: escribe solo tu nombre de pila o un apodo, sin apellidos.', false);
-        return;
-      }
-      if (/\d{3,}|@/.test(nombre)) {
-        mostrarAviso('aviso-perfiles', 'No escribas números largos ni correos. Usa solo tu nombre o un apodo.', false);
-        return;
-      }
-      // Solo letras de cualquier idioma, números, emoticonos, espacios, punto, guion bajo, apóstrofo y guion.
-      if (!/^[\p{L}\p{N}\p{Extended_Pictographic} ._'-]+$/u.test(nombre)) {
-        mostrarAviso('aviso-perfiles', 'Usa solo letras, números y espacios en el nombre.', false);
+      const motivo = motivoDeNombreNoValido(nombre);
+      if (motivo) {
+        mostrarAviso('aviso-perfiles', motivo, false);
         return;
       }
       const repetido = almacen.perfiles.some(function (perfil) {
@@ -185,12 +173,12 @@
       const direccion = URL.createObjectURL(archivo);
       const enlace = document.createElement('a');
       enlace.href = direccion;
-      enlace.download = 'chispa-ia-perfiles.json';
+      enlace.download = 'byte-ia-perfiles.json';
       document.body.appendChild(enlace);
       enlace.click();
       document.body.removeChild(enlace);
       window.setTimeout(function () { URL.revokeObjectURL(direccion); }, 1000);
-      mostrarAviso('aviso-herramientas', 'Copia guardada en tus descargas con el nombre chispa-ia-perfiles.json.', true);
+      mostrarAviso('aviso-herramientas', 'Copia guardada en tus descargas con el nombre byte-ia-perfiles.json.', true);
     }
 
     // Lee un archivo de copia y lo une a los perfiles que ya hay (se conservan las mejores estrellas)
@@ -211,6 +199,8 @@
           datos.perfiles.slice(0, MAXIMO_PERFILES).forEach(function (bruto) {
             const perfil = normalizarPerfil(bruto);
             if (!perfil) { return; }
+            // Un archivo no puede saltarse el escudo de privacidad: el nombre importado pasa por las mismas reglas que al crear un perfil
+            perfil.nombre = limpiarNombreImportado(perfil.nombre);
             const existente = almacen.perfiles.find(function (candidato) { return candidato.id === perfil.id; });
             if (existente) {
               for (let posicion = 0; posicion < TOTAL_MISIONES; posicion++) {
@@ -370,8 +360,11 @@
       const tarjeta = document.createElement('article');
       tarjeta.className = 'tarjeta-mision' + (hecha ? ' tarjeta-mision-hecha' : '');
       tarjeta.setAttribute('data-numero-mision', String(mision.numero));
+      const siguiente = siguientePasoPendiente();
+      const esRecomendada = Boolean(siguiente && siguiente.tipo === 'mision' && siguiente.mision.numero === mision.numero);
       const estado = hecha ? '<span class="estado-mision estado-hecha">✓ Hecha</span>'
-        : (desbloqueada ? '<span class="estado-mision">Nueva</span>' : '');
+        : (esRecomendada ? '<span class="estado-mision estado-recomendada">★ Recomendada</span>'
+        : (desbloqueada ? '<span class="estado-mision">Nueva</span>' : ''));
       tarjeta.innerHTML =
         '<div class="mision-fila"><div class="icono-mision">' + mision.icono + '</div>' + estado + '</div>' +
         '<h3>Misión ' + mision.numero + '</h3>' +
@@ -387,8 +380,11 @@
       boton.setAttribute('data-numero', String(mision.numero));
       if (desbloqueada) {
         boton.textContent = hecha ? 'Repetir misión' : 'Empezar misión';
+        // El nombre accesible empieza por lo que se ve y añade qué misión es, para distinguir los botones iguales
+        boton.setAttribute('aria-label', (hecha ? 'Repetir misión ' : 'Empezar misión ') + mision.numero + ': ' + mision.titulo);
       } else {
         boton.textContent = '🔒 Bloqueada';
+        boton.setAttribute('aria-label', '🔒 Bloqueada: misión ' + mision.numero + ', ' + mision.titulo);
         boton.disabled = true;
       }
       tarjeta.appendChild(boton);
@@ -451,7 +447,7 @@
       textoXp.className = 'heroe-texto-xp';
       textoXp.textContent = nivel.siguiente
         ? (nivel.siguiente.minimo - estrellas === 1 ? 'Te falta 1 estrella' : 'Te faltan ' + (nivel.siguiente.minimo - estrellas) + ' estrellas') + ' para ser ' + nivel.siguiente.nombre + '.'
-        : 'Nivel máximo alcanzado. Eres leyenda.';
+        : 'Nivel máximo alcanzado. Eres un mito.';
       zonaXp.appendChild(barra);
       zonaXp.appendChild(textoXp);
 
@@ -506,13 +502,35 @@
       heroe.appendChild(acciones);
     }
 
-    // Dibuja el mapa: héroe, zona «Hoy» y las cuatro etapas con sus misiones
+    // Dibuja el mapa: héroe, zona «Hoy» y las etapas con sus misiones
+    // Las etapas 5 en adelante (agentes y academias) van plegadas en un solo grupo para que el mapa no sea larguísimo.
+    // null = lo decide el mapa (se abre si ya hay progreso en esas etapas); true o false = lo ha decidido la persona al pulsar el título del grupo.
+    let abiertoGrupoEtapas = null;
+    const PRIMERA_ETAPA_DEL_GRUPO = 5;
+
     function pintarMapa() {
       pintarHeroe();
       pintarZonaHoy();
 
       const contenedor = document.getElementById('lista-etapas');
       contenedor.innerHTML = '';
+
+      const grupo = document.createElement('details');
+      grupo.className = 'grupo-etapas';
+      grupo.id = 'grupo-academias';
+      const tituloGrupo = document.createElement('summary');
+      const cuerpoGrupo = document.createElement('div');
+      cuerpoGrupo.className = 'grupo-etapas-cuerpo';
+      grupo.appendChild(tituloGrupo);
+      grupo.appendChild(cuerpoGrupo);
+      let etapasDelGrupo = 0;
+      let superadasDelGrupo = 0;
+      let conProgresoEnElGrupo = false;
+      // La misión recomendada puede estar dentro de «Más caminos»: en ese caso el grupo se abre para que se vea
+      const pasoRecomendado = siguientePasoPendiente();
+      const recomendadaEnElGrupo = Boolean(pasoRecomendado && pasoRecomendado.tipo === 'mision' && listaEtapas.some(function (e) {
+        return e.numero >= PRIMERA_ETAPA_DEL_GRUPO && e.misiones.indexOf(pasoRecomendado.mision.numero) >= 0;
+      }));
 
       listaEtapas.forEach(function (etapa) {
         const desbloqueada = etapaDesbloqueada(etapa.numero);
@@ -556,7 +574,9 @@
         if (!desbloqueada) {
           const aviso = document.createElement('p');
           aviso.className = 'caja-aviso';
-          aviso.textContent = '🔒 Completa las misiones de la etapa anterior y aprueba su examen para desbloquear esta.';
+          aviso.textContent = etapa.numero <= 4
+            ? '🔒 Completa las misiones de la etapa anterior y aprueba su examen para desbloquear esta.'
+            : '🔒 Aprueba el examen del bloque 4 para desbloquear esta etapa. No hace falta pasar por las demás.';
           bloque.appendChild(aviso);
         }
 
@@ -565,7 +585,18 @@
         etapa.misiones.forEach(function (numero) {
           lista.appendChild(crearTarjetaMision(listaMisiones[numero - 1], desbloqueada));
         });
-        bloque.appendChild(lista);
+        if (desbloqueada) {
+          bloque.appendChild(lista);
+        } else {
+          // En una etapa bloqueada las misiones van plegadas: así el mapa de un perfil nuevo no es larguísimo
+          const plegable = document.createElement('details');
+          plegable.className = 'misiones-plegadas';
+          const verMisiones = document.createElement('summary');
+          verMisiones.textContent = 'Ver las ' + etapa.misiones.length + ' misiones de esta etapa';
+          plegable.appendChild(verMisiones);
+          plegable.appendChild(lista);
+          bloque.appendChild(plegable);
+        }
 
         // Al terminar la etapa 1 aparece el aviso del diploma
         if (etapa.numero === 1 && diplomaDisponible()) {
@@ -584,8 +615,20 @@
         // Al final de cada etapa desbloqueada está su examen: hay que aprobarlo para pasar a la siguiente
         if (desbloqueada) { bloque.appendChild(crearTarjetaDeExamen(etapa)); }
 
-        contenedor.appendChild(bloque);
+        if (etapa.numero >= PRIMERA_ETAPA_DEL_GRUPO) {
+          etapasDelGrupo++;
+          if (bloqueSuperado(etapa.numero)) { superadasDelGrupo++; }
+          if (hechas > 0) { conProgresoEnElGrupo = true; }
+          cuerpoGrupo.appendChild(bloque);
+        } else {
+          contenedor.appendChild(bloque);
+        }
       });
+
+      tituloGrupo.textContent = 'Más caminos: ' + etapasDelGrupo + ' etapas para elegir (' + superadasDelGrupo + ' superadas)';
+      grupo.open = abiertoGrupoEtapas === null ? conProgresoEnElGrupo : abiertoGrupoEtapas;   // plegado salvo que ya haya progreso: así el mapa del móvil sigue siendo corto
+      tituloGrupo.addEventListener('click', function () { abiertoGrupoEtapas = !grupo.open; });
+      contenedor.appendChild(grupo);
     }
 
     // ---------- 4.3 Recursos externos ("Para saber más") ----------
@@ -602,14 +645,25 @@
         if (seleccion.length === 0) { contenedor.hidden = true; return; }
         contenedor.hidden = false;
 
-        const titulo = document.createElement(clave === 'todos' ? 'h3' : 'h4');
-        titulo.textContent = clave === 'todos' ? 'Para saber más (con tu docente o tu familia)' : 'Para saber más';
-        contenedor.appendChild(titulo);
+        // En el mapa, el bloque entero va plegado (es muy largo); dentro de una misión se ve siempre
+        let destino = contenedor;
+        if (clave === 'todos') {
+          destino = document.createElement('details');
+          destino.className = 'recursos-plegados';
+          const resumenRecursos = document.createElement('summary');
+          resumenRecursos.textContent = 'Para saber más (con tu docente o tu familia)';
+          destino.appendChild(resumenRecursos);
+          contenedor.appendChild(destino);
+        } else {
+          const titulo = document.createElement('h4');
+          titulo.textContent = 'Para saber más';
+          contenedor.appendChild(titulo);
+        }
 
         const aviso = document.createElement('p');
         aviso.className = 'caja-aviso';
         aviso.textContent = 'Los enlaces se abren en otra pestaña y necesitan internet. Si es para clase, confirma antes con tu docente.';
-        contenedor.appendChild(aviso);
+        destino.appendChild(aviso);
 
         const lista = document.createElement('ul');
         lista.className = 'lista-recursos';
@@ -638,13 +692,13 @@
           elemento.appendChild(descripcion);
           lista.appendChild(elemento);
         });
-        contenedor.appendChild(lista);
+        destino.appendChild(lista);
 
         const avisoConexion = document.createElement('p');
         avisoConexion.className = 'aviso-conexion';
         avisoConexion.hidden = true;
         avisoConexion.textContent = 'Ahora mismo no tienes conexión a internet: estos enlaces no funcionarán hasta que vuelva.';
-        contenedor.appendChild(avisoConexion);
+        destino.appendChild(avisoConexion);
       });
       actualizarAvisoConexion();
     }

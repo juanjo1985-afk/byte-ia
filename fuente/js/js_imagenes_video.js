@@ -358,9 +358,6 @@
        ===================================================================== */
 
     const ventanaVideo = document.getElementById('ventana-video');
-    const reproductorVideo = document.getElementById('reproductor-video');
-    const fuenteVideo = document.getElementById('fuente-video');
-    const zonaReproductor = document.getElementById('zona-reproductor');
     const zonaHistoria = document.getElementById('historia-animada');
     const listaDiapositivas = document.querySelectorAll('.diapositiva');
     const botonAnterior = document.getElementById('boton-diapositiva-anterior');
@@ -370,45 +367,17 @@
 
     let indiceDiapositiva = 0;
     let temporizadorHistoria = null;
-    let videoNoDisponible = false;
-    let videoYaIntentado = false;
-    let temporizadorComprobacionVideo = null;
 
-    // Cuando no hay vídeo, oculta el reproductor y muestra en su lugar la explicación en diapositivas.
-    function activarHistoriaDeRespaldo() {
-      if (videoNoDisponible) { return; }
-      videoNoDisponible = true;
-      zonaReproductor.hidden = true;
-      zonaHistoria.hidden = false;
-      mostrarDiapositiva(0);
-    }
-
-    // Abre la ventana de la explicación animada e intenta reproducir el vídeo; si no se puede, usa las diapositivas.
+    // Abre la ventana de la explicación animada. La explicación oficial son las diapositivas: no se pide ningún archivo de vídeo
+    // (así no hay peticiones fallidas). Para añadir un vídeo en el futuro, ver la guía docente.
     function abrirVentanaVideo() {
       if (typeof ventanaVideo.showModal === 'function') {
         ventanaVideo.showModal();
       } else {
         ventanaVideo.setAttribute('open', '');
       }
-
-      if (videoNoDisponible) {
-        mostrarDiapositiva(0);
-        return;
-      }
-
-      // Se intenta cargar el vídeo local; si falla, se activa la historia animada
-      if (!videoYaIntentado) {
-        videoYaIntentado = true;
-        fuenteVideo.addEventListener('error', activarHistoriaDeRespaldo);
-        reproductorVideo.addEventListener('error', activarHistoriaDeRespaldo);
-        reproductorVideo.load();
-        temporizadorComprobacionVideo = window.setTimeout(function () {
-          // 3 = no se ha encontrado ninguna fuente de vídeo válida
-          if (reproductorVideo.readyState === 0 && reproductorVideo.networkState === 3) {
-            activarHistoriaDeRespaldo();
-          }
-        }, 2500);
-      }
+      zonaHistoria.hidden = false;
+      mostrarDiapositiva(0);
     }
 
     // Cierra la ventana de la explicación animada.
@@ -421,9 +390,8 @@
       alCerrarVentana();
     }
 
-    // Al cerrarse la ventana, pausa el vídeo y detiene el avance de las diapositivas.
+    // Al cerrarse la ventana, detiene el avance de las diapositivas.
     function alCerrarVentana() {
-      reproductorVideo.pause();
       detenerHistoria();
     }
 

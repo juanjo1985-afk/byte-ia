@@ -1,11 +1,13 @@
     /* =====================================================================
-       14d. HERRAMIENTAS DE BYTE (pantalla): ventana con cuatro pestañas
+       14d. HERRAMIENTAS DE BYTE (pantalla): ventana con seis pestañas
        ===================================================================== */
 
     const PESTANAS_DE_HERRAMIENTAS = [
       { id: 'datos', nombre: 'Datos personales' },
       { id: 'prompts', nombre: 'Mejorar prompt' },
       { id: 'bulos', nombre: 'Bulos' },
+      { id: 'agentes', nombre: 'Agentes' },
+      { id: 'duelo', nombre: 'Comparar IA' },
       { id: 'repaso', nombre: 'Repaso' }
     ];
     const PREGUNTAS_POR_RONDA = 5;
@@ -191,7 +193,7 @@
 
     // Pinta la pestaña del detector de datos personales: ayuda, lista de lo que no detecta, área de texto y botones.
     function pintarPanelDeDatos(panel) {
-      panel.appendChild(crearNodo('p', 'ayuda-herramienta', 'Pega un mensaje o un texto antes de mandárselo a una IA o a alguien. Te marco lo que no deberías compartir.'));
+      panel.appendChild(crearNodo('p', 'ayuda-herramienta', 'Pega un mensaje o un texto antes de mandárselo a una IA o a alguien. Te marco lo que no deberías compartir. Funciona con reglas fijas, no con una IA, y puede fallar.'));
       panel.appendChild(crearAvisoNoDetecta());
       const campo = crearCampoDeTexto('campo-datos', 'Texto a revisar', 6);
       const zona = crearZonaDeResultado();
@@ -242,7 +244,7 @@
 
     // Pinta la pestaña del mejorador de instrucciones (prompts).
     function pintarPanelDeInstrucciones(panel) {
-      panel.appendChild(crearNodo('p', 'ayuda-herramienta', 'Escribe lo que le pedirías a una IA. Te digo qué le falta para que te conteste mejor.'));
+      panel.appendChild(crearNodo('p', 'ayuda-herramienta', 'Escribe lo que le pedirías a una IA. Te digo qué le falta para que te conteste mejor. Se basa en reglas fijas, no en una IA.'));
       const campo = crearCampoDeTexto('campo-instruccion', 'Tu prompt', 5);
       const zona = crearZonaDeResultado();
       const botones = crearNodo('div', 'fila-botones');
@@ -304,7 +306,7 @@
 
     // Pinta la pestaña del comprobador de bulos: texto opcional, señales de alarma, las 6 preguntas y el semáforo.
     function pintarPanelDeBulos(panel) {
-      panel.appendChild(crearNodo('p', 'ayuda-herramienta', 'Pega un mensaje o una noticia que te hayan pasado (es opcional) y contesta unas preguntas. Te digo cuánto debes dudar.'));
+      panel.appendChild(crearNodo('p', 'ayuda-herramienta', 'Pega un mensaje o una noticia que te hayan pasado (es opcional) y contesta unas preguntas. Te digo cuánto debes dudar. Usa una lista de señales fijas, no una IA.'));
       const campo = crearCampoDeTexto('campo-bulo', 'Mensaje o noticia (opcional)', 4);
       const zonaSenales = crearZonaDeResultado();
       const botones = crearNodo('div', 'fila-botones');
@@ -340,6 +342,138 @@
       botonSemaforo.appendChild(crearBoton('Ver el semáforo', 'boton-primario', function () { pintarSemaforoDeBulo(zonaSemaforo, campo.area); }));
       panel.appendChild(botonSemaforo);
       panel.appendChild(zonaSemaforo);
+    }
+
+    // ---------- Pestaña: constructor de agentes ----------
+
+    // Crea una pregunta con opciones dentro de un grupo (de una sola respuesta con «radio» o de varias con «checkbox»), con el mismo aspecto que las del comprobador de bulos.
+    function crearGrupoDeOpciones(titulo, nombre, tipo, opciones) {
+      const grupo = crearNodo('fieldset', 'pregunta-bulo');
+      grupo.appendChild(crearNodo('legend', '', titulo));
+      const caja = crearNodo('div', 'opciones-bulo');
+      opciones.forEach(function (opcion) {
+        const etiqueta = crearNodo('label', 'opcion-bulo');
+        const campo = document.createElement('input');
+        campo.type = tipo;
+        campo.name = nombre;
+        campo.value = opcion.valor;
+        if (opcion.marcada) { campo.checked = true; }
+        etiqueta.appendChild(campo);
+        etiqueta.appendChild(crearNodo('span', '', opcion.texto));
+        caja.appendChild(etiqueta);
+      });
+      grupo.appendChild(caja);
+      return grupo;
+    }
+
+    // Devuelve los valores marcados de un grupo de opciones del panel.
+    function valoresMarcados(panel, nombre) {
+      return Array.prototype.map.call(panel.querySelectorAll('input[name="' + nombre + '"]:checked'), function (campo) { return campo.value; });
+    }
+
+    // Pinta el registro de la misión simulada: cada paso en verde, o en rojo si hay algo que vigilar.
+    function pintarResultadoDeAgente(zona, config) {
+      const resultado = simularAgente(config);
+      zona.innerHTML = '';
+      const caja = crearNodo('div', '');
+      resultado.pasos.forEach(function (paso) {
+        caja.appendChild(crearNodo('p', 'retroalimentacion ' + (paso.riesgo ? 'retroalimentacion-mal' : 'retroalimentacion-bien'), (paso.riesgo ? 'Atención: ' : '') + paso.texto));
+      });
+      caja.appendChild(crearNodo('p', 'nota-herramienta', resultado.cierre));
+      zona.appendChild(caja);
+      mostrarResultado(zona);
+    }
+
+    // Pinta la pestaña del constructor: eliges cómo es tu agente, lanzas una misión simulada y ves qué cambia según lo que permites.
+    function pintarPanelDeAgentes(panel) {
+      panel.appendChild(crearNodo('p', 'ayuda-herramienta', 'Diseña tu agente y lánzale una misión simulada: preparar un repaso de los seres vivos. No hay ninguna IA real y no se envía nada. Mira qué cambia según lo que le permitas.'));
+      panel.appendChild(crearGrupoDeOpciones('Personalidad', 'agente-personalidad', 'radio', [
+        { valor: 'amable', texto: 'Amable y animada', marcada: true }, { valor: 'directa', texto: 'Directa y breve' }, { valor: 'humor', texto: 'Con humor' }
+      ]));
+      panel.appendChild(crearGrupoDeOpciones('Instrucciones', 'agente-instrucciones', 'radio', [
+        { valor: 'preguntas', texto: 'Hazme preguntas antes de dar la respuesta', marcada: true }, { valor: 'pistas', texto: 'Explica con ejemplos y dame pistas' }, { valor: 'solucion', texto: 'Dame la solución directamente' }
+      ]));
+      panel.appendChild(crearGrupoDeOpciones('Memoria', 'agente-memoria', 'radio', [
+        { valor: 'ninguna', texto: 'No recuerda nada', marcada: true }, { valor: 'tarea', texto: 'Recuerda solo esta tarea' }, { valor: 'todo', texto: 'Recuerda todo lo que le cuente' }
+      ]));
+      panel.appendChild(crearGrupoDeOpciones('Herramientas que puede usar', 'agente-herramientas', 'checkbox', [
+        { valor: 'biblioteca', texto: 'Biblioteca de contenidos (simulada)', marcada: true }, { valor: 'calendario', texto: 'Calendario (simulado)' },
+        { valor: 'correo', texto: 'Correo (simulado)' }, { valor: 'borrar', texto: 'Borrar archivos (simulado)' }
+      ]));
+      panel.appendChild(crearGrupoDeOpciones('Límites', 'agente-limites', 'checkbox', [
+        { valor: 'permiso', texto: 'Pedir permiso antes de enviar, publicar, comprar o borrar', marcada: true },
+        { valor: 'datos', texto: 'No guardar datos personales', marcada: true }, { valor: 'parar', texto: 'Parar tras 6 pasos y preguntar' }
+      ]));
+      const zona = crearZonaDeResultado();
+      const botones = crearNodo('div', 'fila-botones');
+      botones.appendChild(crearBoton('Lanzar la misión', 'boton-primario', function () {
+        pintarResultadoDeAgente(zona, {
+          personalidad: valoresMarcados(panel, 'agente-personalidad')[0],
+          instrucciones: valoresMarcados(panel, 'agente-instrucciones')[0],
+          memoria: valoresMarcados(panel, 'agente-memoria')[0],
+          herramientas: valoresMarcados(panel, 'agente-herramientas'),
+          limites: valoresMarcados(panel, 'agente-limites')
+        });
+      }));
+      panel.appendChild(botones);
+      panel.appendChild(zona);
+    }
+
+    // ---------- Pestaña: el duelo de las inteligencias ----------
+
+    // Pinta un reto: la pregunta, las tres respuestas de ejemplo, qué respuesta razona mejor y qué afirmaciones no se creerían sin comprobar.
+    function pintarDuelo(zona, indice) {
+      zona.innerHTML = '';
+      const duelo = DUELOS_DE_IA[indice];
+      zona.appendChild(crearNodo('h3', '', duelo.titulo));
+      zona.appendChild(crearNodo('p', 'ayuda-herramienta', 'Pregunta: «' + duelo.pregunta + '»'));
+      zona.appendChild(crearNodo('p', 'nota-herramienta', 'Son respuestas de ejemplo escritas a mano: no son de ninguna IA real ni de ninguna marca.'));
+      duelo.respuestas.forEach(function (respuesta) {
+        zona.appendChild(crearNodo('p', 'caja-aviso', 'Modelo ' + respuesta.id + ': ' + respuesta.texto));
+      });
+      zona.appendChild(crearGrupoDeOpciones('¿Qué modelo razona mejor?', 'duelo-mejor', 'radio',
+        duelo.respuestas.map(function (respuesta) { return { valor: respuesta.id, texto: 'Modelo ' + respuesta.id }; })));
+      zona.appendChild(crearGrupoDeOpciones('Marca lo que NO te creerías sin comprobar', 'duelo-comprobar', 'checkbox',
+        duelo.afirmaciones.map(function (afirmacion, posicion) { return { valor: String(posicion), texto: afirmacion.texto }; })));
+      const resultado = crearZonaDeResultado();
+      const botones = crearNodo('div', 'fila-botones');
+      botones.appendChild(crearBoton('Comprobar mi análisis', 'boton-primario', function () {
+        const eleccion = valoresMarcados(zona, 'duelo-mejor')[0];
+        if (!eleccion) { resultado.innerHTML = ''; resultado.appendChild(crearAvisoDeHerramienta('Elige primero qué modelo razona mejor.')); return; }
+        const marcadas = valoresMarcados(zona, 'duelo-comprobar').map(Number);
+        const valoracion = valorarDuelo(duelo, eleccion, marcadas);
+        resultado.innerHTML = '';
+        const mejor = duelo.respuestas.filter(function (respuesta) { return respuesta.mejor; })[0];
+        resultado.appendChild(crearNodo('p', 'retroalimentacion ' + (valoracion.elegidaBien ? 'retroalimentacion-bien' : 'retroalimentacion-mal'),
+          valoracion.elegidaBien ? 'Bien visto: el Modelo ' + mejor.id + ' razona mejor. ' + mejor.nota : 'Esta vez no. El que mejor razona es el Modelo ' + mejor.id + '. ' + mejor.nota));
+        duelo.afirmaciones.forEach(function (afirmacion, posicion) {
+          const acierto = valoracion.bien.indexOf(posicion) !== -1 || (!afirmacion.comprobar && valoracion.deMas.indexOf(posicion) === -1);
+          resultado.appendChild(crearNodo('p', 'retroalimentacion ' + (acierto ? 'retroalimentacion-bien' : 'retroalimentacion-mal'),
+            (afirmacion.comprobar ? 'A comprobar. ' : 'Más fiable. ') + afirmacion.porque));
+        });
+        resultado.appendChild(crearNodo('p', 'nota-herramienta', 'No se trata de qué IA es la mejor, sino de comprobar si ha hecho bien su trabajo. La que suena más segura no siempre es la que acierta.'));
+        mostrarResultado(resultado);
+      }));
+      zona.appendChild(botones);
+      zona.appendChild(resultado);
+    }
+
+    // Pinta la pestaña del duelo: botones para elegir el reto y la zona donde se pinta.
+    function pintarPanelDeDuelo(panel) {
+      panel.appendChild(crearNodo('p', 'ayuda-herramienta', 'El duelo de las inteligencias: misma pregunta, tres respuestas. Elige la mejor razonada, detecta lo dudoso y decide qué comprobarías.'));
+      const zona = crearNodo('div', '');
+      const fila = crearNodo('div', 'fila-botones');
+      DUELOS_DE_IA.forEach(function (duelo, indice) {
+        const boton = crearBoton('Reto ' + (indice + 1) + ': ' + duelo.titulo, 'boton-claro', function () {
+          fila.querySelectorAll('button').forEach(function (otro) { otro.setAttribute('aria-pressed', otro === boton ? 'true' : 'false'); });
+          pintarDuelo(zona, indice);
+        });
+        boton.setAttribute('aria-pressed', indice === 0 ? 'true' : 'false');
+        fila.appendChild(boton);
+      });
+      panel.appendChild(fila);
+      panel.appendChild(zona);
+      pintarDuelo(zona, 0);
     }
 
     // ---------- Pestaña 4: repaso ----------
@@ -472,6 +606,8 @@
       if (identificador === 'datos') { pintarPanelDeDatos(panel); }
       else if (identificador === 'prompts') { pintarPanelDeInstrucciones(panel); }
       else if (identificador === 'bulos') { pintarPanelDeBulos(panel); }
+      else if (identificador === 'agentes') { pintarPanelDeAgentes(panel); }
+      else if (identificador === 'duelo') { pintarPanelDeDuelo(panel); }
       else { pintarPanelDeRepaso(panel); }
     }
 

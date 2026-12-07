@@ -107,3 +107,22 @@
       .solo-impresion { display: block !important; }
       table { font-size: 11pt; }
     }
+
+    /* Accesibilidad (WCAG 2.2, 2.5.8): la casilla del cronómetro mide al menos 24 × 24 px y su etiqueta es fácil de pulsar */
+    #casilla-cronometro { width: 1.5rem; height: 1.5rem; margin-right: 0.4rem; vertical-align: middle; accent-color: currentColor; }
+    label[for="casilla-cronometro"] { display: inline-flex; align-items: center; min-height: 2rem; cursor: pointer; }
+    /* Contraste alto y colores forzados (mejora recomendada): solo se activan si el sistema lo pide */
+    @media (prefers-contrast: more) {
+      :root { --linea: currentColor; }
+      .aviso, .examen-correcta { border-width: 3px; }
+    }
+    @media (forced-colors: active) {
+      .aviso, .examen-correcta, button { border: 2px solid ButtonText; }
+      :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+    }
+
+    input[type="radio"], input[type="checkbox"] { width: 1.5rem; height: 1.5rem; flex-shrink: 0; }
+
+    /* Alternativa a :has() para navegadores antiguos (las clases las ponen los scripts del examen) */
+    label.opcion.marcada, label.nivel.marcada { background: var(--bien); border-color: var(--borde-bien); }
+    label.opcion.con-foco, label.nivel.con-foco { outline: 3px solid var(--foco); outline-offset: 2px; }

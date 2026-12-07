@@ -64,7 +64,7 @@
         const botonRepetir = document.createElement('button');
         botonRepetir.type = 'button';
         botonRepetir.className = 'boton boton-acento';
-        botonRepetir.textContent = 'Repetir para ganar más estrellas';
+        botonRepetir.textContent = 'Repetir para practicar';
         botonRepetir.addEventListener('click', function () {
           datos.alRepetir();
           decirGuia(frase('repetir'), 'contento');
@@ -78,6 +78,59 @@
        6. MOTOR 1: JUEGO DE TARJETAS (misiones 1, 4, 5, 8 y 11)
        ===================================================================== */
 
+    // Prueba rápida de las lecciones (dentro de «Quiero saber más»). Se pinta al abrir el desplegable. Es práctica: no da estrellas ni desbloquea nada.
+    function pintarMiniPregunta(contenedor) {
+      const datos = listaMiniPreguntas[contenedor.getAttribute('data-mini')];
+      if (!datos || contenedor.childElementCount > 0) { return; }
+      const semilla = (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0;
+      datos.preguntas.forEach(function (pregunta, posicionPregunta) {
+        const bloque = document.createElement('div');
+        bloque.className = 'mini-bloque';
+        const enunciado = document.createElement('p');
+        enunciado.className = 'pregunta-juego';
+        enunciado.textContent = pregunta.pregunta;
+        const grupo = document.createElement('div');
+        grupo.className = 'grupo-opciones opciones-4';
+        grupo.setAttribute('role', 'group');
+        grupo.setAttribute('aria-label', 'Elige una respuesta');
+        const mensaje = document.createElement('p');
+        mensaje.className = 'retroalimentacion';
+        mensaje.setAttribute('role', 'status');
+        mensaje.setAttribute('aria-live', 'polite');
+        mezclarConSemilla(pregunta.opciones, crearGeneradorAleatorio(semilla + posicionPregunta * 7919)).forEach(function (opcion) {
+          const boton = document.createElement('button');
+          boton.type = 'button';
+          boton.className = 'boton boton-claro mini-opcion';
+          boton.setAttribute('data-correcta', opcion.correcta ? 'si' : 'no');
+          boton.textContent = opcion.texto;
+          boton.addEventListener('click', function () {
+            if (opcion.correcta) {
+              grupo.querySelectorAll('button').forEach(function (otro) { otro.disabled = true; });
+              boton.classList.add('acierto');
+              mensaje.className = 'retroalimentacion retroalimentacion-bien';
+              mensaje.textContent = 'Correcto. ' + pregunta.explicacion;
+            } else {
+              boton.disabled = true;
+              boton.classList.add('fallo');
+              mensaje.className = 'retroalimentacion retroalimentacion-mal';
+              mensaje.textContent = 'Casi. ' + opcion.comentario + ' Prueba con otra opción.';
+            }
+          });
+          grupo.appendChild(boton);
+        });
+        bloque.appendChild(enunciado);
+        bloque.appendChild(grupo);
+        bloque.appendChild(mensaje);
+        contenedor.appendChild(bloque);
+      });
+    }
+    document.addEventListener('toggle', function (evento) {
+      const desplegable = evento.target;
+      if (desplegable && desplegable.matches && desplegable.matches('details.quiero-saber-mas') && desplegable.open) {
+        desplegable.querySelectorAll('.mini-pregunta').forEach(pintarMiniPregunta);
+      }
+    }, true);
+
     // Motor del juego de tarjetas (misiones 1, 4, 5, 8 y 11): muestra una tarjeta cada vez y la persona elige su categoría. Cada misión aporta su
     // configuración (tarjetas, opciones, textos y los ganchos alResponder y alTerminar). Devuelve { reiniciar }.
     function crearJuegoDeTarjetas(configuracion) {
@@ -87,6 +140,8 @@
       let aciertos = 0;
       let falloEnTarjeta = false;
       let respondida = false;
+      // El orden de los botones se baraja en cada tarjeta y en cada intento (con semilla), para que la respuesta no esté siempre en el mismo sitio
+      let semillaDeTarjetas = (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0;
 
       // Pinta la tarjeta actual con sus botones de opción y la zona extra de la misión.
       function pintarTarjeta() {
@@ -94,7 +149,7 @@
         falloEnTarjeta = false;
         const tarjeta = configuracion.tarjetas[indice];
 
-        const opcionesTarjeta = tarjeta.opciones || configuracion.opciones;
+        const opcionesTarjeta = mezclarConSemilla(tarjeta.opciones || configuracion.opciones, crearGeneradorAleatorio(semillaDeTarjetas + indice * 7919));
         let botonesHtml = '';
         opcionesTarjeta.forEach(function (opcion) {
           botonesHtml += '<button type="button" class="boton ' + opcion.clase + '" data-valor="' + opcion.valor + '">' + opcion.texto + '</button>';
@@ -140,7 +195,7 @@
           boton.disabled = true;
           boton.classList.add('fallo');
           cuadroMensaje.className = 'retroalimentacion retroalimentacion-mal';
-          cuadroMensaje.textContent = 'Casi. ' + tarjeta.pista + ' Prueba con otra opción.';
+          cuadroMensaje.textContent = 'Casi. ' + ((tarjeta.comentarios && tarjeta.comentarios[valorElegido]) || tarjeta.pista) + ' Prueba con otra opción.';
           reaccionarARespuesta(false, configuracion.numeroMision);
         }
 
@@ -195,6 +250,7 @@
       function reiniciar() {
         indice = 0;
         aciertos = 0;
+        semillaDeTarjetas = (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0;
         pintarTarjeta();
       }
 
@@ -258,11 +314,16 @@
       let indice = 0;
       let aciertos = 0;
       let respondida = false;
+      // Las opciones se barajan en cada intento (con semilla, para que se pueda probar) y la posición de la correcta no se repite siempre
+      let semillaDelIntento = (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0;
+      let opcionesBarajadas = [];
+      let fallosSeguidos = 0;
 
       // Pinta la ronda actual con sus opciones.
       function pintar() {
         respondida = false;
         const ronda = configuracion.rondas[indice];
+        opcionesBarajadas = mezclarConSemilla(ronda.opciones, crearGeneradorAleatorio(semillaDelIntento + indice * 7919));
 
         let html = '<p class="contador-tarjeta">' + configuracion.nombreRonda + ' ' + (indice + 1) + ' de ' + total +
           (ronda.titulo ? '. ' + ronda.titulo : '') + '</p>';
@@ -274,10 +335,12 @@
         contenedor.innerHTML = html;
 
         const lista = contenedor.querySelector('.lista-afirmaciones');
-        ronda.opciones.forEach(function (opcion, posicion) {
+        opcionesBarajadas.forEach(function (opcion, posicion) {
           const boton = document.createElement('button');
           boton.type = 'button';
           boton.className = 'afirmacion';
+          // Solo para las pruebas automáticas: como las opciones se barajan, así se localiza la correcta sin depender de su posición
+          boton.setAttribute('data-correcta', opcion.correcta ? 'si' : 'no');
           if (configuracion.etiquetaLetra) {
             const etiqueta = document.createElement('span');
             etiqueta.className = 'etiqueta-letra';
@@ -296,13 +359,13 @@
         respondida = true;
 
         const ronda = configuracion.rondas[indice];
-        const elegida = ronda.opciones[posicionElegida];
+        const elegida = opcionesBarajadas[posicionElegida];
         const acerto = Boolean(elegida.correcta);
         if (acerto) { aciertos++; }
 
         contenedor.querySelectorAll('.afirmacion').forEach(function (boton, posicion) {
           boton.disabled = true;
-          const estilo = configuracion.estiloOpcion(ronda.opciones[posicion]);
+          const estilo = configuracion.estiloOpcion(opcionesBarajadas[posicion]);
           boton.classList.add(estilo.clase);
           if (posicion === posicionElegida) { boton.classList.add('elegida'); }
           const sello = document.createElement('span');
@@ -313,9 +376,24 @@
 
         const cuadroMensaje = contenedor.querySelector('.retroalimentacion');
         cuadroMensaje.className = 'retroalimentacion ' + (acerto ? 'retroalimentacion-bien' : 'retroalimentacion-mal');
-        cuadroMensaje.textContent = configuracion.mensajeRetro(ronda, elegida, acerto);
+        cuadroMensaje.textContent = configuracion.mensajeRetro(ronda, elegida, acerto) + (!acerto && elegida.comentario ? ' ' + elegida.comentario : '');
         reaccionarARespuesta(acerto, configuracion.numeroMision);
 
+        // Tras dos fallos seguidos se ofrece una pista (opcional y sin quitar estrellas)
+        fallosSeguidos = acerto ? 0 : fallosSeguidos + 1;
+        const pistaDeLaMision = (typeof consejosMision !== 'undefined') ? consejosMision[configuracion.numeroMision] : '';
+        if (fallosSeguidos >= 2 && pistaDeLaMision) {
+          const aviso = document.createElement('p');
+          aviso.className = 'caja-aviso pista-ayuda';
+          aviso.textContent = 'Equivocarse también ayuda a aprender. Si quieres, pulsa «Ver pista» y te ayudo a pensarlo.';
+          const botonPista = document.createElement('button');
+          botonPista.type = 'button';
+          botonPista.className = 'boton boton-claro';
+          botonPista.textContent = 'Ver pista';
+          botonPista.addEventListener('click', function () { aviso.textContent = pistaDeLaMision; botonPista.remove(); });
+          contenedor.querySelector('.zona-siguiente').appendChild(aviso);
+          contenedor.querySelector('.zona-siguiente').appendChild(botonPista);
+        }
         const zona = contenedor.querySelector('.zona-siguiente');
         const esUltima = (indice === total - 1);
         const botonSiguiente = document.createElement('button');
@@ -327,6 +405,8 @@
             terminar();
           } else {
             indice++;
+            // Se guarda por dónde va, para poder retomar la actividad si se recarga la página
+            registrarActividadEnCurso({ mision: configuracion.numeroMision, indice: indice, aciertos: aciertos, semilla: semillaDelIntento, fallosSeguidos: fallosSeguidos });
             pintar();
           }
         });
@@ -336,6 +416,7 @@
 
       // Calcula las estrellas según los aciertos, completa la misión y muestra el panel final.
       function terminar() {
+        borrarActividadEnCurso();
         const estrellas = calcularEstrellas(aciertos, total);
         completarMision(configuracion.numeroMision, estrellas);
         pintarPanelFinal(contenedor, {
@@ -349,9 +430,19 @@
       }
 
       // Vuelve a empezar desde la primera ronda con los aciertos a cero.
-      function reiniciar() {
+      function reiniciar(desdeCero) {
         indice = 0;
         aciertos = 0;
+        fallosSeguidos = 0;
+        semillaDelIntento = (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0;
+        // Si había una actividad a medias de hoy, se retoma donde iba (salvo que se pida empezar de cero, como al pulsar «Repetir»)
+        const guardado = desdeCero === true ? null : leerActividadEnCurso(configuracion.numeroMision);
+        if (guardado && guardado.indice < total) {
+          indice = guardado.indice;
+          aciertos = guardado.aciertos;
+          fallosSeguidos = guardado.fallosSeguidos;
+          semillaDelIntento = guardado.semilla;
+        }
         pintar();
       }
 
@@ -606,6 +697,7 @@
       opcionesSesgoFalladas = [];
       const contenedor = document.getElementById('juego-mision-9');
       contenedor.innerHTML =
+        '<p class="nota-laboratorio">Es una simulación: los porcentajes están preparados y no hay ninguna IA real. Sirve para ver cómo cambian los resultados según los datos con los que se entrena.</p>' +
         '<div class="opciones-entrenamiento" id="zona-conjuntos"></div>' +
         '<div id="zona-resultado-sesgo" role="status" aria-live="polite"></div>' +
         '<div id="zona-pregunta-sesgo"></div>';
@@ -949,6 +1041,157 @@
       return { reiniciar: reiniciar };
     }
 
+    // Motor de laboratorio (misiones 24, 31, 34 y 36): la persona elige qué probar, ve el resultado de cada prueba (simulado y escrito a mano) y,
+    // cuando ha probado al menos «minimoPruebas» opciones distintas, saca una conclusión eligiendo entre varias. Devuelve { reiniciar }.
+    // Las estrellas dependen de los intentos que necesita para dar con la conclusión correcta (3, 2 o 1).
+    function crearLaboratorio(configuracion) {
+      const contenedor = document.getElementById(configuracion.idContenedor);
+      let elegida = '';
+      let probadas = [];
+      let intentosDeConclusion = 0;
+      let descartadas = [];
+      let concluida = false;
+
+      // Crea un elemento con clase y texto; el texto se pone con textContent, nunca como HTML.
+      function nodo(etiqueta, clase, texto) {
+        const elemento = document.createElement(etiqueta);
+        if (clase) { elemento.className = clase; }
+        if (texto !== undefined) { elemento.textContent = texto; }
+        return elemento;
+      }
+
+      // Dibuja el resultado de una prueba: qué se probó, lo que salió, la medida y, si hay, unas barras de colores.
+      function pintarResultado(opcion) {
+        const caja = nodo('div', 'resultado-laboratorio');
+        caja.appendChild(nodo('p', 'resultado-laboratorio-titulo', 'Has probado: ' + opcion.texto));
+        caja.appendChild(nodo('p', '', opcion.resultado.texto));
+        caja.appendChild(nodo('p', 'resultado-laboratorio-medida', opcion.resultado.medida));
+        opcion.resultado.barras.forEach(function (barra) {
+          const fila = nodo('div', 'barra-laboratorio');
+          fila.setAttribute('role', 'img');
+          fila.setAttribute('aria-label', barra.etiqueta + ': ' + barra.valor + ' %');
+          fila.appendChild(nodo('span', 'barra-laboratorio-etiqueta', barra.etiqueta + ' ' + barra.valor + ' %'));
+          const pista = nodo('span', 'barra-laboratorio-pista');
+          const relleno = nodo('span', 'barra-laboratorio-relleno');
+          relleno.style.width = barra.valor + '%';
+          pista.appendChild(relleno);
+          fila.appendChild(pista);
+          caja.appendChild(fila);
+        });
+        return caja;
+      }
+
+      // Pinta la pantalla entera según lo que se ha hecho hasta ahora.
+      function pintar() {
+        contenedor.innerHTML = '';
+        contenedor.appendChild(nodo('p', 'nota-laboratorio', configuracion.aviso));
+        contenedor.appendChild(nodo('p', 'pregunta-juego', configuracion.variable.etiqueta));
+
+        const lista = nodo('div', 'lista-afirmaciones');
+        configuracion.variable.opciones.forEach(function (opcion) {
+          const boton = nodo('button', 'afirmacion', opcion.texto);
+          boton.type = 'button';
+          boton.setAttribute('data-lab-opcion', opcion.id);
+          boton.setAttribute('aria-pressed', opcion.id === elegida ? 'true' : 'false');
+          boton.disabled = concluida;
+          boton.addEventListener('click', function () { elegida = opcion.id; pintar(); });
+          lista.appendChild(boton);
+        });
+        contenedor.appendChild(lista);
+
+        const fila = nodo('div', 'fila-botones');
+        const probar = nodo('button', 'boton boton-primario', probadas.indexOf(elegida) >= 0 ? 'Ya lo has probado' : 'Probar esto');
+        probar.type = 'button';
+        probar.setAttribute('data-lab-probar', '');
+        probar.disabled = concluida || elegida === '' || probadas.indexOf(elegida) >= 0;
+        probar.addEventListener('click', function () { probadas.push(elegida); pintar(); window.requestAnimationFrame(function () { const ultimo = contenedor.querySelector('.resultado-laboratorio:last-of-type'); if (ultimo) { ultimo.scrollIntoView({ behavior: prefiereMenosMovimiento() ? 'auto' : 'smooth', block: 'nearest' }); } }); });
+        fila.appendChild(probar);
+        contenedor.appendChild(fila);
+
+        const resultados = nodo('div', 'resultados-laboratorio');
+        resultados.setAttribute('role', 'region');
+        resultados.setAttribute('aria-label', 'Resultados de tus pruebas');
+        resultados.setAttribute('aria-live', 'polite');
+        probadas.forEach(function (id) {
+          resultados.appendChild(pintarResultado(configuracion.variable.opciones.filter(function (o) { return o.id === id; })[0]));
+        });
+        contenedor.appendChild(resultados);
+
+        if (probadas.length < configuracion.minimoPruebas) {
+          contenedor.appendChild(nodo('p', 'nota-laboratorio', 'Prueba ' + (configuracion.minimoPruebas - probadas.length === 1 ? 'una opción más' : (configuracion.minimoPruebas - probadas.length) + ' opciones más') + ' para poder sacar una conclusión.'));
+          return;
+        }
+
+        contenedor.appendChild(nodo('p', 'pregunta-juego', configuracion.conclusion.pregunta));
+        const conclusiones = nodo('div', 'lista-afirmaciones');
+        configuracion.conclusion.opciones.forEach(function (opcion, posicion) {
+          const boton = nodo('button', 'afirmacion', opcion.texto);
+          boton.type = 'button';
+          boton.setAttribute('data-lab-conclusion', String(posicion));
+          boton.disabled = concluida || descartadas.indexOf(posicion) >= 0;
+          boton.addEventListener('click', function () { responderConclusion(posicion); });
+          conclusiones.appendChild(boton);
+        });
+        contenedor.appendChild(conclusiones);
+        const mensaje = nodo('p', 'retroalimentacion');
+        mensaje.setAttribute('role', 'status');
+        mensaje.setAttribute('aria-live', 'polite');
+        mensaje.id = 'mensaje-laboratorio-' + configuracion.numeroMision;
+        contenedor.appendChild(mensaje);
+        contenedor.appendChild(nodo('div', 'zona-siguiente'));
+      }
+
+      // Comprueba la conclusión elegida: si es la buena, deja terminar; si no, explica por qué y deja probar otra.
+      function responderConclusion(posicion) {
+        const opcion = configuracion.conclusion.opciones[posicion];
+        const mensaje = contenedor.querySelector('.retroalimentacion');
+        mensaje.className = 'retroalimentacion ' + (opcion.correcta ? 'retroalimentacion-bien' : 'retroalimentacion-mal');
+        mensaje.textContent = opcion.comentario;
+        reaccionarARespuesta(opcion.correcta, configuracion.numeroMision);
+        if (opcion.correcta) {
+          concluida = true;
+          contenedor.querySelectorAll('[data-lab-opcion], [data-lab-probar], [data-lab-conclusion]').forEach(function (boton) { boton.disabled = true; });
+          const terminar = nodo('button', 'boton boton-primario', 'Terminar misión');
+          terminar.type = 'button';
+          terminar.setAttribute('data-lab-terminar', '');
+          terminar.addEventListener('click', finalizar);
+          contenedor.querySelector('.zona-siguiente').appendChild(terminar);
+          terminar.focus({ preventScroll: false });
+        } else {
+          intentosDeConclusion++;
+          descartadas.push(posicion);
+          contenedor.querySelectorAll('[data-lab-conclusion]')[posicion].disabled = true;
+        }
+      }
+
+      // Completa la misión con las estrellas que tocan y muestra el panel final.
+      function finalizar() {
+        const estrellas = calcularEstrellasPorIntentos(intentosDeConclusion + 1);
+        completarMision(configuracion.numeroMision, estrellas);
+        pintarPanelFinal(contenedor, {
+          numeroMision: configuracion.numeroMision,
+          estrellas: estrellas,
+          aciertos: 1,
+          total: 1,
+          textoResultado: 'Has hecho ' + probadas.length + (probadas.length === 1 ? ' prueba' : ' pruebas') + ' y has sacado tu conclusión' + (intentosDeConclusion === 0 ? ' a la primera.' : ' tras ' + (intentosDeConclusion + 1) + ' intentos.'),
+          mensaje: configuracion.mensajeFinal,
+          alRepetir: reiniciar
+        });
+      }
+
+      // Vuelve a empezar: sin pruebas hechas ni conclusiones descartadas.
+      function reiniciar() {
+        elegida = '';
+        probadas = [];
+        intentosDeConclusion = 0;
+        descartadas = [];
+        concluida = false;
+        pintar();
+      }
+
+      return { reiniciar: reiniciar };
+    }
+
     /* =====================================================================
        11. CONSTRUCCIÓN DE LAS VISTAS DE LAS MISIONES Y REGISTRO DE ACTIVIDADES
        ===================================================================== */
@@ -1016,7 +1259,7 @@
       reiniciadoresMision[1] = crearJuegoDeTarjetas({
         idContenedor: 'juego-mision-1', numeroMision: 1,
         tarjetas: listaTarjetasEntrenamiento, opciones: opcionesEntrenamiento,
-        mensajeFinal: 'Byte ha aprendido con un dataset (conjunto de ejemplos) de solo 6 tarjetas. Una IA de verdad aprende con millones.',
+        mensajeFinal: 'Byte ha aprendido con un dataset (conjunto de ejemplos) de solo 10 tarjetas. Una IA de verdad aprende con millones.',
         pintarZonaExtra: crearZonaAprendizaje('Barra de aprendizaje de Byte'),
         alResponder: actualizarZonaAprendizaje
       }).reiniciar;
@@ -1046,7 +1289,7 @@
       reiniciadoresMision[3] = crearJuegoDeElecciones({
         idContenedor: 'juego-mision-3', numeroMision: 3,
         rondas: listaRondasInvento, nombreRonda: 'Ronda', etiquetaLetra: 'Frase',
-        pregunta: '¿Cuál de las dos es la alucinación (dato inventado)?',
+        pregunta: '¿Cuál de las cuatro es la alucinación (dato inventado)?',
         estiloOpcion: function (opcion) {
           return opcion.correcta ? { clase: 'opcion-mala', sello: '🚫 Inventada' } : { clase: 'opcion-buena', sello: '✅ Verdadera' };
         },
@@ -1061,7 +1304,7 @@
         idContenedor: 'juego-mision-4', numeroMision: 4,
         tarjetas: listaTarjetasPrivacidadPrimaria, opciones: opcionesPrivacidadPrimaria,
         mensajeFinal: 'Ya sabes manejar el semáforo de la privacidad. Si dudas, pregunta a un adulto antes de compartir.',
-        pintarZonaExtra: function () { return dibujarSemaforo(['rojo', 'verde']); },
+        pintarZonaExtra: function () { return dibujarSemaforo(['rojo', 'ambar', 'verde']); },
         alResponder: encenderLuzSemaforo
       }).reiniciar;
 
@@ -1069,7 +1312,7 @@
       reiniciadoresMision[5] = crearJuegoDeTarjetas({
         idContenedor: 'juego-mision-5', numeroMision: 5,
         tarjetas: listaMensajesSpam, opciones: opcionesSpam,
-        mensajeFinal: 'El modelo de Byte ha aprendido con un dataset (conjunto de ejemplos) de solo 6 mensajes. Los filtros reales aprenden con millones.',
+        mensajeFinal: 'El modelo de Byte ha aprendido con un dataset (conjunto de ejemplos) de solo 9 mensajes. Los filtros reales aprenden con millones.',
         pintarZonaExtra: crearZonaAprendizaje('Precisión del modelo de Byte'),
         alResponder: actualizarZonaAprendizaje
       }).reiniciar;
@@ -1093,7 +1336,7 @@
       reiniciadoresMision[7] = crearJuegoDeElecciones({
         idContenedor: 'juego-mision-7', numeroMision: 7,
         rondas: listaRondasBulos, nombreRonda: 'Ronda', etiquetaLetra: 'Respuesta',
-        pregunta: '¿Cuál de las dos tiene el error (dato falso o inventado)?',
+        pregunta: '¿Cuál de las cuatro tiene el error (dato falso o inventado)?',
         estiloOpcion: function (opcion) {
           return opcion.correcta ? { clase: 'opcion-mala', sello: '🚫 Falsa' } : { clase: 'opcion-buena', sello: '✅ Verdadera' };
         },
@@ -1172,6 +1415,300 @@
           return (acerto ? 'Bien visto. ' : 'Esta vez no. ') + ronda.explicacion;
         },
         mensajeFinal: 'Un buen prompt (instrucción) es concreto: da contexto, pide un formato y pone límites.'
+      }).reiniciar;
+
+      // ---- Misión 15: chatbot o agente (agentes) ----
+      reiniciadoresMision[15] = crearJuegoDeTarjetas({
+        idContenedor: 'juego-mision-15', numeroMision: 15,
+        tarjetas: listaTarjetasAgentes, opciones: opcionesAgentes,
+        mensajeFinal: 'Un chatbot responde; un agente planifica, usa herramientas y actúa. Por eso a un agente hay que supervisarlo más.',
+        pintarZonaExtra: function () { return ''; },
+        alResponder: function () { /* esta misión no necesita elementos extra */ }
+      }).reiniciar;
+
+      // ---- Misión 16: permisos y límites (agentes) ----
+      reiniciadoresMision[16] = crearJuegoDeElecciones({
+        idContenedor: 'juego-mision-16', numeroMision: 16,
+        rondas: listaSituacionesAgente, nombreRonda: 'Situación',
+        pregunta: '¿Qué haces?',
+        estiloOpcion: function (opcion) {
+          return opcion.correcta ? { clase: 'opcion-buena', sello: '✅ Buena decisión' } : { clase: 'opcion-mala', sello: '⚠️ Mejor no' };
+        },
+        mensajeRetro: function (ronda, elegida, acerto) {
+          const mejor = ronda.opciones.filter(function (opcion) { return opcion.correcta; })[0];
+          return acerto ? elegida.comentario : elegida.comentario + ' La mejor decisión era: «' + mejor.texto + '»';
+        },
+        mensajeFinal: 'Recuerda: mínimo permiso, aprobación humana para lo que no se puede deshacer, registro y botón de parada. Las personas mantienen el control.'
+      }).reiniciar;
+
+      // ---- Misión 17: memoria y equipos de agentes (agentes) ----
+      reiniciadoresMision[17] = crearJuegoDeTarjetas({
+        idContenedor: 'juego-mision-17', numeroMision: 17,
+        tarjetas: listaTarjetasMemoria, opciones: opcionesMemoria,
+        mensajeFinal: 'Un agente puede recordar lo que necesita para la tarea. Contraseñas, fotos y datos de otras personas no se guardan nunca.',
+        pintarZonaExtra: function () { return ''; },
+        alResponder: function () { /* esta misión no necesita elementos extra */ }
+      }).reiniciar;
+
+      // ---- Misión 18: las 4 D (colabora con la IA) ----
+      reiniciadoresMision[18] = crearJuegoDeTarjetas({
+        idContenedor: 'juego-mision-18', numeroMision: 18,
+        tarjetas: listaTarjetas4D, opciones: opciones4D,
+        mensajeFinal: 'Delegación, Descripción, Discernimiento y Diligencia: cuatro hábitos para trabajar con una IA sin dejar de pensar.',
+        pintarZonaExtra: function () { return ''; },
+        alResponder: function () { /* esta misión no necesita elementos extra */ }
+      }).reiniciar;
+
+      // ---- Misión 19: cómo piensa un modelo y dónde falla (colabora con la IA) ----
+      reiniciadoresMision[19] = crearJuegoDeElecciones({
+        idContenedor: 'juego-mision-19', numeroMision: 19,
+        rondas: listaSituacionesModelo, nombreRonda: 'Situación',
+        pregunta: '¿Qué haces?',
+        estiloOpcion: function (opcion) {
+          return opcion.correcta ? { clase: 'opcion-buena', sello: '✅ Buena decisión' } : { clase: 'opcion-mala', sello: '⚠️ Mejor no' };
+        },
+        mensajeRetro: function (ronda, elegida, acerto) {
+          const mejor = ronda.opciones.filter(function (opcion) { return opcion.correcta; })[0];
+          return acerto ? elegida.comentario : elegida.comentario + ' La mejor decisión era: «' + mejor.texto + '»';
+        },
+        mensajeFinal: 'Un modelo predice texto: tiene memoria de trabajo limitada, necesita instrucciones claras y hay que verificar lo que importa.'
+      }).reiniciar;
+
+      // ---- Misión 20: proyectos, artefactos y skills (colabora con la IA) ----
+      reiniciadoresMision[20] = crearJuegoDeTarjetas({
+        idContenedor: 'juego-mision-20', numeroMision: 20,
+        tarjetas: listaTarjetasOrganizar, opciones: opcionesOrganizar,
+        mensajeFinal: 'Proyecto para el contexto fijo, artefacto para lo que se crea y skill para tus reglas. Y tú sigues revisando el resultado.',
+        pintarZonaExtra: function () { return ''; },
+        alResponder: function () { /* esta misión no necesita elementos extra */ }
+      }).reiniciar;
+
+      // ---- Misión 21: herramientas, recursos y permisos (colabora con la IA) ----
+      reiniciadoresMision[21] = crearJuegoDeTarjetas({
+        idContenedor: 'juego-mision-21', numeroMision: 21,
+        tarjetas: listaTarjetasConexion, opciones: opcionesConexion,
+        mensajeFinal: 'Herramienta es lo que la IA hace, recurso es lo que lee y permiso es lo que tú autorizas. Da solo los permisos necesarios.',
+        pintarZonaExtra: function () { return ''; },
+        alResponder: function () { /* esta misión no necesita elementos extra */ }
+      }).reiniciar;
+
+      // ---- Misión 22: Instrucciones que mejoran paso a paso ----
+      reiniciadoresMision[22] = crearJuegoDeTarjetas({
+        idContenedor: 'juego-mision-22', numeroMision: 22,
+        tarjetas: listaTarjetasMision22, opciones: opcionesMision22,
+        mensajeFinal: 'Tú decides cuándo está listo. La IA propone y tú revisas.',
+        pintarZonaExtra: function () { return ''; },
+        alResponder: function () { /* esta misión no necesita elementos extra */ }
+      }).reiniciar;
+
+      // ---- Misión 23: Flujos con texto, imagen y análisis ----
+      reiniciadoresMision[23] = crearJuegoDeTarjetas({
+        idContenedor: 'juego-mision-23', numeroMision: 23,
+        tarjetas: listaTarjetasMision23, opciones: opcionesMision23,
+        mensajeFinal: 'Un flujo es tan fiable como su paso más débil. Revisa entre paso y paso.',
+        pintarZonaExtra: function () { return ''; },
+        alResponder: function () { /* esta misión no necesita elementos extra */ }
+      }).reiniciar;
+
+      // ---- Misión 24: laboratorio ----
+      reiniciadoresMision[24] = crearLaboratorio({
+        idContenedor: 'juego-mision-24', numeroMision: 24,
+        aviso: laboratorioMision24.aviso, variable: laboratorioMision24.variable,
+        minimoPruebas: laboratorioMision24.minimoPruebas, conclusion: laboratorioMision24.conclusion,
+        mensajeFinal: 'Un experimento bueno cambia una sola cosa, apunta lo que pasa y saca una conclusión que no exagera.'
+      }).reiniciar;
+
+      // ---- Misión 25: Diseñar agentes: objetivos, herramientas y permisos ----
+      reiniciadoresMision[25] = crearJuegoDeElecciones({
+        idContenedor: 'juego-mision-25', numeroMision: 25,
+        rondas: listaRondasMision25, nombreRonda: 'Situación',
+        pregunta: '¿Qué haces?',
+        estiloOpcion: function (opcion) {
+          return opcion.correcta ? { clase: 'opcion-buena', sello: '✅ Buena decisión' } : { clase: 'opcion-mala', sello: '⚠️ Mejor no' };
+        },
+        mensajeRetro: function (ronda, elegida, acerto) {
+          const mejor = ronda.opciones.filter(function (opcion) { return opcion.correcta; })[0];
+          return acerto ? elegida.comentario : elegida.comentario + ' La mejor decisión era: «' + mejor.texto + '»';
+        },
+        mensajeFinal: 'Diseñar un agente es decidir también lo que no puede hacer.'
+      }).reiniciar;
+
+      // ---- Misión 26: laboratorio ----
+      reiniciadoresMision[26] = crearLaboratorio({
+        idContenedor: 'juego-mision-26', numeroMision: 26,
+        aviso: laboratorioMision26.aviso, variable: laboratorioMision26.variable,
+        minimoPruebas: laboratorioMision26.minimoPruebas, conclusion: laboratorioMision26.conclusion,
+        mensajeFinal: 'Una IA puede sonar segura y llevar errores. Contrastar con el original y con varias fuentes fiables los saca a la luz.'
+      }).reiniciar;
+
+      // ---- Misión 27: Rutas prácticas: público, formato y límites ----
+      reiniciadoresMision[27] = crearJuegoDeElecciones({
+        idContenedor: 'juego-mision-27', numeroMision: 27,
+        rondas: listaRondasMision27, nombreRonda: 'Situación',
+        pregunta: '¿Qué haces?',
+        estiloOpcion: function (opcion) {
+          return opcion.correcta ? { clase: 'opcion-buena', sello: '✅ Buena decisión' } : { clase: 'opcion-mala', sello: '⚠️ Mejor no' };
+        },
+        mensajeRetro: function (ronda, elegida, acerto) {
+          const mejor = ronda.opciones.filter(function (opcion) { return opcion.correcta; })[0];
+          return acerto ? elegida.comentario : elegida.comentario + ' La mejor decisión era: «' + mejor.texto + '»';
+        },
+        mensajeFinal: 'Los límites de uso también forman parte de la petición.'
+      }).reiniciar;
+
+      // ---- Misión 28: laboratorio ----
+      reiniciadoresMision[28] = crearLaboratorio({
+        idContenedor: 'juego-mision-28', numeroMision: 28,
+        aviso: laboratorioMision28.aviso, variable: laboratorioMision28.variable,
+        minimoPruebas: laboratorioMision28.minimoPruebas, conclusion: laboratorioMision28.conclusion,
+        mensajeFinal: 'La nube escalable añade o quita capacidad según el uso. Aguanta las avalanchas y evita pagar por equipos parados.'
+      }).reiniciar;
+
+      // ---- Misión 29: Rendimiento, seguridad y costes en la nube ----
+      reiniciadoresMision[29] = crearJuegoDeElecciones({
+        idContenedor: 'juego-mision-29', numeroMision: 29,
+        rondas: listaRondasMision29, nombreRonda: 'Situación',
+        pregunta: '¿Qué haces?',
+        estiloOpcion: function (opcion) {
+          return opcion.correcta ? { clase: 'opcion-buena', sello: '✅ Buena decisión' } : { clase: 'opcion-mala', sello: '⚠️ Mejor no' };
+        },
+        mensajeRetro: function (ronda, elegida, acerto) {
+          const mejor = ronda.opciones.filter(function (opcion) { return opcion.correcta; })[0];
+          return acerto ? elegida.comentario : elegida.comentario + ' La mejor decisión era: «' + mejor.texto + '»';
+        },
+        mensajeFinal: 'Optimizar no es gastar menos a toda costa: es gastar bien sin perder seguridad.'
+      }).reiniciar;
+
+      // ---- Misión 30: laboratorio ----
+      reiniciadoresMision[30] = crearLaboratorio({
+        idContenedor: 'juego-mision-30', numeroMision: 30,
+        aviso: laboratorioMision30.aviso, variable: laboratorioMision30.variable,
+        minimoPruebas: laboratorioMision30.minimoPruebas, conclusion: laboratorioMision30.conclusion,
+        mensajeFinal: 'En una red neuronal, cada capa detecta patrones sobre lo que ha detectado la anterior. Por eso se llama aprendizaje profundo.'
+      }).reiniciar;
+
+      // ---- Misión 31: laboratorio ----
+      reiniciadoresMision[31] = crearLaboratorio({
+        idContenedor: 'juego-mision-31', numeroMision: 31,
+        aviso: laboratorioMision31.aviso, variable: laboratorioMision31.variable,
+        minimoPruebas: laboratorioMision31.minimoPruebas, conclusion: laboratorioMision31.conclusion,
+        mensajeFinal: 'Una GPU brilla cuando hay muchísimas operaciones iguales que repartir. Para tareas variadas, la CPU es más adecuada.'
+      }).reiniciar;
+
+      // ---- Misión 32: Modelos abiertos frente a modelos cerrados ----
+      reiniciadoresMision[32] = crearJuegoDeTarjetas({
+        idContenedor: 'juego-mision-32', numeroMision: 32,
+        tarjetas: listaTarjetasMision32, opciones: opcionesMision32,
+        mensajeFinal: 'Que un modelo sea abierto no lo hace seguro ni correcto: revisa su tarjeta y usa solo lo que entiendas, con una persona adulta.',
+        pintarZonaExtra: function () { return ''; },
+        alResponder: function () { /* esta misión no necesita elementos extra */ }
+      }).reiniciar;
+
+      // ---- Misión 33: Transformers y ecosistemas abiertos ----
+      reiniciadoresMision[33] = crearJuegoDeElecciones({
+        idContenedor: 'juego-mision-33', numeroMision: 33,
+        rondas: listaRondasMision33, nombreRonda: 'Situación',
+        pregunta: '¿Qué haces?',
+        estiloOpcion: function (opcion) {
+          return opcion.correcta ? { clase: 'opcion-buena', sello: '✅ Buena decisión' } : { clase: 'opcion-mala', sello: '⚠️ Mejor no' };
+        },
+        mensajeRetro: function (ronda, elegida, acerto) {
+          const mejor = ronda.opciones.filter(function (opcion) { return opcion.correcta; })[0];
+          return acerto ? elegida.comentario : elegida.comentario + ' La mejor decisión era: «' + mejor.texto + '»';
+        },
+        mensajeFinal: 'Probar en local protege tus datos, pero conviene revisar qué descargas y de dónde viene.'
+      }).reiniciar;
+
+      // ---- Misión 34: laboratorio ----
+      reiniciadoresMision[34] = crearLaboratorio({
+        idContenedor: 'juego-mision-34', numeroMision: 34,
+        aviso: laboratorioMision34.aviso, variable: laboratorioMision34.variable,
+        minimoPruebas: laboratorioMision34.minimoPruebas, conclusion: laboratorioMision34.conclusion,
+        mensajeFinal: 'Medir con los mismos casos antes y después es lo que te dice de verdad si un cambio mejora algo.'
+      }).reiniciar;
+
+      // ---- Misión 35: RAG y sistemas con agentes ----
+      reiniciadoresMision[35] = crearJuegoDeElecciones({
+        idContenedor: 'juego-mision-35', numeroMision: 35,
+        rondas: listaRondasMision35, nombreRonda: 'Situación',
+        pregunta: '¿Qué haces?',
+        estiloOpcion: function (opcion) {
+          return opcion.correcta ? { clase: 'opcion-buena', sello: '✅ Buena decisión' } : { clase: 'opcion-mala', sello: '⚠️ Mejor no' };
+        },
+        mensajeRetro: function (ronda, elegida, acerto) {
+          const mejor = ronda.opciones.filter(function (opcion) { return opcion.correcta; })[0];
+          return acerto ? elegida.comentario : elegida.comentario + ' La mejor decisión era: «' + mejor.texto + '»';
+        },
+        mensajeFinal: 'Un sistema RAG es tan bueno como sus documentos: si son malos o viejos, la respuesta también.'
+      }).reiniciar;
+
+      // ---- Misión 36: laboratorio ----
+      reiniciadoresMision[36] = crearLaboratorio({
+        idContenedor: 'juego-mision-36', numeroMision: 36,
+        aviso: laboratorioMision36.aviso, variable: laboratorioMision36.variable,
+        minimoPruebas: laboratorioMision36.minimoPruebas, conclusion: laboratorioMision36.conclusion,
+        mensajeFinal: 'Un modelo aprende de sus datos: si faltan ejemplos de un grupo o hay errores, los resultados lo reflejan.'
+      }).reiniciar;
+
+      // ---- Misión 37: Habilidades tecnológicas y criterio humano ----
+      reiniciadoresMision[37] = crearJuegoDeElecciones({
+        idContenedor: 'juego-mision-37', numeroMision: 37,
+        rondas: listaRondasMision37, nombreRonda: 'Situación',
+        pregunta: '¿Qué haces?',
+        estiloOpcion: function (opcion) {
+          return opcion.correcta ? { clase: 'opcion-buena', sello: '✅ Buena decisión' } : { clase: 'opcion-mala', sello: '⚠️ Mejor no' };
+        },
+        mensajeRetro: function (ronda, elegida, acerto) {
+          const mejor = ronda.opciones.filter(function (opcion) { return opcion.correcta; })[0];
+          return acerto ? elegida.comentario : elegida.comentario + ' La mejor decisión era: «' + mejor.texto + '»';
+        },
+        mensajeFinal: 'Ninguna IA responde por sus decisiones: responde la persona o el equipo que la usa.'
+      }).reiniciar;
+
+      // ---- Misión 38: laboratorio ----
+      reiniciadoresMision[38] = crearLaboratorio({
+        idContenedor: 'juego-mision-38', numeroMision: 38,
+        aviso: laboratorioMision38.aviso, variable: laboratorioMision38.variable,
+        minimoPruebas: laboratorioMision38.minimoPruebas, conclusion: laboratorioMision38.conclusion,
+        mensajeFinal: 'Un modelo de lenguaje escribe palabra a palabra. Puede sonar seguro y fallar: comprueba siempre lo importante.'
+      }).reiniciar;
+
+      // ---- Misión 39: laboratorio ----
+      reiniciadoresMision[39] = crearLaboratorio({
+        idContenedor: 'juego-mision-39', numeroMision: 39,
+        aviso: laboratorioMision39.aviso, variable: laboratorioMision39.variable,
+        minimoPruebas: laboratorioMision39.minimoPruebas, conclusion: laboratorioMision39.conclusion,
+        mensajeFinal: 'Usar la IA gasta recursos. Elegir bien el tamaño y no repetir trabajo inútil es una forma de usarla con criterio.'
+      }).reiniciar;
+
+      // ---- Misión 40: Voces e imágenes falsas ----
+      reiniciadoresMision[40] = crearJuegoDeElecciones({
+        idContenedor: 'juego-mision-40', numeroMision: 40,
+        rondas: listaRondasMision40, nombreRonda: 'Situación',
+        pregunta: '¿Qué haces?',
+        estiloOpcion: function (opcion) {
+          return opcion.correcta ? { clase: 'opcion-buena', sello: '✅ Buena decisión' } : { clase: 'opcion-mala', sello: '⚠️ Mejor no' };
+        },
+        mensajeRetro: function (ronda, elegida, acerto) {
+          const mejor = ronda.opciones.filter(function (opcion) { return opcion.correcta; })[0];
+          return acerto ? elegida.comentario : elegida.comentario + ' La mejor decisión era: «' + mejor.texto + '»';
+        },
+        mensajeFinal: 'Si algo te mete prisa o te pide dinero o datos, para y comprueba por otro camino antes de hacer nada.'
+      }).reiniciar;
+
+      // ---- Misión 41: Cuándo no usar IA ----
+      reiniciadoresMision[41] = crearJuegoDeElecciones({
+        idContenedor: 'juego-mision-41', numeroMision: 41,
+        rondas: listaRondasMision41, nombreRonda: 'Situación',
+        pregunta: '¿Qué haces?',
+        estiloOpcion: function (opcion) {
+          return opcion.correcta ? { clase: 'opcion-buena', sello: '✅ Buena decisión' } : { clase: 'opcion-mala', sello: '⚠️ Mejor no' };
+        },
+        mensajeRetro: function (ronda, elegida, acerto) {
+          const mejor = ronda.opciones.filter(function (opcion) { return opcion.correcta; })[0];
+          return acerto ? elegida.comentario : elegida.comentario + ' La mejor decisión era: «' + mejor.texto + '»';
+        },
+        mensajeFinal: 'La IA es una herramienta. Tú decides cuándo usarla y cuándo no.'
       }).reiniciar;
     }
 

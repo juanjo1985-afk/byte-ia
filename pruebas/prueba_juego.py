@@ -52,25 +52,26 @@ async def principal():
         # doble clic rápido en «Siguiente»: no debe saltarse una tarjeta
         await pag.dblclick('#juego-mision-1 .zona-siguiente button'); await pag.wait_for_timeout(200)
         cuenta2 = await pag.inner_text('#juego-mision-1 .contador-tarjeta')
-        (ok if 'Tarjeta 2 de 6' in cuenta2 else lambda *a: hallazgo('ALTA','juego', f'doble clic en «Siguiente» se salta una tarjeta: {cuenta2}'))('juego', 'doble clic en «Siguiente» no se salta tarjetas')
+        (ok if 'Tarjeta 2 de 10' in cuenta2 else lambda *a: hallazgo('ALTA','juego', f'doble clic en «Siguiente» se salta una tarjeta: {cuenta2}'))('juego', 'doble clic en «Siguiente» no se salta tarjetas')
         await contexto.close()
 
         # Partida completa fallando siempre una vez por tarjeta → 1 estrella, y repetir no resta
         contexto = await nav.new_context(viewport={'width':390,'height':844}); pag = await contexto.new_page(); await pag.goto(URL); await crear(pag)
         await pag.click('[data-accion="ir-mision"][data-numero="1"]')
-        for v in ['animal','residuo','animal','residuo','animal','residuo']:
-            malo = {'residuo':'animal','animal':'residuo'}[v]
+        cats1 = await pag.evaluate('listaTarjetasEntrenamiento.map(c => c.categoria)'); opc1 = await pag.evaluate('opcionesEntrenamiento.map(o => o.valor)')
+        for v in cats1:
+            malo = next(o for o in opc1 if o != v)
             await pag.click(f'#juego-mision-1 [data-valor="{malo}"]'); await pag.click(f'#juego-mision-1 [data-valor="{v}"]'); await pag.click('#juego-mision-1 .zona-siguiente button')
         e1 = await estrellas(pag); print('   estrellas tras fallar todo a la primera:', e1)
         (ok if e1.startswith('1 /') else lambda *a: hallazgo('ALTA','estrellas', f'fallando todo debería dar 1 estrella y da {e1}'))('estrellas', 'fallar todo da 1 estrella (mínimo)')
         await pag.click('#juego-mision-1 button:has-text("Repetir")')
-        for v in ['animal','residuo','animal','residuo','animal','residuo']:
+        for v in cats1:
             await pag.click(f'#juego-mision-1 [data-valor="{v}"]'); await pag.click('#juego-mision-1 .zona-siguiente button')
         e2 = await estrellas(pag)
         # repetir peor no debe quitar estrellas
         await pag.click('#juego-mision-1 [data-accion="ir-mapa"]'); await pag.click('[data-accion="ir-mision"][data-numero="1"]')
-        for v in ['animal','residuo','animal','residuo','animal','residuo']:
-            malo = {'residuo':'animal','animal':'residuo'}[v]
+        for v in cats1:
+            malo = next(o for o in opc1 if o != v)
             await pag.click(f'#juego-mision-1 [data-valor="{malo}"]'); await pag.click(f'#juego-mision-1 [data-valor="{v}"]'); await pag.click('#juego-mision-1 .zona-siguiente button')
         e3 = await estrellas(pag); print('   estrellas: primera', e1, '| repetida bien', e2, '| repetida mal', e3)
         (ok if e3==e2 else lambda *a: hallazgo('ALTA','estrellas', f'repetir peor quita estrellas: {e2} → {e3}'))('estrellas', 'repetir una misión peor no quita estrellas')
@@ -80,7 +81,7 @@ async def principal():
         await pag.click('#juego-mision-1 [data-valor="animal"]'); await pag.click('#juego-mision-1 .zona-siguiente button')
         await pag.click('#vista-mision-1 [data-accion="ir-mapa"]'); await pag.click('[data-accion="ir-mision"][data-numero="1"]')
         c = await pag.inner_text('#juego-mision-1 .contador-tarjeta')
-        (ok if 'Tarjeta 1 de 6' in c else lambda *a: hallazgo('MEDIA','juego', f'al volver a una misión a medias no empieza de cero: {c}'))('juego', 'al volver a una misión empieza de cero')
+        (ok if 'Tarjeta 1 de 10' in c else lambda *a: hallazgo('MEDIA','juego', f'al volver a una misión a medias no empieza de cero: {c}'))('juego', 'al volver a una misión empieza de cero')
 
         # ---------- 4. Modo rápido: salir a mitad, volver a entrar varias veces (¿se acumulan temporizadores?) ----------
         await pag.click('#vista-mision-1 [data-accion="ir-mapa"]')

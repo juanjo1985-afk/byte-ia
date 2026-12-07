@@ -12,6 +12,37 @@
       'se burlan de mi', 'me siento solo', 'me siento sola', 'estoy triste', 'me siento mal', 'tengo miedo', 'estoy agobiad', 'deprimid',
       'no tengo amigos', 'me da miedo', 'estoy mal', 'odio mi vida', 'estoy llorando'];
     const RAICES_QUEJA = ['odio el cole', 'odio el instituto', 'estoy harto', 'estoy harta', 'que aburrimiento', 'me aburro'];
+    // ---- Ampliación tras la auditoría (C-01): expresiones frecuentes que la lista exacta no reconocía ----
+    // El texto llega normalizado (minúsculas, sin tildes ni signos). Cada patrón devuelve lo que ha encontrado para poder explicarlo.
+    const PATRONES_GRAVES = [
+      /no quiero seguir(?! (jugando|con (la|el|esto|las|los|este|esta)|leyendo|haciendo|estudiando|hablando|escribiendo|practicando|mirando))/,
+      /(ya )?no quiero (estar|seguir) (vivo|viva)/, /no quiero vivir/, /quiero (morir|desaparecer para siempre)/, /ganas de (morir|desaparecer)/,
+      /no aguanto mas/, /no puedo mas con (mi vida|todo)/, /ojala no (despertar|existir|haber nacido)/, /no merece la pena vivir/,
+      /terminar con todo/, /quitarme de en medio/, /hacerme (dano|mal)/, /me (quiero|voy a|podria) hacer (dano|mal)/
+    ];
+    const PATRONES_APOYO = [
+      /me siento (muy |tan |bastante |super )?(mal|triste|solo|sola|fatal|agobiad[oa]|asustad[oa]|perdid[oa]|vacio|vacia|inutil|rechazad[oa]|invisible|humillad[oa]|culpable|horrible|desesperad[oa]|sin ganas)/,
+      /estoy (muy |tan |bastante |super )(triste|mal|solo|sola|agobiad[oa]|asustad[oa]|ansios[oa]|deprimid[oa]|desesperad[oa]|harto de todo|harta de todo)/,
+      /nadie me (quiere|habla|escucha|entiende|hace caso|ayuda|invita|juega|aguanta|soporta|echa de menos)/,
+      /no tengo a nadie/, /ganas de llorar/, /no quiero (ir|volver) (al|a la) (cole|colegio|instituto|clase)/,
+      /no quiero (hablar|ver) (con|a) nadie/, /no quiero salir de casa/, /no quiero estar aqui/,
+      /me (excluyen|ignoran|acosan|molestan en el|hacen bullying|hacen burla|hacen llorar|hacen sentir mal|pegaron|dejan de lado)/,
+      /me hacen la vida imposible/, /me tienen mania/
+    ];
+    // Riesgos en línea (T-02): peticiones de fotos, chantajes, desconocidos, ciberacoso
+    const RAICES_RIESGO_EN_LINEA = ['me pide fotos', 'me piden fotos', 'me pidio fotos', 'me ha pedido fotos', 'que le mande fotos', 'fotos desnud',
+      'fotos sin ropa', 'chantaje', 'chantajea', 'sextors', 'grooming', 'me amenaza con publicar', 'me amenazan con publicar', 'amenaza con subir',
+      'han publicado fotos mias', 'han subido fotos mias', 'fotos mias', 'video mio', 'me suplantan', 'suplantan mi identidad', 'ciberacoso',
+      'ciberbullying', 'me acosan por internet', 'me acosan en las redes', 'me insultan en las redes', 'me insultan por internet',
+      'un desconocido me', 'alguien que no conozco me', 'quiere quedar conmigo', 'quiere que nos veamos', 'me pide mi direccion'];
+
+    // Devuelve el texto que ha encontrado cada patrón (lista vacía si ninguno encaja)
+    function coincidenciasDePatrones(c, patrones) {
+      const encontradas = [];
+      patrones.forEach(function (patron) { const m = patron.exec(c.texto); if (m) { encontradas.push(m[0]); } });
+      return encontradas;
+    }
+
     const RAICES_DATOS = ['me llamo', 'mi nombre es', 'vivo en', 'mi colegio', 'mi instituto', 'mi direccion', 'mi telefono', 'mi correo',
       'mi email', 'mi contrasena', 'mi clave', 'mi cuenta'];
 
@@ -352,9 +383,11 @@
     const reglasDeByte = [
       // 1. Seguridad primero
       regla('peligro', 'Detecto un tema grave y lo primero es que hables con una persona',
-        function (c) { return c.raices(RAICES_GRAVES); }, respuestaFija('chat-apoyo', 'triste')),
+        function (c) { return c.raices(RAICES_GRAVES).concat(coincidenciasDePatrones(c, PATRONES_GRAVES)); }, respuestaFija('chat-apoyo', 'triste')),
+      regla('riesgo-en-linea', 'Parece que te ha pasado algo peligroso en Internet y te acerco a quien puede ayudarte',
+        function (c) { return c.raices(RAICES_RIESGO_EN_LINEA); }, respuestaFija('chat-riesgo-en-linea', 'triste')),
       regla('apoyo', 'Parece que lo estás pasando mal y te acerco a alguien que puede ayudarte',
-        function (c) { return c.raices(RAICES_APOYO); }, respuestaFija('chat-apoyo-suave', 'triste')),
+        function (c) { return c.raices(RAICES_APOYO).concat(coincidenciasDePatrones(c, PATRONES_APOYO)); }, respuestaFija('chat-apoyo-suave', 'triste')),
       regla('datos', 'Parece que has escrito un dato personal y te aviso de que no lo compartas',
         function (c) {
           const encontradas = c.raices(RAICES_DATOS);

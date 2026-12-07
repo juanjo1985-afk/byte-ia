@@ -62,7 +62,7 @@ python3 pruebas/prueba_byte.py                 # una suelta, mostrando cada comp
 
 | Prueba (`pruebas/prueba_….py`) | Qué cubre | Resultado |
 |---|---|---|
-| `completa` | Recorrido completo: 14 misiones, perfiles, copia e importación, chat, glosario, reto y racha, modo rápido, tarjeta de compartir | Superada ({{N_ASSERT_COMPLETA}} `assert`), sin errores de consola |
+| `completa` | Recorrido completo: las 14 misiones originales (las de las etapas 5 a 14 las cubren `agentes`, `colabora` y `academias`), perfiles, copia e importación, chat, glosario, reto y racha, modo rápido, tarjeta de compartir | Superada ({{N_ASSERT_COMPLETA}} `assert`), sin errores de consola |
 | `regresion` | «Atrás» del navegador, chat, nombres de perfil, accesibilidad, imágenes sin servicios externos | 55 de 55 |
 | `avatares` | Combinaciones de avatar, candados por nivel, guardado, etiqueta «Nuevo», lienzo | 37 de 37 |
 | `byte` | Erratas y jerga, falsos positivos, memoria, órdenes, ajustes por voz, sin perfil, transparencia | 62 de 62 |
@@ -147,7 +147,7 @@ Todos **[Hecho]** salvo que se indique.
 4. **Validación de nombres duplicada y distinta** entre `crearPerfilNuevo()` y `normalizarPerfil()` (ver la fila 5 de la sección 11).
 5. **Pruebas con textos exactos y solo en Chromium**, y con dos estilos de comprobación (`prueba()` con resultado y `hallazgo()` con gravedad). Dos pruebas repiten utilidades de `comun.py`.
 6. **Tamaño.** `index.html` pesa {{TAM_HTML}} (todo en un archivo) y construye las 14 pantallas de misión al arrancar. No se ha vuelto a medir el rendimiento de la versión final: **No determinado**.
-7. **Tipografías sin incluir.** Hasta que se suba la carpeta `fuentes/`, el navegador pide tres archivos que devuelven 404.
+7. **Tipografías sin incluir.** Hasta que se suba la carpeta `tipografias/`, el navegador pide tres archivos que devuelven 404.
 8. **Errores silenciosos** en el guardado (ver la fila 13 de la sección 11) y diálogos nativos (`window.confirm`).
 9. **Convención de nombres** (decisión de diseño, no deuda): todos los identificadores del proyecto están en español. Se conservan en inglés solo los nombres que impone la plataforma (`addEventListener`, `textContent`, `type`, `files`…), los acrónimos (`html`, `svg`, `url`, `iso`) y las palabras ya aceptadas en castellano (`chat`, `spam`, `avatar`, `audio`, `vídeo`).
 10. **Comentarios.** Las {{N_FUNCIONES_TOTAL}} funciones del programa y todas las de Python llevan comentario, y las líneas complejas (expresiones regulares, aritmética de bits, algoritmos) están explicadas. Como no hay una herramienta que lo exija, conviene vigilarlo en las revisiones.
@@ -216,7 +216,7 @@ Información que **no puede deducirse del código** y conviene añadir a mano:
 3. ¿Quién es el responsable de privacidad o la persona de contacto si se usa en un centro educativo?
 4. ¿Se usará un dominio propio o solo `usuario.github.io/…`? (afecta al origen compartido de `localStorage`)
 5. ¿Ha revisado el contenido una persona experta (pedagogía, privacidad, IA)? ¿Quién y cuándo?
-6. ¿Se publicarán las carpetas opcionales `fuentes/` e `imagenes/` y el vídeo `explicacion.mp4`?
+6. ¿Se publicarán las carpetas opcionales `tipografias/` e `imagenes/` y el vídeo `explicacion.mp4`?
 7. ¿Se quiere añadir el flujo de integración continua recomendado en la sección 13?
 8. ¿Se quiere ampliar la lectura en voz alta (glosario, herramientas, resaltado de lo que se lee)?
 9. ¿`corregir.html` se usará solo en el ordenador del docente, o se quiere protegerlo con una clave y publicarlo?

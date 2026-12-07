@@ -138,6 +138,8 @@
       tarjetaReto.className = 'tarjeta-hoy tarjeta-hoy-reto';
       const tituloReto = document.createElement('h3');
       tituloReto.textContent = '🔥 Reto del día';
+      tituloReto.setAttribute('role', 'heading');
+      tituloReto.setAttribute('aria-level', '2');
       const textoReto = document.createElement('p');
       textoReto.textContent = hecho
         ? 'Hecho hoy. Racha: ' + racha + (racha === 1 ? ' día.' : ' días.')
@@ -155,6 +157,8 @@
       tarjetaRapido.className = 'tarjeta-hoy tarjeta-hoy-rapido';
       const tituloRapido = document.createElement('h3');
       tituloRapido.textContent = '⚡ Modo rápido';
+      tituloRapido.setAttribute('role', 'heading');
+      tituloRapido.setAttribute('aria-level', '2');
       const textoRapido = document.createElement('p');
       textoRapido.textContent = DURACION_RAPIDO + ' segundos para clasificar todas las tarjetas que puedas. Tu récord: ' + estadoJuego.recordRapido + '.';
       const botonRapido = document.createElement('button');
@@ -170,6 +174,8 @@
       tarjetaByte.className = 'tarjeta-hoy tarjeta-hoy-byte';
       const tituloByte = document.createElement('h3');
       tituloByte.textContent = '🛠️ Herramientas de Byte';
+      tituloByte.setAttribute('role', 'heading');
+      tituloByte.setAttribute('aria-level', '2');
       const textoByte = document.createElement('p');
       textoByte.textContent = 'Revisa si un texto lleva datos personales, mejora tus prompts, comprueba bulos y repasa los términos que se te atragantan.';
       const botonByte = document.createElement('button');

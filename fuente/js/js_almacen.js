@@ -142,6 +142,20 @@
       return { etapa: etapa, semilla: (Number(valor.semilla) || 0) >>> 0, elegidas: elegidas, indice: acotarEntero(valor.indice, 0, PREGUNTAS_POR_EXAMEN - 1), dia: valor.dia };
     }
 
+    // Normaliza el avance a medias de una actividad (misión, ronda en la que iba, aciertos, semilla de barajado, fallos seguidos y día).
+    // Cualquier dato raro (tipo equivocado, fuera de rango, texto enorme o claves peligrosas) hace que no haya avance guardado (null).
+    function normalizarActividadEnCurso(valor) {
+      if (!valor || typeof valor !== 'object' || Array.isArray(valor)) { return null; }
+      const mision = Math.round(Number(valor.mision));
+      const indice = Math.round(Number(valor.indice));
+      const aciertos = Math.round(Number(valor.aciertos));
+      const fallos = Math.round(Number(valor.fallosSeguidos));
+      if (!(mision >= 1 && mision <= TOTAL_MISIONES) || !(indice >= 0 && indice <= 49) || !(aciertos >= 0 && aciertos <= indice)) { return null; }
+      if (typeof valor.dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor.dia)) { return null; }
+      return { mision: mision, indice: indice, aciertos: aciertos, semilla: (Number(valor.semilla) || 0) >>> 0,
+        fallosSeguidos: (fallos >= 0 && fallos <= 49) ? fallos : 0, dia: valor.dia };
+    }
+
     // Convierte unos datos cualquiera (guardados o importados) en un perfil válido, o null si no sirven
     function normalizarPerfil(datos) {
       if (!datos || typeof datos !== 'object') { return null; }
@@ -179,6 +193,7 @@
       // Los exámenes se normalizan al final porque dependen de qué misiones están completadas
       perfil.examenes = normalizarExamenes(datos.examenes, perfil.completadas);
       perfil.examenEnCurso = normalizarExamenEnCurso(datos.examenEnCurso);
+      perfil.actividadEnCurso = normalizarActividadEnCurso(datos.actividadEnCurso);
       return perfil;
     }
 
@@ -240,6 +255,22 @@
       } catch (error) {
         /* Sin almacenamiento disponible: el juego funciona igualmente */
       }
+    }
+
+    // Escudo de privacidad: devuelve el motivo por el que un nombre de perfil no vale (apellidos, números largos, correos o símbolos raros) o '' si vale.
+    // Lo usan la creación de perfiles y la importación de archivos, para que ningún camino se salte las mismas reglas.
+    function motivoDeNombreNoValido(nombre) {
+      if (nombre.split(' ').length >= 3) { return 'Escudo de privacidad: escribe solo tu nombre de pila o un apodo, sin apellidos.'; }
+      if (/\d{3,}|@/.test(nombre)) { return 'No escribas números largos ni correos. Usa solo tu nombre o un apodo.'; }
+      // Solo letras de cualquier idioma, números, emoticonos, espacios, punto, guion bajo, apóstrofo y guion.
+      if (!/^[\p{L}\p{N}\p{Extended_Pictographic} ._'-]+$/u.test(nombre)) { return 'Usa solo letras, números y espacios en el nombre.'; }
+      return '';
+    }
+
+    // Nombre que llega de un archivo importado: si no cumple las reglas del escudo de privacidad, se sustituye por «Jugador».
+    function limpiarNombreImportado(nombre) {
+      const limpio = String(nombre || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+      return (limpio !== '' && motivoDeNombreNoValido(limpio) === '') ? limpio : 'Jugador';
     }
 
     // Guarda todo el estado (perfiles y ajustes) en localStorage; si el navegador no lo permite, el juego sigue funcionando sin guardar.
@@ -330,6 +361,24 @@
       return fechaIso.split('-').reverse().join('/');
     }
 
+    // Avance a medias de la actividad de una misión: se guarda en el perfil al pasar de ronda y se borra al terminar la actividad.
+    // Si es de un día anterior ya no se retoma (se borra). Solo se guarda un avance a la vez.
+    function registrarActividadEnCurso(avance) {
+      if (!estadoJuego) { return; }
+      estadoJuego.actividadEnCurso = normalizarActividadEnCurso({ mision: avance.mision, indice: avance.indice, aciertos: avance.aciertos,
+        semilla: avance.semilla, fallosSeguidos: avance.fallosSeguidos, dia: fechaLocalIso() });
+      guardarProgreso();
+    }
+    function leerActividadEnCurso(numeroMision) {
+      const avance = estadoJuego ? estadoJuego.actividadEnCurso : null;
+      if (!avance) { return null; }
+      if (avance.dia < fechaLocalIso()) { estadoJuego.actividadEnCurso = null; guardarProgreso(); return null; }
+      return avance.mision === numeroMision ? avance : null;
+    }
+    function borrarActividadEnCurso() {
+      if (estadoJuego && estadoJuego.actividadEnCurso) { estadoJuego.actividadEnCurso = null; guardarProgreso(); }
+    }
+
     // Examen empezado hoy y todavía sin terminar (null si no hay). Si es de un día anterior ya no se puede retomar: ese intento se dio por usado y se borra.
     // Un examen con fecha posterior a la de hoy (por haber atrasado el reloj) se sigue pudiendo retomar, pero no sirve para empezar otro.
     function examenEnCursoDeHoy() {
@@ -353,7 +402,8 @@
       return etapaCompletada(numeroEtapa) && (almacen.ajustes.desbloquearTodo || examenAprobado(numeroEtapa));
     }
 
-    // La etapa 1 siempre está abierta; cada una de las demás se abre al superar la anterior (completar sus misiones y aprobar su examen).
+    // La etapa 1 siempre está abierta. Las etapas 2 a 4 se abren una tras otra, al superar la anterior (completar sus misiones y aprobar su examen).
+    // De la etapa 5 en adelante (agentes y bloques de academias) cada etapa es independiente: todas se abren al superar la etapa 4, en cualquier orden.
     // Si una etapa ya tiene misiones completadas (por ejemplo, tras migrar datos antiguos), también se considera abierta.
     function etapaDesbloqueada(numeroEtapa) {
       if (!estadoJuego) { return false; }
@@ -361,7 +411,8 @@
       const tieneProgreso = listaEtapas[numeroEtapa - 1].misiones.some(function (numeroMision) {
         return estadoJuego.completadas[numeroMision - 1];
       });
-      return tieneProgreso || bloqueSuperado(numeroEtapa - 1);
+      const etapaPrevia = numeroEtapa <= 4 ? numeroEtapa - 1 : 4;
+      return tieneProgreso || bloqueSuperado(etapaPrevia);
     }
 
     // Una misión está desbloqueada cuando lo está su etapa.
@@ -374,7 +425,7 @@
       return bloqueSuperado(1);
     }
 
-    // Nivel del jugador (NPC, Aprendiz, Pro, Crack, Leyenda) según sus estrellas
+    // Nivel del jugador (NPC, Aprendiz, Pro, Crack, Leyenda, Maestro, Sabio o Mito) según sus estrellas
     function nivelDelJugador(estrellas) {
       let indice = 0;
       listaNivelesJugador.forEach(function (nivel, posicion) {
@@ -386,12 +437,29 @@
       return { indice: indice, actual: actual, siguiente: siguiente, progreso: progreso };
     }
 
-    // Primera misión desbloqueada que todavía no se ha completado (para el botón «Continuar»)
+    // Ruta recomendada (sin cambiar los números de las misiones ni los perfiles guardados): las etapas 1 a 4 en su orden (con la misión 11
+    // antes que la 10); después, cómo escribe un modelo (38), dónde falla (19) y las de seguridad (40 y 41); luego agentes (etapa 5), práctica
+    // (etapas 6 a 9), evaluar (13 y 14) y, al final, la ampliación técnica (10 a 12). Lo que no esté en la lista se añade al final.
+    function rutaRecomendada() {
+      const ruta = [];
+      function anadir(numero) { if (ruta.indexOf(numero) < 0 && listaMisiones[numero - 1]) { ruta.push(numero); } }
+      function anadirEtapa(numeroEtapa) { listaEtapas[numeroEtapa - 1].misiones.forEach(anadir); }
+      [1, 2].forEach(anadirEtapa);
+      [9, 11, 10, 12].forEach(anadir);
+      anadirEtapa(4);
+      [38, 19, 40, 41].forEach(anadir);
+      [5, 6, 7, 8, 9, 13, 14, 10, 11, 12, 15].forEach(anadirEtapa);
+      listaMisiones.forEach(function (mision) { anadir(mision.numero); });
+      return ruta;
+    }
+
+    // Primera misión desbloqueada que todavía no se ha completado, siguiendo la ruta recomendada (para el botón «Continuar»)
     function siguienteMisionPendiente() {
       if (!estadoJuego) { return null; }
-      for (let posicion = 0; posicion < listaMisiones.length; posicion++) {
-        const mision = listaMisiones[posicion];
-        if (!estadoJuego.completadas[posicion] && misionDesbloqueada(mision.numero)) { return mision; }
+      const ruta = rutaRecomendada();
+      for (let posicion = 0; posicion < ruta.length; posicion++) {
+        const mision = listaMisiones[ruta[posicion] - 1];
+        if (!estadoJuego.completadas[mision.numero - 1] && misionDesbloqueada(mision.numero)) { return mision; }
       }
       return null;
     }

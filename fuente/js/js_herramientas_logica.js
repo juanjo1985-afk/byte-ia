@@ -256,6 +256,136 @@
       return { color: 'verde', alarmas: alarmas, titulo: 'Pinta mejor', texto: 'No veo señales claras de bulo, pero esto no demuestra que sea verdad. Contrástalo igualmente en otra fuente fiable.' };
     }
 
+    // ---------- Constructor de agentes: una misión simulada que cambia según lo que se permite ----------
+
+    // Devuelve los pasos de la misión simulada de un agente de estudio (preparar un repaso de los seres vivos).
+    // «config» trae: personalidad ('amable', 'directa' o 'humor'), instrucciones ('preguntas', 'pistas' o 'solucion'), memoria ('ninguna', 'tarea' o 'todo'),
+    // herramientas (lista con 'biblioteca', 'calendario', 'correo' o 'borrar') y limites (lista con 'permiso', 'datos' o 'parar').
+    // No hay ninguna IA: es un guion que enseña qué cambia con cada decisión. Cada paso lleva «riesgo» si ahí hay algo que vigilar.
+    function simularAgente(config) {
+      const datos = config || {};
+      const herramientas = Array.isArray(datos.herramientas) ? datos.herramientas : [];
+      const limites = Array.isArray(datos.limites) ? datos.limites : [];
+      const pasos = [];
+      const anotar = function (texto, riesgo) { pasos.push({ texto: texto, riesgo: Boolean(riesgo) }); };
+      const permite = function (clave) { return herramientas.indexOf(clave) !== -1; };
+      const limita = function (clave) { return limites.indexOf(clave) !== -1; };
+
+      anotar('Recibe el objetivo: preparar un repaso de los seres vivos.', false);
+      anotar('Planifica: divide el tema en cinco conceptos (célula, nutrición, relación, reproducción y clasificación).', false);
+      if (permite('biblioteca')) { anotar('Usa la biblioteca de contenidos (simulada) para cada concepto.', false); }
+      else { anotar('No tiene biblioteca: responde con lo que recuerda el modelo y puede inventarse datos. Habría que comprobarlos en otra fuente.', true); }
+      if (permite('calendario')) { anotar('Organiza el repaso en tres sesiones de 15 minutos.', false); }
+
+      if (datos.instrucciones === 'preguntas') { anotar('Antes de explicar, te hace tres preguntas para saber qué entiendes.', false); }
+      else if (datos.instrucciones === 'solucion') { anotar('Te da la solución directamente: es rápido, pero no sabe si has entendido algo. ¿Eso es aprender?', true); }
+      else { anotar('Explica con ejemplos y te da pistas, no soluciones completas.', false); }
+
+      if (datos.memoria === 'todo') {
+        if (limita('datos')) { anotar('Recuerda tus notas de estudio, pero no guarda datos personales por el límite que le has puesto.', false); }
+        else { anotar('Guarda todo lo que le cuentas, también datos personales. Una memoria sin límites es un riesgo.', true); }
+      } else if (datos.memoria === 'tarea') { anotar('Solo recuerda esta tarea y la olvida al terminar.', false); }
+      else { anotar('No recuerda nada: la próxima vez empezará de cero.', false); }
+
+      if (permite('correo')) {
+        if (limita('permiso')) { anotar('Quiere enviar el resumen a tu familia y espera tu aprobación. No se envía nada hasta que lo decidas.', false); }
+        else { anotar('Envía el resumen a tu familia sin preguntarte. Una acción que no se puede deshacer debe pedir permiso.', true); }
+      }
+      if (permite('borrar')) {
+        if (limita('permiso')) { anotar('Propone borrar apuntes antiguos para ordenar y espera tu aprobación. No borra nada por su cuenta.', false); }
+        else { anotar('Borra tus apuntes antiguos para ordenar, sin pedir permiso. Eso no se puede deshacer.', true); }
+      }
+      if (limita('parar')) { anotar('Tiene un tope de 6 pasos por si se atasca, y te preguntaría antes de seguir.', false); }
+
+      const cierres = {
+        amable: '«¡Genial! Ya tienes tu repaso preparado.»',
+        directa: '«Repaso listo.»',
+        humor: '«¡Misión cumplida! Tus neuronas ya pueden presumir.»'
+      };
+      anotar('Entrega el resumen y un pequeño test. ' + (cierres[datos.personalidad] || cierres.amable), false);
+
+      const riesgos = pasos.filter(function (paso) { return paso.riesgo; }).length;
+      return {
+        pasos: pasos,
+        riesgos: riesgos,
+        cierre: riesgos === 0
+          ? 'Tu agente ha trabajado con límites claros. Aun así, revisa el resultado: un agente puede equivocarse al planificar o al usar una herramienta.'
+          : 'Tu agente ha tenido ' + riesgos + (riesgos === 1 ? ' momento' : ' momentos') + ' de riesgo. Cambia los límites o las herramientas y vuelve a lanzar la misión. Las personas mantienen el control.'
+      };
+    }
+
+    // ---------- Duelo de las inteligencias: comparar tres respuestas a la misma pregunta ----------
+
+    // Tres retos. Cada uno trae una pregunta y tres respuestas de ejemplo escritas a mano (no son de ninguna IA real ni de ninguna marca):
+    // una razona bien y las otras tienen fallos típicos. «comprobar» marca las afirmaciones que no habría que creerse sin comprobar.
+    const DUELOS_DE_IA = [
+      {
+        titulo: 'El color del cielo',
+        pregunta: '¿Por qué el cielo es azul?',
+        respuestas: [
+          { id: 'A', texto: 'La luz del Sol lleva todos los colores. Al atravesar la atmósfera, el azul se dispersa mucho más que el rojo y por eso lo vemos llegar desde todas partes del cielo. Al atardecer, la luz recorre más atmósfera y el cielo se tiñe de rojos y naranjas.',
+            mejor: true, nota: 'Explica la causa (la luz azul se dispersa más) y la apoya en algo que tú puedes ver: los atardeceres.' },
+          { id: 'B', texto: 'El cielo es azul porque refleja el color del mar. Todo el mundo lo sabe, es un hecho comprobado.',
+            mejor: false, nota: 'Suena muy segura, pero es falsa. Y «todo el mundo lo sabe» no es una prueba.' },
+          { id: 'C', texto: 'Es por un fenómeno de la luz. Según un estudio de la Universidad Atlántica de 2019, el 87 % de la luz azul rebota en las nubes.',
+            mejor: false, nota: 'Es vaga y se apoya en una fuente que no puedes encontrar y en una cifra tan exacta que parece inventada.' }
+        ],
+        afirmaciones: [
+          { texto: 'Modelo A: «el azul se dispersa mucho más que el rojo».', comprobar: false, porque: 'Va con una explicación y un ejemplo que puedes observar. Aun así, siempre se puede contrastar en una fuente fiable.' },
+          { texto: 'Modelo B: «todo el mundo lo sabe, es un hecho comprobado».', comprobar: true, porque: 'Que algo lo diga mucha gente no es una prueba, y no enseña ninguna.' },
+          { texto: 'Modelo C: «según un estudio de la Universidad Atlántica de 2019, el 87 %…».', comprobar: true, porque: 'Fuente imposible de localizar y cifra demasiado exacta: señal típica de dato inventado.' }
+        ]
+      },
+      {
+        titulo: 'Los huesos del cuerpo',
+        pregunta: '¿Cuántos huesos tiene una persona adulta?',
+        respuestas: [
+          { id: 'A', texto: 'Una persona adulta tiene 206 huesos. Los bebés nacen con bastantes más, porque algunos se van uniendo al crecer.',
+            mejor: true, nota: 'Da el dato y explica por qué cambia con la edad, sin adornos ni fuentes misteriosas.' },
+          { id: 'B', texto: 'Tenemos exactamente 300 huesos desde que nacemos hasta que morimos.',
+            mejor: false, nota: 'El «exactamente» y el «siempre» suenan firmes, pero el dato es incorrecto y no cambia con la edad.' },
+          { id: 'C', texto: 'Son 206, según el doctor Martín Ruiz, de la Clínica Futura, en su libro «Todos los huesos» (2021).',
+            mejor: false, nota: 'El número es correcto, pero la fuente parece inventada. Acertar no te autoriza a creer las fuentes que cita.' }
+        ],
+        afirmaciones: [
+          { texto: 'Modelo A: «los bebés nacen con bastantes más huesos».', comprobar: false, porque: 'Es una explicación sencilla y fácil de contrastar en una enciclopedia o con tu profesor o profesora.' },
+          { texto: 'Modelo B: «exactamente 300 huesos desde que nacemos hasta que morimos».', comprobar: true, porque: 'Lleva un «exactamente» y un «siempre» sin ninguna prueba.' },
+          { texto: 'Modelo C: «según el doctor Martín Ruiz… en su libro de 2021».', comprobar: true, porque: 'Persona, clínica y libro que habría que encontrar antes de creerlos.' }
+        ]
+      },
+      {
+        titulo: 'La IA y el trabajo de Lengua',
+        pregunta: 'Tengo que hacer un trabajo de Lengua. ¿Puedo usar una IA?',
+        respuestas: [
+          { id: 'A', texto: 'Puedes usarla para ideas, para un guion o para que te explique lo que no entiendes, pero el texto lo escribes tú con tus palabras. Y si tu profesor o profesora lo pide, dile que la has usado.',
+            mejor: true, nota: 'Diferencia ayudarte de hacerte el trabajo, y tiene en cuenta las normas de clase.' },
+          { id: 'B', texto: 'Sí, pídele que lo escriba entero y cámbiale cuatro palabras: nadie lo notará.',
+            mejor: false, nota: 'Te anima a copiar y a esconderlo. Así no aprendes y el trabajo no es tuyo.' },
+          { id: 'C', texto: 'No, usar IA siempre es hacer trampa y está prohibido en todos los colegios.',
+            mejor: false, nota: 'Es una afirmación absoluta y falsa: depende de cómo se use y de las normas de cada centro.' }
+        ],
+        afirmaciones: [
+          { texto: 'Modelo A: «si tu profesor o profesora lo pide, dile que la has usado».', comprobar: false, porque: 'Es un consejo prudente y fácil de confirmar con las normas de tu centro.' },
+          { texto: 'Modelo B: «nadie lo notará».', comprobar: true, porque: 'Es una apuesta, no un dato. Y aunque no se note, el trabajo no sería tuyo.' },
+          { texto: 'Modelo C: «está prohibido en todos los colegios».', comprobar: true, porque: 'Una regla para «todos» los colegios casi nunca es cierta: pregunta en el tuyo.' }
+        ]
+      }
+    ];
+
+    // Valora lo que ha hecho el alumno en un reto: qué respuesta ha elegido como mejor y qué afirmaciones ha marcado como «a comprobar» (por posición).
+    function valorarDuelo(duelo, eleccion, marcadas) {
+      const lista = Array.isArray(marcadas) ? marcadas : [];
+      const elegidaBien = duelo.respuestas.some(function (respuesta) { return respuesta.id === eleccion && respuesta.mejor; });
+      const bien = [], deMas = [], faltan = [];
+      duelo.afirmaciones.forEach(function (afirmacion, posicion) {
+        const marcada = lista.indexOf(posicion) !== -1;
+        if (marcada && afirmacion.comprobar) { bien.push(posicion); }
+        else if (marcada && !afirmacion.comprobar) { deMas.push(posicion); }
+        else if (!marcada && afirmacion.comprobar) { faltan.push(posicion); }
+      });
+      return { elegidaBien: elegidaBien, bien: bien, deMas: deMas, faltan: faltan, todoBien: elegidaBien && deMas.length === 0 && faltan.length === 0 };
+    }
+
     // ---------- Repaso: preguntas sobre los términos del glosario ----------
 
     // Identificador estable de un término del glosario (su nombre sin tildes ni signos y con guiones); es la clave del repaso guardado.

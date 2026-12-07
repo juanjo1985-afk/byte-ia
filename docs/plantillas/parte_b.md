@@ -355,8 +355,8 @@ Hay 4 recursos en `listaRecursos`. Se abren en pestaña nueva con `noopener nore
 
 | Constante | Contenido | Forma |
 |---|---|---|
-| `listaMisiones` | 14 misiones | `{ numero, etapa, titulo, resumen, icono, explicacion, … }` (otros campos dependen de la misión: **No documentado** de forma uniforme) |
-| `listaEtapas` | 4 etapas | `{ numero, nombre, resumen, misiones[] }` |
+| `listaMisiones` | 41 misiones | `{ numero, etapa, titulo, resumen, icono, explicacion, … }` (otros campos dependen de la misión: **No documentado** de forma uniforme) |
+| `listaEtapas` | 15 etapas | `{ numero, nombre, resumen, misiones[] }` |
 | `listaNivelesJugador` | 5 niveles | `{ minimo, nombre }` |
 | `listaGlosario` | {{N_GLOSARIO}} términos | `{ termino, alias[], definicion, ejemplo, mision, facil }` (`facil` se añade al arrancar desde `explicacionesFaciles`) |
 | `listaHerramientasIA` | {{N_HERRAMIENTAS_IA}} entradas, 6 categorías (`conversar`, `codigo`, `imagenes`, `video`, `audio`, `estudio`) | `{ nombre, empresa, categoria, sirve, ojo, edad, alias[] }` |

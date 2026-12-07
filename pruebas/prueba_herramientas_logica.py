@@ -76,7 +76,7 @@ async def principal():
           listaGlosario.forEach(e => { unicas.add(identificadorDeTermino(e)); const q = crearPreguntaDeRepaso(e); const plano = ' ' + normalizarTexto(q.enunciado) + ' ';
             e.alias.concat([normalizarTexto(nombreCortoDeTermino(e))]).forEach(a => { if (plano.indexOf(' ' + a + ' ') >= 0) malos.push(e.termino + ' deja ver «' + a + '»'); }); });
           return { total: listaGlosario.length, unicas: unicas.size, malos: malos.slice(0, 5) }; }""")
-        prueba('en las 28 preguntas el enunciado no regala el nombre del término', r['total'] == 28 and r['unicas'] == 28 and not r['malos'], r)
+        prueba(f'en las {CIFRAS['terminos']} preguntas el enunciado no regala el nombre del término', r['total'] == CIFRAS['terminos'] and r['unicas'] == CIFRAS['terminos'] and not r['malos'], r)
         r = await pag.evaluate("""() => { let malas = 0; for (let i = 0; i < 300; i++) { const e = listaGlosario[i % listaGlosario.length]; const q = crearPreguntaDeRepaso(e);
           if (q.opciones.length !== 3 || new Set(q.opciones).size !== 3 || q.opciones.indexOf(e) < 0) malas++; } return malas; }""")
         prueba('300 preguntas: siempre 3 opciones distintas y una es la correcta', r == 0, r)
@@ -87,7 +87,7 @@ async def principal():
           const n = { f: 0, d: 0, n: 0 }; for (let i = 0; i < 600; i++) { const el = elegirTerminosDeRepaso(5); if (el.indexOf(fallado) >= 0) n.f++; if (el.indexOf(dominado) >= 0) n.d++; if (el.indexOf(nuevo) >= 0) n.n++; }
           return n; }""")
         prueba('el término fallado sale más que uno nuevo, y uno dominado sale menos', r['f'] > r['n'] > r['d'], r)
-        r = await pag.evaluate("() => { const t = elegirTerminosDeRepaso(5); return new Set(t).size === 5 && elegirTerminosDeRepaso(99).length === 28; }")
+        r = await pag.evaluate("() => { const t = elegirTerminosDeRepaso(5); return new Set(t).size === 5 && elegirTerminosDeRepaso(99).length === " + str(CIFRAS['terminos']) + "; }")
         prueba('nunca repite términos en una ronda', r is True)
         r = await pag.evaluate("""() => { estadoJuego.repaso = {}; const e = listaGlosario[0]; registrarRepaso(e, true); registrarRepaso(e, true); const a = cantidadDeTerminosDominados(); registrarRepaso(e, false); const b = cantidadDeTerminosDominados(); const reg = estadoJuego.repaso[identificadorDeTermino(e)];
           return { a, b, fallos: reg.f, seguidos: reg.a, dia: /^\\d{4}-\\d{2}-\\d{2}$/.test(reg.u) }; }""")

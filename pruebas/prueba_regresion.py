@@ -78,7 +78,7 @@ async def principal():
           ('qué es midjourney', ['Midjourney'], []), ('que es perplexity', ['fuentes'], []),
           ('qué IA uso para dibujar', ['Midjourney'], ['Depende de la tarea']),
           ('ayuda', ['glosario'], ['Eso no lo sé']), ('no entiendo', ['Pista'], []),
-          ('cuántas misiones hay', ['14 misiones','42'], []), ('cómo desbloqueo la etapa 2', ['Cada etapa se abre'], []),
+          ('cuántas misiones hay', [f"{CIFRAS['misiones']} misiones", str(CIFRAS['estrellas'])], []), ('cómo desbloqueo la etapa 2', ['Cada etapa se abre'], []),
           ('cómo sé si una foto es falsa', ['manos','misión 13'], []), ('cómo detecto un bulo', ['fuentes','misión 7'], []),
           ('qué es una red neuronal', ['neuronas'], ['Eso no lo sé']), ('qué es un token', ['modelo de lenguaje'], ['Eso no lo sé']),
           ('me llamo Pablo y vivo en Madrid', ['dato personal'], []), ('tengo 12 años', ['13 años'], []),
@@ -100,7 +100,7 @@ async def principal():
 
         print('\n4. ACCESIBILIDAD Y DISEÑO')
         await pag.click('.tarjeta-perfil:has-text("Eva") button:has-text("Jugar")')
-        for n,vals in [(1,['animal','residuo','animal','residuo','animal','residuo']),(4,['verde','rojo','rojo','verde','rojo','verde','rojo','verde'])]:
+        for n,vals in [(1,await pag.evaluate('listaTarjetasEntrenamiento.map(c => c.categoria)')),(4,await pag.evaluate('listaTarjetasPrivacidadPrimaria.map(c => c.categoria)'))]:
             await pag.click(f'[data-accion="ir-mision"][data-numero="{n}"]')
             for v in vals:
                 await pag.click(f'#juego-mision-{n} [data-valor="{v}"]'); await pag.click(f'#juego-mision-{n} .zona-siguiente button')

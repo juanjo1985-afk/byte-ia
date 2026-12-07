@@ -45,7 +45,7 @@
       return Math.max(partes.cabeza.nivel, partes.cara.nivel, partes.color.nivel, partes.efecto.nivel);
     }
 
-    // Nombre del nivel (NPC, Aprendiz, Pro, Crack o Leyenda) a partir de su número, que se limita a los niveles que existen.
+    // Nombre del nivel (NPC, Aprendiz, Pro, Crack, Leyenda, Maestro, Sabio o Mito) a partir de su número, que se limita a los niveles que existen.
     function nombreDeNivel(numero) {
       return listaNivelesJugador[Math.max(0, Math.min(listaNivelesJugador.length - 1, numero - 1))].nombre;
     }

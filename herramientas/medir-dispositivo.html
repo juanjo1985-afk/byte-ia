@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medir mi dispositivo (para el QA de Byte IA)</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 1rem; line-height: 1.5; max-width: 40rem; }
+  h1 { font-size: 1.3rem; }
+  pre { white-space: pre-wrap; word-break: break-word; background: color-mix(in srgb, currentColor 8%, transparent); padding: 0.8rem; border-radius: 0.5rem; }
+  button { min-height: 48px; padding: 0.5rem 1rem; font-size: 1rem; }
+</style>
+</head>
+<body>
+<h1>Medir mi dispositivo</h1>
+<p>Abre esta página en el móvil o el portátil que quieras probar (con el navegador que usarás con Byte IA) y pulsa «Copiar». Pega el resultado en el chat. No envía nada a ningún sitio: todo se calcula en tu navegador.</p>
+<pre id="resultado" role="status" aria-live="polite">Midiendo…</pre>
+<p><button id="copiar" type="button">Copiar el resultado</button> <span id="aviso" role="status"></span></p>
+<script>
+  function medir() {
+    const f = function (consulta) { try { return window.matchMedia(consulta).matches ? 'sí' : 'no'; } catch (e) { return 'desconocido'; } };
+    const datos = {
+      'Ancho útil (px CSS)': window.innerWidth,
+      'Alto útil (px CSS)': window.innerHeight,
+      'Pantalla (px CSS)': screen.width + ' × ' + screen.height,
+      'Densidad de píxeles': window.devicePixelRatio,
+      'Orientación': (screen.orientation && screen.orientation.type) || (window.innerWidth > window.innerHeight ? 'horizontal' : 'vertical'),
+      'Táctil (puntos de contacto)': navigator.maxTouchPoints,
+      'Agente de usuario': navigator.userAgent,
+      'Voz del navegador (speechSynthesis)': ('speechSynthesis' in window) ? 'sí' : 'no',
+      'Contraste alto pedido': f('(prefers-contrast: more)'),
+      'Colores forzados': f('(forced-colors: active)'),
+      'Menos movimiento pedido': f('(prefers-reduced-motion: reduce)'),
+      'Tema oscuro': f('(prefers-color-scheme: dark)'),
+      'Idioma': navigator.language
+    };
+    return Object.keys(datos).map(function (clave) { return clave + ': ' + datos[clave]; }).join('\n');
+  }
+  const salida = document.getElementById('resultado');
+  function pintar() { salida.textContent = medir(); }
+  pintar(); window.addEventListener('resize', pintar);
+  document.getElementById('copiar').addEventListener('click', function () {
+    const aviso = document.getElementById('aviso');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(salida.textContent).then(function () { aviso.textContent = 'Copiado.'; }, function () { aviso.textContent = 'No se pudo copiar: selecciona el texto y cópialo a mano.'; });
+    } else { aviso.textContent = 'Tu navegador no permite copiar desde aquí: selecciona el texto y cópialo a mano.'; }
+  });
+</script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Ensamblador de Byte IA.
 
+CARPETA CANÓNICA: el código se edita SOLO en ``fuente/``. Las tipografías están en ``tipografias/`` (ya no existe ``fuentes/``).
+
 Genera las tres páginas de la raíz del proyecto a partir de los bloques de la carpeta ``fuente``:
 
 * ``index.html``    la web de Byte IA (plantilla ``fuente/plantilla.html``).

@@ -69,9 +69,9 @@ async def principal():
               if (q.tipo === 'vf' && typeof q.correcta !== 'boolean') r.malas.push('vf mal formado');
               if (q.imagen) { r.imagenes.push(q.imagen + '|' + (typeof ILUSTRACIONES_DE_RESPALDO[q.imagen]) + '|' + (listaMisiones.some(m => m.imagen && m.imagen.ruta === q.imagen))); } }); });
           return r; }""")
-        prueba('hay 49 preguntas y todas están bien formadas (4 opciones distintas en el test, booleano en verdadero/falso, con explicación)', banco['total'] == 49 and not banco['malas'], banco['malas'])
+        prueba(f'hay {CIFRAS['banco']} preguntas y todas están bien formadas (4 opciones distintas en el test, booleano en verdadero/falso, con explicación)', banco['total'] == CIFRAS['banco'] and not banco['malas'], banco['malas'])
         prueba('cada misión tiene preguntas de sobra para el reparto de un intento', not any('pocas' in m for m in banco['malas']))
-        prueba('para aprobar hay que acertar las 8 preguntas (el examen se aprueba «completo»)', banco['aciertosMinimos'] == 8 and banco['preguntas'] == 8)
+        prueba('el punto de control se aprueba con 6 de 8 aciertos', banco['aciertosMinimos'] == 6 and banco['preguntas'] == 8)
         prueba('las 6 preguntas con imagen usan una ilustración que existe y que pertenece a una misión', len(banco['imagenes']) == 6 and all(i.endswith('|function|true') for i in banco['imagenes']), banco['imagenes'])
 
         print('\n2. CADA INTENTO: REPARTO, BARAJADO Y REPRODUCIBLE')
@@ -89,8 +89,8 @@ async def principal():
         contexto, pag, errores = await abrir(nav, perfil(4), 1366, 900)
         s = await situacion(pag)
         prueba('con las 4 misiones hechas pero sin examen: etapa 2 cerrada, sin diploma y lo siguiente es el examen', not s['e2'] and not s['diploma'] and s['paso'] == 'examen', s)
-        prueba('en el mapa: 3 etapas bloqueadas, botón «Continuar: examen del bloque 1» y la tarjeta explica qué hay que conseguir',
-               await pag.locator('.etapa-bloqueada').count() == 3 and await pag.locator('#heroe-jugador button:has-text("Continuar: examen del bloque 1")').count() == 1 and 'tienes que acertar las 8 preguntas' in await pag.inner_text('[data-examen-etapa="1"]') and 'una vez al día' in await pag.inner_text('[data-examen-etapa="1"]'))
+        prueba(f'en el mapa: {CIFRAS['etapas'] - 1} etapas bloqueadas, botón «Continuar: examen del bloque 1» y la tarjeta explica qué hay que conseguir',
+               await pag.locator('.etapa-bloqueada').count() == CIFRAS['etapas'] - 1 and await pag.locator('#heroe-jugador button:has-text("Continuar: examen del bloque 1")').count() == 1 and 'aprobar con 6 de 8 aciertos' in await pag.inner_text('[data-examen-etapa="1"]') and 'una vez al día' in await pag.inner_text('[data-examen-etapa="1"]'))
         prueba('la etapa bloqueada avisa de que hace falta aprobar el examen', 'aprueba su examen' in await pag.inner_text('.etapa-bloqueada .caja-aviso'))
         await pag.evaluate("abrirExamenDeBloque(2)")
         prueba('el examen de una etapa sin completar no se abre: se queda en el mapa y Byte lo explica', await pag.is_visible('#vista-mapa') and not await pag.is_visible('#vista-examen') and 'se abre cuando completes' in await pag.inner_text('#anuncio-guia'))
@@ -106,12 +106,12 @@ async def principal():
         print('\n4. SUSPENDER Y REPASAR')
         contexto, pag, errores = await abrir(nav, perfil(4), 1366, 900)
         await pag.evaluate("abrirExamenDeBloque(1, 5)"); await pag.wait_for_selector('#contenido-examen-bloque fieldset')
-        prueba('el examen abre con el título del bloque y la primera pregunta', await pag.inner_text('#titulo-examen-bloque') == 'Examen del bloque 1: Primaria' and 'Pregunta 1 de 8' in await pag.inner_text('.examen-progreso'))
+        prueba('el examen abre con el título del bloque y la primera pregunta', await pag.inner_text('#titulo-examen-bloque') == 'Examen del bloque 1: Empezamos' and 'Pregunta 1 de 8' in await pag.inner_text('.examen-progreso'))
         siguiente = pag.locator('#boton-examen-siguiente')
         prueba('«Siguiente» está desactivado hasta contestar y «Anterior» en la primera pregunta', await siguiente.is_disabled() and await pag.locator('button[data-accion="examen-anterior"]').is_disabled())
         await hacer_examen(pag, 5)
         texto = await pag.inner_text('.examen-resultado')
-        prueba('con 5 de 8 no se aprueba: se explica que hay que acertar las 8 y que se vuelve mañana', '5 de 8' in texto and 'Todavía no' in texto and 'tienes que acertar las 8 preguntas' in texto and 'vuelve mañana' in texto, texto)
+        prueba('con 5 de 8 no se aprueba: se explica que hacen falta 6 y que se vuelve mañana', '5 de 8' in texto and 'Todavía no' in texto and 'aprobar con 6 de 8 aciertos' in texto and 'vuelve mañana' in texto, texto)
         r = await guardado(pag)
         prueba('se guarda: sin aprobar, mejor 5, 1 intento', r['examenes']['1']['aprobado'] is False and r['examenes']['1']['mejor'] == 5 and r['examenes']['1']['intentos'] == 1, r['examenes'])
         prueba('la etapa 2 sigue cerrada', not (await situacion(pag))['e2'])
@@ -126,14 +126,14 @@ async def principal():
         prueba('«Repasar la misión N» lleva a esa misión y descarta el intento', await pag.is_visible(f'#vista-mision-{mision_fallada}') and await pag.evaluate("examenActual") is None)
         await contexto.close()
 
-        print('\n5. EL UMBRAL: HAY QUE ACERTAR TODAS (7 NO APRUEBA, 8 SÍ)')
+        print('\n5. EL UMBRAL: 6 DE 8 (5 NO APRUEBA, 6 SÍ)')
         resultados = {}
-        for aciertos in (7, 8):
+        for aciertos in (5, 6):
             ctx, pg, _ = await abrir(nav, perfil(4), 1366, 900)
             await pg.evaluate("abrirExamenDeBloque(1, 11)"); await pg.wait_for_selector('#contenido-examen-bloque fieldset'); await hacer_examen(pg, aciertos)
             resultados[aciertos] = (await pg.evaluate("estadoJuego.examenes[1].aprobado"), (await situacion(pg))['e2'], (await situacion(pg))['diploma'])
             await ctx.close()
-        prueba('7 de 8 NO aprueba (hay que acertar todas); 8 de 8 aprueba. Solo si aprueba se abren la etapa 2 y el diploma', resultados[7] == (False, False, False) and resultados[8] == (True, True, True), resultados)
+        prueba('5 de 8 NO aprueba; 6 de 8 aprueba. Solo si aprueba se abren la etapa 2 y el diploma', resultados[5] == (False, False, False) and resultados[6] == (True, True, True), resultados)
 
         print('\n6. APROBAR, MEJOR RESULTADO, INTENTOS Y PERSISTENCIA')
         contexto, pag, errores = await abrir(nav, perfil(4), 1366, 900)
@@ -166,10 +166,10 @@ async def principal():
             await ctx.close()
         a, b, c, d = (medidas[n] for n, _ in casos)
         prueba('un perfil anterior a los exámenes conserva su etapa 1 completa: etapa 2 abierta y examen marcado como superado antes de existir', a['e2'] and a['aprobado'] and a['heredado'] and 'antes de que existieran los exámenes' in a['tarjeta'], a)
-        prueba('un perfil anterior con todo hecho no tiene nada pendiente', all(True for _ in [0]) and b['paso'] is None, b)
+        prueba('un perfil anterior con todo hecho no pierde nada: lo único pendiente es la etapa nueva de agentes (siguiente paso: una misión)', b['paso'] == 'mision', b)
         prueba('un perfil anterior con solo 2 misiones no hereda nada (la etapa 1 no estaba completa)', not c['aprobado'] and not c['heredado'], c)
         prueba('un perfil NUEVO con la etapa 1 completa NO hereda: tiene que hacer el examen', not d['e2'] and not d['aprobado'] and d['paso'] == 'examen', d)
-        ctx, pg, _ = await abrir(nav, perfil(4, examenes={'1': {'aprobado': 'sí', 'mejor': 999, 'intentos': -5}, '9': {'aprobado': True}, 'x': 3}), 1366, 900)
+        ctx, pg, _ = await abrir(nav, perfil(4, examenes={'1': {'aprobado': 'sí', 'mejor': 999, 'intentos': -5}, '99': {'aprobado': True}, 'x': 3}), 1366, 900)
         manipulado = await pg.evaluate("estadoJuego.examenes")
         prueba('unos datos de exámenes alterados se limpian: mejor limitado a 8, intentos a 0, y se descartan las etapas que no existen', manipulado == {'1': {'aprobado': True, 'mejor': 8, 'ultimo': 0, 'intentos': 0, 'heredado': False, 'ultimoDia': ''}}, manipulado)
         await ctx.close()
@@ -231,7 +231,7 @@ async def principal():
         async def byte(texto):
             return await pag.evaluate("(t) => { const r = elegirRespuesta(t); return { texto: r.texto, regla: r.regla.id, abre: typeof r.despues === 'function' }; }", texto)
         explica = await byte('¿Cómo funciona el examen del bloque?')
-        prueba('Byte explica cómo funcionan los exámenes (8 preguntas, 8 aciertos, una vez al día, etapa bloqueada hasta aprobar)', explica['regla'] == 'examen' and '8 preguntas' in explica['texto'] and '8 aciertos' in explica['texto'] and 'una vez al día' in explica['texto'] and 'bloqueada' in explica['texto'], explica)
+        prueba('Byte explica cómo funcionan los exámenes (8 preguntas, 6 aciertos, una vez al día, etapa bloqueada hasta aprobar)', explica['regla'] == 'examen' and '8 preguntas' in explica['texto'] and '6 aciertos' in explica['texto'] and 'una vez al día' in explica['texto'] and 'bloqueada' in explica['texto'], explica)
         for frase in ('llévame al examen del bloque 1', 'hazme el examen del bloque 1', 'quiero hacer el examen de la etapa 1'):
             r = await byte(frase)
             prueba(f'«{frase}» abre el examen (con el examen disponible)', r['regla'] == 'examen' and r['abre'] and 'Te toca el examen del bloque 1' in r['texto'], r)
@@ -346,7 +346,7 @@ async def principal():
 
         print('\n11f. DATOS DEL EXAMEN A MEDIAS ALTERADOS Y BORRADO')
         hoy = datetime.now().strftime('%Y-%m-%d')   # con la fecha de hoy, para que se descarte por estar mal formado y no por ser de otro día
-        malos = [('etapa que no existe', {'etapa': 9, 'semilla': 5, 'elegidas': [], 'indice': 0, 'dia': hoy}), ('día que no es una fecha', {'etapa': 1, 'semilla': 5, 'elegidas': [], 'indice': 0, 'dia': 'ayer'}), ('no es un objeto', 'basura')]
+        malos = [('etapa que no existe', {'etapa': 99, 'semilla': 5, 'elegidas': [], 'indice': 0, 'dia': hoy}), ('día que no es una fecha', {'etapa': 1, 'semilla': 5, 'elegidas': [], 'indice': 0, 'dia': 'ayer'}), ('no es un objeto', 'basura')]
         for nombre, valor in malos:
             datos = perfil(4); datos['perfiles'][0]['examenEnCurso'] = valor
             ctx, pg, _ = await abrir(nav, datos, 1366, 900)

@@ -7,6 +7,8 @@ Uso (desde cualquier carpeta):
     python3 pruebas/ejecutar_todas.py byte avatares  # solo las que se nombren
 
 Antes hay que ensamblar la web:  python3 herramientas/ensamblar.py
+AVISO: las pruebas se ejecutan UNA A UNA. No admiten ejecución en paralelo (19 de las 28 fallan si se lanzan a la vez porque
+comparten recursos del navegador y de los puertos). Que fallen en paralelo no indica ningún fallo de la web.
 Termina con código de salida 0 si todas pasan y 1 si alguna falla.
 """
 import re
@@ -44,7 +46,8 @@ def veredicto_sin_hallazgos(gravedades):
 
 # nombre corto → (veredicto)
 PRUEBAS = {
-    'completa': veredicto_texto('PRUEBA COMPLETA SUPERADA'),
+    'agentes': veredicto_resultado, 'publicacion': veredicto_resultado, 'laboratorios': veredicto_resultado, 'criterio': veredicto_resultado, 'estatica': veredicto_resultado, 'auditoria': veredicto_resultado, 'academias': veredicto_resultado, 'colabora': veredicto_resultado, 'comparar': veredicto_resultado, 'completa': veredicto_texto('PRUEBA COMPLETA SUPERADA'),
+    'seguridad_chat': veredicto_resultado, 'opciones': veredicto_resultado, 'reanudar': veredicto_resultado, 'lecciones': veredicto_resultado,
     'regresion': veredicto_resultado, 'avatares': veredicto_resultado, 'byte': veredicto_resultado,
     'herramientas_logica': veredicto_resultado, 'herramientas_pantalla': veredicto_resultado,
     'transparencia': veredicto_resultado, 'comodidad': veredicto_resultado, 'escuchar': veredicto_resultado, 'probador': veredicto_resultado, 'examen': veredicto_resultado, 'mision': veredicto_resultado, 'examenes_bloque': veredicto_resultado,

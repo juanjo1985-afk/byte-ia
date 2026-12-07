@@ -237,8 +237,8 @@
     }
     .asistente > * { pointer-events: auto; }
     .asistente-globo {
-      max-width: min(320px, calc(100vw - 28px));
-      padding: 0.7rem 0.95rem;
+      max-width: min(280px, calc(100vw - 110px));
+      padding: 0.6rem 0.85rem;
       background: var(--superficie);
       border: var(--borde);
       border-radius: 18px 18px 4px 18px;
@@ -981,7 +981,22 @@
     .mensaje-byte { align-self: flex-start; background: var(--superficie-2); border: var(--borde); border-radius: 16px 16px 16px 4px; }
     .mensaje-persona { align-self: flex-end; background: var(--primario); color: var(--sobre-primario); font-weight: 700; border-radius: 16px 16px 4px 16px; }
     .mensaje-escribiendo .puntos-escribiendo { display: inline-flex; }
+    .saltar-contenido {
+      position: absolute; left: 0.5rem; top: -5rem; z-index: 200; padding: 0.7rem 1rem;
+      background: var(--primario); color: var(--sobre-primario); border: var(--borde-boton); border-radius: 10px;
+      font-weight: 800; text-decoration: none;
+    }
+    .saltar-contenido:focus { top: 0.5rem; }
+
     .chat-sugerencias { display: flex; flex: 0 0 auto; gap: 0.4rem; padding: 0.5rem 0.8rem; overflow-x: auto; border-top: var(--borde); }
+    /* Sombras laterales que solo aparecen si la fila de sugerencias se puede deslizar hacia ese lado */
+    .chat-sugerencias {
+      background:
+        linear-gradient(to right, var(--superficie) 30%, rgba(0, 0, 0, 0)) left center / 2.2rem 100% no-repeat local,
+        linear-gradient(to left, var(--superficie) 30%, rgba(0, 0, 0, 0)) right center / 2.2rem 100% no-repeat local,
+        linear-gradient(to right, rgba(128, 128, 160, 0.5), rgba(0, 0, 0, 0)) left center / 0.8rem 100% no-repeat scroll,
+        linear-gradient(to left, rgba(128, 128, 160, 0.5), rgba(0, 0, 0, 0)) right center / 0.8rem 100% no-repeat scroll;
+    }
     .chat-cabecera, .chat-formulario { flex: 0 0 auto; }
     .sugerencia-chat {
       flex: 0 0 auto;
@@ -1056,6 +1071,69 @@
     .etapa-2 { --color-etapa: var(--primario); }
     .etapa-3 { --color-etapa: var(--acento); }
     .etapa-4 { --color-etapa: var(--amarillo); }
+    .etapa-5 { --color-etapa: var(--menta); }
+    .etapa-6 { --color-etapa: #9B7BF2; }
+    .etapa-7 { --color-etapa: #FF9F43; }
+    .etapa-8 { --color-etapa: #4D96FF; }
+    .etapa-9 { --color-etapa: #34A853; }
+    .etapa-10 { --color-etapa: #FF7A59; }
+    .etapa-11 { --color-etapa: #76B900; }
+    .etapa-12 { --color-etapa: #FFD21E; }
+    .etapa-13 { --color-etapa: #2DD4BF; }
+    .etapa-14 { --color-etapa: #B388FF; }
+    .etapa-15 { --color-etapa: #2BD4C4; }
+
+    /* Botón para cerrar el globo de la guía: solo él recibe toques, el resto del globo deja pasar los toques a lo que hay debajo */
+    .asistente-globo { position: relative; padding-right: 3rem; min-height: 44px; }
+    .globo-cerrar {
+      position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0;
+      display: flex; align-items: center; justify-content: center; pointer-events: auto;
+      background: transparent; color: var(--tinta-suave); border: 0; border-radius: 50%; font-size: 0.95rem; cursor: pointer;
+    }
+    .globo-cerrar:focus-visible { outline: 3px solid var(--foco); outline-offset: 1px; }
+
+    /* Laboratorio (misiones 24, 31, 34 y 36) */
+    .nota-laboratorio { margin: 0 0 0.8rem; font-size: 0.9rem; color: var(--tinta-suave); }
+    .resultados-laboratorio { display: grid; gap: 0.7rem; margin-top: 0.8rem; }
+    .resultado-laboratorio { padding: 0.9rem 1rem; background: var(--superficie); border: var(--borde); border-radius: 14px; }
+    .resultado-laboratorio p { margin: 0 0 0.4rem; }
+    .resultado-laboratorio-titulo { font-weight: 700; }
+    .resultado-laboratorio-medida { font-family: var(--fuente-numeros); font-weight: 800; }
+    .barra-laboratorio { display: grid; gap: 0.25rem; margin-top: 0.4rem; }
+    .barra-laboratorio-etiqueta { font-size: 0.85rem; font-weight: 700; }
+    .barra-laboratorio-pista { display: block; height: 12px; background: var(--pista-xp); border-radius: 999px; overflow: hidden; }
+    .barra-laboratorio-relleno { display: block; height: 100%; background: linear-gradient(90deg, var(--primario), var(--cian)); border-radius: 999px; }
+    .lista-afirmaciones .afirmacion[aria-pressed="true"] { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+    /* Bloque «Para saber más» del mapa, plegado */
+    .recursos-plegados > summary { display: flex; align-items: center; min-height: 48px; font-family: var(--fuente-titulos); font-weight: 700; cursor: pointer; }
+    .recursos-plegados > summary:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+    .recursos-plegados[open] > summary { margin-bottom: 0.8rem; }
+
+    /* En el móvil, las misiones ya hechas ocupan menos: se esconde su resumen (sigue en la misión) */
+    @media (max-width: 639px) {
+      .tarjeta-mision-hecha .resumen-mision { display: none; }
+      .tarjeta-mision-hecha .icono-mision { display: none; }
+      .tarjeta-mision-hecha { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.8rem; row-gap: 0.25rem; align-items: center; padding-block: 0.9rem; }
+      .tarjeta-mision-hecha > * { grid-column: 1; }
+      .tarjeta-mision-hecha > .boton { grid-column: 2; grid-row: 1 / span 4; align-self: center; margin: 0; }
+    }
+
+    /* Grupo plegable con las etapas de agentes y academias */
+    .grupo-etapas { margin-top: 1.2rem; }
+    .grupo-etapas > summary {
+      display: flex; align-items: center; min-height: 56px; padding: 0.8rem 1.1rem;
+      background: var(--superficie); border: var(--borde); border-radius: 16px;
+      font-family: var(--fuente-titulos); font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    }
+    .grupo-etapas > summary:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+    .grupo-etapas[open] > summary { margin-bottom: 1.2rem; }
+    .misiones-plegadas > summary { display: flex; align-items: center; min-height: 48px; font-weight: 700; cursor: pointer; }
+    .misiones-plegadas > summary:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+    .misiones-plegadas[open] > summary { margin-bottom: 0.8rem; }
+
+    /* Los nombres largos de etapa (por ejemplo «DeepLearning.AI») se pueden partir, para no desbordar con la letra al 200 % */
+    .etapa-titulos, .etapa-titulos h2, .etapa-resumen { min-width: 0; overflow-wrap: anywhere; }
 
     .etapa-cabecera {
       position: relative;
@@ -1151,6 +1229,17 @@
     :root:not([data-tema="oscuro"]) .etapa-2 { --color-etapa: #74C400; }
     :root:not([data-tema="oscuro"]) .etapa-3 { --color-etapa: #FF3D81; }
     :root:not([data-tema="oscuro"]) .etapa-4 { --color-etapa: #F2AE00; }
+    :root:not([data-tema="oscuro"]) .etapa-5 { --color-etapa: #1FA971; }
+    :root:not([data-tema="oscuro"]) .etapa-6 { --color-etapa: #7B5BE0; }
+    :root:not([data-tema="oscuro"]) .etapa-7 { --color-etapa: #D97A12; }
+    :root:not([data-tema="oscuro"]) .etapa-8 { --color-etapa: #1F6FE0; }
+    :root:not([data-tema="oscuro"]) .etapa-9 { --color-etapa: #1E8E3E; }
+    :root:not([data-tema="oscuro"]) .etapa-10 { --color-etapa: #D9532D; }
+    :root:not([data-tema="oscuro"]) .etapa-11 { --color-etapa: #5C9100; }
+    :root:not([data-tema="oscuro"]) .etapa-12 { --color-etapa: #C99A00; }
+    :root:not([data-tema="oscuro"]) .etapa-13 { --color-etapa: #0F9E8C; }
+    :root:not([data-tema="oscuro"]) .etapa-14 { --color-etapa: #7C4DFF; }
+    :root:not([data-tema="oscuro"]) .etapa-15 { --color-etapa: #0B8F82; }
     :root:not([data-tema="oscuro"]) .tarjeta-mision::after { color: var(--tinta); opacity: 0.06; }
 
 
@@ -1258,7 +1347,7 @@
     .pregunta-bulo legend { margin-bottom: 0.4rem; padding: 0; font-weight: 700; }
     .opciones-bulo { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     .opcion-bulo { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; padding: 0.3rem 0.9rem; border: 1.5px solid var(--linea-fuerte); border-radius: 12px; cursor: pointer; font-weight: 700; }
-    .opcion-bulo input { width: 20px; height: 20px; accent-color: var(--primario); }
+    .opcion-bulo input { flex: 0 0 24px; width: 24px; height: 24px; accent-color: var(--primario); }  /* 24 px: tamaño mínimo de WCAG 2.2 (2.5.8) */
     .opcion-bulo:focus-within { outline: 3px solid var(--foco); outline-offset: 2px; }
     .opcion-bulo input:checked + span { text-decoration: underline; text-underline-offset: 4px; }
     .semaforo-bulo { padding: 1rem 1.1rem; border: 2px solid var(--linea-fuerte); border-radius: 14px; }
@@ -1282,11 +1371,11 @@
 
 
     /* =====================================================================
-       Tipografías propias (carpeta «fuentes»): si faltan, el navegador usa las del sistema
+       Tipografías propias (carpeta «tipografias»): si faltan, el navegador usa las del sistema
        ===================================================================== */
-    @font-face { font-family: 'Unbounded'; src: local('Unbounded'), url('fuentes/unbounded.ttf') format('truetype'); font-weight: 200 900; font-style: normal; font-display: swap; }
-    @font-face { font-family: 'Inter'; src: local('Inter'), url('fuentes/inter.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: swap; }
-    @font-face { font-family: 'JetBrains Mono'; src: local('JetBrains Mono'), url('fuentes/jetbrains-mono.ttf') format('truetype'); font-weight: 100 800; font-style: normal; font-display: swap; }
+    @font-face { font-family: 'Unbounded'; src: local('Unbounded'), url('tipografias/unbounded.woff') format('woff'); font-weight: 200 900; font-style: normal; font-display: swap; }
+    @font-face { font-family: 'Inter'; src: local('Inter'), url('tipografias/inter.woff') format('woff'); font-weight: 100 900; font-style: normal; font-display: swap; }
+    @font-face { font-family: 'JetBrains Mono'; src: local('JetBrains Mono'), url('tipografias/jetbrains-mono.woff') format('woff'); font-weight: 100 800; font-style: normal; font-display: swap; }
 
     /* =====================================================================
        Privacidad, aviso de salida y detector
@@ -1323,7 +1412,7 @@
     .texto-progreso { white-space: normal; line-height: 1.15; }
     @media (max-width: 400px) {
       .barra-contenido { gap: 0.4rem; }
-      .contador-estrellas { padding: 0.2rem 0.6rem; gap: 0.25rem; }
+      .contador-estrellas { padding: 0.2rem 0.6rem; gap: 0.25rem; font-size: 0.9rem; }  /* con 3 cifras («0 / 111») sigue cabiendo aunque la letra esté al 200 % */
     }
 
     /* =====================================================================
@@ -1398,3 +1487,43 @@
     .examen-correcta { border-left: 4px solid var(--menta); padding-left: 0.6rem; font-weight: 700; }
     .examen-explicacion { color: var(--tinta-suave); }
 
+
+    /* =====================================================================
+       Accesibilidad tras la auditoría
+       - Objetivos de pulsación de al menos 24 × 24 px (WCAG 2.2, 2.5.8)
+       - Contraste alto y colores forzados del sistema (solo si el usuario lo pide)
+       ===================================================================== */
+    /* :where() no suma especificidad: nunca rebaja un tamaño mayor que ya tengan los botones */
+    :where(button, summary, .boton, a.enlace-externo, input[type="checkbox"], input[type="radio"]) { min-height: 24px; }
+    :where(button, .boton, summary) { min-width: 24px; }
+    .enlaces-ayuda { margin: 0.6rem 0 0; font-size: 0.95rem; }
+    .enlaces-ayuda a { display: inline-block; min-height: 24px; padding: 0.15rem 0.2rem; }
+    @media (prefers-contrast: more) {
+      :root, :root[data-tema="oscuro"] { --linea: currentColor; }
+      button, .boton, input, select, textarea, .tarjeta-perfil, .tarjeta-mision { border-width: 3px; }
+      a { text-decoration: underline; }
+    }
+    @media (forced-colors: active) {
+      button, .boton, input, select, textarea, summary, .tarjeta-perfil, .tarjeta-mision { border: 2px solid ButtonText; forced-color-adjust: auto; }
+      :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+      a { color: LinkText; }
+    }
+
+    /* Etiqueta de la misión recomendada (ruta recomendada) */
+    .estado-recomendada { background: var(--menta, #7be0b0); color: #0b2a1f; font-weight: 800; }
+
+    /* Actividades con 4 opciones: dos columnas (una en pantallas estrechas) y botones de al menos 48 px */
+    .grupo-opciones.opciones-4 { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 520px) { .grupo-opciones.opciones-4 { grid-template-columns: 1fr; } }
+    .grupo-opciones.opciones-4 button { min-height: 48px; }
+
+    /* Prueba rápida de las lecciones */
+    .mini-bloque { margin: 0.6rem 0 1rem; }
+    .mini-opcion { text-align: left; }
+
+    /* Casillas y botones de opción de al menos 24 × 24 px (WCAG 2.2, 2.5.8): también en el examen de bloque */
+    input[type="radio"], input[type="checkbox"] { width: 1.5rem; height: 1.5rem; flex-shrink: 0; }
+
+    /* Alternativa a :has() para navegadores antiguos (las clases las pone js_mejoras.js) */
+    .examen-opcion.marcada { background: var(--primario-suave); border-color: var(--linea-fuerte); }
+    .examen-opcion.con-foco { outline: 3px solid var(--foco); outline-offset: 2px; }

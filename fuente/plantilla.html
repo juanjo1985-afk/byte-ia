@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07070D">
   <title>Byte IA: aprende inteligencia artificial con criterio</title>
-  <meta name="description" content="Byte IA: 14 misiones interactivas para entender cómo funciona la inteligencia artificial, qué errores comete, qué herramientas existen y cómo usarla con criterio. De 6.º de primaria a 1.º de ESO.">
+  <meta name="description" content="Byte IA Academy: 41 misiones para entender, cuestionar y usar la inteligencia artificial con criterio. Pensada para 1.º de ESO.">
 
   <!-- Icono de la pestaña, integrado en el propio archivo (no necesita ficheros externos) -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E">
@@ -31,12 +31,13 @@
     })();
   </script>
 
-  <!-- Tipografías: se cargan de la carpeta «fuentes» de esta misma web; si no están, se usan las del sistema. No se pide nada a otras webs. -->
+  <!-- Tipografías: se cargan de la carpeta «tipografias» de esta misma web; si no están, se usan las del sistema. No se pide nada a otras webs. -->
 
   <style>{{estilos.css}}  </style>
 </head>
 
 <body>
+  <a class="saltar-contenido" href="#contenido-principal" data-accion="saltar-contenido">Saltar al contenido</a>
   <noscript>
     <p style="padding:1rem;font-weight:700;">Necesitas activar JavaScript en tu navegador para jugar con Byte.</p>
   </noscript>
@@ -45,7 +46,7 @@
        BARRA SUPERIOR: progreso, estrellas y ajustes
        ===================================================================== -->
 {{cabecera.html}}
-  <main class="principal" id="contenido-principal">
+  <main class="principal" id="contenido-principal" tabindex="-1">
 
     <!-- =================================================================
          VISTA: ELEGIR PERFIL (¿quién juega hoy?)
@@ -103,13 +104,14 @@
       <section class="heroe" id="heroe-jugador" aria-label="Tu progreso"></section>
 
       <p class="introduccion">
-        Entiende cómo funciona la IA, qué errores comete y cómo usarla con criterio. Cada etapa se abre al terminar
-        la anterior y cada misión da hasta 3 estrellas.
+        Entiende cómo funciona la IA, qué errores comete y cómo usarla con criterio. Las cuatro primeras etapas se
+        abren una tras otra; al aprobar el examen del bloque 4 se abren las demás, en el orden que quieras. Cada misión
+        da hasta 3 estrellas.
       </p>
 
       <div id="zona-hoy" class="zona-hoy"></div>
 
-      <div id="lista-etapas"></div>
+      <nav id="lista-etapas" aria-label="Etapas y misiones"></nav>
 
       <aside class="recursos-externos" data-recursos="todos"></aside>
 
@@ -180,7 +182,7 @@
         <input type="text" id="campo-nombre" maxlength="30" autocomplete="off" placeholder="Tu nombre">
       </label>
       <p style="max-width:420px;margin:0.5rem auto 0;font-size:0.95rem;">
-        Puedes poner tu nombre completo si vas a imprimirlo. No se envía a ningún sitio.
+        Antes de poner tu nombre completo para imprimirlo, pide permiso a tu familia. Se guarda en este dispositivo y en tu copia de seguridad.
       </p>
 
       <div class="fila-botones" style="margin-top:1rem;">
@@ -198,7 +200,9 @@
   </main>
 
   <footer class="pie-pagina">
-    <button type="button" class="enlace-boton" data-accion="abrir-privacidad">Privacidad</button>
+    <nav aria-label="Información de la web">
+      <button type="button" class="enlace-boton" data-accion="abrir-privacidad">Privacidad</button>
+    </nav>
   </footer>
 
 {{asistente.html}}{{ventana_video.html}}{{historia.html}}  </dialog>
@@ -215,7 +219,9 @@
       <p>Byte IA no tiene cuentas ni servidor propio. Esto es lo que pasa con tus cosas:</p>
       <h3>Qué se guarda en tu dispositivo</h3>
       <ul>
-        <li>Tu apodo, tu avatar, tus estrellas, tu racha, tu repaso y tus ajustes.</li>
+        <li>Tu apodo, tu avatar, tus estrellas, tu racha, tu repaso y tus ajustes, y tu avance en la actividad que estás haciendo.</li>
+        <li>Usa un apodo, no tu nombre. Tampoco escribas tu dirección, tu teléfono ni tu correo.</li>
+        <li>Si escribes tu nombre en el diploma, se guarda en este dispositivo y también en tu copia de seguridad (un archivo para guardar tu progreso). Si se lo das a alguien, pon solo tu apodo.</li>
         <li>Se guarda en este navegador y solo ahí. No se envía a nadie.</li>
       </ul>
       <h3>Qué no hace</h3>
@@ -227,7 +233,7 @@
       </ul>
       <h3>Qué puede salir de tu dispositivo</h3>
       <ul>
-        <li>Al abrir la web, quien la aloja (GitHub Pages) recibe tu dirección IP, como cualquier web. Byte IA no ve esos datos.</li>
+        <li>Al abrir la web, quien la aloja (GitHub Pages) registra y guarda tu dirección IP por seguridad, como cualquier web. Byte IA no ve esos datos.</li>
         <li>Si pulsas un enlace a otra web, sales de Byte IA: esa web tiene sus propias normas.</li>
         <li>Si usas la lectura en voz alta, el texto lo lee una voz de tu dispositivo o de tu navegador. Byte IA elige la voz en español más natural que encuentre: en Chrome suele ser «Google español» y en Edge una voz «Natural»; las dos funcionan por internet, y entonces tu navegador envía el texto que se lee (el temario) a Google o a Microsoft para convertirlo en audio; en Safari suele ser una voz mejorada que ya está en tu dispositivo y no envía nada. Puedes elegir otra voz en la barra «Escuchar la teoría». Si una voz por internet no funciona, se usa una del dispositivo. Lo que se lee es el temario y las respuestas de Byte, nunca lo que escribes tú.</li>
         <li>Si descargas o compartes la imagen de tu progreso, ya depende de ti dónde la subes. Lleva tu avatar, tu nivel y tus logros, y tu apodo solo si lo marcas.</li>
@@ -235,7 +241,7 @@
       <h3>Cómo borrar tus datos</h3>
       <p>En «Herramientas para adolescentes», en la pantalla de perfiles, puedes borrar tus estrellas o todos los perfiles. También se borran si limpias los datos del navegador.</p>
       <h3>Para familias y docentes</h3>
-      <p>La aplicación no recoge datos personales ni envía nada, así que no necesita consentimiento propio para funcionar. Si se usa en un centro, quien la organiza (por ejemplo, la persona responsable de protección de datos) puede ampliar esta información. Esto es un resumen en lenguaje claro, no un documento legal.</p>
+      <p>Byte IA funciona en el navegador, no tiene cuentas ni formularios y no envía lo que escribe el alumnado a ningún servidor. El servicio que la aloja (GitHub Pages) puede registrar datos técnicos de la visita, como la dirección IP. Si se usa en un centro, quien la organiza debe decidir si la autoriza según su propia política de protección de datos (consulta la guía docente). Esto es un resumen en lenguaje claro, no un documento legal.</p>
     </div>
   </dialog>
 

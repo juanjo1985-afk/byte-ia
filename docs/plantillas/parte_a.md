@@ -56,7 +56,7 @@
 
 **Byte IA** es una aplicación web educativa y gamificada para aprender qué es la inteligencia artificial, cómo funciona, qué errores comete y cómo usarla con criterio. Está orientada a alumnado de **6.º de primaria a 1.º de ESO** (el `<meta name="description">` lo indica) **[Hecho]**. Los textos aluden también a docentes y familias como personas que acompañan **[Hecho]**.
 
-**Propósito.** Que cada estudiante recorra **14 misiones en 4 etapas** (Primaria, Subimos de nivel, Modo experto y Laboratorio) con juegos cortos sobre alucinaciones, sesgos, bulos, privacidad, prompts y herramientas de IA **[Hecho]**.
+**Propósito.** Que cada estudiante recorra **41 misiones en 15 etapas**: las cuatro primeras (Primaria, Subimos de nivel, Modo experto y Laboratorio) con juegos cortos sobre alucinaciones, sesgos, bulos, privacidad, prompts y herramientas de IA, y once más independientes (agentes, colaboración con la IA, ocho bloques inspirados en otras academias y una etapa final de criterio con IA) que se abren al aprobar el examen del bloque 4 **[Hecho]**.
 
 **Rasgos principales** **[Hecho]**:
 
@@ -84,9 +84,9 @@
 | «Base de datos» | `localStorage` (10 claves, ver [7.2](#72-almacenamiento-localstorage)) | **[Hecho]** |
 | APIs del navegador | `<dialog>`/`showModal`, History API, Canvas 2D y `Path2D`, `Blob`/`FileReader`/`URL.createObjectURL`, Web Audio, Speech Synthesis, Vibration, Clipboard, Web Share, `matchMedia` | **[Hecho]** |
 | Estilos | Un único CSS en línea: {{N_VARIABLES_CSS}} variables en `:root`, {{N_MEDIA}} `@media`, {{N_KEYFRAMES}} `@keyframes`, 3 `@font-face` | **[Hecho]** |
-| Tipografías | Unbounded (títulos), Inter (texto), JetBrains Mono (cifras), leídas de la carpeta opcional `fuentes/`; si faltan, tipografías del sistema | **[Hecho]** |
+| Tipografías | Unbounded (títulos), Inter (texto), JetBrains Mono (cifras), leídas de la carpeta opcional `tipografias/`; si faltan, tipografías del sistema | **[Hecho]** |
 | Build | `herramientas/ensamblar.py` (Python 3): sustituye los marcadores de `fuente/plantilla.html` por los bloques y escribe `index.html` | **[Hecho]** |
-| Testing | Python 3.12.3 + Playwright 1.63.0 (Chromium, fijado en `requisitos.txt`): 19 scripts `pruebas/prueba_*.py` y `pruebas/ejecutar_todas.py`. No hay Jest, Vitest ni similares | **[Hecho]** |
+| Testing | Python 3.12.3 + Playwright 1.63.0 (Chromium, fijado en `requisitos.txt`): 28 scripts `pruebas/prueba_*.py` y `pruebas/ejecutar_todas.py`. No hay Jest, Vitest ni similares | **[Hecho]** |
 | Linting / formato | Ninguno configurado | **[Hecho]** |
 | Comprobación de sintaxis | `node --check` (Node v22.23.5), usado a mano; **no** forma parte de ningún script | **[Hecho]** |
 | Despliegue | Archivos estáticos. GitHub Pages según el README; no hay workflow de CI/CD | **[Hecho]** (README) / **No determinado** (configuración real) |
@@ -129,7 +129,7 @@ python3 -m http.server 8000      # y abrir http://localhost:8000/index.html
 
 | Ruta | Para qué sirve |
 |---|---|
-| `fuentes/unbounded.ttf`, `fuentes/inter.ttf`, `fuentes/jetbrains-mono.ttf` | Tipografías propias. Sin ellas se usan las del sistema y el navegador registra 404 |
+| `tipografias/unbounded.woff`, `tipografias/inter.woff`, `tipografias/jetbrains-mono.woff` (reducidas con `herramientas/subconjunto_fuentes.py` desde `tipografias/originales/`) | Tipografías propias. Sin ellas se usan las del sistema y el navegador registra 404 |
 | `imagenes/mision1-comparacion.png`, `mision2-ejemplo-instruccion.png`, `mision3-alucinacion.png`, `mision4-ultrafalso.png`, `mision5-red-neuronal.png`, `mision7-tokens.png`, `mision8-phishing.png` | Ilustraciones de las misiones 1 a 5, 7 y 8. Sin ellas se usa una ilustración dibujada en SVG dentro del código; si se suben, las sustituyen |
 | `explicacion.mp4` | Vídeo de la ventana «Ver explicación animada». Sin él se muestra una explicación en diapositivas |
 
@@ -147,7 +147,7 @@ Todo está en constantes del script (no hay archivo de configuración):
 | `CLAVE_COMODIDAD` | `'chispa-ia-comodidad'` | «Texto cómodo» y «Menos movimiento» |
 | `TOTAL_MISIONES` | `14` | Número de misiones |
 | `ESTRELLAS_POR_MISION` | `3` | Máximo de estrellas por misión |
-| `TOTAL_ESTRELLAS` | `TOTAL_MISIONES * ESTRELLAS_POR_MISION` (42) | Máximo del juego |
+| `TOTAL_ESTRELLAS` | `TOTAL_MISIONES * ESTRELLAS_POR_MISION` (123) | Máximo del juego |
 | `MAXIMO_PERFILES` | `12` | Perfiles por dispositivo |
 | `NOMBRE_GUIA` | `'Byte'` | Nombre de la guía |
 | `FECHA_REVISION_HERRAMIENTAS` | `'3 de diciembre de 2026'` | Fecha de revisión que muestra la guía de herramientas de IA (misión 10) |

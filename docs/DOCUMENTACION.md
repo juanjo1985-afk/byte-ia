@@ -36,7 +36,7 @@
 
 | Elemento | Detalle |
 |---|---|
-| `index.html` | Archivo ensamblado y publicable: 619 KB (633.594 bytes, unos 156 KB comprimidos con gzip y 10.405 líneas). Contiene un `<style>` y dos `<script>` en línea. |
+| `index.html` | Archivo ensamblado y publicable: 918 KB (940.042 bytes, unos 230 KB comprimidos con gzip y 13.945 líneas). Contiene un `<style>` y dos `<script>` en línea. |
 | `examen.html` y `corregir.html` | Las dos páginas del examen: la del alumnado (sin respuestas) y la del docente (con claves y rúbricas). Las genera el ensamblador. |
 | `README.md` | El README del proyecto. |
 | `fuente/` | Código fuente: `plantilla.html`, `estilos.css`, 4 trozos de HTML en `fuente/html/` y 25 archivos de JavaScript en `fuente/js/` (20 de la web y 5 del examen). Hay además dos plantillas más, para las páginas del examen. |
@@ -56,12 +56,12 @@
 
 **Byte IA** es una aplicación web educativa y gamificada para aprender qué es la inteligencia artificial, cómo funciona, qué errores comete y cómo usarla con criterio. Está orientada a alumnado de **6.º de primaria a 1.º de ESO** (el `<meta name="description">` lo indica) **[Hecho]**. Los textos aluden también a docentes y familias como personas que acompañan **[Hecho]**.
 
-**Propósito.** Que cada estudiante recorra **14 misiones en 4 etapas** (Primaria, Subimos de nivel, Modo experto y Laboratorio) con juegos cortos sobre alucinaciones, sesgos, bulos, privacidad, prompts y herramientas de IA **[Hecho]**.
+**Propósito.** Que cada estudiante recorra **41 misiones en 15 etapas**: las cuatro primeras (Primaria, Subimos de nivel, Modo experto y Laboratorio) con juegos cortos sobre alucinaciones, sesgos, bulos, privacidad, prompts y herramientas de IA, y once más independientes (agentes, colaboración con la IA, ocho bloques inspirados en otras academias y una etapa final de criterio con IA) que se abren al aprobar el examen del bloque 4 **[Hecho]**.
 
 **Rasgos principales** **[Hecho]**:
 
 - **No tiene backend ni cuentas.** Todo el estado (apodo, avatar, estrellas, racha, repaso, ajustes) se guarda en `localStorage` del navegador.
-- **Byte**, una guía con chat. Es un **bot de reglas**, no una IA generativa: una lista de 45 reglas que se prueban por orden (sección 14b del código). Puede explicar cómo ha decidido cada respuesta.
+- **Byte**, una guía con chat. Es un **bot de reglas**, no una IA generativa: una lista de 46 reglas que se prueban por orden (sección 14b del código). Puede explicar cómo ha decidido cada respuesta.
 - **Herramientas de Byte**: detector de datos personales, mejorador de prompts, comprobador de bulos y repaso del glosario. Funcionan íntegramente en el navegador.
 - **Perfiles locales** (hasta 12 por dispositivo) con exportación e importación en JSON.
 - **Escuchar el temario**: cada misión tiene una barra para oír su teoría en voz alta, con pausa, parada, tres velocidades y selector de voz. Elige sola la voz en español más natural: «Google español» en Chrome, las voces «Natural» en Edge y las «mejoradas» en Safari (ver [11](#11-seguridad-y-riesgos)).
@@ -83,10 +83,10 @@
 | Módulos | Ninguno: **0** `import`/`export`/`require`. Todo vive en el ámbito global de un único `<script>` | **[Hecho]** |
 | «Base de datos» | `localStorage` (10 claves, ver [7.2](#72-almacenamiento-localstorage)) | **[Hecho]** |
 | APIs del navegador | `<dialog>`/`showModal`, History API, Canvas 2D y `Path2D`, `Blob`/`FileReader`/`URL.createObjectURL`, Web Audio, Speech Synthesis, Vibration, Clipboard, Web Share, `matchMedia` | **[Hecho]** |
-| Estilos | Un único CSS en línea: 42 variables en `:root`, 17 `@media`, 13 `@keyframes`, 3 `@font-face` | **[Hecho]** |
-| Tipografías | Unbounded (títulos), Inter (texto), JetBrains Mono (cifras), leídas de la carpeta opcional `fuentes/`; si faltan, tipografías del sistema | **[Hecho]** |
+| Estilos | Un único CSS en línea: 42 variables en `:root`, 21 `@media`, 13 `@keyframes`, 3 `@font-face` | **[Hecho]** |
+| Tipografías | Unbounded (títulos), Inter (texto), JetBrains Mono (cifras), leídas de la carpeta opcional `tipografias/`; si faltan, tipografías del sistema | **[Hecho]** |
 | Build | `herramientas/ensamblar.py` (Python 3): sustituye los marcadores de `fuente/plantilla.html` por los bloques y escribe `index.html` | **[Hecho]** |
-| Testing | Python 3.12.3 + Playwright 1.63.0 (Chromium, fijado en `requisitos.txt`): 19 scripts `pruebas/prueba_*.py` y `pruebas/ejecutar_todas.py`. No hay Jest, Vitest ni similares | **[Hecho]** |
+| Testing | Python 3.12.3 + Playwright 1.63.0 (Chromium, fijado en `requisitos.txt`): 28 scripts `pruebas/prueba_*.py` y `pruebas/ejecutar_todas.py`. No hay Jest, Vitest ni similares | **[Hecho]** |
 | Linting / formato | Ninguno configurado | **[Hecho]** |
 | Comprobación de sintaxis | `node --check` (Node v22.23.5), usado a mano; **no** forma parte de ningún script | **[Hecho]** |
 | Despliegue | Archivos estáticos. GitHub Pages según el README; no hay workflow de CI/CD | **[Hecho]** (README) / **No determinado** (configuración real) |
@@ -129,7 +129,7 @@ python3 -m http.server 8000      # y abrir http://localhost:8000/index.html
 
 | Ruta | Para qué sirve |
 |---|---|
-| `fuentes/unbounded.ttf`, `fuentes/inter.ttf`, `fuentes/jetbrains-mono.ttf` | Tipografías propias. Sin ellas se usan las del sistema y el navegador registra 404 |
+| `tipografias/unbounded.woff`, `tipografias/inter.woff`, `tipografias/jetbrains-mono.woff` (reducidas con `herramientas/subconjunto_fuentes.py` desde `tipografias/originales/`) | Tipografías propias. Sin ellas se usan las del sistema y el navegador registra 404 |
 | `imagenes/mision1-comparacion.png`, `mision2-ejemplo-instruccion.png`, `mision3-alucinacion.png`, `mision4-ultrafalso.png`, `mision5-red-neuronal.png`, `mision7-tokens.png`, `mision8-phishing.png` | Ilustraciones de las misiones 1 a 5, 7 y 8. Sin ellas se usa una ilustración dibujada en SVG dentro del código; si se suben, las sustituyen |
 | `explicacion.mp4` | Vídeo de la ventana «Ver explicación animada». Sin él se muestra una explicación en diapositivas |
 
@@ -147,7 +147,7 @@ Todo está en constantes del script (no hay archivo de configuración):
 | `CLAVE_COMODIDAD` | `'chispa-ia-comodidad'` | «Texto cómodo» y «Menos movimiento» |
 | `TOTAL_MISIONES` | `14` | Número de misiones |
 | `ESTRELLAS_POR_MISION` | `3` | Máximo de estrellas por misión |
-| `TOTAL_ESTRELLAS` | `TOTAL_MISIONES * ESTRELLAS_POR_MISION` (42) | Máximo del juego |
+| `TOTAL_ESTRELLAS` | `TOTAL_MISIONES * ESTRELLAS_POR_MISION` (123) | Máximo del juego |
 | `MAXIMO_PERFILES` | `12` | Perfiles por dispositivo |
 | `NOMBRE_GUIA` | `'Byte'` | Nombre de la guía |
 | `FECHA_REVISION_HERRAMIENTAS` | `'3 de diciembre de 2026'` | Fecha de revisión que muestra la guía de herramientas de IA (misión 10) |
@@ -170,6 +170,9 @@ Niveles del jugador (`listaNivelesJugador`) **[Hecho]**:
 | 3 | Pro | 16 |
 | 4 | Crack | 28 |
 | 5 | Leyenda | 40 |
+| 6 | Maestro | 60 |
+| 7 | Sabio | 85 |
+| 8 | Mito | 105 |
 
 ---
 
@@ -282,7 +285,7 @@ Secciones del programa resultante (los números son los de los comentarios del c
 - 14. CHAT CON LA GUÍA (robot de reglas) Y GLOSARIO
 - 14b. CEREBRO DE BYTE: una lista de reglas que se prueban por orden
 - 14c. HERRAMIENTAS DE BYTE (lógica): datos personales, prompts, bulos y repaso
-- 14d. HERRAMIENTAS DE BYTE (pantalla): ventana con cuatro pestañas
+- 14d. HERRAMIENTAS DE BYTE (pantalla): ventana con seis pestañas
 - 15. TRANSPARENCIA Y COMODIDAD: privacidad, salida a otras webs y ajustes de lectura
 - 15b. ESCUCHAR EL TEMARIO: lectura en voz alta de la teoría de cada misión
 - 16. IMÁGENES DE RESPALDO (sin enlaces rotos)
@@ -335,13 +338,51 @@ Misiones y etapas:
 | 12 | 3 | Yo decido: uso responsable de la IA | `crearJuegoDeElecciones` |
 | 13 | 4 | Atrapa el deepfake | `crearJuegoDeCaza` |
 | 14 | 4 | Duelo de prompts | `crearJuegoDeElecciones` |
+| 15 | 5 | De chatbot a agente | `crearJuegoDeTarjetas` |
+| 16 | 5 | Permisos y límites: tú mandas | `crearJuegoDeElecciones` |
+| 17 | 5 | Memoria y equipos de agentes | `crearJuegoDeTarjetas` |
+| 18 | 6 | El método 4D para colaborar con la IA | `crearJuegoDeTarjetas` |
+| 19 | 6 | Cómo piensa un modelo y dónde falla | `crearJuegoDeElecciones` |
+| 20 | 6 | Proyectos, artefactos y skills | `crearJuegoDeTarjetas` |
+| 21 | 6 | Conectar la IA con permisos: MCP y subagentes | `crearJuegoDeTarjetas` |
+| 22 | 7 | Instrucciones que mejoran paso a paso | `crearJuegoDeTarjetas` |
+| 23 | 7 | Flujos con texto, imagen y análisis | `crearJuegoDeTarjetas` |
+| 24 | 8 | Laboratorios guiados de IA generativa | `crearLaboratorio` |
+| 25 | 8 | Diseñar agentes: objetivos, herramientas y permisos | `crearJuegoDeElecciones` |
+| 26 | 9 | Buscar, sintetizar y organizar con criterio | `crearLaboratorio` |
+| 27 | 9 | Rutas prácticas: público, formato y límites | `crearJuegoDeElecciones` |
+| 28 | 10 | La nube detrás de la inteligencia artificial | `crearLaboratorio` |
+| 29 | 10 | Rendimiento, seguridad y costes en la nube | `crearJuegoDeElecciones` |
+| 30 | 11 | Redes neuronales y aprendizaje profundo | `crearLaboratorio` |
+| 31 | 11 | Computación acelerada y GPUs | `crearLaboratorio` |
+| 32 | 12 | Modelos abiertos frente a modelos cerrados | `crearJuegoDeTarjetas` |
+| 33 | 12 | Transformers y ecosistemas abiertos | `crearJuegoDeElecciones` |
+| 34 | 13 | Prompting estructurado y evaluación | `crearLaboratorio` |
+| 35 | 13 | RAG y sistemas con agentes | `crearJuegoDeElecciones` |
+| 36 | 14 | Calidad de datos, sesgos y gobernanza | `crearLaboratorio` |
+| 37 | 14 | Habilidades tecnológicas y criterio humano | `crearJuegoDeElecciones` |
+| 38 | 15 | Cómo escribe una IA: adivinar la siguiente palabra | `crearLaboratorio` |
+| 39 | 15 | El gasto de la IA | `crearLaboratorio` |
+| 40 | 15 | Voces e imágenes falsas | `crearJuegoDeElecciones` |
+| 41 | 15 | Cuándo no usar IA | `crearJuegoDeElecciones` |
 
 | Etapa | Nombre | Misiones |
 |---|---|---|
-| 1 | Etapa 1: Primaria | 1, 2, 3, 4 |
+| 1 | Etapa 1: Empezamos | 1, 2, 3, 4 |
 | 2 | Etapa 2: Subimos de nivel | 5, 6, 7, 8 |
 | 3 | Etapa 3: Modo experto | 9, 10, 11, 12 |
-| 4 | Etapa 4: Laboratorio | 13, 14 |
+| 4 | Etapa 4: Pon a prueba tu criterio | 13, 14 |
+| 5 | Etapa 5: Agentes | 15, 16, 17 |
+| 6 | Etapa 6: Colabora con la IA | 18, 19, 20, 21 |
+| 7 | Etapa 7: Pide, revisa y combina | 22, 23 |
+| 8 | Etapa 8: Experimenta y diseña agentes | 24, 25 |
+| 9 | Etapa 9: Busca y pide con criterio | 26, 27 |
+| 10 | Etapa 10: La nube de la IA | 28, 29 |
+| 11 | Etapa 11: Redes neuronales y GPUs | 30, 31 |
+| 12 | Etapa 12: Modelos abiertos | 32, 33 |
+| 13 | Etapa 13: Evalúa y apóyate en documentos | 34, 35 |
+| 14 | Etapa 14: Datos y criterio humano | 36, 37 |
+| 15 | Etapa 15: Criterio con IA | 38, 39, 40, 41 |
 
 **Reglas del juego** **[Hecho]**:
 
@@ -353,7 +394,7 @@ Misiones y etapas:
 
 ### 6.7 Byte: el cerebro de reglas **[Hecho]**
 
-- Byte **no genera texto**: `elegirRespuesta(pregunta)` recorre `reglasDeByte` (lista de 45 objetos `{ id, descripcion, detectar, responder }`) y devuelve la **primera** que encaja. La última (`sin-respuesta`) siempre encaja.
+- Byte **no genera texto**: `elegirRespuesta(pregunta)` recorre `reglasDeByte` (lista de 46 objetos `{ id, descripcion, detectar, responder }`) y devuelve la **primera** que encaja. La última (`sin-respuesta`) siempre encaja.
 - **Normalización** (`normalizarPregunta`): minúsculas, sin tildes, letras repetidas colapsadas y jerga expandida (`JERGA_ABREVIADA`: «q» → «que», «xq» → «porque»…).
 - **Tolerancia a erratas:** `palabraParecida` usa distancia de edición con intercambio de letras (máx. 1 error en palabras de 5-7 letras, 2 en ≥ 8; misma primera letra). `NO_CONFUNDIR` lista palabras normales que nunca se toman por una herramienta o término («clave», «copiloto», «cursos»…).
 - **Memoria** (`memoriaByte`): recuerda el último término del glosario o herramienta durante 3 turnos para entender seguimientos («explícamelo más fácil», «¿y la edad?»).
@@ -366,50 +407,51 @@ Orden completo de las reglas (de mayor a menor prioridad):
 | # | Id | Qué hace |
 |---|---|---|
 | 1 | `peligro` | Detecto un tema grave y lo primero es que hables con una persona |
-| 2 | `apoyo` | Parece que lo estás pasando mal y te acerco a alguien que puede ayudarte |
-| 3 | `datos` | Parece que has escrito un dato personal y te aviso de que no lo compartas |
-| 4 | `examen` | Me preguntas cómo funcionan los exámenes de bloque, o me pides hacer uno |
-| 5 | `accion-mision` | Me has pedido ir a una misión o a una etapa |
-| 6 | `accion-continuar` | Me has pedido seguir donde lo dejaste |
-| 7 | `accion-pantalla` | Me has pedido abrir una pantalla de la app |
-| 8 | `accion-ajuste` | Me has pedido cambiar un ajuste |
-| 9 | `accion-herramienta` | Me has pedido abrir una de mis herramientas |
-| 10 | `queja` | Parece que estás cansado o aburrido y te contesto con calma |
-| 11 | `saludo` | Me has saludado |
-| 12 | `despedida` | Te estás despidiendo |
-| 13 | `gracias` | Me das las gracias |
-| 14 | `insulto` | Me has insultado y respondo con calma, sin entrar al trapo |
-| 15 | `nombre` | Me preguntas cómo me llamo |
-| 16 | `creador` | Me preguntas quién me creó |
-| 17 | `quien-eres` | Me preguntas qué soy |
-| 18 | `chiste` | Me pides un chiste y te digo que no tengo |
-| 19 | `seguimiento-facil` | Me preguntas por lo último que te expliqué y te lo cuento más fácil |
-| 20 | `seguimiento-ejemplo` | Me pides un ejemplo de lo último que te expliqué |
-| 21 | `seguimiento-mision` | Me preguntas dónde practicar lo último que te expliqué |
-| 22 | `seguimiento-herramienta` | Me preguntas más sobre la herramienta de la que hablábamos |
-| 23 | `deberes` | Me pides que te haga el trabajo y te explico por qué no |
-| 24 | `materia` | Me preguntas por una asignatura que no es la mía |
-| 25 | `capacidades` | Me preguntas qué sé hacer |
-| 26 | `pista` | Estás atascado y te doy la pista de la misión en la que estés |
-| 27 | `progreso` | Me preguntas cómo vas y miro tus estrellas |
-| 28 | `avatar` | Me preguntas por tu avatar y cómo se desbloquea |
-| 29 | `misiones` | Me preguntas cuántas misiones hay |
-| 30 | `etapas` | Me preguntas por qué algo está bloqueado |
-| 31 | `como-se-juega` | Me preguntas cómo se juega |
-| 32 | `diploma` | Me preguntas por el diploma |
-| 33 | `compartir` | Me preguntas por la tarjeta de compartir |
-| 34 | `ajustes` | Me preguntas por los ajustes |
-| 35 | `privacidad` | Me preguntas por tu privacidad |
-| 36 | `reto` | Me preguntas por el reto del día |
-| 37 | `rapido` | Me preguntas por el modo rápido |
-| 38 | `foto-falsa` | Me preguntas cómo saber si una imagen es falsa |
-| 39 | `comprobar-bulo` | Me preguntas cómo comprobar una noticia o un bulo |
-| 40 | `herramienta-concreta` | Me preguntas por una herramienta de IA concreta |
-| 41 | `herramientas-general` | Me preguntas qué IA usar y te recomiendo según lo que quieras hacer |
-| 42 | `edad` | Me preguntas por la edad para usar una herramienta |
-| 43 | `glosario` | Me pides el glosario y te lo abro |
-| 44 | `termino` | Has nombrado un término que está en mi glosario |
-| 45 | `sin-respuesta` | Ninguna de mis reglas encajaba y prefiero decírtelo antes que inventarme algo |
+| 2 | `riesgo-en-linea` | Parece que te ha pasado algo peligroso en Internet y te acerco a quien puede ayudarte |
+| 3 | `apoyo` | Parece que lo estás pasando mal y te acerco a alguien que puede ayudarte |
+| 4 | `datos` | Parece que has escrito un dato personal y te aviso de que no lo compartas |
+| 5 | `examen` | Me preguntas cómo funcionan los exámenes de bloque, o me pides hacer uno |
+| 6 | `accion-mision` | Me has pedido ir a una misión o a una etapa |
+| 7 | `accion-continuar` | Me has pedido seguir donde lo dejaste |
+| 8 | `accion-pantalla` | Me has pedido abrir una pantalla de la app |
+| 9 | `accion-ajuste` | Me has pedido cambiar un ajuste |
+| 10 | `accion-herramienta` | Me has pedido abrir una de mis herramientas |
+| 11 | `queja` | Parece que estás cansado o aburrido y te contesto con calma |
+| 12 | `saludo` | Me has saludado |
+| 13 | `despedida` | Te estás despidiendo |
+| 14 | `gracias` | Me das las gracias |
+| 15 | `insulto` | Me has insultado y respondo con calma, sin entrar al trapo |
+| 16 | `nombre` | Me preguntas cómo me llamo |
+| 17 | `creador` | Me preguntas quién me creó |
+| 18 | `quien-eres` | Me preguntas qué soy |
+| 19 | `chiste` | Me pides un chiste y te digo que no tengo |
+| 20 | `seguimiento-facil` | Me preguntas por lo último que te expliqué y te lo cuento más fácil |
+| 21 | `seguimiento-ejemplo` | Me pides un ejemplo de lo último que te expliqué |
+| 22 | `seguimiento-mision` | Me preguntas dónde practicar lo último que te expliqué |
+| 23 | `seguimiento-herramienta` | Me preguntas más sobre la herramienta de la que hablábamos |
+| 24 | `deberes` | Me pides que te haga el trabajo y te explico por qué no |
+| 25 | `materia` | Me preguntas por una asignatura que no es la mía |
+| 26 | `capacidades` | Me preguntas qué sé hacer |
+| 27 | `pista` | Estás atascado y te doy la pista de la misión en la que estés |
+| 28 | `progreso` | Me preguntas cómo vas y miro tus estrellas |
+| 29 | `avatar` | Me preguntas por tu avatar y cómo se desbloquea |
+| 30 | `misiones` | Me preguntas cuántas misiones hay |
+| 31 | `etapas` | Me preguntas por qué algo está bloqueado |
+| 32 | `como-se-juega` | Me preguntas cómo se juega |
+| 33 | `diploma` | Me preguntas por el diploma |
+| 34 | `compartir` | Me preguntas por la tarjeta de compartir |
+| 35 | `ajustes` | Me preguntas por los ajustes |
+| 36 | `privacidad` | Me preguntas por tu privacidad |
+| 37 | `reto` | Me preguntas por el reto del día |
+| 38 | `rapido` | Me preguntas por el modo rápido |
+| 39 | `foto-falsa` | Me preguntas cómo saber si una imagen es falsa |
+| 40 | `comprobar-bulo` | Me preguntas cómo comprobar una noticia o un bulo |
+| 41 | `herramienta-concreta` | Me preguntas por una herramienta de IA concreta |
+| 42 | `herramientas-general` | Me preguntas qué IA usar y te recomiendo según lo que quieras hacer |
+| 43 | `edad` | Me preguntas por la edad para usar una herramienta |
+| 44 | `glosario` | Me pides el glosario y te lo abro |
+| 45 | `termino` | Has nombrado un término que está en mi glosario |
+| 46 | `sin-respuesta` | Ninguna de mis reglas encajaba y prefiero decírtelo antes que inventarme algo |
 
 ### 6.8 Herramientas de Byte **[Hecho]**
 
@@ -483,7 +525,7 @@ Se construyen con los bloques `examen_*.js`: `examen_preguntas.js` es común y `
 
 ### 6.14 Glosario de cada misión e ilustraciones
 
-**[Hecho]** El botón «¿Algún término raro? Mira el glosario de esta misión» (`data-accion="abrir-glosario"` con `data-mision`) abre el glosario con **solo los términos que aparecen en la página de esa misión**, con el título «Glosario de la misión N», un aviso que dice cuántos son y un botón «Ver todo el glosario». El botón «Glosario» de la pantalla principal y el de Byte siguen abriendo los 28 términos.
+**[Hecho]** El botón «¿Algún término raro? Mira el glosario de esta misión» (`data-accion="abrir-glosario"` con `data-mision`) abre el glosario con **solo los términos que aparecen en la página de esa misión**, con el título «Glosario de la misión N», un aviso que dice cuántos son y un botón «Ver todo el glosario». El botón «Glosario» de la pantalla principal y el de Byte siguen abriendo los 53 términos.
 
 - **Cómo se detectan.** `textoDeLaMision()` junta el título, la teoría (sin el botón del glosario ni los enlaces a otras webs) y el título y la explicación de la actividad; lo normaliza (minúsculas, sin tildes, sin signos). `terminosDeLaMision()` busca como palabras completas el nombre del término (antes y dentro del paréntesis) y cada uno de sus alias. `textoDeUnNodo()` lee cada fragmento de texto por separado: sin eso, una negrita seguida de texto («personales» y «Tu») quedaría pegada y no se encontraría el término.
 - **Qué cuenta como «aparecer».** Todo el texto de la teoría, también el de los recuadros plegables. No se lee el contenido de los juegos (las tarjetas cambian en cada partida).
@@ -635,9 +677,17 @@ Hay 4 recursos en `listaRecursos`. Se abren en pestaña nueva con `noopener nore
 | Título | Entidad | URL |
 |---|---|---|
 | Unión Europea: ¿Qué es la inteligencia artificial? | Learning Corner de la Unión Europea | `https://learning-corner.learning.europa.eu/learning-materials/what-artificial-intelligence_es` |
-| Microaprendizaje: ¿Qué es la inteligencia artificial? | Educ.ar (Ministerio de Educación de Argentina) | `https://www.educ.ar/recursos/150440/microaprendizaje-que-es-inteligencia-artificial` |
 | Inteligencia Artificial: uso seguro y responsable | INCIBE e Internet Segura for Kids | `https://www.incibe.es/menores/tematicas/inteligencia-artificial` |
 | Teachable Machine | Google | `https://teachablemachine.withgoogle.com/` |
+| Claude Academy | Anthropic | `https://academy.claude.com` |
+| OpenAI Academy | OpenAI | `https://academy.openai.com/pages/courses` |
+| Microsoft AI Skills Navigator | Microsoft | `https://www.microsoft.com/aiskills` |
+| Google AI Essentials | Google | `https://grow.google/ai-essentials` |
+| AWS Skill Builder | Amazon Web Services | `https://aws.amazon.com/training/digital` |
+| NVIDIA Deep Learning Institute | NVIDIA | `https://www.nvidia.com/en-eu/training/self-paced-courses/` |
+| Hugging Face Learn | Hugging Face | `https://huggingface.co/learn` |
+| Cursos cortos de DeepLearning.AI | DeepLearning.AI | `https://www.deeplearning.ai/short-courses/` |
+| IBM SkillsBuild | IBM | `https://skillsbuild.org/` |
 
 ### 7.6 Archivo de entrega del examen
 
@@ -673,17 +723,17 @@ Hay 4 recursos en `listaRecursos`. Se abren en pestaña nueva con `noopener nore
 
 ## 8. Componentes, funciones y clases principales
 
-**[Hecho]** No hay clases (`class`), componentes de framework ni *hooks*. Todo son **324 funciones de primer nivel** más constantes y datos, en el ámbito global del script. El índice completo está en el [Apéndice A](#apéndice-a-índice-completo-de-funciones); aquí van los grupos principales.
+**[Hecho]** No hay clases (`class`), componentes de framework ni *hooks*. Todo son **342 funciones de primer nivel** más constantes y datos, en el ámbito global del script. El índice completo está en el [Apéndice A](#apéndice-a-índice-completo-de-funciones); aquí van los grupos principales.
 
 ### 8.1 Datos (constantes)
 
 | Constante | Contenido | Forma |
 |---|---|---|
-| `listaMisiones` | 14 misiones | `{ numero, etapa, titulo, resumen, icono, explicacion, … }` (otros campos dependen de la misión: **No documentado** de forma uniforme) |
-| `listaEtapas` | 4 etapas | `{ numero, nombre, resumen, misiones[] }` |
+| `listaMisiones` | 41 misiones | `{ numero, etapa, titulo, resumen, icono, explicacion, … }` (otros campos dependen de la misión: **No documentado** de forma uniforme) |
+| `listaEtapas` | 15 etapas | `{ numero, nombre, resumen, misiones[] }` |
 | `listaNivelesJugador` | 5 niveles | `{ minimo, nombre }` |
-| `listaGlosario` | 28 términos | `{ termino, alias[], definicion, ejemplo, mision, facil }` (`facil` se añade al arrancar desde `explicacionesFaciles`) |
-| `listaHerramientasIA` | 17 entradas, 6 categorías (`conversar`, `codigo`, `imagenes`, `video`, `audio`, `estudio`) | `{ nombre, empresa, categoria, sirve, ojo, edad, alias[] }` |
+| `listaGlosario` | 53 términos | `{ termino, alias[], definicion, ejemplo, mision, facil }` (`facil` se añade al arrancar desde `explicacionesFaciles`) |
+| `listaHerramientasIA` | 19 entradas, 6 categorías (`conversar`, `codigo`, `imagenes`, `video`, `audio`, `estudio`) | `{ nombre, empresa, categoria, sirve, ojo, edad, alias[] }` |
 | `listaRecursos` | 4 enlaces | `{ misiones[], tipo, titulo, entidad, descripcion, url, aviso? }` |
 | `frasesDeByte`, `consejosMision` | Textos de Byte | Plantillas con `{marcador}` que sustituye `frase(clave, datos)` |
 | Datos de actividades | `listaTarjetasEntrenamiento`, `listaMensajesSpam`, `listaTarjetasPrivacidadPrimaria/Secundaria`, `listaTarjetasVidaDiaria`, `listaRondasInvento/Bulos/Herramientas/Duelo`, `listaSituaciones`, `listaEscenasUltrafalso`, `listaHablantesPrueba`, `listaOpcionesSesgo`, `listaConjuntosEntrenamiento`, `listaPersonajes`, `listaAcciones`, `listaEstilos`, `listaRoles`, `listaFormatos`, `listaDiapositivas`, `listaCategoriasIA`, `listaNiveles` | Forma distinta en cada una; **No documentado** |
@@ -922,7 +972,7 @@ python3 pruebas/prueba_byte.py                 # una suelta, mostrando cada comp
 
 | Prueba (`pruebas/prueba_….py`) | Qué cubre | Resultado |
 |---|---|---|
-| `completa` | Recorrido completo: 14 misiones, perfiles, copia e importación, chat, glosario, reto y racha, modo rápido, tarjeta de compartir | Superada (149 `assert`), sin errores de consola |
+| `completa` | Recorrido completo: las 14 misiones originales (las de las etapas 5 a 14 las cubren `agentes`, `colabora` y `academias`), perfiles, copia e importación, chat, glosario, reto y racha, modo rápido, tarjeta de compartir | Superada (149 `assert`), sin errores de consola |
 | `regresion` | «Atrás» del navegador, chat, nombres de perfil, accesibilidad, imágenes sin servicios externos | 55 de 55 |
 | `avatares` | Combinaciones de avatar, candados por nivel, guardado, etiqueta «Nuevo», lienzo | 37 de 37 |
 | `byte` | Erratas y jerga, falsos positivos, memoria, órdenes, ajustes por voz, sin perfil, transparencia | 62 de 62 |
@@ -971,7 +1021,7 @@ No se afirma que exista ninguna vulnerabilidad confirmada: **No determinado** (n
 |---|---|---|---|---|
 | 1 | **No hay secretos, claves ni tokens** en el código ni en los scripts. No hay variables de entorno | **[Hecho]** | — | — |
 | 2 | **0 dependencias en tiempo de ejecución** y ninguna petición a terceros al cargar | **[Hecho]** | Sin riesgo de cadena de suministro en el artefacto publicado | — |
-| 3 | **60** asignaciones a `.innerHTML`. Tras revisarlas, las que llevan partes variables usan solo datos constantes del propio código (títulos de misión, nombres de etapa, texto de tarjetas) | **[Hecho]** (revisión con script y a mano; no es una prueba formal) | XSS si algún día se mezcla texto de la persona | Todo lo que escribe la persona (nombre, chat, herramientas) entra con `textContent` o `createTextNode`. Una prueba inyecta `<img onerror>` y `<script>` y comprueba que no se ejecutan |
+| 3 | **65** asignaciones a `.innerHTML`. Tras revisarlas, las que llevan partes variables usan solo datos constantes del propio código (títulos de misión, nombres de etapa, texto de tarjetas) | **[Hecho]** (revisión con script y a mano; no es una prueba formal) | XSS si algún día se mezcla texto de la persona | Todo lo que escribe la persona (nombre, chat, herramientas) entra con `textContent` o `createTextNode`. Una prueba inyecta `<img onerror>` y `<script>` y comprueba que no se ejecutan |
 | 4 | **No hay `Content-Security-Policy`** (ni `<meta>` ni cabecera) | **[Hecho]** | Menos defensa en profundidad ante un fallo de inyección | — |
 | 5 | La validación del nombre es **distinta** al crear (lista blanca de caracteres) y al importar (solo recorta a 20 caracteres) | **[Hecho]** | Un archivo de copia manipulado puede traer nombres con símbolos | Se muestran siempre con `textContent` |
 | 6 | Importación de copias | **[Hecho]** | Archivos malformados o enormes | Límite de 1 MB, máx. 12 perfiles, cada perfil pasa por `normalizarPerfil`, `try/catch` general |
@@ -1002,15 +1052,15 @@ No se afirma que exista ninguna vulnerabilidad confirmada: **No determinado** (n
 Todos **[Hecho]** salvo que se indique.
 
 1. **Sin herramientas de calidad:** no hay linter ni formateador para el JavaScript, ni flujo de CI (integración continua). Las pruebas hay que lanzarlas a mano.
-2. **Ámbito global.** 324 funciones de primer nivel (más 29 anidadas) y 29 variables mutables globales en un solo script, sin módulos. Riesgo de colisión de nombres, y las pruebas dependen de acceder a ese ámbito con `page.evaluate`.
+2. **Ámbito global.** 342 funciones de primer nivel (más 37 anidadas) y 28 variables mutables globales en un solo script, sin módulos. Riesgo de colisión de nombres, y las pruebas dependen de acceder a ese ámbito con `page.evaluate`.
 3. **Nombres heredados.** Las claves de `localStorage`, el archivo exportado (`chispa-ia-perfiles.json`) y alguna clase CSS siguen llamándose «chispa» (nombre anterior de la guía). Se mantienen por compatibilidad con datos ya guardados.
 4. **Validación de nombres duplicada y distinta** entre `crearPerfilNuevo()` y `normalizarPerfil()` (ver la fila 5 de la sección 11).
 5. **Pruebas con textos exactos y solo en Chromium**, y con dos estilos de comprobación (`prueba()` con resultado y `hallazgo()` con gravedad). Dos pruebas repiten utilidades de `comun.py`.
-6. **Tamaño.** `index.html` pesa 619 KB (633.594 bytes, unos 156 KB comprimidos con gzip y 10.405 líneas) (todo en un archivo) y construye las 14 pantallas de misión al arrancar. No se ha vuelto a medir el rendimiento de la versión final: **No determinado**.
-7. **Tipografías sin incluir.** Hasta que se suba la carpeta `fuentes/`, el navegador pide tres archivos que devuelven 404.
+6. **Tamaño.** `index.html` pesa 918 KB (940.042 bytes, unos 230 KB comprimidos con gzip y 13.945 líneas) (todo en un archivo) y construye las 14 pantallas de misión al arrancar. No se ha vuelto a medir el rendimiento de la versión final: **No determinado**.
+7. **Tipografías sin incluir.** Hasta que se suba la carpeta `tipografias/`, el navegador pide tres archivos que devuelven 404.
 8. **Errores silenciosos** en el guardado (ver la fila 13 de la sección 11) y diálogos nativos (`window.confirm`).
 9. **Convención de nombres** (decisión de diseño, no deuda): todos los identificadores del proyecto están en español. Se conservan en inglés solo los nombres que impone la plataforma (`addEventListener`, `textContent`, `type`, `files`…), los acrónimos (`html`, `svg`, `url`, `iso`) y las palabras ya aceptadas en castellano (`chat`, `spam`, `avatar`, `audio`, `vídeo`).
-10. **Comentarios.** Las 353 funciones del programa y todas las de Python llevan comentario, y las líneas complejas (expresiones regulares, aritmética de bits, algoritmos) están explicadas. Como no hay una herramienta que lo exija, conviene vigilarlo en las revisiones.
+10. **Comentarios.** Las 379 funciones del programa y todas las de Python llevan comentario, y las líneas complejas (expresiones regulares, aritmética de bits, algoritmos) están explicadas. Como no hay una herramienta que lo exija, conviene vigilarlo en las revisiones.
 
 11. **Lectura en voz alta.** Sin voces instaladas no hay lectura (se avisa en la barra). «Google español» solo existe en Chrome (ordenador y Chromebook) y necesita internet; en Edge y Safari no está. Se informa de que Chrome puede cortar a media frase las locuciones largas de sus voces remotas (con otra voz de Google); el corte en trozos de 180 caracteres lo evita en velocidad normal, pero a velocidad «Lenta» un trozo podría acercarse a los 15 segundos, que es donde se suele citar el corte: **no se ha comprobado con la voz real**. Si ocurriera, la lectura se quedaría parada, y habría que acortar los trozos al frenar la voz o añadir un reloj de seguridad. **No se ha probado con Edge ni Safari reales**: la elección se probó con listas simuladas basadas en lo que documentan Microsoft, Google y Apple, y la regla se apoya en los nombres de voz («Natural», «mejorada», «premium», «Siri»), que pueden cambiar. Un informe de usuarios indica que algunas voces Siri en español de México se paran con textos largos; el corte en trozos de 180 caracteres lo mitiga, pero no se ha comprobado. La pausa puede no funcionar en algunos navegadores móviles **[Inferencia]**. La calidad de la voz la pone el dispositivo, no la web. Solo se lee la teoría de las misiones, no el glosario, las herramientas ni el chat (Byte lo lee si se activa la voz en Ajustes).
 
@@ -1076,7 +1126,7 @@ Información que **no puede deducirse del código** y conviene añadir a mano:
 3. ¿Quién es el responsable de privacidad o la persona de contacto si se usa en un centro educativo?
 4. ¿Se usará un dominio propio o solo `usuario.github.io/…`? (afecta al origen compartido de `localStorage`)
 5. ¿Ha revisado el contenido una persona experta (pedagogía, privacidad, IA)? ¿Quién y cuándo?
-6. ¿Se publicarán las carpetas opcionales `fuentes/` e `imagenes/` y el vídeo `explicacion.mp4`?
+6. ¿Se publicarán las carpetas opcionales `tipografias/` e `imagenes/` y el vídeo `explicacion.mp4`?
 7. ¿Se quiere añadir el flujo de integración continua recomendado en la sección 13?
 8. ¿Se quiere ampliar la lectura en voz alta (glosario, herramientas, resaltado de lo que se lee)?
 9. ¿`corregir.html` se usará solo en el ordenador del docente, o se quiere protegerlo con una clave y publicarlo?
@@ -1086,7 +1136,7 @@ Información que **no puede deducirse del código** y conviene añadir a mano:
 
 ## Apéndice A. Índice completo de funciones
 
-Generado automáticamente a partir del código del `<script>` principal de `index.html` (324 funciones de primer nivel), agrupadas por sección. La descripción es el comentario que precede a la función en el código; «—» indica que no tiene comentario. **No incluye** funciones anidadas ni las del `<script>` de la cabecera (que aplica tema y ajustes de lectura antes de pintar).
+Generado automáticamente a partir del código del `<script>` principal de `index.html` (342 funciones de primer nivel), agrupadas por sección. La descripción es el comentario que precede a la función en el código; «—» indica que no tiene comentario. **No incluye** funciones anidadas ni las del `<script>` de la cabecera (que aplica tema y ajustes de lectura antes de pintar).
 
 ### 1c. EXÁMENES DE BLOQUE: preguntas
 
@@ -1103,7 +1153,7 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `interpretarAvatar(valor)` | Convierte «cabeza.cara.color.efecto» en sus cuatro piezas; si algo no existe devuelve null |
 | `resolverIdentificadorAvatar(valor)` | Un valor guardado puede ser un avatar actual, un personaje antiguo o un emoticono de una versión anterior |
 | `nivelNecesarioDeAvatar(valor)` | Nivel mínimo para llevar un avatar: el de su pieza más difícil de conseguir |
-| `nombreDeNivel(numero)` | Nombre del nivel (NPC, Aprendiz, Pro, Crack o Leyenda) a partir de su número, que se limita a los niveles que existen. |
+| `nombreDeNivel(numero)` | Nombre del nivel (NPC, Aprendiz, Pro, Crack, Leyenda, Maestro, Sabio o Mito) a partir de su número, que se limita a los niveles que existen. |
 | `figurasDeAvatar(identificador)` | Convierte un avatar en una lista de figuras sobre un cuadrado de 100 × 100 |
 | `atributosDeFigura(figura)` | Construye los atributos SVG (relleno, trazo y opacidad) de una figura del avatar. |
 | `figuraEnSvg(figura)` | Convierte una figura del avatar en su etiqueta SVG (rect, circle, ellipse, polygon o path). |
@@ -1128,9 +1178,12 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `registrarRetoDelDia()` | Anota que hoy se ha jugado el reto del día y actualiza la racha: suma 1 si se jugó ayer (o anteayer, si el descanso está libre) y, si no, empieza de nuevo. |
 | `normalizarExamenes(valor, completadas)` | Normaliza los resultados de los exámenes de bloque de un perfil: por etapa, si está aprobado, el mejor resultado, los intentos y si se aprobó «por herencia». Un perfil anterior a los exámenes (sin este dato) conserva lo que ya tenía: cada etapa que ya había completado cuenta como superada. A partir de ahí, los exámenes se exigen con normalidad. Un perfil nuevo empieza con el dato vacío (un objeto), así que no hereda nada. |
 | `normalizarExamenEnCurso(valor)` | Normaliza el examen que se ha empezado y no se ha terminado: etapa, semilla (con ella se vuelven a sacar las mismas preguntas), respuestas elegidas hasta ahora, pregunta en la que se estaba y día en que se empezó. Si los datos no sirven, no hay examen a medias (null). |
+| `normalizarActividadEnCurso(valor)` | Normaliza el avance a medias de una actividad (misión, ronda en la que iba, aciertos, semilla de barajado, fallos seguidos y día). Cualquier dato raro (tipo equivocado, fuera de rango, texto enorme o claves peligrosas) hace que no haya avance guardado (null). |
 | `normalizarPerfil(datos)` | Convierte unos datos cualquiera (guardados o importados) en un perfil válido, o null si no sirven |
 | `convertirPerfilAntiguo(datos, correspondencia)` | Pasa un perfil de una versión antigua a la actual. «correspondencia» dice dónde va cada misión antigua |
 | `cargarProgreso()` | Lee los perfiles guardados (si el navegador no lo permite, se juega igualmente sin guardar) |
+| `motivoDeNombreNoValido(nombre)` | Escudo de privacidad: devuelve el motivo por el que un nombre de perfil no vale (apellidos, números largos, correos o símbolos raros) o '' si vale. Lo usan la creación de perfiles y la importación de archivos, para que ningún camino se salte las mismas reglas. |
+| `limpiarNombreImportado(nombre)` | Nombre que llega de un archivo importado: si no cumple las reglas del escudo de privacidad, se sustituye por «Jugador». |
 | `guardarProgreso()` | Guarda todo el estado (perfiles y ajustes) en localStorage; si el navegador no lo permite, el juego sigue funcionando sin guardar. |
 | `temaActual()` | Devuelve el tema que está aplicado en la página: «claro» u «oscuro». |
 | `aplicarTema(tema, guardar)` | Aplica el tema «claro» u «oscuro»: cambia el atributo de la página, el color de la barra del navegador y el texto accesible del botón, y lo guarda si se indica. |
@@ -1144,14 +1197,18 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `examenHechoHoy(numeroEtapa)` | Indica si el examen de una etapa ya está hecho por hoy: se empezó hoy o en una fecha POSTERIOR. Solo se puede hacer una vez al día, aunque se salga sin terminarlo o ya esté aprobado. Se compara con «igual o posterior» y no solo con «igual» para que atrasar el reloj del dispositivo no reabra el examen. |
 | `examenCerradoPorReloj(numeroEtapa)` | Indica si el examen está cerrado porque el reloj del dispositivo va por detrás de la fecha del último examen (es decir, se ha atrasado la fecha) |
 | `fechaLegible(fechaIso)` | Fecha legible (día/mes/año) a partir de una fecha AAAA-MM-DD |
+| `registrarActividadEnCurso(avance)` | Avance a medias de la actividad de una misión: se guarda en el perfil al pasar de ronda y se borra al terminar la actividad. Si es de un día anterior ya no se retoma (se borra). Solo se guarda un avance a la vez. |
+| `leerActividadEnCurso(numeroMision)` | — |
+| `borrarActividadEnCurso()` | — |
 | `examenEnCursoDeHoy()` | Examen empezado hoy y todavía sin terminar (null si no hay). Si es de un día anterior ya no se puede retomar: ese intento se dio por usado y se borra. Un examen con fecha posterior a la de hoy (por haber atrasado el reloj) se sigue pudiendo retomar, pero no sirve para empezar otro. |
 | `examenDisponible(numeroEtapa)` | El examen de una etapa se puede hacer cuando se han completado todas sus misiones |
 | `bloqueSuperado(numeroEtapa)` | Una etapa está superada cuando se han completado sus misiones y se ha aprobado su examen. Con el ajuste de desbloquear todo (para docentes), el examen no se exige. |
-| `etapaDesbloqueada(numeroEtapa)` | La etapa 1 siempre está abierta; cada una de las demás se abre al superar la anterior (completar sus misiones y aprobar su examen). Si una etapa ya tiene misiones completadas (por ejemplo, tras migrar datos antiguos), también se considera abierta. |
+| `etapaDesbloqueada(numeroEtapa)` | La etapa 1 siempre está abierta. Las etapas 2 a 4 se abren una tras otra, al superar la anterior (completar sus misiones y aprobar su examen). De la etapa 5 en adelante (agentes y bloques de academias) cada etapa es independiente: todas se abren al superar la etapa 4, en cualquier orden. Si una etapa ya tiene misiones completadas (por ejemplo, tras migrar datos antiguos), también se considera abierta. |
 | `misionDesbloqueada(numeroMision)` | Una misión está desbloqueada cuando lo está su etapa. |
 | `diplomaDisponible()` | El diploma se consigue al superar la primera etapa: completar sus misiones y aprobar su examen |
-| `nivelDelJugador(estrellas)` | Nivel del jugador (NPC, Aprendiz, Pro, Crack, Leyenda) según sus estrellas |
-| `siguienteMisionPendiente()` | Primera misión desbloqueada que todavía no se ha completado (para el botón «Continuar») |
+| `nivelDelJugador(estrellas)` | Nivel del jugador (NPC, Aprendiz, Pro, Crack, Leyenda, Maestro, Sabio o Mito) según sus estrellas |
+| `rutaRecomendada()` | Ruta recomendada (sin cambiar los números de las misiones ni los perfiles guardados): las etapas 1 a 4 en su orden (con la misión 11 antes que la 10); después, cómo escribe un modelo (38), dónde falla (19) y las de seguridad (40 y 41); luego agentes (etapa 5), práctica (etapas 6 a 9), evaluar (13 y 14) y, al final, la ampliación técnica (10 a 12). Lo que no esté en la lista se añade al final. |
+| `siguienteMisionPendiente()` | Primera misión desbloqueada que todavía no se ha completado, siguiendo la ruta recomendada (para el botón «Continuar») |
 | `siguientePasoPendiente()` | Siguiente cosa que le toca hacer al perfil activo: la primera misión desbloqueada sin completar o, si no hay ninguna, el examen de la primera etapa completada que todavía no ha aprobado. Devuelve { tipo: 'mision', mision }, { tipo: 'examen', etapa }, { tipo: 'espera', etapa } (si el examen ya se ha hecho hoy y hay que esperar a mañana) o null si no queda nada. |
 | `textoEstrellas(cantidad)` | Devuelve las estrellas como texto; por ejemplo, «★★☆» para 2 de 3. |
 | `calcularEstrellas(aciertos, total)` | Estrellas según los aciertos a la primera: siempre 1 por completar, 2 si hay al menos la mitad, 3 si son todos |
@@ -1205,7 +1262,7 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `irAlDiploma()` | Abre el diploma si la etapa 1 está completada; si no, vuelve al mapa. |
 | `crearTarjetaMision(mision, desbloqueada)` | Crea la tarjeta de una misión para el mapa |
 | `pintarHeroe()` | Tarjeta de arriba del mapa: saludo, nivel del jugador y botón para continuar |
-| `pintarMapa()` | Dibuja el mapa: héroe, zona «Hoy» y las cuatro etapas con sus misiones |
+| `pintarMapa()` | — |
 | `pintarRecursos()` | Pinta los recursos externos de cada misión (los enlaces de listaRecursos) en los contenedores marcados con data-recursos. |
 | `actualizarAvisoConexion()` | Muestra el aviso de «sin conexión» solo cuando falta internet |
 
@@ -1229,6 +1286,7 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 
 | Función | Descripción |
 |---|---|
+| `pintarMiniPregunta(contenedor)` | Prueba rápida de las lecciones (dentro de «Quiero saber más»). Se pinta al abrir el desplegable. Es práctica: no da estrellas ni desbloquea nada. |
 | `crearJuegoDeTarjetas(configuracion)` | Motor del juego de tarjetas (misiones 1, 4, 5, 8 y 11): muestra una tarjeta cada vez y la persona elige su categoría. Cada misión aporta su configuración (tarjetas, opciones, textos y los ganchos alResponder y alTerminar). Devuelve { reiniciar }. |
 | `crearZonaAprendizaje(etiqueta)` | Barra de aprendizaje que sube de 0 % a 100 % (misiones 1 y 5) |
 | `actualizarZonaAprendizaje(informacion)` | Misión 1: llena un poco más la barra de aprendizaje de Byte cada vez que se acierta una tarjeta. |
@@ -1276,6 +1334,7 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | Función | Descripción |
 |---|---|
 | `crearJuegoDeCaza(configuracion)` | Motor de caza de errores en imágenes (misión 13): en cada escena hay que tocar las zonas con fallos propios de una imagen creada con IA. Devuelve { reiniciar }. |
+| `crearLaboratorio(configuracion)` | Motor de laboratorio (misiones 24, 31, 34 y 36): la persona elige qué probar, ve el resultado de cada prueba (simulado y escrito a mano) y, cuando ha probado al menos «minimoPruebas» opciones distintas, saca una conclusión eligiendo entre varias. Devuelve { reiniciar }. Las estrellas dependen de los intentos que necesita para dar con la conclusión correcta (3, 2 o 1). |
 
 ### 11. CONSTRUCCIÓN DE LAS VISTAS DE LAS MISIONES Y REGISTRO DE ACTIVIDADES
 
@@ -1353,6 +1412,7 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 |---|---|
 | `normalizarTexto(texto)` | Quita mayúsculas, tildes y signos para poder comparar textos |
 | `contieneRaices(textoNormalizado, lista)` | ¿Aparece alguna de estas raíces (trozos de palabra) en el texto? |
+| `crearEnlacesDeAyuda()` | Crea el bloque de enlaces de ayuda con elementos del DOM (sin innerHTML) |
 | `anadirMensajeChat(autor, texto, regla)` | «regla» (opcional) son los datos de cómo decidió Byte; con ellos aparece el botón «¿Por qué has dicho eso?» |
 | `responderEnChat(texto, estado, despuesDeResponder, regla)` | Respuesta de Byte dentro del chat, con «escribiendo…» antes (si no hay movimiento reducido) |
 | `pintarSugerenciasChat()` | Crea los botones de sugerencia que hay bajo el chat; cada uno envía una pregunta ya escrita. |
@@ -1372,6 +1432,7 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 
 | Función | Descripción |
 |---|---|
+| `coincidenciasDePatrones(c, patrones)` | Devuelve el texto que ha encontrado cada patrón (lista vacía si ninguno encaja) |
 | `normalizarPregunta(texto)` | Pasa el mensaje a minúsculas sin tildes, quita letras repetidas («holaaaa») y desabrevia («q es» → «que es») |
 | `distanciaEntrePalabras(a, b)` | Distancia de edición con intercambio de letras contiguas («chatgtp» está a 1 de «chatgpt») |
 | `palabraParecida(palabra, objetivo)` | ¿Se parece esta palabra a la que busco? Solo con palabras largas, la misma primera letra y 1 o 2 erratas |
@@ -1414,6 +1475,8 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `analizarInstruccion(texto)` | Puntúa un prompt de 0 a 5 y dice qué le falta |
 | `buscarSenalesDeBulo(texto)` | Devuelve las señales de alarma que encuentra en el texto |
 | `valorarBulo(respuestas, senalesDelTexto)` | Convierte las respuestas (si / no / no-se / na) y las señales del texto en un semáforo |
+| `simularAgente(config)` | Devuelve los pasos de la misión simulada de un agente de estudio (preparar un repaso de los seres vivos). «config» trae: personalidad ('amable', 'directa' o 'humor'), instrucciones ('preguntas', 'pistas' o 'solucion'), memoria ('ninguna', 'tarea' o 'todo'), herramientas (lista con 'biblioteca', 'calendario', 'correo' o 'borrar') y limites (lista con 'permiso', 'datos' o 'parar'). No hay ninguna IA: es un guion que enseña qué cambia con cada decisión. Cada paso lleva «riesgo» si ahí hay algo que vigilar. |
+| `valorarDuelo(duelo, eleccion, marcadas)` | Valora lo que ha hecho el alumno en un reto: qué respuesta ha elegido como mejor y qué afirmaciones ha marcado como «a comprobar» (por posición). |
 | `identificadorDeTermino(entrada)` | Identificador estable de un término del glosario (su nombre sin tildes ni signos y con guiones); es la clave del repaso guardado. |
 | `nombreCortoDeTermino(entrada)` | «Prompt (instrucción)» → «Prompt» |
 | `sinTildes(texto)` | Quita las tildes de un texto y lo pasa a minúsculas. |
@@ -1426,7 +1489,7 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `crearPreguntaDeRepaso(entrada)` | Una pregunta: la definición sin el nombre y tres términos para elegir |
 | `registrarRepaso(entrada, acierto)` | Anota el resultado de una pregunta del repaso: suma un acierto seguido o, si se falla, vuelve a 0 y suma un fallo; guarda la fecha. |
 
-### 14d. HERRAMIENTAS DE BYTE (pantalla): ventana con cuatro pestañas
+### 14d. HERRAMIENTAS DE BYTE (pantalla): ventana con seis pestañas
 
 | Función | Descripción |
 |---|---|
@@ -1448,6 +1511,12 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `pintarSenalesDeBulo(zona, texto)` | Pinta las señales de alarma que se detectan en el texto de un posible bulo. |
 | `pintarSemaforoDeBulo(zona, campoTexto)` | Lee las respuestas a las 6 preguntas, valora el posible bulo y pinta el semáforo con su explicación. |
 | `pintarPanelDeBulos(panel)` | Pinta la pestaña del comprobador de bulos: texto opcional, señales de alarma, las 6 preguntas y el semáforo. |
+| `crearGrupoDeOpciones(titulo, nombre, tipo, opciones)` | Crea una pregunta con opciones dentro de un grupo (de una sola respuesta con «radio» o de varias con «checkbox»), con el mismo aspecto que las del comprobador de bulos. |
+| `valoresMarcados(panel, nombre)` | Devuelve los valores marcados de un grupo de opciones del panel. |
+| `pintarResultadoDeAgente(zona, config)` | Pinta el registro de la misión simulada: cada paso en verde, o en rojo si hay algo que vigilar. |
+| `pintarPanelDeAgentes(panel)` | Pinta la pestaña del constructor: eliges cómo es tu agente, lanzas una misión simulada y ves qué cambia según lo que permites. |
+| `pintarDuelo(zona, indice)` | Pinta un reto: la pregunta, las tres respuestas de ejemplo, qué respuesta razona mejor y qué afirmaciones no se creerían sin comprobar. |
+| `pintarPanelDeDuelo(panel)` | Pinta la pestaña del duelo: botones para elegir el reto y la zona donde se pinta. |
 | `crearBarraDeDominio()` | Crea la barra que muestra cuántos términos del glosario se dominan (2 aciertos seguidos). |
 | `empezarRondaDeRepaso()` | Empieza una ronda de repaso con las preguntas elegidas, que dan más peso a los términos que más se fallan. |
 | `responderRepaso(opcion, botones, zonaRetroalimentacion)` | Registra la respuesta a una pregunta del repaso, marca la opción correcta y la incorrecta, explica el término y ofrece seguir. |
@@ -1528,10 +1597,9 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 
 | Función | Descripción |
 |---|---|
-| `activarHistoriaDeRespaldo()` | Cuando no hay vídeo, oculta el reproductor y muestra en su lugar la explicación en diapositivas. |
-| `abrirVentanaVideo()` | Abre la ventana de la explicación animada e intenta reproducir el vídeo; si no se puede, usa las diapositivas. |
+| `abrirVentanaVideo()` | Abre la ventana de la explicación animada. La explicación oficial son las diapositivas: no se pide ningún archivo de vídeo (así no hay peticiones fallidas). Para añadir un vídeo en el futuro, ver la guía docente. |
 | `cerrarVentanaVideo()` | Cierra la ventana de la explicación animada. |
-| `alCerrarVentana()` | Al cerrarse la ventana, pausa el vídeo y detiene el avance de las diapositivas. |
+| `alCerrarVentana()` | Al cerrarse la ventana, detiene el avance de las diapositivas. |
 | `mostrarDiapositiva(nuevoIndice)` | Muestra la diapositiva indicada (el índice se limita a las que existen) y marca como activa solo esa. |
 | `detenerHistoria()` | Detiene el avance automático de las diapositivas. |
 | `alternarReproduccionHistoria()` | Pausa o reanuda el avance automático de las diapositivas. |

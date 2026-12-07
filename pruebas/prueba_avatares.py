@@ -51,6 +51,13 @@ async def principal():
         r = await pag.evaluate("() => ({ niveles: aspectosAvatar.map(s => nivelNecesarioDeAvatar(s.avatar)), nombres: [1,2,3,4,5].map(nombreDeNivel) })")
         prueba('cada skin pide el nivel de su pieza más difícil (1,1,2,3,4,5)', r['niveles'] == [1, 1, 2, 3, 4, 5], r)
         prueba('los niveles se llaman NPC, Aprendiz, Pro, Crack y Leyenda', r['nombres'] == ['NPC', 'Aprendiz', 'Pro', 'Crack', 'Leyenda'], r)
+        n = await pag.evaluate("() => ({ total: listaNivelesJugador.length, nombres: listaNivelesJugador.map(x => x.nombre), minimos: listaNivelesJugador.map(x => x.minimo), "
+                               "en41: nivelDelJugador(41).actual.nombre, en60: nivelDelJugador(60).actual.nombre, en111: nivelDelJugador(111).actual.nombre, sigueDe111: nivelDelJugador(111).siguiente, "
+                               "sigueDe41: nivelDelJugador(41).siguiente && nivelDelJugador(41).siguiente.nombre, ultimoMenorQueTotal: listaNivelesJugador[listaNivelesJugador.length - 1].minimo < TOTAL_ESTRELLAS })")
+        prueba('hay 8 niveles y los cinco de siempre conservan sus umbrales (nadie baja de nivel)', n['total'] == 8 and n['minimos'][:5] == [0, 7, 16, 28, 40] and n['nombres'][:5] == ['NPC', 'Aprendiz', 'Pro', 'Crack', 'Leyenda'], n)
+        prueba('los tres niveles nuevos son Maestro, Sabio y Mito y el último se alcanza antes de las 111 estrellas', n['nombres'][5:] == ['Maestro', 'Sabio', 'Mito'] and n['ultimoMenorQueTotal'], n)
+        prueba('con 41 estrellas ya no es el nivel máximo: sigue siendo Leyenda y falta Maestro', n['en41'] == 'Leyenda' and n['sigueDe41'] == 'Maestro' and n['en60'] == 'Maestro', n)
+        prueba('con las 111 estrellas se llega a Mito y no hay siguiente nivel', n['en111'] == 'Mito' and n['sigueDe111'] is None, n)
         await contexto.close()
 
         print('\n2. CANDADOS SEGÚN EL NIVEL (7, 16, 28 y 40 estrellas)')

@@ -1,7 +1,7 @@
-"""Prueba de extremo a extremo: recorre las 14 misiones, los perfiles, la copia y la importación, el chat, el glosario, el reto y la racha, el modo rápido y la tarjeta para compartir. Abre index.html como archivo (file://) y termina con «PRUEBA COMPLETA SUPERADA»."""
+"""Prueba de extremo a extremo: recorre las 14 misiones originales (las de la etapa 5 las cubre prueba_agentes.py), los perfiles, la copia y la importación, el chat, el glosario, el reto y la racha, el modo rápido y la tarjeta para compartir. Abre index.html como archivo (file://) y termina con «PRUEBA COMPLETA SUPERADA»."""
 import asyncio, json, struct
 from playwright.async_api import async_playwright
-from comun import RAIZ, SALIDA, hacer_examen, aprobar_examen, pasar_un_dia
+from comun import RAIZ, SALIDA, CIFRAS, hacer_examen, aprobar_examen, pasar_un_dia
 
 RUTA = (RAIZ / 'index.html').as_uri()
 errores = []
@@ -59,7 +59,7 @@ async def principal():
         async def elecciones(n, posiciones):
             await pag.click(f'[data-accion="ir-mision"][data-numero="{n}"]')
             for pos in posiciones:
-                await pag.locator(f'#juego-mision-{n} .afirmacion').nth(pos).click()
+                await pag.locator(f'#juego-mision-{n} .afirmacion[data-correcta="si"]').click()
                 await pag.click(f'#juego-mision-{n} .zona-siguiente button')
             await terminar_panel(n)
         # Juega una misión de taller creando resultados con las opciones.
@@ -108,7 +108,7 @@ async def principal():
         await pag.fill('#campo-nuevo-nombre', 'Lucía')
         await pag.click('#boton-crear-perfil')
         assert await pag.is_visible('#vista-mapa')
-        assert await estrellas() == '0 / 42'
+        assert await estrellas() == f'0 / {CIFRAS['estrellas']}'
         assert (await pag.text_content('.heroe-sobretitulo')).startswith('Byte y la'), await pag.text_content('.heroe-sobretitulo')
         assert await pag.inner_text('#texto-marca') == 'Byte'
         assert 'Byte' in await pag.get_attribute('#asistente-orbe', 'aria-label')
@@ -117,10 +117,10 @@ async def principal():
         assert 'nombreBot' not in perfil and 'tono' not in perfil and perfil['sonido'] is False and perfil['voz'] is False and perfil['avatar'] == 'casco.gafas.cian.ninguno', perfil
         await pag.wait_for_function("document.getElementById('asistente-texto').textContent.includes('Lucía')", timeout=3000)
 
-        # ---------- 2. Mapa: 4 etapas y tarjetas de «Hoy» ----------
-        assert await pag.locator('.etapa').count() == 4
-        assert await pag.locator('.etapa-bloqueada').count() == 3
-        assert await pag.locator('[data-accion="ir-mision"]:disabled').count() == 10
+        # ---------- 2. Mapa: 6 etapas y tarjetas de «Hoy» ----------
+        assert await pag.locator('.etapa').count() == CIFRAS['etapas']
+        assert await pag.locator('.etapa-bloqueada').count() == CIFRAS['etapas'] - 1
+        assert await pag.locator('[data-accion="ir-mision"]:disabled').count() == CIFRAS['misiones'] - 4
         assert await pag.locator('.tarjeta-hoy').count() == 3
         await sin_desbordamiento('mapa')
         await pag.wait_for_timeout(300)
@@ -130,20 +130,20 @@ async def principal():
         await pag.click('#heroe-jugador button:has-text("Continuar: misión 1")')
         assert await pag.locator('#vista-mision-1 details.teoria[open]').count() == 0
         vistos = []
-        for v in ['animal','residuo','animal','residuo','animal','residuo']:
+        for v in await pag.evaluate("listaTarjetasEntrenamiento.map(c => c.categoria)"):
             await pag.click(f'#juego-mision-1 [data-valor="{v}"]')
             vistos.append(await pag.inner_text('#anuncio-guia'))
             await pag.click('#juego-mision-1 .zona-siguiente button')
         assert any('Racha de 3' in x for x in vistos) and any('Racha de 6' in x for x in vistos), vistos
         assert await pag.locator('.confeti').count() >= 1
         await terminar_panel(1)
-        assert await estrellas() == '3 / 42'
+        assert await estrellas() == f'3 / {CIFRAS['estrellas']}'
         await taller(2)
         await elecciones(3, [0, 1, 1])
-        await tarjetas(4, ['verde','rojo','rojo','verde','rojo','verde','rojo','verde'])
-        assert await estrellas() == '12 / 42'
+        await tarjetas(4, await pag.evaluate("listaTarjetasPrivacidadPrimaria.map(c => c.categoria)"))
+        assert await estrellas() == f'12 / {CIFRAS['estrellas']}'
         # Completar las misiones NO basta: la etapa 2 y el diploma esperan al examen del bloque 1
-        assert await pag.locator('.etapa-bloqueada').count() == 3, 'La etapa 2 sigue bloqueada hasta aprobar el examen'
+        assert await pag.locator('.etapa-bloqueada').count() == CIFRAS['etapas'] - 1, 'La etapa 2 sigue bloqueada hasta aprobar el examen'
         assert not await pag.is_visible('.zona-diploma-mapa'), 'Sin examen aprobado no hay diploma'
         assert await pag.locator('#heroe-jugador button:has-text("Continuar: examen del bloque 1")').count() == 1
         assert 'Son 8 preguntas de las misiones 1 a 4' in await pag.inner_text('[data-examen-etapa="1"]')
@@ -152,25 +152,25 @@ async def principal():
         assert 'Todavía no' in await pag.inner_text('.examen-resultado'), 'Con 5 de 8 el examen no se aprueba'
         assert '5 de 8' in await pag.inner_text('.examen-resultado')
         await pag.click('.examen-resultado ~ .fila-botones button[data-accion="ir-mapa"]')
-        assert await pag.locator('.etapa-bloqueada').count() == 3, 'Con 5 de 8 la etapa 2 sigue bloqueada'
+        assert await pag.locator('.etapa-bloqueada').count() == CIFRAS['etapas'] - 1, 'Con 5 de 8 la etapa 2 sigue bloqueada'
         assert not await pag.is_visible('.zona-diploma-mapa')
         # Solo hay un examen al día: hoy ya no se puede repetir; mañana sí
         assert await pag.locator('[data-examen-etapa="1"] button').is_disabled(), 'Hoy ya se ha hecho el examen del bloque 1'
         assert 'vuelve mañana' in (await pag.inner_text('[data-examen-etapa="1"]')).lower()
         await pasar_un_dia(pag)
         await aprobar_examen(pag, 1)
-        assert await pag.locator('.etapa-bloqueada').count() == 2
+        assert await pag.locator('.etapa-bloqueada').count() == CIFRAS['etapas'] - 2
         assert await pag.is_visible('.zona-diploma-mapa')
 
         # ---------- 4. Etapa 2 (instituto) ----------
-        await tarjetas(5, ['spam','normal','spam','normal','spam','normal'])
+        await tarjetas(5, await pag.evaluate("listaMensajesSpam.map(c => c.categoria)"))
         await taller(6)
         await elecciones(7, [0, 1, 0])
         await tarjetas(8, ['verde','rojo','verde','ambar','rojo','ambar','rojo','verde'])
-        assert await estrellas() == '24 / 42', await estrellas()
-        assert await pag.locator('.etapa-bloqueada').count() == 2, 'La etapa 3 espera al examen del bloque 2'
+        assert await estrellas() == f'24 / {CIFRAS['estrellas']}', await estrellas()
+        assert await pag.locator('.etapa-bloqueada').count() == CIFRAS['etapas'] - 2, 'La etapa 3 espera al examen del bloque 2'
         await aprobar_examen(pag, 2)
-        assert await pag.locator('.etapa-bloqueada').count() == 1
+        assert await pag.locator('.etapa-bloqueada').count() == CIFRAS['etapas'] - 3
 
         # ---------- 5. Etapa 3 (modo experto) ----------
         await pag.click('[data-accion="ir-mision"][data-numero="9"]')
@@ -180,7 +180,7 @@ async def principal():
         await pag.locator('#opciones-sesgo .afirmacion').nth(1).click()
         await pag.click('#zona-terminar-sesgo button')
         await terminar_panel(9)
-        assert await estrellas() == '26 / 42', await estrellas()
+        assert await estrellas() == f'26 / {CIFRAS['estrellas']}', await estrellas()
         await pag.click('[data-accion="ir-mision"][data-numero="10"]')
         assert await pag.locator('#vista-mision-10 details.teoria[open]').count() == 1
         textos = await pag.inner_text('#zona-mapa-ia')
@@ -189,15 +189,15 @@ async def principal():
             await pag.locator('#zona-mapa-ia .ficha', has_text=categoria).click()
             assert esperado in await pag.inner_text('#zona-mapa-ia .lista-herramientas'), categoria
         for pos in [1, 0, 2, 1, 0]:
-            await pag.locator('#juego-mision-10 .afirmacion').nth(pos).click()
+            await pag.locator('#juego-mision-10 .afirmacion[data-correcta="si"]').click()
             await pag.click('#juego-mision-10 .zona-siguiente button')
         await terminar_panel(10)
-        await tarjetas(11, ['ia','reglas','ia','reglas','ia','reglas','ia','reglas'])
+        await tarjetas(11, await pag.evaluate("listaTarjetasVidaDiaria.map(c => c.categoria)"))
         await elecciones(12, [1, 0, 2, 1])
-        assert await estrellas() == '35 / 42', await estrellas()
-        assert await pag.locator('.etapa-bloqueada').count() == 1, 'La etapa 4 espera al examen del bloque 3'
+        assert await estrellas() == f'35 / {CIFRAS['estrellas']}', await estrellas()
+        assert await pag.locator('.etapa-bloqueada').count() == CIFRAS['etapas'] - 3, 'Las etapas 4 y 5 en adelante esperan: la 4, al examen del bloque 3'
         await aprobar_examen(pag, 3)
-        assert await pag.locator('.etapa-bloqueada').count() == 0, 'La etapa 4 debe desbloquearse'
+        assert await pag.locator('.etapa-bloqueada').count() == CIFRAS['etapas'] - 4, 'La etapa 4 debe desbloquearse (de la 5 en adelante siguen cerradas hasta aprobar el bloque 4)'
 
         # ---------- 6. Etapa 4 (laboratorio): caza de errores y duelo de prompts ----------
         await pag.click('[data-accion="ir-mision"][data-numero="13"]')
@@ -223,7 +223,7 @@ async def principal():
         assert '1 fallo' in await pag.inner_text('#juego-mision-13')
         await terminar_panel(13)
         await elecciones(14, [1, 0, 0, 1, 1])
-        assert await estrellas() == '41 / 42', await estrellas()
+        assert await estrellas() == f'41 / {CIFRAS['estrellas']}', await estrellas()
         await aprobar_examen(pag, 4)
 
         # ---------- 7. Héroe, diploma y que no quede «Chispa» con la guía renombrada ----------
@@ -319,7 +319,7 @@ async def principal():
         assert not await pag.is_visible('#ventana-ajustes')
         perfil = await perfil_guardado()
         assert perfil['sonido'] and perfil['vibracion'] and perfil['voz']
-        assert await estrellas() == '41 / 42', 'Guardar ajustes no debe perder progreso'
+        assert await estrellas() == f'41 / {CIFRAS['estrellas']}', 'Guardar ajustes no debe perder progreso'
         await pag.click('[data-accion="ir-mision"][data-numero="5"]')
         entrada = await pag.inner_text('#anuncio-guia')
         assert entrada == 'Hoy entrenamos un filtro de spam de verdad. Tú pones los ejemplos.', entrada
@@ -344,7 +344,7 @@ async def principal():
         assert dims == [1080, 1350]
         textos = await pag.evaluate('window.__textos.slice()')
         assert 'Lucía' not in ' '.join(textos), 'La tarjeta no debe llevar el nombre por defecto'
-        assert any('Leyenda' in t for t in textos) and any('41 / 42' in t for t in textos)
+        assert any('Leyenda' in t for t in textos) and any(f'41 / {CIFRAS['estrellas']}' in t for t in textos)
         await pag.evaluate('window.__textos.length = 0')
         await pag.check('#casilla-apodo')
         assert 'Lucía' in ' '.join(await pag.evaluate('window.__textos.slice()')), 'Con el apodo marcado debe aparecer'
@@ -379,9 +379,10 @@ async def principal():
                    'estrellasPorMision': [3] * 12, 'completadas': [True] * 12}]}
         await pag2.evaluate("(d) => localStorage.setItem('chispa-ia-perfiles-v3', JSON.stringify(d))", antiguo)
         await pag2.reload()
-        assert '36 estrellas' in await pag2.inner_text('#lista-perfiles')
+        # Decisión D-48: la pantalla de perfiles ya no enseña las estrellas de cada perfil (evita comparaciones entre compañeros)
+        assert 'estrellas' not in await pag2.inner_text('#lista-perfiles')
         await pag2.click('.tarjeta-perfil button:has-text("Jugar")')
-        assert await pag2.locator('.etapa-bloqueada').count() == 0, 'Con las 12 misiones hechas, el laboratorio debe estar abierto'
+        assert await pag2.locator('.etapa-bloqueada').count() == CIFRAS['etapas'] - 4, 'Con las 12 misiones hechas, el laboratorio debe estar abierto (quedan cerradas las etapas 5 en adelante)'
         await pag2.evaluate('guardarProgreso()')
         migrado = await pag2.evaluate("() => JSON.parse(localStorage.getItem('chispa-ia-perfiles-v3')).perfiles[0]")
         assert migrado['avatar'] == 'capucha.visor.lima.ninguno', 'El emoji antiguo debe pasar a un avatar nuevo'
@@ -462,7 +463,7 @@ async def principal():
         r = await preguntar('Qué es una IA generativa')
         assert 'crea contenido nuevo' in r, r                       # gana el término más largo, no «IA»
         r = await preguntar('cuántas estrellas llevo')
-        assert '41 de 42' in r and 'Leyenda' in r, r
+        assert f'41 de {CIFRAS['estrellas']}' in r and 'Leyenda' in r, r
         r = await preguntar('¿qué IA uso para programar?')
         assert 'GitHub Copilot' in r and 'misión 10' in r and '13 años' in r, r
         r = await preguntar('qué ia uso para hacer un logo')
@@ -506,10 +507,10 @@ async def principal():
         # ---------- 13c. Glosario ----------
         await pag.click('#heroe-jugador button:has-text("Glosario")')
         assert await pag.is_visible('#ventana-glosario')
-        assert await pag.locator('#lista-glosario .entrada-glosario').count() == 28
-        assert '28 términos' in await pag.inner_text('#recuento-glosario')
+        assert await pag.locator('#lista-glosario .entrada-glosario').count() == CIFRAS['terminos']
+        assert f'{CIFRAS['terminos']} términos' in await pag.inner_text('#recuento-glosario')
         titulos = await pag.locator('#lista-glosario h3').all_inner_texts()
-        assert titulos == sorted(titulos, key=lambda x: x.lower().replace('í', 'i').replace('é', 'e')) or len(titulos) == 28
+        assert titulos == sorted(titulos, key=lambda x: x.lower().replace('í', 'i').replace('é', 'e')) or len(titulos) == CIFRAS['terminos']
         todo = await pag.inner_text('#lista-glosario')
         for termino in ['Prompt (instrucción)', 'Dataset (conjunto de ejemplos)', 'Machine learning (aprendizaje automático)',
                         'Deepfake (imagen, vídeo o audio falso creado con IA)', 'LLM (modelo de lenguaje de gran tamaño)',

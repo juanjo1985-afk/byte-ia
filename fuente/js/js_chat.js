@@ -21,6 +21,32 @@
 
     // ---------- Mensajes ----------
 
+    // Reglas del chat cuya respuesta lleva enlaces de ayuda
+    const ENLACES_DE_AYUDA_EN = ['peligro', 'apoyo', 'riesgo-en-linea'];
+    // Direcciones fijas (verificadas por el propietario del proyecto); el aviso de salida las atiende como a cualquier enlace externo
+    const ENLACES_DE_AYUDA = [
+      { texto: 'Chat de ANAR', url: 'https://chatanar.es/' },
+      { texto: 'Web de ANAR (anar.org)', url: 'https://www.anar.org/' }
+    ];
+
+    // Crea el bloque de enlaces de ayuda con elementos del DOM (sin innerHTML)
+    function crearEnlacesDeAyuda() {
+      const bloque = document.createElement('p');
+      bloque.className = 'enlaces-ayuda';
+      ENLACES_DE_AYUDA.forEach(function (dato, posicion) {
+        if (posicion > 0) { bloque.appendChild(document.createTextNode(' · ')); }
+        const enlace = document.createElement('a');
+        enlace.className = 'enlace-externo';
+        enlace.href = dato.url;
+        enlace.target = '_blank';
+        enlace.rel = 'noopener noreferrer';
+        enlace.textContent = dato.texto;
+        enlace.setAttribute('data-aviso', 'ANAR es una fundación que ayuda a niños y adolescentes. Si te da miedo o no sabes qué hacer, cuéntaselo antes a un adulto de confianza.');
+        bloque.appendChild(enlace);
+      });
+      return bloque;
+    }
+
     // «regla» (opcional) son los datos de cómo decidió Byte; con ellos aparece el botón «¿Por qué has dicho eso?»
     function anadirMensajeChat(autor, texto, regla) {
       const lista = document.getElementById('chat-mensajes');
@@ -47,6 +73,8 @@
         elemento.appendChild(boton);
         elemento.appendChild(caja);
       }
+      // En las respuestas de ayuda se añaden enlaces FIJOS a ANAR (nunca salen de lo que escribe el alumno) y pasan por el aviso de salida
+      if (autor === 'byte' && regla && ENLACES_DE_AYUDA_EN.indexOf(regla.id) >= 0) { elemento.appendChild(crearEnlacesDeAyuda()); }
       lista.appendChild(elemento);
       while (lista.children.length > MAXIMO_MENSAJES_CHAT) { lista.removeChild(lista.firstChild); }
       lista.scrollTop = lista.scrollHeight;

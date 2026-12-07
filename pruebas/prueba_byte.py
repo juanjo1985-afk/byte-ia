@@ -64,7 +64,7 @@ async def principal():
         await pag.click('#vista-mision-3 [data-accion="ir-mapa"]'); await abrir_chat(pag)
         r = await preguntar(pag, 'abre la mision 9'); await pag.wait_for_timeout(700)
         prueba('una misión bloqueada no se abre y Byte explica por qué', 'bloqueada' in r and await pag.is_visible('#vista-mapa') and await pag.is_visible('#chat-panel'), r)
-        r = await preguntar(pag, 'ir a la mision 20'); prueba('una misión que no existe se explica', 'solo hay 14' in r, r)
+        r = await preguntar(pag, 'ir a la mision 99'); prueba('una misión que no existe se explica', f"solo hay {CIFRAS['misiones']}" in r, r)
         r = await preguntar(pag, 'continua'); await pag.wait_for_selector('#vista-mision-7:not([hidden])', timeout=3000)
         prueba('«continúa» lleva a la primera misión pendiente (la 7)', 'misión 7' in r, r)
         await pag.click('#vista-mision-7 [data-accion="ir-mapa"]'); await abrir_chat(pag)

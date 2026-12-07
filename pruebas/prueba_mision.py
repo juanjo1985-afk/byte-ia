@@ -14,11 +14,47 @@ from comun import *
 
 # Términos que deben salir en cada misión (los que aparecen de verdad en el texto de su página)
 ESPERADOS = {
-    1: {'IA', 'Machine learning', 'Dataset'}, 2: {'IA', 'Prompt'}, 3: {'IA', 'Alucinación'}, 4: {'IA', 'Deepfake', 'Datos personales'},
-    5: {'IA', 'Machine learning', 'Dataset', 'Modelo', 'Entrenamiento', 'Feature', 'Predicción', 'Spam', 'Red neuronal', 'Parámetro', 'Falso positivo'}, 6: {'Modelo', 'Prompt', 'LLM'},
-    7: {'IA', 'Modelo', 'LLM', 'Alucinación', 'Bulo', 'Token', 'Lectura lateral'}, 8: {'IA', 'Chatbot', 'Deepfake', 'Datos personales', 'Huella digital', 'Phishing'},
-    9: {'IA', 'Entrenamiento', 'Sesgo', 'Reconocimiento de voz'}, 10: {'IA', 'Chatbot', 'IA generativa'}, 11: {'IA', 'Filtro burbuja', 'Sistema de recomendación', 'Algoritmo'},
-    12: {'IA'}, 13: {'IA', 'Deepfake'}, 14: {'Prompt'}
+    1: {'Dataset', 'IA', 'Machine learning'},
+    2: {'IA', 'Prompt'},
+    3: {'Alucinación', 'IA'},
+    4: {'Datos personales', 'Deepfake', 'IA'},
+    5: {'Dataset', 'Entrenamiento', 'Falso positivo', 'Feature', 'IA', 'Machine learning', 'Modelo', 'Parámetro', 'Predicción', 'Red neuronal', 'Spam', 'Phishing'},
+    6: {'LLM', 'Modelo', 'Prompt'},
+    7: {'Alucinación', 'Bulo', 'IA', 'LLM', 'Lectura lateral', 'Modelo', 'Token'},
+    8: {'Chatbot', 'Datos personales', 'Deepfake', 'Huella digital', 'IA', 'Phishing'},
+    9: {'Entrenamiento', 'IA', 'Reconocimiento de voz', 'Sesgo'},
+    10: {'Agente de IA', 'Chatbot', 'IA', 'IA generativa', 'Modelo', 'Modelo abierto'},
+    11: {'Algoritmo', 'Filtro burbuja', 'IA', 'Sistema de recomendación'},
+    12: {'IA'},
+    13: {'Deepfake'},  # la Lección C aprobada con el niño ya no dice «creadas con IA»
+    14: {'Prompt'},
+    15: {'Agente de IA', 'Chatbot', 'IA'},
+    16: {'Agente de IA', 'Herramienta de un agente', 'Humano al mando', 'IA', 'Inyección de instrucciones', 'Prompt'},
+    17: {'Agente de IA', 'Memoria de un agente'},
+    18: {'IA', 'Método 4D'},
+    19: {'LLM', 'Modelo', 'Prompt', 'Token', 'Ventana de contexto'},
+    20: {'IA', 'Prompt', 'Skill'},
+    21: {'Agente de IA', 'IA', 'MCP', 'Prompt', 'Subagente'},
+    22: {'IA', 'Prompt'},
+    23: {'IA'},
+    24: {'IA', 'IA generativa', 'Prompt'},
+    25: {'Agente de IA'},
+    26: {'IA'},
+    27: {'IA'},
+    28: {'Centro de datos', 'Computación en la nube', 'Escalabilidad', 'IA', 'Modelo'},
+    29: {'Computación en la nube', 'IA'},
+    30: {'Aprendizaje profundo', 'Red neuronal'},
+    31: {'CPU', 'Cálculo en paralelo', 'Entrenamiento', 'GPU', 'IA', 'Modelo'},
+    32: {'Licencia de un modelo', 'Modelo', 'Modelo abierto', 'Tarjeta de modelo'},
+    33: {'Licencia de un modelo', 'Modelo', 'Transformer'},
+    34: {'Caso de prueba', 'Prompt'},
+    35: {'Agente de IA', 'Modelo', 'RAG'},
+    36: {'Gobernanza de datos', 'Modelo', 'Sesgo'},
+    37: {'IA'},
+    38: {'IA', 'LLM', 'Modelo', 'Predicción'},
+    39: {'Centro de datos', 'Entrenamiento', 'IA', 'Modelo'},
+    40: {'Deepfake', 'IA'},
+    41: {'IA'}
 }
 
 
@@ -55,7 +91,7 @@ async def texto_visible_de_la_mision(pag, numero):
     await pag.evaluate(f"irAMision({numero})")
     await pag.wait_for_timeout(120)
     return await pag.evaluate("""(n) => { const vista = document.getElementById('vista-mision-' + n); const partes = [vista.querySelector('h2').innerText];
-        [...vista.querySelector('.teoria-contenido').children].filter(e => !e.matches('.enlace-glosario, .recursos-externos')).forEach(e => partes.push(e.innerText));
+        [...vista.querySelector('.teoria-contenido').children].filter(e => !e.matches('.enlace-glosario, .recursos-externos')).forEach(e => partes.push(e.matches('details') ? e.textContent : e.innerText));  // el desplegable «Quiero saber más» también cuenta: está a un clic
         const actividad = vista.querySelectorAll('.tarjeta-seccion')[1]; partes.push(actividad.querySelector('h3').innerText);
         [...actividad.children].filter(e => e.tagName === 'P').forEach(e => partes.push(e.innerText)); return partes.join('\\n'); }""", numero)
 
@@ -82,19 +118,20 @@ MEDIDAS = """() => {
 async def principal():
     async with async_playwright() as p:
         nav = await p.chromium.launch()
-        contexto, pag, errores_pagina = await abrir(nav, estado(42), 1366, 800)
+        datos_libres = estado(42); datos_libres['ajustes']['desbloquearTodo'] = True  # las misiones de las etapas 5 y 6 se abren sin pasar por sus exámenes
+        contexto, pag, errores_pagina = await abrir(nav, datos_libres, 1366, 800)
 
         print('\n1. EL GLOSARIO DE CADA MISIÓN SOLO TIENE LOS TÉRMINOS DE ESA PÁGINA')
         distintos = []
-        for numero in range(1, 15):
+        for numero in range(1, CIFRAS['misiones'] + 1):
             terminos = {nombre_corto(t) for t in await terminos_desde_la_mision(pag, numero)}
             if terminos != ESPERADOS[numero]:
                 distintos.append((numero, sorted(terminos ^ ESPERADOS[numero])))
             await cerrar_glosario(pag)
-        prueba('en las 14 misiones salen exactamente los términos esperados (y ninguno de más)', not distintos, distintos)
+        prueba(f'en las {CIFRAS['misiones']} misiones salen exactamente los términos esperados (y ninguno de más)', not distintos, distintos)
         glosario = await pag.evaluate("listaGlosario.map(e => ({ termino: e.termino, alias: e.alias }))")
         diferencias = []
-        for numero in range(1, 15):
+        for numero in range(1, CIFRAS['misiones'] + 1):
             texto = normalizar(await texto_visible_de_la_mision(pag, numero))
             esperados_py = set()
             for entrada in glosario:
@@ -104,9 +141,10 @@ async def principal():
                     esperados_py.add(nombre_corto(entrada['termino']))
             if esperados_py != ESPERADOS[numero]:
                 diferencias.append((numero, sorted(esperados_py ^ ESPERADOS[numero])))
-        prueba('comprobación independiente: calculando en Python con el texto visible de cada página sale la misma lista en las 14 misiones', not diferencias, diferencias)
+        prueba(f'comprobación independiente: calculando en Python con el texto visible de cada página sale la misma lista en las {CIFRAS["misiones"]} misiones', not diferencias, diferencias)
         prueba('«Datos personales» sale en las misiones 4 y 8, donde aparece pegado a una negrita («personales» y «Tu»)', 'Datos personales' in ESPERADOS[4] and 'Datos personales' in ESPERADOS[8])
-        todos = {nombre_corto(entrada['termino']) for entrada in glosario}
+        # «NPC» es el nombre del nivel 1 (no sale en el temario de ninguna misión) y se explica solo en el glosario general
+        todos = {nombre_corto(entrada['termino']) for entrada in glosario} - {'NPC'}
         reunidos = set().union(*ESPERADOS.values())
         prueba(f'los {len(todos)} términos del glosario aparecen en el temario de alguna misión (no falta ni sobra ninguno)', reunidos == todos, sorted(todos ^ reunidos))
         prueba('los términos que se añadieron al temario salen en su misión: Algoritmo (11), Parámetro y Red neuronal (5), Token y Lectura lateral (7), Phishing (8), IA generativa (10)', all(t in ESPERADOS[m] for t, m in [('Algoritmo', 11), ('Parámetro', 5), ('Red neuronal', 5), ('Falso positivo', 5), ('Token', 7), ('Lectura lateral', 7), ('Phishing', 8), ('IA generativa', 10)]))
@@ -115,21 +153,21 @@ async def principal():
         await terminos_desde_la_mision(pag, 5)
         prueba('el título dice de qué misión es el glosario', await pag.inner_text('#titulo-glosario') == 'Glosario de la misión 5')
         aviso = await pag.inner_text('#texto-glosario-mision')
-        prueba('un aviso dice que solo son los términos de esa misión y cuántos hay en total', 'Solo los 11 términos que aparecen en esta misión' in aviso and 'el glosario completo tiene 28' in aviso, aviso)
-        prueba('el recuento coincide: 11 términos', await pag.inner_text('#recuento-glosario') == '11 términos')
+        prueba('un aviso dice que solo son los términos de esa misión y cuántos hay en total', 'Solo los 12 términos que aparecen en esta misión' in aviso and f'el glosario completo tiene {CIFRAS['terminos']}' in aviso, aviso)
+        prueba('el recuento coincide: 12 términos', await pag.inner_text('#recuento-glosario') == '12 términos')
         await pag.fill('#campo-glosario', 'spam')
         prueba('el buscador filtra dentro de los términos de la misión', await pag.evaluate("[...document.querySelectorAll('#lista-glosario h3')].map(h => h.textContent.split(' (')[0])") == ['Spam'])
-        await pag.fill('#campo-glosario', 'phishing')
+        await pag.fill('#campo-glosario', 'deepfake')
         mensaje = await pag.inner_text('#recuento-glosario')
         prueba('si se busca algo que no está en esa misión, lo dice y sugiere mirar todo el glosario', 'No hay ningún término con eso en esta misión' in mensaje and 'todo el glosario' in mensaje, mensaje)
         await pag.click('#ventana-glosario [data-accion="glosario-completo"]')
-        prueba('«Ver todo el glosario» conserva lo escrito: aparece Phishing, que solo está en el glosario completo', await pag.inner_text('#titulo-glosario') == 'Glosario' and not await pag.is_visible('#zona-glosario-mision') and await pag.evaluate("[...document.querySelectorAll('#lista-glosario h3')].map(h => h.textContent.split(' (')[0])") == ['Phishing'])
+        prueba('«Ver todo el glosario» conserva lo escrito: aparece Deepfake, que solo está en el glosario completo', await pag.inner_text('#titulo-glosario') == 'Glosario' and not await pag.is_visible('#zona-glosario-mision') and await pag.evaluate("[...document.querySelectorAll('#lista-glosario h3')].map(h => h.textContent.split(' (')[0])") == ['Deepfake'])
         await pag.fill('#campo-glosario', '')
-        prueba('sin filtro, el glosario completo tiene los 28 términos', await pag.locator('#lista-glosario h3').count() == 28 and await pag.inner_text('#recuento-glosario') == '28 términos')
+        prueba(f'sin filtro, el glosario completo tiene los {CIFRAS['terminos']} términos', await pag.locator('#lista-glosario h3').count() == CIFRAS['terminos'] and await pag.inner_text('#recuento-glosario') == f'{CIFRAS['terminos']} términos')
         await cerrar_glosario(pag)
         await terminos_desde_la_mision(pag, 6); await cerrar_glosario(pag)   # se acaba de ver el glosario de una misión, sin pasar por «Ver todo»
         await pag.evaluate("irAlMapa()"); await pag.click('#heroe-jugador button:has-text("Glosario")'); await pag.wait_for_selector('#ventana-glosario[open]')
-        prueba('el botón «Glosario» de la pantalla principal sigue abriendo el glosario completo', await pag.inner_text('#titulo-glosario') == 'Glosario' and not await pag.is_visible('#zona-glosario-mision') and await pag.locator('#lista-glosario h3').count() == 28)
+        prueba('el botón «Glosario» de la pantalla principal sigue abriendo el glosario completo', await pag.inner_text('#titulo-glosario') == 'Glosario' and not await pag.is_visible('#zona-glosario-mision') and await pag.locator('#lista-glosario h3').count() == CIFRAS['terminos'])
         await cerrar_glosario(pag)
         await terminos_desde_la_mision(pag, 3); await cerrar_glosario(pag)
         terminos_4 = {nombre_corto(t) for t in await terminos_desde_la_mision(pag, 4)}

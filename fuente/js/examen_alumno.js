@@ -213,7 +213,7 @@ function empezarExamen(evento) {
   const nombre = limpiarTexto(porId('campo-nombre').value, 60).replace(/\n/g, ' ');
   const error = porId('error-inicio');
   if (nombre === '') {
-    error.textContent = 'Escribe tu nombre y apellidos para empezar.';
+    error.textContent = 'Escribe tu nombre o el apodo que te haya indicado tu docente para empezar.';
     error.hidden = false;
     porId('campo-nombre').focus();
     return;
@@ -370,3 +370,28 @@ function iniciar() {
 }
 
 iniciar();
+
+// Alternativa para navegadores antiguos sin :has(): marca con clases la opción elegida y la que tiene el foco del teclado (el CSS usa :has() cuando existe)
+(function () {
+  function etiquetaDe(entrada) { return entrada.closest ? entrada.closest('label.examen-opcion, label.opcion, label.nivel') : null; }
+  function refrescarTodo() {
+    document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(function (entrada) {
+      const etiqueta = etiquetaDe(entrada);
+      if (etiqueta) { etiqueta.classList.toggle('marcada', entrada.checked); }
+    });
+  }
+  let pendiente = false;
+  function pedirRefresco() { if (pendiente) { return; } pendiente = true; requestAnimationFrame(function () { pendiente = false; refrescarTodo(); }); }
+  document.addEventListener('change', function (evento) { if (evento.target && evento.target.tagName === 'INPUT') { refrescarTodo(); } });
+  document.addEventListener('focusin', function (evento) {
+    const entrada = evento.target; const etiqueta = entrada && entrada.tagName === 'INPUT' ? etiquetaDe(entrada) : null;
+    if (!etiqueta) { return; }
+    let visible = true; try { visible = entrada.matches(':focus-visible'); } catch (error) { visible = true; }
+    etiqueta.classList.toggle('con-foco', visible);
+  });
+  document.addEventListener('focusout', function (evento) {
+    const etiqueta = evento.target && evento.target.tagName === 'INPUT' ? etiquetaDe(evento.target) : null;
+    if (etiqueta) { etiqueta.classList.remove('con-foco'); }
+  });
+  if (window.MutationObserver) { new MutationObserver(pedirRefresco).observe(document.documentElement, { childList: true, subtree: true }); }
+})();

@@ -26,7 +26,7 @@ async def principal():
         contexto, pag, errores_pagina = await abrir(nav, estado(), permisos=['clipboard-read', 'clipboard-write'])
         prueba('el mapa tiene la tarjeta «Herramientas de Byte»', await pag.locator('.tarjeta-hoy-byte [data-accion="abrir-herramientas"]').count() == 1)
         await pag.click('[data-accion="abrir-herramientas"]'); await pag.wait_for_selector('#ventana-herramientas[open]')
-        prueba('la tarjeta abre la ventana, con 4 pestañas y «Datos personales» elegida', await pag.locator('#pestanas-herramientas button').count() == 4 and await pag.get_attribute('#pestanas-herramientas button >> nth=0', 'aria-pressed') == 'true')
+        prueba('la tarjeta abre la ventana, con 6 pestañas y «Datos personales» elegida', await pag.locator('#pestanas-herramientas button').count() == 6 and await pag.get_attribute('#pestanas-herramientas button >> nth=0', 'aria-pressed') == 'true')
         for i, nombre in enumerate(['Datos personales', 'Mejorar prompt', 'Bulos', 'Repaso']):
             await pag.locator('#pestanas-herramientas button').nth(i).click()
             prueba(f'la pestaña «{nombre}» se marca al pulsarla', await pag.get_attribute(f'#pestanas-herramientas button >> nth={i}', 'aria-pressed') == 'true' and await pag.locator('#pestanas-herramientas [aria-pressed="true"]').count() == 1)
@@ -91,7 +91,7 @@ async def principal():
         prueba('sin perfil, el repaso pide elegir uno', 'Elige un perfil' in await pag.inner_text('#panel-herramienta'))
         await contexto.close()
         contexto, pag, errores_pagina = await abrir(nav, estado()); await abrir_herramientas(pag, 'repaso')
-        prueba('con perfil, se ve la barra de dominio (0 de 28) y «Empezar una ronda»', await pag.get_attribute('#panel-herramienta [role="progressbar"]', 'aria-valuenow') == '0' and 'Dominas 0 de 28' in await pag.inner_text('#panel-herramienta'))
+        prueba(f'con perfil, se ve la barra de dominio (0 de {CIFRAS['terminos']}) y «Empezar una ronda»', await pag.get_attribute('#panel-herramienta [role="progressbar"]', 'aria-valuenow') == '0' and f'Dominas 0 de {CIFRAS['terminos']}' in await pag.inner_text('#panel-herramienta'))
         await pag.click('#panel-herramienta button:has-text("Empezar una ronda")')
         for i in range(5):
             datos_pregunta = await pag.evaluate("() => { const q = rondaDeRepaso.preguntas[rondaDeRepaso.indice]; return { correcto: nombreCortoDeTermino(q.entrada), opciones: [...document.querySelectorAll('#panel-herramienta .opcion-repaso')].map(b => b.textContent), progreso: document.querySelector('.progreso-repaso').textContent }; }")
@@ -136,7 +136,7 @@ async def principal():
                 d = await pag.evaluate(JS_MEDIDAS)
                 if d['desborde'] > 0 or d['pequenos'] or d['sinNombre'] or d['repetidos']: problemas.append((pestana, d))
                 await pag.keyboard.press('Escape')
-            prueba(f'{ancho}×{alto}: las 4 pestañas sin desborde, con botones de 48 px, con nombre y sin ids repetidos', not problemas, problemas)
+            prueba(f'{ancho}×{alto}: las 6 pestañas sin desborde, con botones de 48 px, con nombre y sin ids repetidos', not problemas, problemas)
             await contexto.close()
         await nav.close()
 asyncio.run(principal()); resumen()

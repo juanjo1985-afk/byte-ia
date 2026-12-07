@@ -24,6 +24,21 @@ from playwright.async_api import async_playwright
 
 # Carpeta raíz del proyecto y carpeta donde las pruebas dejan capturas y archivos temporales
 RAIZ = Path(__file__).resolve().parent.parent
+
+
+# Cifras del curso leídas del código fuente, para que las pruebas no lleven números fijos que haya que editar al ampliar la web.
+def _leer_cifras():
+    import re
+    datos = (RAIZ / 'fuente' / 'js' / 'js_datos.js').read_text(encoding='utf-8')
+    examenes = (RAIZ / 'fuente' / 'js' / 'js_datos_examenes.js').read_text(encoding='utf-8')
+    misiones = int(re.search(r'const TOTAL_MISIONES = (\d+);', datos).group(1))
+    etapas = len(re.findall(r"\{ numero: \d+, nombre: 'Etapa", datos))
+    return {'misiones': misiones, 'etapas': etapas, 'estrellas': misiones * 3,
+            'terminos': len(re.findall(r"\{ termino: '", datos)),
+            'banco': len(re.findall(r'^ {8}pregunta(?:DeTest|VerdaderoFalso)\(\d+,', examenes, re.M))}
+
+
+CIFRAS = _leer_cifras()
 SALIDA = RAIZ / 'pruebas' / 'salida'
 SALIDA.mkdir(parents=True, exist_ok=True)
 
@@ -45,6 +60,10 @@ def arrancar_servidor():
     for nombre in ('index.html', 'examen.html', 'corregir.html'):
         if (RAIZ / nombre).exists():
             shutil.copy(RAIZ / nombre, Path(carpeta) / nombre)
+    # Y las tipografías reducidas, para que las pruebas vean lo mismo que verá quien abra la web publicada
+    (Path(carpeta) / 'tipografias').mkdir()
+    for fuente in (RAIZ / 'tipografias').glob('*.woff'):
+        shutil.copy(fuente, Path(carpeta) / 'tipografias' / fuente.name)
     puerto = _puerto_libre()
     proceso = subprocess.Popen([sys.executable, '-m', 'http.server', str(puerto), '--bind', '127.0.0.1', '--directory', carpeta],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

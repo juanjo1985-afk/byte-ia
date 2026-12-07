@@ -47,7 +47,8 @@ async def principal():
                     if re.search(r'(?<!¡)\b\w+!(?!\w)', frase) and '¡' not in frase and len(frase) > 12: problemas.append((sitio,'exclamación sin «¡»', frase[:90]))
                 if '  ' in l: problemas.append((sitio,'doble espacio', l[:80]))
                 if re.search(r'\s[,.;:]', l): problemas.append((sitio,'espacio antes de signo', l[:80]))
-                if re.search(r'[a-záéíóúñ][.!?][A-ZÁÉÍÓÚÑ]', l): problemas.append((sitio,'falta espacio tras el punto', l[:80]))
+                # «DeepLearning.AI» es un nombre propio con punto: no cuenta como falta de espacio
+                if re.search(r'[a-záéíóúñ][.!?][A-ZÁÉÍÓÚÑ]', l.replace('DeepLearning.AI', 'DeepLearningAI')): problemas.append((sitio,'falta espacio tras el punto', l[:80]))
                 for palabra in INGLES:
                     if re.search(r'\b'+palabra.strip()+r'\b', l, re.I) and 'Streak' not in l: problemas.append((sitio,f'¿inglés suelto «{palabra.strip()}»?', l[:80]))
         vistos=set(); 
