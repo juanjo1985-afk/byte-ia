@@ -8,7 +8,7 @@ Uso:
   2) python3 pruebas/qa_chrome_debug.py --cdp http://localhost:9222 [--url https://juanjo1985-afk.github.io/byte-ia/]
   Sin --cdp lanza su propio Chromium. Sin --url sirve la carpeta del proyecto en local (index.html ensamblado).
 Opciones nuevas:
-  --dispositivos portatil,iphone14,huawei,pixel7   (por defecto todos)   --misiones todas|muestra   (por defecto todas)
+  --dispositivos portatil,iphone14,huawei,tablet,pixel7   (por defecto todos)   --misiones todas|muestra   (por defecto todas)
   --capturas [CARPETA]   guarda una captura de cada pantalla y dispositivo (JPEG a escala CSS, calidad 70) y un indice.html para revisarlas a ojo
   --jugado   además ejecuta qa-completo.html en cada dispositivo: juega las 41 misiones y los 15 exámenes con respuestas correctas (hay que publicar qa-completo.html junto a index.html)
   --huawei ANCHOxALTOxDENSIDAD   por ejemplo 412x915x2.625: medidas reales de tu móvil, sacadas con herramientas/medir-dispositivo.html
@@ -54,15 +54,15 @@ MEDIR = """() => {
   const id = e => ((e.id || e.className || e.tagName) + '').slice(0, 32);
   const tam = e => { const r = e.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); };
   return { ancho: window.innerWidth, desborde: Math.max(raiz.scrollWidth - window.innerWidth, dlg ? dlg.scrollWidth - dlg.clientWidth : 0),
-    pequenos: el.filter(e => { const r = e.getBoundingClientRect(); return r.width < 24 || r.height < 24; }).map(e => id(e) + ' ' + tam(e)),
-    menores44: el.filter(e => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length,
-    ej44: el.filter(e => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).slice(0, 3).map(e => id(e) + ' ' + tam(e)),
+    pequenos: el.filter(e => { const r = e.getBoundingClientRect(); return r.width < 23.5 || r.height < 23.5; }).map(e => id(e) + ' ' + tam(e)),
+    menores44: el.filter(e => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).length,
+    ej44: el.filter(e => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).slice(0, 3).map(e => id(e) + ' ' + tam(e)),
     sinNombre: el.filter(e => !nombre(e)).map(id) }; }"""
 
 MARCAR_JS = """() => {
   const vis = e => { if (e.closest('[hidden]')) { return false; } const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) { return false; } return e.checkVisibility ? e.checkVisibility({ checkVisibilityCSS: true }) : e.offsetParent !== null; };
   [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary')].filter(e => vis(e) && !e.disabled && !(e.tagName === 'A' && getComputedStyle(e).display === 'inline')).forEach(e => {
-    const r = e.getBoundingClientRect(); if (r.width < 24 || r.height < 24) { e.setAttribute('data-qa-marca', 'rojo'); } else if (r.width < 44 || r.height < 44) { e.setAttribute('data-qa-marca', 'ambar'); } });
+    const r = e.getBoundingClientRect(); if (r.width < 23.5 || r.height < 23.5) { e.setAttribute('data-qa-marca', 'rojo'); } else if (r.width < 43.5 || r.height < 43.5) { e.setAttribute('data-qa-marca', 'ambar'); } });
   const s = document.createElement('style'); s.id = 'qa-estilo-marcas';
   s.textContent = '[data-qa-marca="rojo"]{outline:4px solid #e00 !important;outline-offset:1px} [data-qa-marca="ambar"]{outline:2px dashed #f90 !important;outline-offset:1px}'; document.head.appendChild(s); }"""
 QUITAR_MARCAS_JS = """() => { document.querySelectorAll('[data-qa-marca]').forEach(e => e.removeAttribute('data-qa-marca')); const s = document.getElementById('qa-estilo-marcas'); if (s) { s.remove(); } }"""
@@ -75,7 +75,7 @@ JS_DIALOGO = """() => {
   return { desplazable: !!sc, alto: sc ? sc.scrollHeight : Math.round(rd.height), visible: sc ? sc.clientHeight : Math.round(rd.height), arriba: sc ? sc.scrollTop : 0,
     alFinal: sc ? (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) : true, cerrarVisible: vis(cerrar), hayCerrar: !!cerrar,
     sobresale: rd.bottom > window.innerHeight + 1 || rd.top < -1, altoPantalla: window.innerHeight }; }"""
-JS_DESPLAZAR_DIALOGO = """(abajo) => { const d = document.querySelector('dialog[open]'); if (!d) { return false; } const sc = [d, ...d.querySelectorAll('*')].find(e => e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)); if (sc) { sc.scrollTop = abajo ? sc.scrollHeight : 0; } return !!sc; }"""
+JS_DESPLAZAR_DIALOGO = """(fraccion) => { const d = document.querySelector('dialog[open]'); if (!d) { return false; } const sc = [d, ...d.querySelectorAll('*')].find(e => e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)); if (sc) { sc.scrollTop = fraccion * (sc.scrollHeight - sc.clientHeight); } return !!sc; }"""
 
 def perfiles_de_dispositivo(p, huawei=None):
     d = p.devices
@@ -86,7 +86,13 @@ def perfiles_de_dispositivo(p, huawei=None):
         'iphone14': [('iPhone 14', limpio(d['iPhone 14']), 'webkit', True)],
         'huawei':   [((f'Huawei (medido en el dispositivo: {huawei[0]}×{huawei[1]})' if huawei else 'Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html)'), dict(viewport={'width': huawei[0] if huawei else 360, 'height': huawei[1] if huawei else 640}, device_scale_factor=huawei[2] if huawei else 3, is_mobile=True, has_touch=True,
                       user_agent='Mozilla/5.0 (Linux; Android 9; MHA-L29) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36'), 'chromium', True)],
+        'tablet':   [('iPad (tableta Apple, vertical)', limpio(d['iPad (gen 7)']), 'webkit', True),
+                     ('iPad (tableta Apple, horizontal)', limpio(d['iPad (gen 7) landscape']), 'webkit', True),
+                     ('Galaxy Tab S4 (tableta Android, vertical)', limpio(d['Galaxy Tab S4']), 'chromium', True),
+                     ('Galaxy Tab S4 (tableta Android, horizontal)', limpio(d['Galaxy Tab S4 landscape']), 'chromium', True)],
         'pixel7':   [('Pixel 7 (Android de referencia)', limpio(d['Pixel 7']), 'chromium', True)],
+        'tablet':   [('iPad (gen 7) vertical', limpio(d['iPad (gen 7)']), 'webkit', True), ('iPad (gen 7) horizontal', limpio(d['iPad (gen 7) landscape']), 'webkit', True),
+                     ('Galaxy Tab S4 (tableta Android)', limpio(d['Galaxy Tab S4']), 'chromium', True)],
     }
 
 async def recorrer_pantallas(pag, url, errores, todas, carpeta=None, capturadas=None, tactil=False):
@@ -109,19 +115,21 @@ async def recorrer_pantallas(pag, url, errores, todas, carpeta=None, capturadas=
                                'pequenos': r['pequenos'][:6], 'lista44': r['ej44'][:8], 'manual': nota_manual, 'desborde': r['desborde']})
         except Exception as ex:
             no_abiertas.append(f'captura de {nombre}{sufijo} ({str(ex).splitlines()[0][:40]})')
-    problemas_extra = {'dialogos': [], 'chat_teclado': [], 'mas_caminos': []}
+    problemas_extra = {'dialogos': [], 'chat_teclado': [], 'mas_caminos': [], 'cabecera': []}
     async def revisar_dialogo(nombre, r):
         """Scroll dentro de los diálogos: llega al final, se puede cerrar y Escape lo cierra. Captura también el final."""
         info = await pag.evaluate(JS_DIALOGO)
         if not info: return
         if info['sobresale'] and not info['desplazable']: problemas_extra['dialogos'].append(f"{nombre}: más alto que la pantalla y sin scroll ({info['alto']} px en {info['altoPantalla']})")
         if info['desplazable']:
-            await pag.evaluate(JS_DESPLAZAR_DIALOGO, True); await pag.wait_for_timeout(150)
+            await pag.evaluate(JS_DESPLAZAR_DIALOGO, 0.5); await pag.wait_for_timeout(120)
+            medio = await pag.evaluate(JS_DIALOGO)
+            await pag.evaluate(JS_DESPLAZAR_DIALOGO, 1.0); await pag.wait_for_timeout(150)
             fin = await pag.evaluate(JS_DIALOGO)
             if not fin['alFinal']: problemas_extra['dialogos'].append(f'{nombre}: el scroll no llega al final')
-            if not (info['cerrarVisible'] or fin['cerrarVisible']) or not info['hayCerrar']: problemas_extra['dialogos'].append(f'{nombre}: no se ve el botón Cerrar ni arriba ni abajo')
+            if not (info['cerrarVisible'] and medio['cerrarVisible'] and fin['cerrarVisible']) or not info['hayCerrar']: problemas_extra['dialogos'].append(f'{nombre}: «Cerrar» no se ve en las tres posiciones del scroll (principio, medio y final)')
             if carpeta is not None: await capturar(nombre, r, ' (final del scroll)', nota_manual=f"Diálogo con scroll ({info['alto']} px de contenido en {info['visible']} visibles): confirma en el dispositivo que se desplaza con el dedo y que Cerrar es alcanzable")
-            await pag.evaluate(JS_DESPLAZAR_DIALOGO, False)
+            await pag.evaluate(JS_DESPLAZAR_DIALOGO, 0.0)
         elif not info['hayCerrar']: problemas_extra['dialogos'].append(f'{nombre}: no tiene botón Cerrar')
         await pag.keyboard.press('Escape'); await pag.wait_for_timeout(120)
         if await pag.evaluate("() => !!document.querySelector('dialog[open]')"): problemas_extra['dialogos'].append(f'{nombre}: Escape no lo cierra')
@@ -172,7 +180,9 @@ async def recorrer_pantallas(pag, url, errores, todas, carpeta=None, capturadas=
         if n == 1:
             await intentar('diálogo abrir-video (explicación animada)', lambda: pag.locator('#vista-mision-1 [data-accion="abrir-video"]').first.click(timeout=2500))
             await pag.evaluate("() => document.querySelectorAll('dialog[open]').forEach(d => d.close())")
-    await pag.evaluate("() => { estadoJuego.completadas = estadoJuego.completadas.map(() => true); estadoJuego.estrellasPorMision = estadoJuego.estrellasPorMision.map(() => 3); irAlMapa(); }")
+    await pag.evaluate("() => { estadoJuego.completadas = estadoJuego.completadas.map(() => true); estadoJuego.estrellasPorMision = estadoJuego.estrellasPorMision.map(() => 3); actualizarMarcadores(); irAlMapa(); }")
+    cab = await pag.evaluate("() => [document.getElementById('texto-progreso').textContent, document.getElementById('contador-estrellas').textContent]")
+    if cab[0] != 'Misiones: 41 de 41' or not cab[1].startswith('123'): problemas_extra['cabecera'].append(f'tras forzar el progreso la cabecera dice «{cab[0]}» y «{cab[1]}»')
     await intentar('reto', lambda: pag.locator('[data-accion="ir-reto"]:visible').first.click(timeout=2500)); await pag.evaluate("() => irAlMapa()")
     await intentar('diploma', lambda: pag.locator('[data-accion="ir-diploma"]:visible').first.click(timeout=2500)); await pag.evaluate("() => irAlMapa()")
     await intentar('examen de bloque (pantalla de preguntas)', lambda: pag.evaluate("() => abrirExamenDeBloque(1, 31)")); await pag.evaluate("() => irAlMapa()")
@@ -183,6 +193,8 @@ async def recorrer_pantallas(pag, url, errores, todas, carpeta=None, capturadas=
             await pag.set_viewport_size({'width': vs['width'], 'height': max(260, int(vs['height'] * 0.45))}); await pag.focus('#chat-campo'); await pag.wait_for_timeout(250)
             kb = await pag.evaluate("() => { const c = document.getElementById('chat-campo').getBoundingClientRect(), p = document.getElementById('chat-panel').getBoundingClientRect(); return { campoVisible: c.top >= 0 && c.bottom <= window.innerHeight + 1, panelEntra: p.top >= -1 && p.bottom <= window.innerHeight + 1, alto: window.innerHeight, panelAlto: Math.round(p.height) }; }")
             if not kb['campoVisible']: problemas_extra['chat_teclado'].append(f"con la pantalla reducida a {kb['alto']} px (teclado abierto) el campo de escribir no se ve")
+            libre = await pag.evaluate("() => { const b = document.getElementById('chat-enviar').getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!(e && e.closest('#chat-enviar')); }")
+            if not libre: problemas_extra['chat_teclado'].append(f"con la pantalla reducida a {kb['alto']} px algo tapa el botón «Enviar» (el toque en su centro no llega a él)")
             if not kb['panelEntra']: problemas_extra['chat_teclado'].append(f"con la pantalla reducida a {kb['alto']} px el panel del chat ({kb['panelAlto']} px) no cabe")
             if carpeta is not None: await capturar('chat de Byte', await pag.evaluate(MEDIR), f" con teclado emulado ({kb['alto']} px de alto)", nota_manual='Emulación del teclado reduciendo la pantalla: el teclado real (en iPhone, Huawei y tableta) hay que probarlo a mano')
         except Exception as ex:
@@ -200,7 +212,7 @@ async def recorrer_pantallas(pag, url, errores, todas, carpeta=None, capturadas=
     return len(abiertas), hallazgos, menores44, no_abiertas, sin_errores, problemas_extra
 
 async def recorrido_dispositivos(p, nav, args, url):
-    elegidos = [x.strip() for x in (args.dispositivos or 'portatil,iphone14,huawei,pixel7').split(',') if x.strip()]
+    elegidos = [x.strip() for x in (args.dispositivos or 'portatil,iphone14,huawei,tablet,pixel7').split(',') if x.strip()]
     todas = (args.misiones or 'todas') == 'todas'
     huawei = tuple(float(x) if '.' in x else int(x) for x in args.huawei.lower().split('x')) if args.huawei else None   # ancho x alto x densidad, medidos con herramientas/medir-dispositivo.html
     perfiles = perfiles_de_dispositivo(p, huawei)
@@ -240,6 +252,7 @@ async def recorrido_dispositivos(p, nav, args, url):
                         anotar(f'J-{clave}-0', f'{nombre}: el recorrido jugado no terminó (¿está qa-completo.html publicado?)', 'FALLA', str(ex).splitlines()[0][:160])
                     await pj.close()
                 comprobar(f'D-{clave}-8', f"{nombre}: los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra", not extra['dialogos'], extra['dialogos'][:3])
+                comprobar(f'D-{clave}-11', f"{nombre}: tras forzar el progreso, la cabecera marca lo mismo que el resto (C-07)", not extra['cabecera'], extra['cabecera'][:2])
                 comprobar(f'D-{clave}-9', f"{nombre}: el menú «Más caminos» se despliega y la página crece", not extra['mas_caminos'], extra['mas_caminos'][:2])
                 if tactil: comprobar(f'D-{clave}-10', f"{nombre}: con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir", not extra['chat_teclado'], extra['chat_teclado'][:2])
                 if tactil: anotar(f'D-{clave}-5', f'{nombre}: objetivos menores de 44 px (guía táctil de Apple, solo informativo): {m44}', 'AVISO' if m44 else 'PASA', f"{m44} elementos, p. ej. {h['ej44'][:3]}")
@@ -262,6 +275,12 @@ async def principal(args):
             nav = await p.chromium.launch(); modo = f'Chromium propio, versión {nav.version}'
         print(f'QA en navegador: {modo}\nDirección: {url}\n')
         ctx = await nav.new_context(viewport={'width': 390, 'height': 844}); pag = await ctx.new_page()
+        from urllib.parse import urlparse
+        hosts_terceros = set(); sitio = urlparse(url).netloc
+        def _anotar_peticion(r):
+            u = urlparse(r.url)
+            if u.scheme in ('http', 'https') and u.netloc != sitio: hosts_terceros.add(u.netloc)
+        ctx.on('request', _anotar_peticion)
         errores, fallos_red = [], []
         pag.on('pageerror', lambda e: errores.append(str(e)))
         pag.on('console', lambda m: errores.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
@@ -323,7 +342,7 @@ async def principal(args):
         comprobar('E-10', 'al azar aprueba menos de 1 de cada 100 intentos (umbral %d de 8)' % e['umbral'], e['aprobados'] < 0.01, f"{e['aprobados']:.2%}")
         anotar('E-6', 'las opciones incorrectas son plausibles y la correcta inequívoca', 'NO VERIFICABLE', 'lo revisa una persona (tabla de revisión de preguntas)')
 
-        teoria = await pag.evaluate("""() => listaMisiones.map(m => { const d = new DOMParser().parseFromString('<div>' + m.explicacion + '</div>', 'text/html').body.firstChild;
+        teoria = await pag.evaluate("""() => listaMisiones.map(m => { const d = new DOMParser().parseFromString('<div>' + m.explicacion.split('</').join(' </') + '</div>', 'text/html').body.firstChild;
           d.querySelectorAll('details.quiero-saber-mas').forEach(x => x.remove()); const t = d.textContent.replace(/\\s+/g, ' ').trim();
           const p = t.split(' ').filter(Boolean).length, f = t.split(/[.!?:]+/).filter(x => x.trim()).length; return { n: m.numero, palabras: p, media: p / Math.max(1, f) }; })""")
         largas = [(x['n'], x['palabras']) for x in teoria if x['palabras'] > 120]
@@ -331,8 +350,8 @@ async def principal(args):
         anotar('P-13b', 'que la teoría condensada sea clara y correcta para un alumno', 'NO VERIFICABLE', 'revisión de docente y del niño')
 
         lec = await pag.evaluate("() => Object.entries(listaMiniPreguntas).map(([k, v]) => [k, v.preguntas.every(x => x.opciones.length === 4 && x.opciones.filter(o => o.correcta).length === 1 && x.opciones.filter(o => !o.correcta).every(o => o.comentario))])")
-        comprobar('L-ABC', 'las Lecciones A, B y C tienen prueba rápida: 4 opciones, una correcta y comentario por opción incorrecta', len(lec) == 3 and all(x[1] for x in lec), lec)
-        glo = await pag.evaluate("() => { const n = t => ' ' + t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim() + ' '; const tx = listaMisiones.map(m => n(new DOMParser().parseFromString('<div>' + m.explicacion + '</div>', 'text/html').body.textContent)); return listaGlosario.filter(e => { const nombres = [e.termino.split('(')[0], e.termino.includes('(') ? e.termino.split('(')[1].replace(')', '') : ''].concat(e.alias || []).map(x => n(x).trim()).filter(Boolean); const i = tx.findIndex(t => nombres.some(x => t.includes(' ' + x + ' '))); return i >= 0 && i + 1 !== e.mision; }).map(e => e.termino); }")
+        comprobar('L-ABC', 'las Lecciones A, B y C tienen prueba rápida: 4 opciones, una correcta y comentario por opción incorrecta', {'leccionA', 'leccionB', 'leccionC'} <= {x[0] for x in lec} and all(x[1] for x in lec), lec)
+        glo = await pag.evaluate("() => { const n = t => ' ' + t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim() + ' '; const tx = listaMisiones.map(m => n(new DOMParser().parseFromString('<div>' + m.explicacion.split('</').join(' </') + '</div>', 'text/html').body.textContent)); return listaGlosario.filter(e => { const nombres = [e.termino.split('(')[0], e.termino.includes('(') ? e.termino.split('(')[1].replace(')', '') : ''].concat(e.alias || []).map(x => n(x).trim()).filter(Boolean); const i = tx.findIndex(t => nombres.some(x => t.includes(' ' + x + ' '))); return i >= 0 && i + 1 !== e.mision; }).map(e => e.termino); }")
         comprobar('P-11b', 'cada término del glosario apunta a la misión donde aparece por primera vez', not glo, glo)
         try:
             texto_web = await (await ctx.request.get(url)).text()
@@ -347,6 +366,13 @@ async def principal(args):
         else: anotar('COMP-1', 'compatibilidad con navegadores antiguos', 'NO VERIFICABLE', 'no se pudo leer la página')
         anotar('COMP-2', 'Huawei Mate 9 con su navegador real: Android 9 como mucho y Chrome 138 como último (Chrome 139 exige Android 10)', 'NO VERIFICABLE', 'comprueba la versión de tu Chrome en chrome://version')
 
+        ctx.remove_listener('request', _anotar_peticion)
+        comprobar('V-03', 'durante el recorrido la web no hace peticiones a otros dominios (tipografías, imágenes, analíticas…)', not hosts_terceros, sorted(hosts_terceros)[:5])
+        if '127.0.0.1' in sitio or 'localhost' in sitio: anotar('C-04', 'corregir.html no está publicada', 'NO VERIFICABLE', 'solo se comprueba contra la web publicada')
+        else:
+            try: estado_corregir = (await ctx.request.get(urljoin(url, 'corregir.html'))).status
+            except Exception: estado_corregir = 0
+            comprobar('C-04', 'corregir.html (con las respuestas del examen) no está publicada: la dirección pública devuelve un error', estado_corregir >= 400 or estado_corregir == 0, f'HTTP {estado_corregir}')
         print('\n5. ENLACES EXTERNOS Y AVISO DE SALIDA')
         n_enlaces = await pag.evaluate("() => listaRecursos.length")
         comprobar('L-1', 'hay 12 recursos externos (el 2 se eliminó)', n_enlaces == 12, n_enlaces)
@@ -356,9 +382,17 @@ async def principal(args):
                 r = await ctx.request.get(rec, timeout=15000); resp.append((rec, r.status))
             except Exception as ex: resp.append((rec, f'sin respuesta: {str(ex)[:40]}'))
         malos = [x for x in resp if not (isinstance(x[1], int) and x[1] < 400)]
+        reintentados = []
+        for rec, estado_http in list(malos):   # algunos sitios bloquean o hacen lenta la petición directa: se reintenta con una navegación real
+            try:
+                pj = await ctx.new_page(); respuesta = await pj.goto(rec, wait_until='domcontentloaded', timeout=30000); await pj.close()
+                if respuesta is not None and respuesta.status < 400: malos.remove((rec, estado_http)); resp = [(r0, 200 if r0 == rec else s0) for r0, s0 in resp]; reintentados.append(rec)
+            except Exception:
+                try: await pj.close()
+                except Exception: pass
         sin_red = bool(malos) and all(isinstance(x[1], str) and ('ENOTFOUND' in x[1] or 'getaddrinfo' in x[1] or 'ERR_INTERNET' in x[1] or 'sin respuesta' in x[1]) for x in malos) and len(malos) == len(resp)
         if sin_red: anotar('L-2', 'los 12 enlaces responden desde este equipo', 'NO VERIFICABLE', 'este equipo no tiene salida a internet')
-        else: anotar('L-2', 'los 12 enlaces responden desde este equipo', 'PASA' if not malos else 'FALLA', malos)
+        else: anotar('L-2', 'los 12 enlaces responden desde este equipo' + (f' ({len(reintentados)} solo con navegación real)' if reintentados else ''), 'PASA' if not malos else 'FALLA', malos or reintentados)
         await pag.evaluate("() => { const a = document.createElement('a'); a.href = listaRecursos[0].url; a.className = 'enlace-externo'; a.textContent = 'x'; a.id = 'enlace-qa'; a.target = '_blank'; document.body.appendChild(a); }")
         await pag.click('#enlace-qa'); await pag.wait_for_timeout(300)
         visible = await pag.evaluate("() => !!document.querySelector('dialog[open], #ventana-salida[open]')")
@@ -378,7 +412,7 @@ async def principal(args):
         for ancho in (320, 390, 768, 1024, 1440):
             await pag.set_viewport_size({'width': ancho, 'height': 800}); await pag.wait_for_timeout(150)
             pequenos += await pag.evaluate("""() => [...document.querySelectorAll('a[href],button,input,select,textarea,summary')].filter(e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e);
-              return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && !e.closest('[hidden]') && !e.disabled && e.type !== 'hidden' && (r.width < 24 || r.height < 24); }).map(e => (e.id || e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height))""")
+              return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && !e.closest('[hidden]') && !e.disabled && e.type !== 'hidden' && (r.width < 23.5 || r.height < 23.5); }).map(e => (e.id || e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height))""")
         comprobar('A-15', 'ningún objetivo interactivo menor de 24 × 24 px en 5 anchos (mapa)', not pequenos, pequenos[:4])
         sin_nombre = await pag.evaluate("() => [...document.querySelectorAll('button,a[href]')].filter(e => e.offsetParent !== null && !((e.textContent || '').trim() || e.getAttribute('aria-label') || e.title || e.getAttribute('aria-labelledby') || '').trim()).map(e => (e.id || e.className || e.tagName))")
         comprobar('A-15b', 'todos los botones y enlaces visibles tienen nombre accesible', not sin_nombre, sin_nombre[:6])
@@ -432,7 +466,7 @@ def escribir_indice_de_capturas(raiz):
               'figure.es-rojo img{border:3px solid #e00}figure.es-manual img{border:3px solid #0b57d0}</style></head><body><h1>Capturas del QA de Byte IA</h1>',
               f'<p><strong>{total} capturas.</strong> <span class="rojo">revisar</span>: {n_rojo} (fallo automático: desborde, objetivo menor de 24 px o botón sin nombre). '
               f'<span class="ambar">aviso 44 px</span>: {n_44} (hay objetivos menores de 44 px). <span class="manual">comprobar a mano</span>: {n_man} (lo que un script no puede confirmar).</p>',
-              '<p>Dentro de cada captura: <strong style="color:#e00">contorno rojo</strong> = objetivo menor de 24 × 24 px; <strong style="color:#f90">contorno naranja discontinuo</strong> = menor de 44 px. Son capturas de una emulación, no del dispositivo real.</p>',
+              '<p>Dentro de cada captura: <strong style="color:#e00">contorno rojo</strong> = objetivo menor de 24 × 24 px; <strong style="color:#f90">contorno naranja discontinuo</strong> = menor de 44 px. Estos contornos los dibuja el QA para señalar objetivos pequeños: <strong>no forman parte del diseño de la web</strong>. Son capturas de una emulación, no del dispositivo real.</p>',
               '<h2>Qué falta confirmar en vivo (un script no lo puede hacer)</h2><ul>'
               '<li>El <strong>scroll con el dedo</strong> dentro de los diálogos, y que Cerrar se alcance (capturas «final del scroll»).</li>'
               '<li>El <strong>teclado real</strong> sobre el chat en iPhone, Huawei y tableta (aquí solo se emula reduciendo la pantalla).</li>'

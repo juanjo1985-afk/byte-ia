@@ -1,7 +1,7 @@
-INFORME QA EN NAVEGADOR — 2026-12-07 21:28
+INFORME QA EN NAVEGADOR — 2026-12-08 07:20
 Modo: Chromium propio, versión 158.0.8127.88
-Dirección: http://127.0.0.1:38335/index.html
-PASA 61 · AVISO 3 · FALLA 0 · NO VERIFICABLE 15
+Dirección: http://127.0.0.1:59907/index.html
+PASA 83 · AVISO 10 · FALLA 0 · NO VERIFICABLE 19
 
 PASA            V-01    consola sin errores al cargar
 PASA            V-02    sin peticiones fallidas (404) al cargar
@@ -23,6 +23,8 @@ PASA            L-ABC   las Lecciones A, B y C tienen prueba rápida: 4 opciones
 PASA            P-11b   cada término del glosario apunta a la misión donde aparece por primera vez
 PASA            COMP-1  para funcionar la web pide Chrome 84 o superior (de 2020); lo más moderno que usa solo mejora el aspecto
 NO VERIFICABLE  COMP-2  Huawei Mate 9 con su navegador real: Android 9 como mucho y Chrome 138 como último (Chrome 139 exige Android 10)  [comprueba la versión de tu Chrome en chrome://version]
+PASA            V-03    durante el recorrido la web no hace peticiones a otros dominios (tipografías, imágenes, analíticas…)
+NO VERIFICABLE  C-04    corregir.html no está publicada  [solo se comprueba contra la web publicada]
 PASA            L-1     hay 12 recursos externos (el 2 se eliminó)
 NO VERIFICABLE  L-2     los 12 enlaces responden desde este equipo  [este equipo no tiene salida a internet]
 PASA            L-3     al pulsar un enlace externo sale primero el aviso «Vas a salir de Byte IA»
@@ -35,8 +37,8 @@ NO VERIFICABLE  A-15d   recorrido completo con lector de pantalla (NVDA o VoiceO
 PASA            R-11    la ruta recomendada tiene las 41 misiones, sin repetir, y pone 38, 19, 40 y 41 antes de la etapa 5
 PASA            R-17    reanudar actividades: avance guardado en el perfil y saneado
 PASA            RN-8    carga hasta poder escribir el apodo, normal: 0.2 s
-PASA            RN-8    carga hasta poder escribir el apodo, CPU 4×: 0.7 s
-PASA            RN-8    carga hasta poder escribir el apodo, CPU 6× + 3G lenta: 1.1 s
+PASA            RN-8    carga hasta poder escribir el apodo, CPU 4×: 0.8 s
+PASA            RN-8    carga hasta poder escribir el apodo, CPU 6× + 3G lenta: 1.4 s
 NO VERIFICABLE  RN-8b   rendimiento en equipos reales del centro  [solo simulado; medir en equipos reales]
 PASA            D-portatil-1 Portátil 1366×768 (Chrome): sin desborde horizontal en las 29 pantallas medidas
 PASA            D-portatil-2 Portátil 1366×768 (Chrome): ningún objetivo menor de 24 × 24 px
@@ -50,32 +52,63 @@ PASA            D-portatil-3 Portátil 1920×1080 (Chrome): todos los botones y 
 PASA            D-portatil-4 Portátil 1920×1080 (Chrome): sin errores de consola en todo el recorrido
 PASA            D-portatil-8 Portátil 1920×1080 (Chrome): los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
 PASA            D-portatil-9 Portátil 1920×1080 (Chrome): el menú «Más caminos» se despliega y la página crece
-PASA            D-iphone14-1 iPhone 14: sin desborde horizontal en las 29 pantallas medidas
+PASA            D-iphone14-1 iPhone 14: sin desborde horizontal en las 28 pantallas medidas
 PASA            D-iphone14-2 iPhone 14: ningún objetivo menor de 24 × 24 px
 PASA            D-iphone14-3 iPhone 14: todos los botones y enlaces con nombre accesible
 PASA            D-iphone14-4 iPhone 14: sin errores de consola en todo el recorrido
 PASA            D-iphone14-8 iPhone 14: los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
 PASA            D-iphone14-9 iPhone 14: el menú «Más caminos» se despliega y la página crece
 PASA            D-iphone14-10 iPhone 14: con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
-AVISO           D-iphone14-5 iPhone 14: objetivos menores de 44 px (guía táctil de Apple, solo informativo): 74  [74 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: globo-cerrar 44x44', 'herramienta bulos: INPUT 24x24']]
+AVISO           D-iphone14-5 iPhone 14: objetivos menores de 44 px (guía táctil de Apple, solo informativo): 63  [63 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+AVISO           D-iphone14-6 iPhone 14: pantallas que no se pudieron abrir  [['diálogo abrir-avatar (Locator.click: Timeout 2500ms exceeded.)']]
 NO VERIFICABLE  D-iphone14-7 iPhone 14 en Safari/WebKit real (barra, muesca, 100vh, voz)  [instala WebKit en tu equipo o prueba en un iPhone]
-PASA            D-huawei-1 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): sin desborde horizontal en las 29 pantallas medidas
+PASA            D-huawei-1 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): sin desborde horizontal en las 28 pantallas medidas
 PASA            D-huawei-2 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): ningún objetivo menor de 24 × 24 px
 PASA            D-huawei-3 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): todos los botones y enlaces con nombre accesible
 PASA            D-huawei-4 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): sin errores de consola en todo el recorrido
 PASA            D-huawei-8 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
 PASA            D-huawei-9 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): el menú «Más caminos» se despliega y la página crece
 PASA            D-huawei-10 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
-AVISO           D-huawei-5 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): objetivos menores de 44 px (guía táctil de Apple, solo informativo): 73  [73 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: globo-cerrar 44x44', 'herramienta bulos: INPUT 24x24']]
+AVISO           D-huawei-5 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): objetivos menores de 44 px (guía táctil de Apple, solo informativo): 63  [63 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+AVISO           D-huawei-6 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): pantallas que no se pudieron abrir  [['diálogo abrir-avatar (Locator.click: Timeout 2500ms exceeded.)']]
 NO VERIFICABLE  D-huawei-7 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html) en el dispositivo físico (tacto, voz, teclado en pantalla)  [esto es emulación]
-PASA            D-pixel7-1 Pixel 7 (Android de referencia): sin desborde horizontal en las 29 pantallas medidas
+PASA            D-tablet-1 iPad (gen 7) vertical: sin desborde horizontal en las 29 pantallas medidas
+PASA            D-tablet-2 iPad (gen 7) vertical: ningún objetivo menor de 24 × 24 px
+PASA            D-tablet-3 iPad (gen 7) vertical: todos los botones y enlaces con nombre accesible
+PASA            D-tablet-4 iPad (gen 7) vertical: sin errores de consola en todo el recorrido
+PASA            D-tablet-8 iPad (gen 7) vertical: los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-tablet-9 iPad (gen 7) vertical: el menú «Más caminos» se despliega y la página crece
+PASA            D-tablet-10 iPad (gen 7) vertical: con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
+AVISO           D-tablet-5 iPad (gen 7) vertical: objetivos menores de 44 px (guía táctil de Apple, solo informativo): 63  [63 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+NO VERIFICABLE  D-tablet-7 iPad (gen 7) vertical en Safari/WebKit real (barra, muesca, 100vh, voz)  [instala WebKit en tu equipo o prueba en un iPhone]
+PASA            D-tablet-1 iPad (gen 7) horizontal: sin desborde horizontal en las 28 pantallas medidas
+PASA            D-tablet-2 iPad (gen 7) horizontal: ningún objetivo menor de 24 × 24 px
+PASA            D-tablet-3 iPad (gen 7) horizontal: todos los botones y enlaces con nombre accesible
+PASA            D-tablet-4 iPad (gen 7) horizontal: sin errores de consola en todo el recorrido
+PASA            D-tablet-8 iPad (gen 7) horizontal: los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-tablet-9 iPad (gen 7) horizontal: el menú «Más caminos» se despliega y la página crece
+PASA            D-tablet-10 iPad (gen 7) horizontal: con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
+AVISO           D-tablet-5 iPad (gen 7) horizontal: objetivos menores de 44 px (guía táctil de Apple, solo informativo): 63  [63 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+AVISO           D-tablet-6 iPad (gen 7) horizontal: pantallas que no se pudieron abrir  [['diálogo abrir-avatar (Locator.click: Timeout 2500ms exceeded.)']]
+NO VERIFICABLE  D-tablet-7 iPad (gen 7) horizontal en Safari/WebKit real (barra, muesca, 100vh, voz)  [instala WebKit en tu equipo o prueba en un iPhone]
+PASA            D-tablet-1 Galaxy Tab S4 (tableta Android): sin desborde horizontal en las 29 pantallas medidas
+PASA            D-tablet-2 Galaxy Tab S4 (tableta Android): ningún objetivo menor de 24 × 24 px
+PASA            D-tablet-3 Galaxy Tab S4 (tableta Android): todos los botones y enlaces con nombre accesible
+PASA            D-tablet-4 Galaxy Tab S4 (tableta Android): sin errores de consola en todo el recorrido
+PASA            D-tablet-8 Galaxy Tab S4 (tableta Android): los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-tablet-9 Galaxy Tab S4 (tableta Android): el menú «Más caminos» se despliega y la página crece
+PASA            D-tablet-10 Galaxy Tab S4 (tableta Android): con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
+AVISO           D-tablet-5 Galaxy Tab S4 (tableta Android): objetivos menores de 44 px (guía táctil de Apple, solo informativo): 63  [63 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+NO VERIFICABLE  D-tablet-7 Galaxy Tab S4 (tableta Android) en el dispositivo físico (tacto, voz, teclado en pantalla)  [esto es emulación]
+PASA            D-pixel7-1 Pixel 7 (Android de referencia): sin desborde horizontal en las 28 pantallas medidas
 PASA            D-pixel7-2 Pixel 7 (Android de referencia): ningún objetivo menor de 24 × 24 px
 PASA            D-pixel7-3 Pixel 7 (Android de referencia): todos los botones y enlaces con nombre accesible
 PASA            D-pixel7-4 Pixel 7 (Android de referencia): sin errores de consola en todo el recorrido
 PASA            D-pixel7-8 Pixel 7 (Android de referencia): los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
 PASA            D-pixel7-9 Pixel 7 (Android de referencia): el menú «Más caminos» se despliega y la página crece
 PASA            D-pixel7-10 Pixel 7 (Android de referencia): con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
-AVISO           D-pixel7-5 Pixel 7 (Android de referencia): objetivos menores de 44 px (guía táctil de Apple, solo informativo): 75  [75 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: globo-cerrar 44x44', 'herramienta bulos: INPUT 24x24']]
+AVISO           D-pixel7-5 Pixel 7 (Android de referencia): objetivos menores de 44 px (guía táctil de Apple, solo informativo): 63  [63 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+AVISO           D-pixel7-6 Pixel 7 (Android de referencia): pantallas que no se pudieron abrir  [['diálogo abrir-avatar (Locator.click: Timeout 2500ms exceeded.)']]
 NO VERIFICABLE  D-pixel7-7 Pixel 7 (Android de referencia) en el dispositivo físico (tacto, voz, teclado en pantalla)  [esto es emulación]
 NO VERIFICABLE  X-1     Firefox y Edge (y Safari real si no tienes WebKit instalado)  [fuera del alcance de este script]
 NO VERIFICABLE  X-2     piloto con 6 a 8 alumnos de 1.º de ESO (prueba 18)  [fuera del alcance de este script]

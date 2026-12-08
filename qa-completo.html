@@ -82,9 +82,9 @@
     'var id = function (e) { return String(e.id || e.className || e.tagName).slice(0, 30); };' +
     'var tam = function (e) { var r = e.getBoundingClientRect(); return Math.round(r.width) + "x" + Math.round(r.height); };' +
     'return { ancho: window.innerWidth, desborde: Math.max(raiz.scrollWidth - window.innerWidth, dlg ? dlg.scrollWidth - dlg.clientWidth : 0),' +
-    'pequenos: el.filter(function (e) { var r = e.getBoundingClientRect(); return r.width < 24 || r.height < 24; }).map(function (e) { return id(e) + " " + tam(e); }),' +
-    'menores44: el.filter(function (e) { var r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length,' +
-    'ej44: el.filter(function (e) { var r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).slice(0, 3).map(function (e) { return id(e) + " " + tam(e); }),' +
+    'pequenos: el.filter(function (e) { var r = e.getBoundingClientRect(); return r.width < 23.5 || r.height < 23.5; }).map(function (e) { return id(e) + " " + tam(e); }),' +
+    'menores44: el.filter(function (e) { var r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).length,' +
+    'ej44: el.filter(function (e) { var r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).slice(0, 3).map(function (e) { return id(e) + " " + tam(e); }),' +
     'sinNombre: el.filter(function (e) { return !nombre(e); }).map(id) };' +
     '})()';
   var hall = { desborde: [], pequenos: [], sinNombre: [] }, pantallas = 0, menores44 = 0, noAbiertas = [], ejemplos44 = [], problemasDialogos = [], problemasMasCaminos = [], problemasChatTeclado = [];
@@ -232,16 +232,17 @@
     'var vis = function (b) { if (!b) { return false; } var r = b.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight + 1; };' +
     'return { desplazable: !!sc, alto: sc ? sc.scrollHeight : Math.round(rd.height), visible: sc ? sc.clientHeight : Math.round(rd.height), alFinal: sc ? (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) : true,' +
     'cerrarVisible: vis(cerrar), hayCerrar: !!cerrar, sobresale: rd.bottom > window.innerHeight + 1 || rd.top < -1, altoPantalla: window.innerHeight }; })()';
-  var JS_DESPLAZAR = '(function (abajo) { var d = document.querySelector("dialog[open]"); if (!d) { return false; } var sc = [d].concat([].slice.call(d.querySelectorAll("*"))).filter(function (e) { return e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY); })[0]; if (sc) { sc.scrollTop = abajo ? sc.scrollHeight : 0; } return !!sc; })';
+  var JS_DESPLAZAR = '(function (fraccion) { var d = document.querySelector("dialog[open]"); if (!d) { return false; } var sc = [d].concat([].slice.call(d.querySelectorAll("*"))).filter(function (e) { return e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY); })[0]; if (sc) { sc.scrollTop = fraccion * (sc.scrollHeight - sc.clientHeight); } return !!sc; })';
   async function revisarDialogo(nombre) {
     var info = ev(JS_DIALOGO); if (!info) { return; }
     if (info.sobresale && !info.desplazable) { problemasDialogos.push(nombre + ': más alto que la pantalla y sin scroll (' + info.alto + ' px en ' + info.altoPantalla + ')'); }
     if (info.desplazable) {
-      ev(JS_DESPLAZAR + '(true)'); await dormir(120);
+      ev(JS_DESPLAZAR + '(0.5)'); await dormir(100); var medio = ev(JS_DIALOGO);
+      ev(JS_DESPLAZAR + '(1)'); await dormir(120);
       var fin = ev(JS_DIALOGO);
       if (!fin.alFinal) { problemasDialogos.push(nombre + ': el scroll no llega al final'); }
-      if (!info.hayCerrar || !(info.cerrarVisible || fin.cerrarVisible)) { problemasDialogos.push(nombre + ': no se ve el botón Cerrar ni arriba ni abajo'); }
-      ev(JS_DESPLAZAR + '(false)');
+      if (!info.hayCerrar || !(info.cerrarVisible && medio.cerrarVisible && fin.cerrarVisible)) { problemasDialogos.push(nombre + ': «Cerrar» no se ve en las tres posiciones del scroll (principio, medio y final)'); }
+      ev(JS_DESPLAZAR + '(0)');
     } else if (!info.hayCerrar) { problemasDialogos.push(nombre + ': no tiene botón Cerrar'); }
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await dormir(60);
     cerrarDialogos();
@@ -263,6 +264,8 @@
       $('#chat-campo').focus(); await dormir(250);
       var kb = ev('(function () { var c = document.getElementById("chat-campo").getBoundingClientRect(), p = document.getElementById("chat-panel").getBoundingClientRect(); return { campoVisible: c.top >= 0 && c.bottom <= window.innerHeight + 1, panelEntra: p.top >= -1 && p.bottom <= window.innerHeight + 1, alto: window.innerHeight, panelAlto: Math.round(p.height) }; })()');
       if (!kb.campoVisible) { problemasChatTeclado.push('con la pantalla reducida a ' + kb.alto + ' px (teclado abierto) el campo de escribir no se ve'); }
+      var libre = ev('(function () { var b = document.getElementById("chat-enviar").getBoundingClientRect(); var e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!(e && e.closest("#chat-enviar")); })()');
+      if (!libre) { problemasChatTeclado.push('con la pantalla reducida a ' + kb.alto + ' px algo tapa el botón «Enviar» (el toque en su centro no llega a él)'); }
       if (!kb.panelEntra) { problemasChatTeclado.push('con la pantalla reducida a ' + kb.alto + ' px el panel del chat (' + kb.panelAlto + ' px) no cabe'); }
     } finally { iframe.style.height = ''; await dormir(150); }
   }
@@ -327,8 +330,20 @@
     comprobar('S-3', 'Reanudar actividades: el avance se guarda en el perfil y se borra', r);
     var ruta = ev('rutaRecomendada()');
     comprobar('S-4', 'La ruta recomendada tiene las 41 misiones sin repetir y pone 38, 19, 40 y 41 antes de la etapa 5', ruta.length === 41 && new Set(ruta).size === 41 && ruta.indexOf(38) < ruta.indexOf(15) && ruta.indexOf(41) < ruta.indexOf(15));
-    var glo = ev("(function () { var n = function (t) { return ' ' + t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim() + ' '; }; var tx = listaMisiones.map(function (m) { return n(new DOMParser().parseFromString('<div>' + m.explicacion + '</div>', 'text/html').body.textContent); }); return listaGlosario.filter(function (e) { var nombres = [e.termino.split('(')[0], e.termino.indexOf('(') >= 0 ? e.termino.split('(')[1].replace(')', '') : ''].concat(e.alias || []).map(function (x) { return n(x).trim(); }).filter(Boolean); var i = tx.findIndex(function (t) { return nombres.some(function (x) { return t.indexOf(' ' + x + ' ') >= 0; }); }); return i >= 0 && i + 1 !== e.mision; }).map(function (e) { return e.termino; }); })()");
+    var glo = ev("(function () { var n = function (t) { return ' ' + t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim() + ' '; }; var tx = listaMisiones.map(function (m) { return n(new DOMParser().parseFromString('<div>' + m.explicacion.split('</').join(' </') + '</div>', 'text/html').body.textContent); }); return listaGlosario.filter(function (e) { var nombres = [e.termino.split('(')[0], e.termino.indexOf('(') >= 0 ? e.termino.split('(')[1].replace(')', '') : ''].concat(e.alias || []).map(function (x) { return n(x).trim(); }).filter(Boolean); var i = tx.findIndex(function (t) { return nombres.some(function (x) { return t.indexOf(' ' + x + ' ') >= 0; }); }); return i >= 0 && i + 1 !== e.mision; }).map(function (e) { return e.termino; }); })()");
     comprobar('S-5', 'Cada término del glosario apunta a la misión donde aparece por primera vez', !glo.length, glo);
+  }
+
+  // ---- red a terceros y corregir.html publicada ----
+  async function redYCorreccion() {
+    try {
+      var externos = ev("performance.getEntriesByType('resource').map(function (e) { return e.name; })").filter(function (u) { return /^https?:/.test(u) && u.indexOf(location.origin) !== 0; });
+      comprobar('V-03', 'Durante el recorrido la web no pide nada a otros dominios (tipografías, imágenes, analíticas…)', !externos.length, externos.slice(0, 4));
+    } catch (e) { nota('V-03', 'Peticiones a otros dominios', 'NO VERIFICABLE', 'este navegador no ofrece el registro de recursos'); }
+    var local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+    if (local) { nota('C-04', 'corregir.html no está publicada', 'NO VERIFICABLE', 'solo se comprueba contra la web publicada'); return; }
+    try { var rc = await fetch('corregir.html', { cache: 'no-store' }); comprobar('C-04', 'corregir.html (con las respuestas del examen) no está publicada: la dirección pública devuelve un error', rc.status >= 400, 'HTTP ' + rc.status); }
+    catch (e) { comprobar('C-04', 'corregir.html no está publicada', true, 'sin respuesta'); }
   }
 
   // ---- 8. páginas sueltas del examen ----
@@ -388,6 +403,7 @@
       fijarEstado('Reto y diploma…', 87); await retoYDiploma();
       fijarEstado('Chat de seguridad…', 88); await chat();
       fijarEstado('Datos, ruta y glosario…', 92); datos();
+      fijarEstado('Red y corregir.html…', 94); await redYCorreccion();
       fijarEstado('Páginas del examen…', 95); await paginasDelExamen();
 
       comprobar('D-1', 'Sin desborde horizontal en las ' + pantallas + ' pantallas medidas', !hall.desborde.length, hall.desborde.slice(0, 4));

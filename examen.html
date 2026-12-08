@@ -64,7 +64,8 @@
 
     /* Preguntas */
     fieldset.pregunta { border: 2px solid var(--linea); border-radius: 14px; background: var(--superficie); padding: 0.9rem; margin: 0 0 1rem; min-width: 0; }
-    fieldset.pregunta legend { font-weight: 800; padding: 0 0.4rem; max-width: 100%; }
+    fieldset.pregunta legend { float: left; width: 100%; margin: 0 0 0.6rem; font-weight: 800; padding: 0; max-width: 100%; }
+    fieldset.pregunta legend + * { clear: both; }
     .enunciado { margin: 0 0 0.7rem; overflow-wrap: anywhere; }
     .opciones { display: grid; gap: 0.5rem; }
     label.opcion { display: flex; gap: 0.6rem; align-items: flex-start; min-height: 44px; padding: 0.5rem 0.7rem; border: 2px solid var(--linea); border-radius: 12px; background: var(--fondo); font-weight: 400; cursor: pointer; overflow-wrap: anywhere; }
@@ -135,6 +136,11 @@
     /* Alternativa a :has() para navegadores antiguos (las clases las ponen los scripts del examen) */
     label.opcion.marcada, label.nivel.marcada { background: var(--bien); border-color: var(--borde-bien); }
     label.opcion.con-foco, label.nivel.con-foco { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+    input[type="radio"], input[type="checkbox"] { transform: scale(1.84); transform-origin: center; margin: 0.6rem; }
+    details > summary { padding-block: 0.6rem; min-height: 44px; box-sizing: border-box; }
+
+    input[type="file"] { min-height: 44px; padding: 0.5rem 0.6rem; box-sizing: border-box; }
   </style>
 </head>
 <body>
@@ -152,7 +158,7 @@
       <div class="tarjeta">
         <ul>
           <li>Tienes <strong>45 minutos</strong>. Hay 20 preguntas: test, verdadero o falso, respuesta corta y dos casos prácticos.</li>
-          <li>Las preguntas están <strong>agrupadas en 4 bloques</strong>, los mismos de las etapas de la web: Primaria, Subimos de nivel, Modo experto y Laboratorio.</li>
+          <li>Las preguntas son de las <strong>misiones 1 a 14</strong> (las cuatro primeras etapas de la web) y están agrupadas en 4 bloques: Primaria (misiones 1 a 4), Subimos de nivel (5 a 8), Modo experto (9 a 12) y Laboratorio (13 y 14).</li>
           <li>Solo se puede hacer <strong>un examen al día</strong>.</li>
           <li>Las respuestas incorrectas no restan puntos.</li>
           <li>Tus respuestas se guardan <strong>solo en este navegador</strong> y no se envían a ningún sitio. Si se cierra la página, podrás continuar donde lo dejaste.</li>
@@ -208,6 +214,7 @@
           <button id="boton-descargar" class="principal" type="button">Descargar mi archivo de entrega</button>
           <button id="boton-copiar" type="button">Copiar el contenido</button>
         </div>
+        <p>Tu nota cuenta los aciertos de este examen. Para saber cuánto has comprendido, tu docente lo hablará contigo.</p>
         <p id="estado-copia" role="status"></p>
         <textarea id="contenido-entrega" readonly hidden aria-label="Contenido del archivo de entrega"></textarea>
       </div>

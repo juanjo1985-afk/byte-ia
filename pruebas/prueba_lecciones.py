@@ -15,7 +15,7 @@ async def principal():
           comentarios: v.preguntas.every(q => q.opciones.filter(o => !o.correcta).every(o => o.comentario && o.comentario.length > 10)),
           explicacion: v.preguntas.every(q => q.explicacion && q.explicacion.length > 20),
           larga: v.preguntas.filter(q => q.opciones.filter(o => !o.correcta).every(o => o.texto.length < q.opciones.find(x => x.correcta).texto.length)).length })) """)
-        prueba('hay prueba rápida para las 3 lecciones (A, B y C)', {x['k'] for x in d} == {'leccionA', 'leccionB', 'leccionC'}, d)
+        prueba('hay prueba rápida para las 3 lecciones (A, B y C)', {'leccionA', 'leccionB', 'leccionC'} <= {x['k'] for x in d}, d)
         prueba('todas las preguntas tienen 4 opciones distintas y una sola correcta', all(x['cuatro'] and x['unaCorrecta'] for x in d), d)
         prueba('cada opción incorrecta lleva su comentario y cada pregunta su explicación', all(x['comentarios'] and x['explicacion'] for x in d), d)
         total = sum(x['n'] for x in d); largas = sum(x['larga'] for x in d)

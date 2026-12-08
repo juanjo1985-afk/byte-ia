@@ -1,15 +1,14 @@
 # Byte IA: aprende inteligencia artificial con criterio
 
 Aplicación web educativa y gamificada para entender qué es la inteligencia artificial, cómo funciona, qué errores
-comete, qué herramientas existen y cómo usarla con criterio. Está pensada para el paso de **6.º de primaria a
-1.º de ESO** y se juega desde el móvil, la tableta o el ordenador.
+comete, qué herramientas existen y cómo usarla con criterio. Está pensada para alumnado de **1.º de ESO (11 a 13 años)** en España y se juega desde el móvil, la tableta o el ordenador.
 
-La web que se publica es **un único archivo** (`index.html`): sin instalaciones, sin servidor y sin claves. El código
+La web que se publica es **un único archivo** (`index.html`): sin instalaciones, sin servidor propio y sin claves. El código
 fuente, en castellano y comentado, está en la carpeta `fuente/` y se ensambla con un script.
 
 ## Qué incluye
 
-- **41 misiones en 15 etapas**. Las etapas 1 a 4 (Primaria, Subimos de nivel, Modo experto y Laboratorio) se abren una tras otra; al aprobar el examen del bloque 4 se abren a la vez, y en cualquier orden, las etapas 5 a 15, que en el mapa van plegadas en un grupo: **Agentes**, **Colabora con la IA** (método 4D, límites de un modelo, proyectos y skills, MCP y subagentes) y ocho etapas de conceptos generales (pedir y revisar, experimentar y diseñar agentes, buscar con criterio, la nube, redes neuronales y GPUs, modelos abiertos, evaluar y apoyarse en documentos, datos y criterio humano), cada una inspirada en una academia de IA, y una etapa final, **Criterio con IA** (cómo escribe una IA, cuánto gasta, voces e imágenes falsas y cuándo es mejor no usarla). Cada misión da hasta 3 estrellas: 123 en total. Los niveles del jugador son ocho: NPC, Aprendiz, Pro, Crack, Leyenda, Maestro, Sabio y Mito (con 0, 7, 16, 28, 40, 60, 85 y 105 estrellas). Las misiones 24, 26, 28, 30, 31, 34, 36, 38 y 39 son **laboratorios**: se elige qué probar, se ven resultados simulados escritos a mano y se saca una conclusión.
+- **41 misiones en 15 etapas**. Las etapas 1 a 4 (Empezamos, Subimos de nivel, Modo experto y Pon a prueba tu criterio) se abren una tras otra; al aprobar el examen del bloque 4 se abren a la vez, y en cualquier orden, las etapas 5 a 15, que en el mapa van plegadas en un grupo: **Agentes**, **Colabora con la IA** (método 4D, límites de un modelo, proyectos y skills, MCP y subagentes) y ocho etapas de conceptos generales (pedir y revisar, experimentar y diseñar agentes, buscar con criterio, la nube, redes neuronales y GPUs, modelos abiertos, evaluar y apoyarse en documentos, datos y criterio humano), cada una inspirada en una academia de IA, y una etapa final, **Criterio con IA** (cómo escribe una IA, cuánto gasta, voces e imágenes falsas y cuándo es mejor no usarla). Cada misión da hasta 3 estrellas: 123 en total. Los niveles del jugador son ocho: NPC, Aprendiz, Pro, Crack, Leyenda, Maestro, Sabio y Mito (con 0, 7, 16, 28, 40, 60, 85 y 105 estrellas). Las misiones 24, 26, 28, 30, 31, 34, 36, 38 y 39 son **laboratorios**: se elige qué probar, se ven resultados simulados escritos a mano y se saca una conclusión.
 - **Byte**, una guía con la que se puede chatear. Es un bot de reglas, no una IA generativa: si no sabe algo, lo dice. Entiende erratas y jerga, recuerda de qué se hablaba, obedece órdenes («llévame a la misión 5», «pon el modo claro») y explica cómo ha decidido con el botón «¿Por qué has dicho eso?».
 - **Herramientas de Byte**: detector de datos personales, mejorador de prompts, comprobador de bulos, **constructor de agentes** (se diseña un agente ficticio y una misión simulada enseña qué cambia según las herramientas, la memoria y los límites que se le dan; no usa ninguna IA) y repaso de los términos del glosario. Todo se calcula en el dispositivo.
 - **Perfiles** de alumnado en el mismo dispositivo, con un avatar personalizable: 6 skins y piezas sueltas (cabeza, cara, color y efecto) que se **desbloquean al subir de nivel**.
@@ -52,7 +51,7 @@ byte-ia/
 │   ├── ensamblar.py      Genera index.html a partir de fuente/
 │   ├── generar_documentacion.py   Genera docs/DOCUMENTACION.md a partir del código
 │   └── probador-de-voces.html     Página para oír y comparar las voces de un dispositivo (se puede abrir desde el móvil o el iPad)
-├── pruebas/              32 pruebas con Playwright, ejecutar_todas.py y qa_chrome_debug.py
+├── pruebas/              37 pruebas con Playwright, ejecutar_todas.py y qa_chrome_debug.py
 ├── docs/                 DOCUMENTACION.md y sus plantillas
 ├── tipografias/              (opcional) Tipografías propias reducidas: unbounded.woff, inter.woff y jetbrains-mono.woff (237 KB en total, frente a 1,8 MB de los originales). Los originales están en `tipografias/originales/`
 ├── explicacion.mp4       (opcional) Vídeo de la ventana «Ver explicación animada»
@@ -130,7 +129,7 @@ Cada etapa termina con un examen. **Para abrir la etapa siguiente (de la 2 a la 
 
 Hay un examen de **20 preguntas** (10 de test, 4 de verdadero o falso, 4 de respuesta corta y 2 casos prácticos; 45 minutos; 10 puntos) basado exclusivamente en el temario de la web. Son dos páginas:
 
-- **`examen.html`** es para el alumnado. Se sube a GitHub Pages con el resto y se comparte el enlace (`https://juanjo1985-afk.github.io/byte-ia/examen.html`). Las 20 preguntas están **agrupadas en los 4 bloques** de las etapas (Primaria, Subimos de nivel, Modo experto y Laboratorio) y numeradas del 1 al 20 siguiendo los bloques; cada pregunta dice su formato. **Solo se puede hacer un examen al día** por dispositivo: tras entregar, el botón de empezar otro se activa a partir del día siguiente. Guarda las respuestas en el navegador mientras se hace, y al terminar descarga un archivo `examen-ia-nombre.json` que el alumno entrega a su docente. **No contiene las respuestas correctas.**
+- **`examen.html`** es para el alumnado. Se sube a GitHub Pages con el resto y se comparte el enlace (`https://juanjo1985-afk.github.io/byte-ia/examen.html`). Las 20 preguntas están **agrupadas en los 4 bloques** de las etapas (Empezamos, Subimos de nivel, Modo experto y Pon a prueba tu criterio) y numeradas del 1 al 20 siguiendo los bloques; cada pregunta dice su formato. **Solo se puede hacer un examen al día** por dispositivo: tras entregar, el botón de empezar otro se activa a partir del día siguiente. Guarda las respuestas en el navegador mientras se hace, y al terminar descarga un archivo `examen-ia-nombre.json` que el alumno entrega a su docente. **No contiene las respuestas correctas.**
 - **`corregir.html`** es para el docente. Se carga con los archivos de entrega: el test y el verdadero o falso se corrigen solos, y las respuestas escritas se corrigen con una rúbrica de criterios y puntos. Se pueden descargar los resultados de la clase en CSV (una columna por bloque) e imprimir un informe por alumno.
 
 **Cómo se corrigen las respuestas escritas.** La página sugiere una puntuación buscando palabras clave, pero **no entiende la respuesta**: puede puntuar una respuesta equivocada que use una palabra clave, o no reconocer una buena escrita con otras palabras. Por eso **una sugerencia nunca cuenta en la nota hasta que el docente la confirma**, y la nota se muestra siempre en dos versiones: la confirmada y la que saldría si se aceptaran todas las sugerencias. La corrección es del docente; la página solo le ahorra tiempo. Las sugerencias se han probado con respuestas de ejemplo, no con respuestas reales de alumnado.
@@ -153,7 +152,7 @@ En **Ajustes** hay dos opciones que valen para todo el dispositivo: **Texto cóm
 - Los enlaces de «Para saber más» pasan por un aviso antes de salir de la web, y solo se abren si la persona lo confirma.
 - Cada misión de las etapas 6 a 14 tiene un enlace «Para saber más» a la academia que la inspira (Claude Academy, OpenAI Academy, Microsoft AI Skills Navigator, Google AI Essentials, AWS Skill Builder, NVIDIA Deep Learning Institute, Hugging Face Learn, DeepLearning.AI e IBM SkillsBuild), con un aviso de coste, edad o cuenta. Las descripciones se comprobaron en diciembre de 2026 y estas ofertas cambian: revísalas antes de usarlas en clase. Los enlaces de IBM y DeepLearning.AI no se comprobaron en una búsqueda, solo se escribieron de memoria.
 - El mensaje de la guía se esconde solo, y tiene una ✕ para cerrarlo; el resto del globo no tapa los botones de debajo.
-- Los perfiles se pueden guardar en un archivo y cargar en otro dispositivo (**Herramientas para adolescentes**).
+- Los perfiles se pueden guardar en un archivo y cargar en otro dispositivo (**Herramientas de Byte**).
 
 ## Mantenimiento
 
@@ -164,10 +163,9 @@ En **Ajustes** hay dos opciones que valen para todo el dispositivo: **Texto cóm
 
 La misión 18 (el método 4D) se inspira en el marco **AI Fluency** de Rick Dakan y Joseph Feller, publicado por Anthropic en Claude Academy con licencia CC BY-NC-SA 4.0 (atribución, uso no comercial y compartir igual). Los textos de Byte están escritos con otras palabras y adaptados a la edad del alumnado; si reutilizas esa parte, mantén la atribución y revisa que tu licencia sea compatible. Las misiones 22 a 37 (etapas 7 a 14) están inspiradas en los temas que trabajan OpenAI Academy, Microsoft Learn, Google, AWS Skill Builder, NVIDIA Deep Learning Institute, Hugging Face Learn, DeepLearning.AI e IBM SkillsBuild. No copian contenido de esas academias, no son material oficial y Byte no está afiliado a ninguna: enseñan conceptos generales y no se han contrastado con sus catálogos reales. Las misiones 19 a 21 se apoyan en ideas generales sobre modelos de lenguaje, proyectos y artefactos, skills, MCP y subagentes: Byte las enseña sin depender de ninguna marca y sin que el alumnado tenga que usar ningún servicio externo (varios de esos servicios no admiten a menores de 18 años).
 
-## Licencia
+## Ficha para familias y docentes
 
-Elige la licencia que prefieras antes de publicarlo (por ejemplo, MIT para el código) y añade un archivo `LICENSE`.
-
+La web trae una ficha («Para familias y docentes», en el pie de página) con la edad, lo que se aprende, cómo se organiza, qué datos se guardan, qué puede hacer el adulto y los límites. El contacto se escribe en `CONTACTO_DE_LA_FICHA`, en `fuente/js/js_datos.js`; mientras esté vacío, el apartado «Contacto» no se muestra.
 
 ## Estado tras la auditoría (diciembre de 2026)
 
@@ -189,7 +187,7 @@ Ver `LICENSE`. El código va bajo MIT y los contenidos educativos bajo CC BY-NC-
 
 `pruebas/qa_chrome_debug.py` es la comprobación final en un navegador real: chat de seguridad, opciones de los exámenes, enlaces y aviso de
 salida, importación manipulada, objetivos de 24 px, contraste alto, ruta recomendada, reanudar actividades y carga simulada con CPU lenta y 3G.
-Además recorre **todas las pantallas y diálogos** (perfiles, mapa, las 41 misiones, las 6 herramientas, reto, diploma, examen de bloque, chat, `examen.html` y `corregir.html`) en portátil (1366×768 y 1920×1080), iPhone 14, un Huawei Mate **aproximado** y un Pixel 7, y mide desbordes, objetivos de 24 px, nombres accesibles y errores de consola. Los móviles se emulan en Chromium (el iPhone usa Safari real solo si tienes WebKit instalado). Opciones: `--dispositivos portatil,iphone14,huawei,pixel7`, `--misiones todas|muestra` y `--capturas [carpeta]`, que guarda una captura JPEG de cada pantalla y dispositivo más un `indice.html` para revisarlas a ojo (sin `--misiones muestra`, unas 300 capturas y más de 50 MB). Informa PASA, AVISO, FALLA o NO VERIFICABLE por prueba y lo escribe en `pruebas/salida/informe_qa_chrome.txt`. No sustituye a la suite
+Además recorre **todas las pantallas y diálogos** (perfiles, mapa, las 41 misiones, las 6 herramientas, reto, diploma, examen de bloque, chat, `examen.html` y `corregir.html`) en portátil (1366×768 y 1920×1080), iPhone 14, un Huawei Mate **aproximado**, un Pixel 7 y tableta (iPad vertical y horizontal y Galaxy Tab S4), y mide desbordes, objetivos de 24 px, nombres accesibles y errores de consola. Los móviles se emulan en Chromium (el iPhone usa Safari real solo si tienes WebKit instalado). Opciones: `--dispositivos portatil,iphone14,huawei,pixel7,tablet`, `--misiones todas|muestra` y `--capturas [carpeta]`, que guarda una captura JPEG de cada pantalla y dispositivo más un `indice.html` para revisarlas a ojo (sin `--misiones muestra`, unas 300 capturas y más de 50 MB). Informa PASA, AVISO, FALLA o NO VERIFICABLE por prueba y lo escribe en `pruebas/salida/informe_qa_chrome.txt`. No sustituye a la suite
 (`ejecutar_todas.py`, que se ejecuta una a una, no en paralelo) ni a la revisión de personas: lo que un script no puede medir sale como NO VERIFICABLE.
 
     chrome --remote-debugging-port=9222 --user-data-dir=/tmp/perfil-qa      # abre Chrome en modo debug

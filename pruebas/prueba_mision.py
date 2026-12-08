@@ -22,36 +22,36 @@ ESPERADOS = {
     6: {'LLM', 'Modelo', 'Prompt'},
     7: {'Alucinación', 'Bulo', 'IA', 'LLM', 'Lectura lateral', 'Modelo', 'Token'},
     8: {'Chatbot', 'Datos personales', 'Deepfake', 'Huella digital', 'IA', 'Phishing'},
-    9: {'Entrenamiento', 'IA', 'Reconocimiento de voz', 'Sesgo'},
+    9: {'Entrenamiento', 'IA', 'Reconocimiento de voz', 'Sesgo', 'Dataset'},
     10: {'Agente de IA', 'Chatbot', 'IA', 'IA generativa', 'Modelo', 'Modelo abierto'},
-    11: {'Algoritmo', 'Filtro burbuja', 'IA', 'Sistema de recomendación'},
+    11: {'Algoritmo', 'Entrenamiento', 'Filtro burbuja', 'IA', 'Modelo', 'Sistema de recomendación', 'Machine learning'},   # la frase de la ficha BIA-M11 habla de un «modelo entrenado» (plan, tarea 2-07)
     12: {'IA'},
     13: {'Deepfake'},  # la Lección C aprobada con el niño ya no dice «creadas con IA»
     14: {'Prompt'},
     15: {'Agente de IA', 'Chatbot', 'IA'},
     16: {'Agente de IA', 'Herramienta de un agente', 'Humano al mando', 'IA', 'Inyección de instrucciones', 'Prompt'},
-    17: {'Agente de IA', 'Memoria de un agente'},
+    17: {'Agente de IA', 'Memoria de un agente', 'Datos personales'},
     18: {'IA', 'Método 4D'},
-    19: {'LLM', 'Modelo', 'Prompt', 'Token', 'Ventana de contexto'},
+    19: {'LLM', 'Modelo', 'Prompt', 'Token', 'Ventana de contexto', 'Predicción'},
     20: {'IA', 'Prompt', 'Skill'},
     21: {'Agente de IA', 'IA', 'MCP', 'Prompt', 'Subagente'},
     22: {'IA', 'Prompt'},
     23: {'IA'},
-    24: {'IA', 'IA generativa', 'Prompt'},
+    24: {'IA', 'IA generativa', 'Prompt', 'Modelo'},
     25: {'Agente de IA'},
     26: {'IA'},
     27: {'IA'},
     28: {'Centro de datos', 'Computación en la nube', 'Escalabilidad', 'IA', 'Modelo'},
-    29: {'Computación en la nube', 'IA'},
-    30: {'Aprendizaje profundo', 'Red neuronal'},
+    29: {'Computación en la nube', 'IA', 'Modelo'},   # «Ejecutar modelos consume recursos» (BIA-M29)
+    30: {'Aprendizaje profundo', 'Red neuronal', 'Entrenamiento', 'Parámetro'},
     31: {'CPU', 'Cálculo en paralelo', 'Entrenamiento', 'GPU', 'IA', 'Modelo'},
     32: {'Licencia de un modelo', 'Modelo', 'Modelo abierto', 'Tarjeta de modelo'},
-    33: {'Licencia de un modelo', 'Modelo', 'Transformer'},
+    33: {'Licencia de un modelo', 'Modelo', 'Token', 'Transformer'},   # «un token tras otro» (BIA-M33)
     34: {'Caso de prueba', 'Prompt'},
     35: {'Agente de IA', 'Modelo', 'RAG'},
     36: {'Gobernanza de datos', 'Modelo', 'Sesgo'},
     37: {'IA'},
-    38: {'IA', 'LLM', 'Modelo', 'Predicción'},
+    38: {'IA', 'LLM', 'Modelo', 'Predicción', 'Token'},   # la misión 38 ya habla de tokens (plan de mejora, tarea 1-05)
     39: {'Centro de datos', 'Entrenamiento', 'IA', 'Modelo'},
     40: {'Deepfake', 'IA'},
     41: {'IA'}
@@ -187,7 +187,7 @@ async def principal():
         prueba('el botón de cada misión dice que es el glosario de esa misión', all('glosario de esta misión' in t for t in await pag.evaluate("[...document.querySelectorAll('.enlace-glosario button')].map(b => b.textContent)")))
 
         print('\n3. LAS ILUSTRACIONES DE LAS MISIONES 1 A 4 SON DIBUJOS DE VERDAD')
-        palabras = {1: ['RECETA', 'Machine learning', 'Programa tradicional'], 2: ['IA', 'Un dragón'], 3: ['DATO INVENTADO', '412 huesos'], 4: ['REAL', 'FALSA', 'dedos']}
+        palabras = {1: ['RECETA', 'Machine learning', 'Programa tradicional'], 2: ['IA', 'Un dragón'], 3: ['DATO INVENTADO', '412 huesos'], 4: ['REAL', 'FALSA', 'Dedos']}
         for numero in (1, 2, 3, 4):
             await pag.evaluate(f"irAMision({numero})"); await pag.wait_for_timeout(300)
             datos = await pag.evaluate("""(n) => { const i = document.querySelector('#vista-mision-' + n + ' figure img'); const leyenda = document.querySelector('#vista-mision-' + n + ' figcaption').textContent;

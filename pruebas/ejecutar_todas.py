@@ -47,7 +47,7 @@ def veredicto_sin_hallazgos(gravedades):
 # nombre corto → (veredicto)
 PRUEBAS = {
     'agentes': veredicto_resultado, 'publicacion': veredicto_resultado, 'laboratorios': veredicto_resultado, 'criterio': veredicto_resultado, 'estatica': veredicto_resultado, 'auditoria': veredicto_resultado, 'academias': veredicto_resultado, 'colabora': veredicto_resultado, 'comparar': veredicto_resultado, 'completa': veredicto_texto('PRUEBA COMPLETA SUPERADA'),
-    'seguridad_chat': veredicto_resultado, 'opciones': veredicto_resultado, 'reanudar': veredicto_resultado, 'lecciones': veredicto_resultado,
+    'seguridad_chat': veredicto_resultado, 'opciones': veredicto_resultado, 'reanudar': veredicto_resultado, 'lecciones': veredicto_resultado, 'lote1': veredicto_resultado, 'lote3': veredicto_resultado, 'lote4': veredicto_resultado, 'lote5': veredicto_resultado, 'lote6': veredicto_resultado,
     'regresion': veredicto_resultado, 'avatares': veredicto_resultado, 'byte': veredicto_resultado,
     'herramientas_logica': veredicto_resultado, 'herramientas_pantalla': veredicto_resultado,
     'transparencia': veredicto_resultado, 'comodidad': veredicto_resultado, 'escuchar': veredicto_resultado, 'probador': veredicto_resultado, 'examen': veredicto_resultado, 'mision': veredicto_resultado, 'examenes_bloque': veredicto_resultado,
