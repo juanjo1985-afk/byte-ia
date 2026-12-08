@@ -54,7 +54,7 @@
 
 ## 1. Resumen
 
-**Byte IA** es una aplicación web educativa y gamificada para aprender qué es la inteligencia artificial, cómo funciona, qué errores comete y cómo usarla con criterio. Está orientada a alumnado de **6.º de primaria a 1.º de ESO** (el `<meta name="description">` lo indica) **[Hecho]**. Los textos aluden también a docentes y familias como personas que acompañan **[Hecho]**.
+**Byte IA** es una aplicación web educativa y gamificada para aprender qué es la inteligencia artificial, cómo funciona, qué errores comete y cómo usarla con criterio. Está orientada a alumnado de **1.º de ESO (11 a 13 años)**, en España (el `<meta name="description">` lo indica) **[Hecho]**. Los textos aluden también a docentes y familias como personas que acompañan **[Hecho]**.
 
 **Propósito.** Que cada estudiante recorra **41 misiones en 15 etapas**: las cuatro primeras (Primaria, Subimos de nivel, Modo experto y Laboratorio) con juegos cortos sobre alucinaciones, sesgos, bulos, privacidad, prompts y herramientas de IA, y once más independientes (agentes, colaboración con la IA, ocho bloques inspirados en otras academias y una etapa final de criterio con IA) que se abren al aprobar el examen del bloque 4 **[Hecho]**.
 

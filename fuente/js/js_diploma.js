@@ -10,7 +10,7 @@
 
     // Rellena el diploma: nombre, medalla (oro, plata o bronce según la proporción de estrellas), logros de las etapas completadas y nivel alcanzado.
     function pintarDiploma() {
-      const nombresDeLogro = ['la Etapa 1 (primaria)', 'la Etapa 2 (nivel instituto)', 'la Etapa 3 (modo experto)', 'la Etapa 4 (laboratorio)', 'la Etapa 5 (agentes)', 'la Etapa 6 (colabora con la IA)', 'la Etapa 7 (pide, revisa y combina)', 'la Etapa 8 (experimenta y diseña agentes)', 'la Etapa 9 (busca y pide con criterio)', 'la Etapa 10 (la nube de la IA)', 'la Etapa 11 (redes neuronales y GPUs)', 'la Etapa 12 (modelos abiertos)', 'la Etapa 13 (evalúa y apóyate en documentos)', 'la Etapa 14 (datos y criterio humano)', 'la Etapa 15 (criterio con IA)'];
+      const nombresDeLogro = ['la Etapa 1 (Empezamos)', 'la Etapa 2 (Subimos de nivel)', 'la Etapa 3 (Modo experto)', 'la Etapa 4 (Pon a prueba tu criterio)', 'la Etapa 5 (agentes)', 'la Etapa 6 (colabora con la IA)', 'la Etapa 7 (pide, revisa y combina)', 'la Etapa 8 (experimenta y diseña agentes)', 'la Etapa 9 (busca y pide con criterio)', 'la Etapa 10 (la nube de la IA)', 'la Etapa 11 (redes neuronales y GPUs)', 'la Etapa 12 (modelos abiertos)', 'la Etapa 13 (evalúa y apóyate en documentos)', 'la Etapa 14 (datos y criterio humano)', 'la Etapa 15 (criterio con IA)'];
       const nivelesAlcanzados = ['Primaria', 'Instituto', 'Modo experto', 'Laboratorio', 'Agentes', 'Colabora con la IA', 'Pide, revisa y combina', 'Experimenta y diseña agentes', 'Busca y pide con criterio', 'La nube de la IA', 'Redes neuronales y GPUs', 'Modelos abiertos', 'Evalúa y apóyate en documentos', 'Datos y criterio humano', 'Criterio con IA'];
       const logros = [];
       let estrellas = 0;

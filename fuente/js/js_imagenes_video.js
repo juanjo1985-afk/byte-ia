@@ -181,7 +181,7 @@
       [[600, 118, '1'], [536, 142, '2'], [520, 212, '3']].forEach(function (insignia) {
         partes.push('<circle cx="' + insignia[0] + '" cy="' + insignia[1] + '" r="11" fill="' + c.amarillo + '"/>' + textoDeIlustracion(insignia[0], insignia[1] + 5, insignia[2], 15, '#14142B', true));
       });
-      partes.push(textoDeIlustracion(320, 272, '1 dedos de más  ·  2 pendientes distintos  ·  3 letras raras', 17, c.texto, false));
+      partes.push(textoDeIlustracion(320, 272, 'Dedos de más  ·  Pendientes distintos  ·  Letras raras', 17, c.texto, false));
       partes.push(textoDeIlustracion(320, 292, 'Pero ojo: cada vez fallan menos. Mira siempre de dónde viene la imagen.', 14, '#B4B8E0', false));
       return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300">' + partes.join('') + '</svg>';
     }

@@ -39,3 +39,7 @@ Lector de pantalla real (NVDA, VoiceOver), Firefox y Safari, equipos reales del 
 
 ## 7. Cómo añadir un vídeo en el futuro
 Hoy la explicación animada son diapositivas. Para añadir un vídeo habría que volver a incluir un reproductor en `fuente/html/ventana_video.html` y su lógica en `fuente/js/js_imagenes_video.js`, y probarlo.
+
+## Rúbrica de las respuestas escritas
+
+Los criterios con los que la página de corrección sugiere una puntuación están en [`rubrica-evaluacion.md`](rubrica-evaluacion.md), con la respuesta modelo de cada pregunta escrita, adaptaciones recomendadas y lo que la rúbrica no hace. La sugerencia no cuenta hasta que la confirmas y no sustituye tu valoración.

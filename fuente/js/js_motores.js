@@ -128,8 +128,67 @@
       const desplegable = evento.target;
       if (desplegable && desplegable.matches && desplegable.matches('details.quiero-saber-mas') && desplegable.open) {
         desplegable.querySelectorAll('.mini-pregunta').forEach(pintarMiniPregunta);
+        desplegable.querySelectorAll('.reto-aplicado').forEach(pintarRetoAplicado);
       }
     }, true);
+
+    // Reto aplicado opcional (dentro de «Quiero saber más»): se escribe un texto y se revisa con una lista. La web no lee lo que escribes (la revisión la haces tú), no da estrellas y no se guarda.
+    function pintarRetoAplicado(contenedor) {
+      const datos = listaRetosAplicados[contenedor.getAttribute('data-reto')];
+      if (!datos || contenedor.childElementCount > 0) { return; }
+      const identificador = 'reto-' + contenedor.getAttribute('data-reto');
+      const enunciado = document.createElement('p');
+      enunciado.textContent = datos.enunciado;
+      const etiqueta = document.createElement('label');
+      etiqueta.setAttribute('for', identificador + '-texto');
+      etiqueta.textContent = 'Tu texto (no se guarda ni sale de tu dispositivo):';
+      const texto = document.createElement('textarea');
+      texto.id = identificador + '-texto';
+      texto.rows = 5;
+      texto.maxLength = 700;
+      texto.placeholder = datos.ayuda || '';
+      const aviso = document.createElement('p');
+      aviso.className = 'nota-reto';
+      aviso.textContent = 'La web no lee lo que escribes: la revisión la haces tú con esta lista.';
+      const grupo = document.createElement('fieldset');
+      const leyenda = document.createElement('legend');
+      leyenda.textContent = 'Revisa tu texto: marca lo que has hecho';
+      grupo.appendChild(leyenda);
+      const casillas = datos.criterios.map(function (criterio) {
+        const fila = document.createElement('label');
+        fila.className = 'fila-criterio';
+        const casilla = document.createElement('input');
+        casilla.type = 'checkbox';
+        fila.appendChild(casilla);
+        fila.appendChild(document.createTextNode(' ' + criterio));
+        grupo.appendChild(fila);
+        return casilla;
+      });
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'boton boton-claro';
+      boton.textContent = 'Ver cómo voy';
+      const mensaje = document.createElement('p');
+      mensaje.className = 'retroalimentacion';
+      mensaje.setAttribute('role', 'status');
+      mensaje.setAttribute('aria-live', 'polite');
+      boton.addEventListener('click', function () {
+        if (!texto.value.trim()) {
+          mensaje.className = 'retroalimentacion retroalimentacion-mal';
+          mensaje.textContent = 'Escribe primero tu texto y luego revisa la lista.';
+          return;
+        }
+        const faltan = datos.criterios.filter(function (criterio, i) { return !casillas[i].checked; });
+        if (!faltan.length) {
+          mensaje.className = 'retroalimentacion retroalimentacion-bien';
+          mensaje.textContent = 'Muy completo. ' + datos.cierre;
+        } else {
+          mensaje.className = 'retroalimentacion retroalimentacion-mal';
+          mensaje.textContent = 'Te falta: ' + faltan.map(function (criterio) { return '«' + criterio + '»'; }).join(' ') + ' Añádelo a tu texto y vuelve a mirarlo. ' + datos.cierre;
+        }
+      });
+      [enunciado, etiqueta, texto, aviso, grupo, boton, mensaje].forEach(function (nodoHijo) { contenedor.appendChild(nodoHijo); });
+    }
 
     // Motor del juego de tarjetas (misiones 1, 4, 5, 8 y 11): muestra una tarjeta cada vez y la persona elige su categoría. Cada misión aporta su
     // configuración (tarjetas, opciones, textos y los ganchos alResponder y alTerminar). Devuelve { reiniciar }.
@@ -149,7 +208,9 @@
         falloEnTarjeta = false;
         const tarjeta = configuracion.tarjetas[indice];
 
-        const opcionesTarjeta = mezclarConSemilla(tarjeta.opciones || configuracion.opciones, crearGeneradorAleatorio(semillaDeTarjetas + indice * 7919));
+        const opcionesBase = tarjeta.opciones || configuracion.opciones;
+        const esSemaforo = opcionesBase.some(function (opcion) { return opcion.valor === 'ambar'; });   // el semáforo siempre en el mismo orden: verde, ámbar, rojo
+        const opcionesTarjeta = esSemaforo ? opcionesBase : mezclarConSemilla(opcionesBase, crearGeneradorAleatorio(semillaDeTarjetas + indice * 7919));
         let botonesHtml = '';
         opcionesTarjeta.forEach(function (opcion) {
           botonesHtml += '<button type="button" class="boton ' + opcion.clase + '" data-valor="' + opcion.valor + '" data-correcta="' + (opcion.valor === tarjeta.categoria ? 'si' : 'no') + '">' + opcion.texto + '</button>';
@@ -826,7 +887,14 @@
        10. MAPA DE LAS IA (misión 10): guía con filtros por categoría
        ===================================================================== */
 
-    // Misión 10: pinta la guía de herramientas de IA, con filtros por categoría y la fecha de revisión.
+    // Qué se dice al elegir cada vista por edad en la guía de herramientas.
+    const TEXTOS_PERMISO_IA = {
+      familia: 'Piden 13 años o más y, hasta los 18, permiso de tu familia (o la edad que fije tu país). Habla antes con ellos.',
+      adultos: 'Están pensadas para personas adultas: si eres menor, no te crees cuenta.',
+      consultar: 'En esta guía no hay una edad clara: consulta sus condiciones con una persona adulta antes de usarlas.'
+    };
+
+    // Misión 10: pinta la guía de herramientas de IA, con filtros por categoría y por edad y la fecha de revisión.
     function pintarMapaIA() {
       const zona = document.getElementById('zona-mapa-ia');
       if (!zona) { return; }
@@ -844,18 +912,38 @@
       filtros.setAttribute('aria-label', 'Categorías de herramientas');
       zona.appendChild(filtros);
 
+      const etiquetaEdad = document.createElement('p');
+      etiquetaEdad.textContent = 'O mira qué herramientas puedes usar a tu edad:';
+      etiquetaEdad.style.margin = '0.8rem 0 0.3rem';
+      zona.appendChild(etiquetaEdad);
+      const filtrosEdad = document.createElement('div');
+      filtrosEdad.className = 'fichas filtros-ia';
+      filtrosEdad.setAttribute('role', 'group');
+      filtrosEdad.setAttribute('aria-label', 'Herramientas según tu edad');
+      zona.appendChild(filtrosEdad);
+      const notaPermiso = document.createElement('p');
+      notaPermiso.className = 'caja-aviso';
+      notaPermiso.setAttribute('aria-live', 'polite');
+      notaPermiso.hidden = true;
+      zona.appendChild(notaPermiso);
+
       const lista = document.createElement('div');
       lista.className = 'lista-herramientas';
       lista.setAttribute('aria-live', 'polite');
       zona.appendChild(lista);
 
-      // Muestra solo las herramientas de una categoría y marca como pulsada su ficha.
-      function mostrarCategoria(identificador) {
+      // Muestra las herramientas que cumplen un criterio (una categoría o una vista por edad) y marca como pulsada la ficha elegida.
+      function mostrarLista(criterio, categoriaActiva, permisoActivo) {
         filtros.querySelectorAll('.ficha').forEach(function (ficha) {
-          ficha.setAttribute('aria-pressed', ficha.getAttribute('data-categoria') === identificador ? 'true' : 'false');
+          ficha.setAttribute('aria-pressed', ficha.getAttribute('data-categoria') === categoriaActiva ? 'true' : 'false');
         });
+        filtrosEdad.querySelectorAll('.ficha').forEach(function (ficha) {
+          ficha.setAttribute('aria-pressed', ficha.getAttribute('data-permiso') === permisoActivo ? 'true' : 'false');
+        });
+        notaPermiso.hidden = !permisoActivo;
+        notaPermiso.textContent = permisoActivo ? TEXTOS_PERMISO_IA[permisoActivo] : '';
         lista.innerHTML = '';
-        listaHerramientasIA.filter(function (herramienta) { return herramienta.categoria === identificador; }).forEach(function (herramienta) {
+        listaHerramientasIA.filter(criterio).forEach(function (herramienta) {
           const tarjeta = document.createElement('article');
           tarjeta.className = 'tarjeta-herramienta';
 
@@ -878,6 +966,27 @@
           lista.appendChild(tarjeta);
         });
       }
+
+      // Muestra solo las herramientas de una categoría.
+      function mostrarCategoria(identificador) {
+        mostrarLista(function (herramienta) { return herramienta.categoria === identificador; }, identificador, null);
+      }
+
+      // Muestra las herramientas de todas las categorías según quién puede usarlas.
+      function mostrarPermiso(identificador) {
+        mostrarLista(function (herramienta) { return herramienta.permiso === identificador; }, null, identificador);
+      }
+
+      [['familia', '👪 Con permiso de mi familia'], ['adultos', '🧑 Solo para personas adultas'], ['consultar', '❓ Hay que consultarlo antes']].forEach(function (par) {
+        const ficha = document.createElement('button');
+        ficha.type = 'button';
+        ficha.className = 'ficha';
+        ficha.setAttribute('aria-pressed', 'false');
+        ficha.setAttribute('data-permiso', par[0]);
+        ficha.textContent = par[1];
+        ficha.addEventListener('click', function () { mostrarPermiso(par[0]); });
+        filtrosEdad.appendChild(ficha);
+      });
 
       listaCategoriasIA.forEach(function (categoria) {
         const ficha = document.createElement('button');
@@ -1068,6 +1177,7 @@
         caja.appendChild(nodo('p', 'resultado-laboratorio-titulo', 'Has probado: ' + opcion.texto));
         caja.appendChild(nodo('p', '', opcion.resultado.texto));
         caja.appendChild(nodo('p', 'resultado-laboratorio-medida', opcion.resultado.medida));
+        if (opcion.resultado.medida) { caja.appendChild(nodo('p', 'resultado-laboratorio-ficticio', 'Cifras ficticias de esta simulación.')); }
         opcion.resultado.barras.forEach(function (barra) {
           const fila = nodo('div', 'barra-laboratorio');
           fila.setAttribute('role', 'img');
@@ -1262,7 +1372,7 @@
         idContenedor: 'juego-mision-1', numeroMision: 1,
         tarjetas: listaTarjetasEntrenamiento, opciones: opcionesEntrenamiento,
         mensajeFinal: 'Byte ha aprendido con un dataset (conjunto de ejemplos) de solo 10 tarjetas. Una IA de verdad aprende con millones.',
-        pintarZonaExtra: crearZonaAprendizaje('Barra de aprendizaje de Byte'),
+        pintarZonaExtra: crearZonaAprendizaje('Barra de Byte (solo es parte del juego)'),
         alResponder: actualizarZonaAprendizaje
       }).reiniciar;
 
@@ -1305,7 +1415,7 @@
       reiniciadoresMision[4] = crearJuegoDeTarjetas({
         idContenedor: 'juego-mision-4', numeroMision: 4,
         tarjetas: listaTarjetasPrivacidadPrimaria, opciones: opcionesPrivacidadPrimaria,
-        mensajeFinal: 'Ya sabes manejar el semáforo de la privacidad. Si dudas, pregunta a un adulto antes de compartir.',
+        mensajeFinal: 'Has practicado con el semáforo de la privacidad. Si dudas, pregunta a un adulto antes de compartir.',
         pintarZonaExtra: function () { return dibujarSemaforo(['rojo', 'ambar', 'verde']); },
         alResponder: encenderLuzSemaforo
       }).reiniciar;
@@ -1315,7 +1425,7 @@
         idContenedor: 'juego-mision-5', numeroMision: 5,
         tarjetas: listaMensajesSpam, opciones: opcionesSpam,
         mensajeFinal: 'El modelo de Byte ha aprendido con un dataset (conjunto de ejemplos) de solo 9 mensajes. Los filtros reales aprenden con millones.',
-        pintarZonaExtra: crearZonaAprendizaje('Precisión del modelo de Byte'),
+        pintarZonaExtra: crearZonaAprendizaje('Barra de Byte (simulación: tus aciertos no cambian ningún modelo real)'),
         alResponder: actualizarZonaAprendizaje
       }).reiniciar;
 
@@ -1352,7 +1462,7 @@
       reiniciadoresMision[8] = crearJuegoDeTarjetas({
         idContenedor: 'juego-mision-8', numeroMision: 8,
         tarjetas: listaTarjetasPrivacidadSecundaria, opciones: opcionesPrivacidadSecundaria,
-        mensajeFinal: 'Ya sabes distinguir qué se comparte, qué depende y qué ni de coña. Si dudas, pregunta antes a un adulto.',
+        mensajeFinal: 'Has practicado a distinguir qué se comparte, qué depende y qué ni de coña. Si dudas, pregunta antes a un adulto.',
         pintarZonaExtra: function () { return dibujarSemaforo(['rojo', 'ambar', 'verde']); },
         alResponder: encenderLuzSemaforo
       }).reiniciar;
@@ -1371,7 +1481,7 @@
         mensajeRetro: function (ronda, elegida, acerto) {
           return (acerto ? 'Bien elegido. ' : 'No es la más adecuada. ') + ronda.explicacion;
         },
-        mensajeFinal: 'Ya sabes qué tipo de herramienta usar para cada tarea. Y recuerda: pregunta siempre antes de crear una cuenta.'
+        mensajeFinal: 'Has practicado a elegir el tipo de herramienta para cada tarea. Y recuerda: pregunta siempre antes de crear una cuenta.'
       }).reiniciar;
 
       // ---- Misión 11: ¿IA o reglas fijas? (secundaria) ----
@@ -1402,7 +1512,7 @@
       reiniciadoresMision[13] = crearJuegoDeCaza({
         idContenedor: 'juego-mision-13', numeroMision: 13,
         escenas: listaEscenasUltrafalso,
-        mensajeFinal: 'Ya sabes dónde fallan las imágenes de IA. Pero recuerda: cada vez fallan menos, así que comprueba siempre el origen.'
+        mensajeFinal: 'Has practicado a buscar los fallos de las imágenes de IA. Pero recuerda: cada vez fallan menos, así que comprueba siempre el origen.'
       }).reiniciar;
 
       // ---- Misión 14: duelo de prompts (laboratorio) ----
@@ -1440,7 +1550,7 @@
           const mejor = ronda.opciones.filter(function (opcion) { return opcion.correcta; })[0];
           return acerto ? elegida.comentario : elegida.comentario + ' La mejor decisión era: «' + mejor.texto + '»';
         },
-        mensajeFinal: 'Recuerda: mínimo permiso, aprobación humana para lo que no se puede deshacer, registro y botón de parada. Las personas mantienen el control.'
+        mensajeFinal: 'Recuerda: mínimo permiso, aprobación humana para lo que es difícil de deshacer, registro y botón de parada. Las personas mantienen el control.'
       }).reiniciar;
 
       // ---- Misión 17: memoria y equipos de agentes (agentes) ----
@@ -1664,7 +1774,7 @@
           const mejor = ronda.opciones.filter(function (opcion) { return opcion.correcta; })[0];
           return acerto ? elegida.comentario : elegida.comentario + ' La mejor decisión era: «' + mejor.texto + '»';
         },
-        mensajeFinal: 'Ninguna IA responde por sus decisiones: responde la persona o el equipo que la usa.'
+        mensajeFinal: 'Las personas y organizaciones que diseñan y usan IA deben asumir responsabilidades según su papel y las normas aplicables.'
       }).reiniciar;
 
       // ---- Misión 38: laboratorio ----
@@ -1672,7 +1782,7 @@
         idContenedor: 'juego-mision-38', numeroMision: 38,
         aviso: laboratorioMision38.aviso, variable: laboratorioMision38.variable,
         minimoPruebas: laboratorioMision38.minimoPruebas, conclusion: laboratorioMision38.conclusion,
-        mensajeFinal: 'Un modelo de lenguaje escribe palabra a palabra. Puede sonar seguro y fallar: comprueba siempre lo importante.'
+        mensajeFinal: 'Un modelo de lenguaje escribe token a token (un token es una palabra, parte de ella o un signo). Puede sonar seguro y fallar: comprueba siempre lo importante.'
       }).reiniciar;
 
       // ---- Misión 39: laboratorio ----

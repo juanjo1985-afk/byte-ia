@@ -66,7 +66,7 @@
           'Lo que sale del entrenamiento es el modelo, que luego hace predicciones con datos nuevos. El conjunto de ejemplos es el dataset.'),
         preguntaDeTest(5, 'En una red neuronal, ¿qué son los parámetros?',
           ['Los números internos del modelo, que se van ajustando al entrenar', 'Las preguntas que el usuario escribe cuando prueba el modelo', 'Los ejemplos de entrenamiento que se guardan en el ordenador', 'Las capas de la red que se borran después de entrenar'], 0,
-          'Cada línea de la red lleva un número, un parámetro, que se ajusta al entrenar una y otra vez. Los modelos grandes tienen miles de millones.', 'imagenes/mision5-red-neuronal.png'),
+          'Cada línea de la red lleva un número, un parámetro, que se ajusta al entrenar una y otra vez. Los modelos grandes tienen miles de millones de parámetros.', 'imagenes/mision5-red-neuronal.png'),
         preguntaDeTest(5, 'Un filtro de spam marca como spam el mensaje de tu profe, que era bueno. ¿Cómo se llama ese error?',
           ['Falso positivo', 'Falso negativo', 'Acierto del filtro', 'Error de escritura'], 0,
           'Un falso positivo es cuando el sistema marca algo como malo y no lo es. Ningún modelo es perfecto.'),

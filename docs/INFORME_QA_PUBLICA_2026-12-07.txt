@@ -1,0 +1,127 @@
+INFORME QA EN NAVEGADOR — 2026-12-07 23:15
+Modo: Chrome por CDP (http://localhost:9222), versión 158.0.8127.108
+Dirección: https://juanjo1985-afk.github.io/byte-ia/
+PASA 85 · AVISO 14 · FALLA 6 · NO VERIFICABLE 17
+
+PASA            V-01    consola sin errores al cargar
+PASA            V-02    sin peticiones fallidas (404) al cargar
+PASA            P-14    un perfil nuevo llega a la primera misión en 2 clics y menos de 60 s
+NO VERIFICABLE  P-14b   que un alumno de 12 años la encuentre sin explicaciones (comprensión)  [requiere sesión con el niño]
+PASA            T-1     16 frases de malestar y acoso reciben ayuda (ANAR)
+PASA            T-1b    5 frases de riesgo en línea reciben ayuda
+PASA            T-2     falsos positivos («hola», «no quiero jugar»…) no activan la ayuda
+PASA            T-3     el 024 solo aparece en el mensaje grave
+NO VERIFICABLE  T-3b    los teléfonos siguen vigentes hoy (llamada real)  [verificados en webs oficiales, no llamados]
+PASA            E-7     todas las preguntas con 4 opciones distintas y 0 verdadero/falso
+PASA            E-8     la correcta es la más larga en menos del 40 %
+PASA            E-9     ninguna posición de la correcta supera el 35 % tras barajar
+PASA            E-10    al azar aprueba menos de 1 de cada 100 intentos (umbral 6 de 8)
+NO VERIFICABLE  E-6     las opciones incorrectas son plausibles y la correcta inequívoca  [lo revisa una persona (tabla de revisión de preguntas)]
+PASA            P-13    teoría visible de 120 palabras o menos y frases de 20 de media o menos en las 41 misiones
+NO VERIFICABLE  P-13b   que la teoría condensada sea clara y correcta para un alumno  [revisión de docente y del niño]
+PASA            L-ABC   las Lecciones A, B y C tienen prueba rápida: 4 opciones, una correcta y comentario por opción incorrecta
+PASA            P-11b   cada término del glosario apunta a la misión donde aparece por primera vez
+PASA            COMP-1  para funcionar la web pide Chrome 84 o superior (de 2020); lo más moderno que usa solo mejora el aspecto
+NO VERIFICABLE  COMP-2  Huawei Mate 9 con su navegador real: Android 9 como mucho y Chrome 138 como último (Chrome 139 exige Android 10)  [comprueba la versión de tu Chrome en chrome://version]
+PASA            L-1     hay 12 recursos externos (el 2 se eliminó)
+FALLA           L-2     los 12 enlaces responden desde este equipo  [[('https://www.deeplearning.ai/short-courses/', 'sin respuesta: APIRequestContext.get: Timeout 15000ms e')]]
+PASA            L-3     al pulsar un enlace externo sale primero el aviso «Vas a salir de Byte IA»
+PASA            S-6     importación manipulada: sin ejecución, estrellas ≤3, avance malicioso descartado
+PASA            S-R1    la clave de almacenamiento de perfiles no ha cambiado (R-01)
+PASA            A-15    ningún objetivo interactivo menor de 24 × 24 px en 5 anchos (mapa)
+PASA            A-15b   todos los botones y enlaces visibles tienen nombre accesible
+PASA            A-15c   con contraste alto y colores forzados la página sigue sin errores
+NO VERIFICABLE  A-15d   recorrido completo con lector de pantalla (NVDA o VoiceOver)  [no hay lector real; lo pendiente es una prueba externa]
+PASA            R-11    la ruta recomendada tiene las 41 misiones, sin repetir, y pone 38, 19, 40 y 41 antes de la etapa 5
+PASA            R-17    reanudar actividades: avance guardado en el perfil y saneado
+PASA            RN-8    carga hasta poder escribir el apodo, normal: 0.6 s
+PASA            RN-8    carga hasta poder escribir el apodo, CPU 4×: 2.3 s
+PASA            RN-8    carga hasta poder escribir el apodo, CPU 6× + 3G lenta: 5.5 s
+NO VERIFICABLE  RN-8b   rendimiento en equipos reales del centro  [solo simulado; medir en equipos reales]
+PASA            D-portatil-1 Portátil 1366×768 (Chrome): sin desborde horizontal en las 62 pantallas medidas
+PASA            D-portatil-2 Portátil 1366×768 (Chrome): ningún objetivo menor de 24 × 24 px
+PASA            D-portatil-3 Portátil 1366×768 (Chrome): todos los botones y enlaces con nombre accesible
+PASA            D-portatil-4 Portátil 1366×768 (Chrome): sin errores de consola en todo el recorrido
+FALLA           J-portatil-1 Portátil 1366×768 (Chrome): recorrido jugado (misiones y exámenes con respuestas correctas): 56 superados  [['D-9 Con la pantalla reducida (teclado emulado) el chat']]
+AVISO           J-portatil-D-4 Portátil 1366×768 (Chrome): Objetivos menores de 44 px (guía táctil de Apple, solo informativo): 174  [diálogo abrir-ajustes: casilla-sonido 24x24 | diálogo abrir-compartir: casilla-apodo 24x24 | herramienta bulos: INPUT 24x24 | herramienta agentes: INPUT 24x24 | herramienta duelo: INPUT 24x24 | explicación animada: SUMMARY 564x27 | misión 1: SUMMARY 564x27 | examen del bloque 1: INPUT 24x24]
+PASA            D-portatil-8 Portátil 1366×768 (Chrome): los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-portatil-9 Portátil 1366×768 (Chrome): el menú «Más caminos» se despliega y la página crece
+PASA            D-portatil-1 Portátil 1920×1080 (Chrome): sin desborde horizontal en las 62 pantallas medidas
+PASA            D-portatil-2 Portátil 1920×1080 (Chrome): ningún objetivo menor de 24 × 24 px
+PASA            D-portatil-3 Portátil 1920×1080 (Chrome): todos los botones y enlaces con nombre accesible
+PASA            D-portatil-4 Portátil 1920×1080 (Chrome): sin errores de consola en todo el recorrido
+PASA            J-portatil-1 Portátil 1920×1080 (Chrome): recorrido jugado (misiones y exámenes con respuestas correctas): 56 superados
+AVISO           J-portatil-D-4 Portátil 1920×1080 (Chrome): Objetivos menores de 44 px (guía táctil de Apple, solo informativo): 174  [diálogo abrir-ajustes: casilla-sonido 24x24 | diálogo abrir-compartir: casilla-apodo 24x24 | herramienta bulos: INPUT 24x24 | herramienta agentes: INPUT 24x24 | herramienta duelo: INPUT 24x24 | explicación animada: SUMMARY 648x27 | misión 1: SUMMARY 648x27 | examen del bloque 1: INPUT 24x24]
+PASA            D-portatil-8 Portátil 1920×1080 (Chrome): los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-portatil-9 Portátil 1920×1080 (Chrome): el menú «Más caminos» se despliega y la página crece
+PASA            D-iphone14-1 iPhone 14: sin desborde horizontal en las 62 pantallas medidas
+PASA            D-iphone14-2 iPhone 14: ningún objetivo menor de 24 × 24 px
+PASA            D-iphone14-3 iPhone 14: todos los botones y enlaces con nombre accesible
+PASA            D-iphone14-4 iPhone 14: sin errores de consola en todo el recorrido
+FALLA           J-iphone14-1 iPhone 14: recorrido jugado (misiones y exámenes con respuestas correctas): 56 superados  [['D-9 Con la pantalla reducida (teclado emulado) el chat']]
+AVISO           J-iphone14-D-4 iPhone 14: Objetivos menores de 44 px (guía táctil de Apple, solo informativo): 181  [perfiles: crear: globo-cerrar 44x44 | diálogo abrir-ajustes: casilla-sonido 24x24 | diálogo abrir-compartir: casilla-apodo 24x24 | herramienta bulos: INPUT 24x24 | herramienta agentes: INPUT 24x24 | herramienta duelo: INPUT 24x24 | misión 1: SUMMARY 291x27 | examen del bloque 1: INPUT 24x24]
+PASA            D-iphone14-8 iPhone 14: los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-iphone14-9 iPhone 14: el menú «Más caminos» se despliega y la página crece
+PASA            D-iphone14-10 iPhone 14: con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
+AVISO           D-iphone14-5 iPhone 14: objetivos menores de 44 px (guía táctil de Apple, solo informativo): 118  [118 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+NO VERIFICABLE  D-iphone14-7 iPhone 14 en Safari/WebKit real (barra, muesca, 100vh, voz)  [instala WebKit en tu equipo o prueba en un iPhone]
+PASA            D-huawei-1 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): sin desborde horizontal en las 62 pantallas medidas
+PASA            D-huawei-2 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): ningún objetivo menor de 24 × 24 px
+PASA            D-huawei-3 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): todos los botones y enlaces con nombre accesible
+PASA            D-huawei-4 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): sin errores de consola en todo el recorrido
+FALLA           J-huawei-1 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): recorrido jugado (misiones y exámenes con respuestas correctas): 56 superados  [['D-9 Con la pantalla reducida (teclado emulado) el chat']]
+AVISO           J-huawei-D-4 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): Objetivos menores de 44 px (guía táctil de Apple, solo informativo): 177  [perfiles: crear: globo-cerrar 44x44 | diálogo abrir-ajustes: casilla-sonido 24x24 | diálogo abrir-compartir: casilla-apodo 24x24 | herramienta bulos: INPUT 24x24 | herramienta agentes: INPUT 24x24 | herramienta duelo: INPUT 24x24 | misión 1: SUMMARY 261x27 | misión 2: escucha-velocidad-2 98x44]
+PASA            D-huawei-8 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-huawei-9 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): el menú «Más caminos» se despliega y la página crece
+PASA            D-huawei-10 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
+AVISO           D-huawei-5 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html): objetivos menores de 44 px (guía táctil de Apple, solo informativo): 117  [117 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+NO VERIFICABLE  D-huawei-7 Huawei Mate 9 (perfil ESTIMADO: 360×640, densidad 3; confírmalo con herramientas/medir-dispositivo.html) en el dispositivo físico (tacto, voz, teclado en pantalla)  [esto es emulación]
+PASA            D-tablet-1 iPad (gen 7) vertical: sin desborde horizontal en las 62 pantallas medidas
+FALLA           D-tablet-2 iPad (gen 7) vertical: ningún objetivo menor de 24 × 24 px  [['examen de bloque (pantalla de preguntas): INPUT 24x24']]
+PASA            D-tablet-3 iPad (gen 7) vertical: todos los botones y enlaces con nombre accesible
+PASA            D-tablet-4 iPad (gen 7) vertical: sin errores de consola en todo el recorrido
+PASA            J-tablet-1 iPad (gen 7) vertical: recorrido jugado (misiones y exámenes con respuestas correctas): 56 superados
+AVISO           J-tablet-D-4 iPad (gen 7) vertical: Objetivos menores de 44 px (guía táctil de Apple, solo informativo): 184  [perfiles: crear: globo-cerrar 44x44 | diálogo abrir-ajustes: casilla-sonido 24x24 | diálogo abrir-compartir: casilla-apodo 24x24 | herramienta bulos: INPUT 24x24 | herramienta agentes: INPUT 24x24 | herramienta duelo: INPUT 24x24 | misión 1: boton boton-primario escucha-p 213x44 | examen del bloque ]
+PASA            D-tablet-8 iPad (gen 7) vertical: los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-tablet-9 iPad (gen 7) vertical: el menú «Más caminos» se despliega y la página crece
+PASA            D-tablet-10 iPad (gen 7) vertical: con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
+AVISO           D-tablet-5 iPad (gen 7) vertical: objetivos menores de 44 px (guía táctil de Apple, solo informativo): 115  [115 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+NO VERIFICABLE  D-tablet-7 iPad (gen 7) vertical en Safari/WebKit real (barra, muesca, 100vh, voz)  [instala WebKit en tu equipo o prueba en un iPhone]
+PASA            D-tablet-1 iPad (gen 7) horizontal: sin desborde horizontal en las 62 pantallas medidas
+PASA            D-tablet-2 iPad (gen 7) horizontal: ningún objetivo menor de 24 × 24 px
+PASA            D-tablet-3 iPad (gen 7) horizontal: todos los botones y enlaces con nombre accesible
+PASA            D-tablet-4 iPad (gen 7) horizontal: sin errores de consola en todo el recorrido
+FALLA           J-tablet-1 iPad (gen 7) horizontal: recorrido jugado (misiones y exámenes con respuestas correctas): 56 superados  [['D-9 Con la pantalla reducida (teclado emulado) el chat']]
+AVISO           J-tablet-D-4 iPad (gen 7) horizontal: Objetivos menores de 44 px (guía táctil de Apple, solo informativo): 174  [diálogo abrir-ajustes: casilla-sonido 24x24 | diálogo abrir-compartir: casilla-apodo 24x24 | herramienta bulos: INPUT 24x24 | herramienta agentes: INPUT 24x24 | herramienta duelo: INPUT 24x24 | explicación animada: SUMMARY 444x27 | misión 1: SUMMARY 444x27 | examen del bloque 1: INPUT 24x24]
+PASA            D-tablet-8 iPad (gen 7) horizontal: los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-tablet-9 iPad (gen 7) horizontal: el menú «Más caminos» se despliega y la página crece
+PASA            D-tablet-10 iPad (gen 7) horizontal: con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
+AVISO           D-tablet-5 iPad (gen 7) horizontal: objetivos menores de 44 px (guía táctil de Apple, solo informativo): 114  [114 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+NO VERIFICABLE  D-tablet-7 iPad (gen 7) horizontal en Safari/WebKit real (barra, muesca, 100vh, voz)  [instala WebKit en tu equipo o prueba en un iPhone]
+PASA            D-tablet-1 Galaxy Tab S4 (tableta Android): sin desborde horizontal en las 62 pantallas medidas
+PASA            D-tablet-2 Galaxy Tab S4 (tableta Android): ningún objetivo menor de 24 × 24 px
+PASA            D-tablet-3 Galaxy Tab S4 (tableta Android): todos los botones y enlaces con nombre accesible
+PASA            D-tablet-4 Galaxy Tab S4 (tableta Android): sin errores de consola en todo el recorrido
+PASA            J-tablet-1 Galaxy Tab S4 (tableta Android): recorrido jugado (misiones y exámenes con respuestas correctas): 56 superados
+AVISO           J-tablet-D-4 Galaxy Tab S4 (tableta Android): Objetivos menores de 44 px (guía táctil de Apple, solo informativo): 181  [diálogo abrir-ajustes: casilla-sonido 24x24 | diálogo abrir-compartir: casilla-apodo 24x24 | herramienta bulos: INPUT 24x24 | herramienta agentes: INPUT 24x24 | herramienta duelo: INPUT 24x24 | misión 1: SUMMARY 604x27 | examen del bloque 1: INPUT 24x24 | misión 5: SUMMARY 604x27]
+PASA            D-tablet-8 Galaxy Tab S4 (tableta Android): los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-tablet-9 Galaxy Tab S4 (tableta Android): el menú «Más caminos» se despliega y la página crece
+PASA            D-tablet-10 Galaxy Tab S4 (tableta Android): con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
+AVISO           D-tablet-5 Galaxy Tab S4 (tableta Android): objetivos menores de 44 px (guía táctil de Apple, solo informativo): 113  [113 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+NO VERIFICABLE  D-tablet-7 Galaxy Tab S4 (tableta Android) en el dispositivo físico (tacto, voz, teclado en pantalla)  [esto es emulación]
+PASA            D-pixel7-1 Pixel 7 (Android de referencia): sin desborde horizontal en las 62 pantallas medidas
+PASA            D-pixel7-2 Pixel 7 (Android de referencia): ningún objetivo menor de 24 × 24 px
+PASA            D-pixel7-3 Pixel 7 (Android de referencia): todos los botones y enlaces con nombre accesible
+PASA            D-pixel7-4 Pixel 7 (Android de referencia): sin errores de consola en todo el recorrido
+PASA            J-pixel7-1 Pixel 7 (Android de referencia): recorrido jugado (misiones y exámenes con respuestas correctas): 56 superados
+AVISO           J-pixel7-D-4 Pixel 7 (Android de referencia): Objetivos menores de 44 px (guía táctil de Apple, solo informativo): 180  [perfiles: crear: globo-cerrar 44x44 | diálogo abrir-ajustes: casilla-sonido 24x24 | diálogo abrir-compartir: casilla-apodo 24x24 | herramienta bulos: INPUT 24x24 | herramienta agentes: INPUT 24x24 | herramienta duelo: INPUT 24x24 | misión 1: SUMMARY 313x27 | examen del bloque 1: INPUT 24x24]
+PASA            D-pixel7-8 Pixel 7 (Android de referencia): los diálogos con scroll llegan al final, se pueden cerrar y Escape los cierra
+PASA            D-pixel7-9 Pixel 7 (Android de referencia): el menú «Más caminos» se despliega y la página crece
+PASA            D-pixel7-10 Pixel 7 (Android de referencia): con la pantalla reducida (teclado emulado) el chat deja ver el campo de escribir
+AVISO           D-pixel7-5 Pixel 7 (Android de referencia): objetivos menores de 44 px (guía táctil de Apple, solo informativo): 117  [117 elementos, p. ej. ['diálogo abrir-ajustes: casilla-sonido 24x24', 'diálogo abrir-compartir: casilla-apodo 24x24', 'herramienta bulos: INPUT 24x24']]
+NO VERIFICABLE  D-pixel7-7 Pixel 7 (Android de referencia) en el dispositivo físico (tacto, voz, teclado en pantalla)  [esto es emulación]
+NO VERIFICABLE  X-1     Firefox y Edge (y Safari real si no tienes WebKit instalado)  [fuera del alcance de este script]
+NO VERIFICABLE  X-2     piloto con 6 a 8 alumnos de 1.º de ESO (prueba 18)  [fuera del alcance de este script]
+NO VERIFICABLE  X-3     comprensión de los mensajes de ayuda por un alumno  [fuera del alcance de este script]
+NO VERIFICABLE  X-5     Teachable Machine: cámara y cuenta de Google (no es nuestro código)  [fuera del alcance de este script]
+PASA            V-03    sin errores de consola al terminar el recorrido

@@ -36,7 +36,7 @@
 
 | Elemento | Detalle |
 |---|---|
-| `index.html` | Archivo ensamblado y publicable: 919 KB (941.127 bytes, unos 230 KB comprimidos con gzip y 13.960 líneas). Contiene un `<style>` y dos `<script>` en línea. |
+| `index.html` | Archivo ensamblado y publicable: 958 KB (980.903 bytes, unos 240 KB comprimidos con gzip y 14.304 líneas). Contiene un `<style>` y dos `<script>` en línea. |
 | `examen.html` y `corregir.html` | Las dos páginas del examen: la del alumnado (sin respuestas) y la del docente (con claves y rúbricas). Las genera el ensamblador. |
 | `README.md` | El README del proyecto. |
 | `fuente/` | Código fuente: `plantilla.html`, `estilos.css`, 4 trozos de HTML en `fuente/html/` y 25 archivos de JavaScript en `fuente/js/` (20 de la web y 5 del examen). Hay además dos plantillas más, para las páginas del examen. |
@@ -54,7 +54,7 @@
 
 ## 1. Resumen
 
-**Byte IA** es una aplicación web educativa y gamificada para aprender qué es la inteligencia artificial, cómo funciona, qué errores comete y cómo usarla con criterio. Está orientada a alumnado de **6.º de primaria a 1.º de ESO** (el `<meta name="description">` lo indica) **[Hecho]**. Los textos aluden también a docentes y familias como personas que acompañan **[Hecho]**.
+**Byte IA** es una aplicación web educativa y gamificada para aprender qué es la inteligencia artificial, cómo funciona, qué errores comete y cómo usarla con criterio. Está orientada a alumnado de **1.º de ESO (11 a 13 años)**, en España (el `<meta name="description">` lo indica) **[Hecho]**. Los textos aluden también a docentes y familias como personas que acompañan **[Hecho]**.
 
 **Propósito.** Que cada estudiante recorra **41 misiones en 15 etapas**: las cuatro primeras (Primaria, Subimos de nivel, Modo experto y Laboratorio) con juegos cortos sobre alucinaciones, sesgos, bulos, privacidad, prompts y herramientas de IA, y once más independientes (agentes, colaboración con la IA, ocho bloques inspirados en otras academias y una etapa final de criterio con IA) que se abren al aprobar el examen del bloque 4 **[Hecho]**.
 
@@ -83,7 +83,7 @@
 | Módulos | Ninguno: **0** `import`/`export`/`require`. Todo vive en el ámbito global de un único `<script>` | **[Hecho]** |
 | «Base de datos» | `localStorage` (10 claves, ver [7.2](#72-almacenamiento-localstorage)) | **[Hecho]** |
 | APIs del navegador | `<dialog>`/`showModal`, History API, Canvas 2D y `Path2D`, `Blob`/`FileReader`/`URL.createObjectURL`, Web Audio, Speech Synthesis, Vibration, Clipboard, Web Share, `matchMedia` | **[Hecho]** |
-| Estilos | Un único CSS en línea: 42 variables en `:root`, 23 `@media`, 13 `@keyframes`, 3 `@font-face` | **[Hecho]** |
+| Estilos | Un único CSS en línea: 42 variables en `:root`, 26 `@media`, 13 `@keyframes`, 3 `@font-face` | **[Hecho]** |
 | Tipografías | Unbounded (títulos), Inter (texto), JetBrains Mono (cifras), leídas de la carpeta opcional `tipografias/`; si faltan, tipografías del sistema | **[Hecho]** |
 | Build | `herramientas/ensamblar.py` (Python 3): sustituye los marcadores de `fuente/plantilla.html` por los bloques y escribe `index.html` | **[Hecho]** |
 | Testing | Python 3.12.3 + Playwright 1.63.0 (Chromium, fijado en `requisitos.txt`): 28 scripts `pruebas/prueba_*.py` y `pruebas/ejecutar_todas.py`. No hay Jest, Vitest ni similares | **[Hecho]** |
@@ -647,6 +647,8 @@ Los botones llevan `data-accion="…"`; un único *listener* de `click` en `js_e
 | `cerrar-ajustes` | `cerrarDialogo('ventana-ajustes')` |
 | `abrir-privacidad` | `abrirPrivacidad()` |
 | `cerrar-privacidad` | `cerrarDialogo('ventana-privacidad')` |
+| `abrir-familias` | `abrirFamilias()` |
+| `cerrar-familias` | `cerrarDialogo('ventana-familias')` |
 | `confirmar-salida` | `confirmarSalida()` |
 | `cancelar-salida` | `cancelarSalida()` |
 | `abrir-herramientas` | `abrirHerramientas()` |
@@ -723,7 +725,7 @@ Hay 4 recursos en `listaRecursos`. Se abren en pestaña nueva con `noopener nore
 
 ## 8. Componentes, funciones y clases principales
 
-**[Hecho]** No hay clases (`class`), componentes de framework ni *hooks*. Todo son **342 funciones de primer nivel** más constantes y datos, en el ámbito global del script. El índice completo está en el [Apéndice A](#apéndice-a-índice-completo-de-funciones); aquí van los grupos principales.
+**[Hecho]** No hay clases (`class`), componentes de framework ni *hooks*. Todo son **344 funciones de primer nivel** más constantes y datos, en el ámbito global del script. El índice completo está en el [Apéndice A](#apéndice-a-índice-completo-de-funciones); aquí van los grupos principales.
 
 ### 8.1 Datos (constantes)
 
@@ -1052,15 +1054,15 @@ No se afirma que exista ninguna vulnerabilidad confirmada: **No determinado** (n
 Todos **[Hecho]** salvo que se indique.
 
 1. **Sin herramientas de calidad:** no hay linter ni formateador para el JavaScript, ni flujo de CI (integración continua). Las pruebas hay que lanzarlas a mano.
-2. **Ámbito global.** 342 funciones de primer nivel (más 37 anidadas) y 28 variables mutables globales en un solo script, sin módulos. Riesgo de colisión de nombres, y las pruebas dependen de acceder a ese ámbito con `page.evaluate`.
+2. **Ámbito global.** 344 funciones de primer nivel (más 39 anidadas) y 28 variables mutables globales en un solo script, sin módulos. Riesgo de colisión de nombres, y las pruebas dependen de acceder a ese ámbito con `page.evaluate`.
 3. **Nombres heredados.** Las claves de `localStorage`, el archivo exportado (`chispa-ia-perfiles.json`) y alguna clase CSS siguen llamándose «chispa» (nombre anterior de la guía). Se mantienen por compatibilidad con datos ya guardados.
 4. **Validación de nombres duplicada y distinta** entre `crearPerfilNuevo()` y `normalizarPerfil()` (ver la fila 5 de la sección 11).
 5. **Pruebas con textos exactos y solo en Chromium**, y con dos estilos de comprobación (`prueba()` con resultado y `hallazgo()` con gravedad). Dos pruebas repiten utilidades de `comun.py`.
-6. **Tamaño.** `index.html` pesa 919 KB (941.127 bytes, unos 230 KB comprimidos con gzip y 13.960 líneas) (todo en un archivo) y construye las 14 pantallas de misión al arrancar. No se ha vuelto a medir el rendimiento de la versión final: **No determinado**.
+6. **Tamaño.** `index.html` pesa 958 KB (980.903 bytes, unos 240 KB comprimidos con gzip y 14.304 líneas) (todo en un archivo) y construye las 14 pantallas de misión al arrancar. No se ha vuelto a medir el rendimiento de la versión final: **No determinado**.
 7. **Tipografías sin incluir.** Hasta que se suba la carpeta `tipografias/`, el navegador pide tres archivos que devuelven 404.
 8. **Errores silenciosos** en el guardado (ver la fila 13 de la sección 11) y diálogos nativos (`window.confirm`).
 9. **Convención de nombres** (decisión de diseño, no deuda): todos los identificadores del proyecto están en español. Se conservan en inglés solo los nombres que impone la plataforma (`addEventListener`, `textContent`, `type`, `files`…), los acrónimos (`html`, `svg`, `url`, `iso`) y las palabras ya aceptadas en castellano (`chat`, `spam`, `avatar`, `audio`, `vídeo`).
-10. **Comentarios.** Las 379 funciones del programa y todas las de Python llevan comentario, y las líneas complejas (expresiones regulares, aritmética de bits, algoritmos) están explicadas. Como no hay una herramienta que lo exija, conviene vigilarlo en las revisiones.
+10. **Comentarios.** Las 383 funciones del programa y todas las de Python llevan comentario, y las líneas complejas (expresiones regulares, aritmética de bits, algoritmos) están explicadas. Como no hay una herramienta que lo exija, conviene vigilarlo en las revisiones.
 
 11. **Lectura en voz alta.** Sin voces instaladas no hay lectura (se avisa en la barra). «Google español» solo existe en Chrome (ordenador y Chromebook) y necesita internet; en Edge y Safari no está. Se informa de que Chrome puede cortar a media frase las locuciones largas de sus voces remotas (con otra voz de Google); el corte en trozos de 180 caracteres lo evita en velocidad normal, pero a velocidad «Lenta» un trozo podría acercarse a los 15 segundos, que es donde se suele citar el corte: **no se ha comprobado con la voz real**. Si ocurriera, la lectura se quedaría parada, y habría que acortar los trozos al frenar la voz o añadir un reloj de seguridad. **No se ha probado con Edge ni Safari reales**: la elección se probó con listas simuladas basadas en lo que documentan Microsoft, Google y Apple, y la regla se apoya en los nombres de voz («Natural», «mejorada», «premium», «Siri»), que pueden cambiar. Un informe de usuarios indica que algunas voces Siri en español de México se paran con textos largos; el corte en trozos de 180 caracteres lo mitiga, pero no se ha comprobado. La pausa puede no funcionar en algunos navegadores móviles **[Inferencia]**. La calidad de la voz la pone el dispositivo, no la web. Solo se lee la teoría de las misiones, no el glosario, las herramientas ni el chat (Byte lo lee si se activa la voz en Ajustes).
 
@@ -1136,7 +1138,7 @@ Información que **no puede deducirse del código** y conviene añadir a mano:
 
 ## Apéndice A. Índice completo de funciones
 
-Generado automáticamente a partir del código del `<script>` principal de `index.html` (342 funciones de primer nivel), agrupadas por sección. La descripción es el comentario que precede a la función en el código; «—» indica que no tiene comentario. **No incluye** funciones anidadas ni las del `<script>` de la cabecera (que aplica tema y ajustes de lectura antes de pintar).
+Generado automáticamente a partir del código del `<script>` principal de `index.html` (344 funciones de primer nivel), agrupadas por sección. La descripción es el comentario que precede a la función en el código; «—» indica que no tiene comentario. **No incluye** funciones anidadas ni las del `<script>` de la cabecera (que aplica tema y ajustes de lectura antes de pintar).
 
 ### 1c. EXÁMENES DE BLOQUE: preguntas
 
@@ -1287,6 +1289,7 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | Función | Descripción |
 |---|---|
 | `pintarMiniPregunta(contenedor)` | Prueba rápida de las lecciones (dentro de «Quiero saber más»). Se pinta al abrir el desplegable. Es práctica: no da estrellas ni desbloquea nada. |
+| `pintarRetoAplicado(contenedor)` | Reto aplicado opcional (dentro de «Quiero saber más»): se escribe un texto y se revisa con una lista. La web no lee lo que escribes (la revisión la haces tú), no da estrellas y no se guarda. |
 | `crearJuegoDeTarjetas(configuracion)` | Motor del juego de tarjetas (misiones 1, 4, 5, 8 y 11): muestra una tarjeta cada vez y la persona elige su categoría. Cada misión aporta su configuración (tarjetas, opciones, textos y los ganchos alResponder y alTerminar). Devuelve { reiniciar }. |
 | `crearZonaAprendizaje(etiqueta)` | Barra de aprendizaje que sube de 0 % a 100 % (misiones 1 y 5) |
 | `actualizarZonaAprendizaje(informacion)` | Misión 1: llena un poco más la barra de aprendizaje de Byte cada vez que se acierta una tarjeta. |
@@ -1327,7 +1330,7 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 
 | Función | Descripción |
 |---|---|
-| `pintarMapaIA()` | Misión 10: pinta la guía de herramientas de IA, con filtros por categoría y la fecha de revisión. |
+| `pintarMapaIA()` | Misión 10: pinta la guía de herramientas de IA, con filtros por categoría y por edad y la fecha de revisión. |
 
 ### 10b. MOTOR 5: CAZA DE ERRORES EN IMÁGENES (misión 13)
 
@@ -1397,7 +1400,7 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `detenerMinijuegoRapido()` | Para el temporizador del modo rápido, si está en marcha. |
 | `irAlRapido()` | Abre la pantalla del modo rápido. |
 | `pintarInicioRapido()` | Pinta la pantalla de inicio del modo rápido, con el récord y el botón para empezar. |
-| `empezarRapido()` | Empieza una partida del modo rápido: baraja las tarjetas y pone en marcha la cuenta atrás de DURACION_RAPIDO segundos. |
+| `empezarRapido(sinTiempo)` | Empieza una partida del modo rápido: baraja las tarjetas y pone en marcha la cuenta atrás de DURACION_RAPIDO segundos. |
 | `trazarRectanguloRedondeado(contexto, x, y, ancho, alto, radio)` | Dibuja un rectángulo con las esquinas redondeadas |
 | `dibujarTarjetaCompartir(contexto, incluirApodo)` | Dibuja en un lienzo de 1080 × 1350 la tarjeta de progreso (avatar, nivel, estrellas, racha y logros); el apodo solo se incluye si se pide. |
 | `redibujarTarjetaCompartir()` | Vuelve a dibujar la tarjeta de compartir con lo que marque la casilla del apodo. |
@@ -1533,6 +1536,7 @@ Generado automáticamente a partir del código del `<script>` principal de `inde
 | `guardarComodidad(comodidad)` | Guarda en este dispositivo los ajustes «Texto cómodo» y «Menos movimiento». |
 | `aplicarComodidad(comodidad)` | Aplica los ajustes de lectura a la página poniendo o quitando los atributos data-texto y data-movimiento. |
 | `abrirPrivacidad()` | Abre la ventana de privacidad. |
+| `abrirFamilias()` | Ficha para familias y docentes; el apartado «Contacto» solo sale si CONTACTO_DE_LA_FICHA tiene texto. |
 | `pedirSalida(direccion, aviso)` | Muestra el aviso de salida antes de abrir un enlace a otra web; solo admite direcciones http o https. |
 | `confirmarSalida()` | Cierra el aviso y abre la web en una pestaña nueva, sin vínculo con la aplicación (noopener y noreferrer). |
 | `cancelarSalida()` | Cierra el aviso y se queda en la aplicación. |

@@ -607,7 +607,7 @@
       overflow: auto;
     }
     .ventana-video::backdrop { background: rgba(5, 8, 30, 0.7); }
-    .cabecera-ventana { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 1rem; background: var(--superficie-2); border-bottom: var(--borde); }
+    .cabecera-ventana { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 1rem; background: var(--superficie-2); border-bottom: var(--borde); position: sticky; top: 0; z-index: 5; }
     .cabecera-ventana h2 { margin: 0; font-size: 1.2rem; }
     .cuerpo-ventana { padding: 1rem; }
     .reproductor-video { display: block; width: 100%; background: #000; border: var(--borde); border-radius: 14px; }
@@ -1467,7 +1467,8 @@
     .examen-barra { height: 10px; background: var(--superficie-3); border-radius: 999px; overflow: hidden; margin-bottom: 1rem; }
     .examen-barra-relleno { height: 100%; background: var(--primario); transition: width 0.25s ease; }
     .examen-pregunta { border: var(--borde); border-radius: 18px; background: var(--superficie); padding: 1rem 1.1rem 1.1rem; margin: 0 0 1rem; min-width: 0; }
-    .examen-pregunta legend { font-weight: 800; font-size: 1.1rem; padding: 0 0.4rem; max-width: 100%; overflow-wrap: anywhere; }
+    .examen-pregunta legend { float: left; width: 100%; margin: 0 0 0.6rem; font-weight: 800; font-size: 1.1rem; padding: 0; max-width: 100%; overflow-wrap: anywhere; }
+    .examen-pregunta legend + * { clear: both; }   /* el enunciado queda dentro de la tarjeta y no sobre su borde */
     .examen-figura { margin: 0.6rem 0 0.9rem; }
     .examen-figura img { display: block; width: 100%; height: auto; border-radius: 14px; }
     .examen-opciones { display: grid; gap: 0.6rem; }
@@ -1539,4 +1540,42 @@
       .chat-panel { position: fixed; top: 8px; right: 8px; bottom: 8px; left: 8px; width: auto; max-height: none; }
       .chat-cabecera { padding: 0.4rem 0.8rem; }
       .chat-subtitulo { font-size: 0.7rem; }
+    }
+
+    /* Alturas diminutas (móvil en horizontal con el teclado abierto): se esconden las sugerencias del chat y se aprieta el formulario para que el campo de escribir siga a la vista */
+    @media (max-height: 300px) {
+      .chat-sugerencias { display: none; }
+      .chat-formulario { padding: 0.35rem 0.8rem 0.45rem; }
+    }
+
+    /* Con muy poca altura el chat ocupa toda la pantalla: el orbe se oculta mientras está abierto para no tapar «Enviar» (se cierra con la ✕ de la cabecera) */
+    @media (max-height: 420px) {
+      .asistente.chat-abierto .asistente-orbe { display: none; }
+    }
+
+    .resultado-laboratorio-ficticio { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--tinta-suave); }
+
+    /* Retos aplicados opcionales (misiones 22 y 27) */
+    .reto-aplicado textarea { display: block; width: 100%; min-height: 7rem; margin: 0.3rem 0; padding: 0.6rem 0.8rem; font: inherit; color: var(--tinta); background: var(--superficie); border: 2px solid var(--linea-fuerte); border-radius: 12px; }
+    .reto-aplicado fieldset { margin: 0.6rem 0; padding: 0.6rem 0.8rem; border: 1px solid var(--linea-fuerte); border-radius: 12px; }
+    .reto-aplicado .fila-criterio { display: flex; align-items: flex-start; gap: 0.5rem; min-height: 44px; padding: 0.3rem 0; }
+    .nota-reto { font-size: 0.85rem; color: var(--tinta-suave); }
+
+    /* Objetivos táctiles de 44 px: casillas, botones de opción, «Quiero saber más» y cierre del globo (el resto, 24 px como mínimo) */
+    input[type="radio"], input[type="checkbox"] { transform: scale(1.84); transform-origin: center; margin: 0.6rem; }
+    details > summary { padding-block: 0.6rem; min-height: 44px; box-sizing: border-box; }
+    .globo-cerrar { min-width: 44px; min-height: 44px; }
+    .indice-etapas { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+
+    /* En el móvil, las misiones pendientes que no son la recomendada también se compactan (el resumen sigue dentro de la misión) */
+    @media (max-width: 639px) {
+      .tarjeta-mision-compacta .resumen-mision { display: none; }
+      .tarjeta-mision-compacta .icono-mision { display: none; }
+      .tarjeta-mision-compacta { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.8rem; row-gap: 0.25rem; align-items: center; padding-block: 0.9rem; }
+      .tarjeta-mision-compacta > * { grid-column: 1; }
+      .tarjeta-mision-compacta > .boton { grid-column: 2; grid-row: 1 / span 4; align-self: center; margin: 0; }
+      .tarjeta-mision-compacta .estrellas { margin: 0; }
+      .tarjeta-mision-compacta { padding-block: 0.6rem; row-gap: 0; }
+      .tarjeta-mision-compacta h3 { font-size: 0.9rem; }
+      .tarjeta-mision-compacta .nombre-mision { font-size: 1rem; }
     }

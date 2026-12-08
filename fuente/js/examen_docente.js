@@ -367,6 +367,7 @@ function construirInforme(alumno) {
   });
   informe.appendChild(tabla);
   informe.appendChild(crearNodo('p', '', 'Nota: ' + formatearPuntos(resumen.nota) + ' de ' + DATOS_DEL_EXAMEN.puntos + (resumen.completo ? '.' : ' (provisional: faltan criterios por confirmar).')));
+  informe.appendChild(crearNodo('p', '', 'Qué mide este informe: los aciertos de este examen. Que se haya entendido de verdad lo trabajado se valora además con la rúbrica y hablando con el alumno o la alumna.'));
   if (alumno.comentario) { informe.appendChild(crearNodo('p', '', 'Comentario del docente: ' + alumno.comentario)); }
   return informe;
 }

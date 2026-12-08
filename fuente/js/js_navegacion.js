@@ -362,9 +362,10 @@
       tarjeta.setAttribute('data-numero-mision', String(mision.numero));
       const siguiente = siguientePasoPendiente();
       const esRecomendada = Boolean(siguiente && siguiente.tipo === 'mision' && siguiente.mision.numero === mision.numero);
+      if (!hecha && !esRecomendada) { tarjeta.classList.add('tarjeta-mision-compacta'); }   // en el móvil, solo la siguiente misión ocupa una tarjeta grande
       const estado = hecha ? '<span class="estado-mision estado-hecha">✓ Hecha</span>'
         : (esRecomendada ? '<span class="estado-mision estado-recomendada">★ Recomendada</span>'
-        : (desbloqueada ? '<span class="estado-mision">Nueva</span>' : ''));
+        : '');   // «Nueva» ya no se repite en todas: la siguiente misión lleva «★ Recomendada»
       tarjeta.innerHTML =
         '<div class="mision-fila"><div class="icono-mision">' + mision.icono + '</div>' + estado + '</div>' +
         '<h3>Misión ' + mision.numero + '</h3>' +
@@ -626,6 +627,22 @@
       });
 
       tituloGrupo.textContent = 'Más caminos: ' + etapasDelGrupo + ' etapas para elegir (' + superadasDelGrupo + ' superadas)';
+      // Índice para saltar a una etapa del grupo sin recorrerlas todas
+      const indiceEtapas = document.createElement('nav');
+      indiceEtapas.className = 'indice-etapas';
+      indiceEtapas.setAttribute('aria-label', 'Ir a una etapa de «Más caminos»');
+      listaEtapas.filter(function (e) { return e.numero >= PRIMERA_ETAPA_DEL_GRUPO; }).forEach(function (e) {
+        const enlace = document.createElement('button');
+        enlace.type = 'button';
+        enlace.className = 'boton boton-claro';
+        enlace.textContent = 'Etapa ' + e.numero;
+        enlace.addEventListener('click', function () {
+          const destino = document.getElementById('titulo-etapa-' + e.numero);
+          if (destino) { destino.scrollIntoView({ block: 'start' }); destino.setAttribute('tabindex', '-1'); destino.focus({ preventScroll: true }); }
+        });
+        indiceEtapas.appendChild(enlace);
+      });
+      cuerpoGrupo.insertBefore(indiceEtapas, cuerpoGrupo.firstChild);
       grupo.open = abiertoGrupoEtapas === null ? conProgresoEnElGrupo : abiertoGrupoEtapas;   // plegado salvo que ya haya progreso: así el mapa del móvil sigue siendo corto
       tituloGrupo.addEventListener('click', function () { abiertoGrupoEtapas = !grupo.open; });
       contenedor.appendChild(grupo);

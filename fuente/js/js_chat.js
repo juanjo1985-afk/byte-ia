@@ -146,6 +146,7 @@
       chatAbierto = true;
       const panel = document.getElementById('chat-panel');
       panel.hidden = false;
+      document.getElementById('asistente').classList.add('chat-abierto');
       ocultarGloboGuia();
       document.getElementById('asistente-orbe').setAttribute('aria-expanded', 'true');
       const lista = document.getElementById('chat-mensajes');
@@ -159,6 +160,7 @@
       if (!chatAbierto && document.getElementById('chat-panel').hidden) { return; }
       chatAbierto = false;
       document.getElementById('chat-panel').hidden = true;
+      document.getElementById('asistente').classList.remove('chat-abierto');
       document.getElementById('asistente-orbe').setAttribute('aria-expanded', 'false');
       if (devolverFoco !== false) { document.getElementById('asistente-orbe').focus(); }
     }

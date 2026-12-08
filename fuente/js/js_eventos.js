@@ -33,6 +33,8 @@
       else if (accion === 'cerrar-ajustes') { cerrarDialogo('ventana-ajustes'); }
       else if (accion === 'abrir-privacidad') { abrirPrivacidad(); }
       else if (accion === 'cerrar-privacidad') { cerrarDialogo('ventana-privacidad'); }
+      else if (accion === 'abrir-familias') { abrirFamilias(); }
+      else if (accion === 'cerrar-familias') { cerrarDialogo('ventana-familias'); }
       else if (accion === 'confirmar-salida') { confirmarSalida(); }
       else if (accion === 'cancelar-salida') { cancelarSalida(); }
       else if (accion === 'abrir-herramientas') { abrirHerramientas(); }
@@ -66,7 +68,7 @@
     document.getElementById('casilla-apodo').addEventListener('change', redibujarTarjetaCompartir);
     document.getElementById('boton-descargar-tarjeta').addEventListener('click', descargarTarjeta);
     document.getElementById('boton-compartir-sistema').addEventListener('click', compartirTarjeta);
-    ['ventana-ajustes', 'ventana-compartir', 'ventana-glosario', 'ventana-avatar', 'ventana-herramientas', 'ventana-privacidad', 'ventana-salida'].forEach(function (identificador) {
+    ['ventana-ajustes', 'ventana-compartir', 'ventana-glosario', 'ventana-avatar', 'ventana-herramientas', 'ventana-privacidad', 'ventana-familias', 'ventana-salida'].forEach(function (identificador) {
       const dialogo = document.getElementById(identificador);
       dialogo.addEventListener('click', function (evento) {
         if (evento.target === dialogo) { cerrarDialogo(identificador); }

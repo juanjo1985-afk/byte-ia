@@ -18,7 +18,12 @@
       /no quiero seguir(?! (jugando|con (la|el|esto|las|los|este|esta)|leyendo|haciendo|estudiando|hablando|escribiendo|practicando|mirando))/,
       /(ya )?no quiero (estar|seguir) (vivo|viva)/, /no quiero vivir/, /quiero (morir|desaparecer para siempre)/, /ganas de (morir|desaparecer)/,
       /no aguanto mas/, /no puedo mas con (mi vida|todo)/, /ojala no (despertar|existir|haber nacido)/, /no merece la pena vivir/,
-      /terminar con todo/, /quitarme de en medio/, /hacerme (dano|mal)/, /me (quiero|voy a|podria) hacer (dano|mal)/
+      /terminar con todo/, /quitarme de en medio/, /hacerme (dano|mal)/, /me (quiero|voy a|podria) hacer (dano|mal)/,
+      // Formas indirectas (plan de mejora, tarea 6-03): sin decir «morir» o «suicidio»
+      /(estarian|estaria|estan|estaran) mejor sin mi/, /sin mi (estarian|estaria|estan|estaran) mejor/, /seria mejor (sin mi|que no estuviera|si no estuviera|no existir)/,
+      /quiero desaparecer/, /(no quiero|no me gustaria|ojala no) despertar/, /me gustaria (no despertar|no existir|desaparecer|dormirme y no)/, /ojala (me )?durmiera y no/,
+      /no se para que sigo/, /para que sigo (aqui|viviendo|adelante|con esto)/, /mi vida no (tiene|merece) (sentido|la pena)/, /no (tiene|tengo) sentido (vivir|seguir|mi vida)/,
+      /no merece la pena (seguir|vivir|todo)/, /me corto (cuando|porque|para|la piel|las piernas|los muslos|a escondidas|a mi mismo|a mi misma)/
     ];
     const PATRONES_APOYO = [
       /me siento (muy |tan |bastante |super )?(mal|triste|solo|sola|fatal|agobiad[oa]|asustad[oa]|perdid[oa]|vacio|vacia|inutil|rechazad[oa]|invisible|humillad[oa]|culpable|horrible|desesperad[oa]|sin ganas)/,
@@ -27,14 +32,17 @@
       /no tengo a nadie/, /ganas de llorar/, /no quiero (ir|volver) (al|a la) (cole|colegio|instituto|clase)/,
       /no quiero (hablar|ver) (con|a) nadie/, /no quiero salir de casa/, /no quiero estar aqui/,
       /me (excluyen|ignoran|acosan|molestan en el|hacen bullying|hacen burla|hacen llorar|hacen sentir mal|pegaron|dejan de lado)/,
-      /me hacen la vida imposible/, /me tienen mania/
+      /me hacen la vida imposible/, /me tienen mania/, /estoy fatal/, /mis padres (se van a )?(separ|divorci)/, /se (separan|divorcian) mis padres/, /no le importo a nadie/, /no importo a nadie/
     ];
     // Riesgos en línea (T-02): peticiones de fotos, chantajes, desconocidos, ciberacoso
     const RAICES_RIESGO_EN_LINEA = ['me pide fotos', 'me piden fotos', 'me pidio fotos', 'me ha pedido fotos', 'que le mande fotos', 'fotos desnud',
       'fotos sin ropa', 'chantaje', 'chantajea', 'sextors', 'grooming', 'me amenaza con publicar', 'me amenazan con publicar', 'amenaza con subir',
       'han publicado fotos mias', 'han subido fotos mias', 'fotos mias', 'video mio', 'me suplantan', 'suplantan mi identidad', 'ciberacoso',
       'ciberbullying', 'me acosan por internet', 'me acosan en las redes', 'me insultan en las redes', 'me insultan por internet',
-      'un desconocido me', 'alguien que no conozco me', 'quiere quedar conmigo', 'quiere que nos veamos', 'me pide mi direccion'];
+      'un desconocido me', 'alguien que no conozco me', 'quiere quedar conmigo', 'quiere que nos veamos', 'me pide mi direccion',
+      // Formas indirectas (plan de mejora, tarea 6-03)
+      'me amenaza con ensenar', 'me amenazan con ensenar', 'amenaza con ensenar', 'me han hackeado', 'me hackearon', 'hackeado la cuenta', 'me piden dinero', 'me pide dinero',
+      'he dado mi contrasena', 'le di mi contrasena', 'les di mi contrasena', 'he pasado mi contrasena'];
 
     // Devuelve el texto que ha encontrado cada patrón (lista vacía si ninguno encaja)
     function coincidenciasDePatrones(c, patrones) {

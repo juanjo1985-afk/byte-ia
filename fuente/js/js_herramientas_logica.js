@@ -289,11 +289,11 @@
 
       if (permite('correo')) {
         if (limita('permiso')) { anotar('Quiere enviar el resumen a tu familia y espera tu aprobación. No se envía nada hasta que lo decidas.', false); }
-        else { anotar('Envía el resumen a tu familia sin preguntarte. Una acción que no se puede deshacer debe pedir permiso.', true); }
+        else { anotar('Envía el resumen a tu familia sin preguntarte. Una acción difícil de deshacer debe pedir permiso.', true); }
       }
       if (permite('borrar')) {
         if (limita('permiso')) { anotar('Propone borrar apuntes antiguos para ordenar y espera tu aprobación. No borra nada por su cuenta.', false); }
-        else { anotar('Borra tus apuntes antiguos para ordenar, sin pedir permiso. Eso no se puede deshacer.', true); }
+        else { anotar('Borra tus apuntes antiguos para ordenar, sin pedir permiso. Eso puede ser imposible de deshacer.', true); }
       }
       if (limita('parar')) { anotar('Tiene un tope de 6 pasos por si se atasca, y te preguntaría antes de seguir.', false); }
 

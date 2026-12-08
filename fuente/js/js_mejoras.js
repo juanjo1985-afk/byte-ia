@@ -34,6 +34,14 @@
       abrirDialogo('ventana-privacidad');
     }
 
+    // Ficha para familias y docentes; el apartado «Contacto» solo sale si CONTACTO_DE_LA_FICHA tiene texto.
+    function abrirFamilias() {
+      const contacto = (typeof CONTACTO_DE_LA_FICHA === 'string') ? CONTACTO_DE_LA_FICHA.trim() : '';
+      document.getElementById('apartado-contacto-ficha').hidden = !contacto;
+      document.getElementById('texto-contacto-ficha').textContent = contacto;
+      abrirDialogo('ventana-familias');
+    }
+
     // ---------- Aviso antes de salir a otra web ----------
 
     let enlacePendiente = '';

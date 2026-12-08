@@ -274,17 +274,26 @@
       contenedor.innerHTML =
         '<p>Clasifica tarjetas lo más rápido que puedas durante ' + DURACION_RAPIDO + ' segundos. Fallar no resta puntos, pero pierdes tiempo.</p>' +
         '<p>Tu récord: <strong>' + estadoJuego.recordRapido + '</strong> aciertos.</p>' +
+        '<p>¿Prefieres ir a tu ritmo? Puedes practicar sin cronómetro: terminas cuando quieras y no cuenta para el récord.</p>' +
         '<div class="fila-botones" id="botones-rapido"></div>';
       const botonEmpezar = document.createElement('button');
       botonEmpezar.type = 'button';
       botonEmpezar.className = 'boton boton-primario';
       botonEmpezar.textContent = 'Empezar';
-      botonEmpezar.addEventListener('click', empezarRapido);
+      botonEmpezar.addEventListener('click', function () { empezarRapido(false); });
       contenedor.querySelector('#botones-rapido').appendChild(botonEmpezar);
+      const botonSinTiempo = document.createElement('button');
+      botonSinTiempo.type = 'button';
+      botonSinTiempo.className = 'boton boton-claro';
+      botonSinTiempo.id = 'boton-rapido-sin-tiempo';
+      botonSinTiempo.textContent = 'Practicar sin tiempo';
+      botonSinTiempo.addEventListener('click', function () { empezarRapido(true); });
+      contenedor.querySelector('#botones-rapido').appendChild(botonSinTiempo);
     }
 
     // Empieza una partida del modo rápido: baraja las tarjetas y pone en marcha la cuenta atrás de DURACION_RAPIDO segundos.
-    function empezarRapido() {
+    function empezarRapido(sinTiempo) {
+      sinTiempo = sinTiempo === true;   // sin cronómetro, para practicar a tu ritmo (no cuenta para el récord)
       const contenedor = document.getElementById('juego-rapido');
       const mazo = mezclarConSemilla(construirMazoMixto(false), Math.random);
       let indice = 0;
@@ -295,11 +304,12 @@
 
       contenedor.innerHTML =
         '<div class="cabecera-rapido" aria-hidden="true">' +
-          '<span class="marcador-rapido" id="tiempo-rapido">' + DURACION_RAPIDO + '</span>' +
+          '<span class="marcador-rapido" id="tiempo-rapido">' + (sinTiempo ? 'Sin tiempo' : DURACION_RAPIDO) + '</span>' +
           '<span>Aciertos: <strong id="aciertos-rapido">0</strong></span>' +
         '</div>' +
-        '<div class="barra-aprendizaje" aria-hidden="true"><div class="relleno-aprendizaje" id="barra-tiempo-rapido" style="width:100%"></div></div>' +
-        '<div id="zona-tarjeta-rapido" style="margin-top:0.9rem;"></div>';
+        (sinTiempo ? '' : '<div class="barra-aprendizaje" aria-hidden="true"><div class="relleno-aprendizaje" id="barra-tiempo-rapido" style="width:100%"></div></div>') +
+        '<div id="zona-tarjeta-rapido" style="margin-top:0.9rem;"></div>' +
+        (sinTiempo ? '<div class="fila-botones" style="margin-top:0.9rem;"><button type="button" class="boton boton-claro" id="boton-terminar-rapido">Terminar la práctica</button></div>' : '');
 
       // Pinta la tarjeta actual del modo rápido con sus botones de respuesta.
       function pintarTarjetaRapida() {
@@ -340,7 +350,7 @@
       // Termina la partida: para el reloj, guarda el récord si se ha superado y muestra el resultado.
       function terminar() {
         detenerMinijuegoRapido();
-        const esRecord = aciertos > estadoJuego.recordRapido;
+        const esRecord = !sinTiempo && aciertos > estadoJuego.recordRapido;
         if (esRecord) {
           estadoJuego.recordRapido = Math.min(999, aciertos);
           guardarProgreso();
@@ -348,9 +358,9 @@
         contenedor.innerHTML =
           '<div class="panel-final">' +
             '<div class="estrellas-grandes" aria-hidden="true">⚡</div>' +
-            '<h3>' + (esRecord ? 'Nuevo récord' : 'Tiempo') + '</h3>' +
+            '<h3>' + (sinTiempo ? 'Práctica terminada' : (esRecord ? 'Nuevo récord' : 'Tiempo')) + '</h3>' +
             '<p>Aciertos: <strong>' + aciertos + '</strong>. Fallos: ' + fallos + '.</p>' +
-            '<p>Tu récord: <strong>' + estadoJuego.recordRapido + '</strong>.</p>' +
+            (sinTiempo ? '<p>Sin tiempo no hay récord: la práctica no cuenta para él.</p>' : '<p>Tu récord: <strong>' + estadoJuego.recordRapido + '</strong>.</p>') +
             '<div class="fila-botones" style="justify-content:center;" id="botones-fin-rapido"></div>' +
           '</div>';
         const botones = contenedor.querySelector('#botones-fin-rapido');
@@ -358,7 +368,7 @@
         botonOtra.type = 'button';
         botonOtra.className = 'boton boton-primario';
         botonOtra.textContent = 'Otra vez';
-        botonOtra.addEventListener('click', empezarRapido);
+        botonOtra.addEventListener('click', function () { empezarRapido(sinTiempo); });
         const botonMapa = document.createElement('button');
         botonMapa.type = 'button';
         botonMapa.className = 'boton boton-claro';
@@ -373,6 +383,11 @@
       }
 
       pintarTarjetaRapida();
+      if (sinTiempo) {
+        decirGuia('Sin prisa: contesta a tu ritmo y pulsa «Terminar la práctica» cuando quieras.', 'contento');
+        document.getElementById('boton-terminar-rapido').addEventListener('click', terminar);
+        return;
+      }
       decirGuia('¡Ya!', 'sorprendido');
       temporizadorRapido = window.setInterval(function () {
         const ahora = Date.now();

@@ -74,7 +74,7 @@
     // La ruta de aprendizaje: 4 etapas que se desbloquean una tras otra
     const listaEtapas = [
       { numero: 1, nombre: 'Etapa 1: Empezamos', resumen: 'Lo básico para entender la IA, en modo chill y sin perderte.', misiones: [1, 2, 3, 4] },
-      { numero: 2, nombre: 'Etapa 2: Subimos de nivel', resumen: 'Cómo funciona de verdad y cómo usarla con cabeza. Nivel instituto.', misiones: [5, 6, 7, 8] },
+      { numero: 2, nombre: 'Etapa 2: Subimos de nivel', resumen: 'Cómo funciona de verdad y cómo usarla con cabeza.', misiones: [5, 6, 7, 8] },
       { numero: 3, nombre: 'Etapa 3: Modo experto', resumen: 'Herramientas, sesgos y decisiones reales. Aquí hay boss.', misiones: [9, 10, 11, 12] },
       { numero: 4, nombre: 'Etapa 4: Pon a prueba tu criterio', resumen: 'Prácticas para ponerlo todo a prueba. Aquí se juega de verdad.', misiones: [13, 14] },
       { numero: 5, nombre: 'Etapa 5: Agentes', resumen: 'Cuando la IA no solo responde, sino que actúa. Aquí supervisas tú.', misiones: [15, 16, 17] },
@@ -127,6 +127,15 @@
           { texto: 'Cuentas los píxeles de la imagen: si son muchos, entonces es real', correcta: false, comentario: 'Tener muchos píxeles no demuestra que sea real.' }
         ],
         explicacion: 'Lo más fiable es el origen: quién la publica, cuándo y si fuentes fiables lo confirman.' } ] },
+      retoM23: { preguntas: [
+      { pregunta: 'Un flujo tiene dos pasos: 1) una IA resume un texto sobre volcanes y 2) otra IA crea cinco preguntas de examen con ese resumen. El resumen dice que el Teide está en Portugal. ¿Qué haces?',
+        opciones: [
+          { texto: 'Revisar el resumen antes de pasarlo al paso 2 y corregir el dato', correcta: true },
+          { texto: 'Pasarlo al paso 2 y revisar solo las preguntas del final, por si acaso', correcta: false, comentario: 'Para entonces el error ya se habrá repetido en varias preguntas. Revisa entre un paso y el siguiente.' },
+          { texto: 'Confiar en que la segunda IA se dará cuenta del error por su cuenta', correcta: false, comentario: 'La segunda IA se apoya en el resumen y puede repetir el error con total seguridad.' },
+          { texto: 'Quitar el paso 1 y pedir a la segunda IA que se invente el resumen', correcta: false, comentario: 'Inventar el resumen sería peor: sin texto de partida no hay nada que comprobar.' }
+        ],
+        explicacion: 'Un error del primer paso se propaga a los siguientes. Por eso se revisa entre paso y paso, antes de que se repita.' } ] },
       leccionB: { preguntas: [
       { pregunta: 'Una IA te ha dado ideas para un trabajo. ¿Qué es lo honesto?',
         opciones: [
@@ -136,6 +145,21 @@
           { texto: 'Pedirle a la IA que oculte que la has usado en el trabajo', correcta: false, comentario: 'No se oculta: se cuenta qué ayuda se usó.' }
         ],
         explicacion: 'Lo honesto es decir qué ayuda usaste y para qué. Lo que entregas es tuyo, así que lo revisas tú.' } ] }
+    };
+
+    // Contacto de la ficha «Para familias y docentes»: escribe aquí un correo o un enlace (por ejemplo, el de tu centro). Si queda vacío, el apartado «Contacto» no se muestra.
+    const CONTACTO_DE_LA_FICHA = '';
+
+    // Retos aplicados opcionales (dentro de «Quiero saber más»): se escribe, se revisa con una lista y no dan estrellas ni se guardan
+    const listaRetosAplicados = {
+      m22: { enunciado: 'Escribe dos versiones de una instrucción para que una IA te explique cómo funcionan los volcanes. Entre la primera y la segunda cambia una sola cosa, y cuenta qué cambiaste y por qué.',
+        ayuda: 'Versión 1: …\nVersión 2: …\nQué cambié y por qué: …',
+        criterios: ['Las dos versiones se parecen y solo cambia una cosa.', 'He dicho qué cambié (público, formato, tono, límite…).', 'He explicado por qué creo que la segunda versión puede dar un resultado mejor.', 'He pensado qué miraré para comprobar si el resultado mejora.'],
+        cierre: 'Cambiar una sola cosa cada vez te permite saber qué ha provocado la mejora.' },
+      m27: { enunciado: 'Escribe la petición que le harías a una IA para preparar una exposición de 5 minutos para tus compañeros. Incluye para quién es, el formato, los límites y cómo vas a revisar el resultado.',
+        ayuda: 'Por ejemplo: «Soy de 1.º de ESO y tengo que…»',
+        criterios: ['Digo quién va a recibir el resultado (el público).', 'Pido un formato concreto (por ejemplo, 5 diapositivas con frases cortas).', 'Pongo límites (por ejemplo, que no incluya datos personales).', 'Digo cómo voy a revisar lo que me conteste.'],
+        cierre: 'Una buena petición dice para quién, en qué formato, con qué límites y cómo la revisarás.' }
     };
 
     const listaGlosario = [
@@ -158,7 +182,7 @@
         definicion: 'Proceso en el que el sistema ve muchos ejemplos, predice, se compara con la respuesta correcta y ajusta sus parámetros, una y otra vez.',
         ejemplo: 'Clasificar mensajes en la misión 5 es una versión pequeña de esto.', mision: 5 },
       { termino: 'Parámetro', alias: ['parametro', 'parametros'],
-        definicion: 'Cada uno de los números internos que un modelo ajusta al entrenarse. Los modelos grandes tienen miles de millones.',
+        definicion: 'Cada uno de los números internos que un modelo ajusta al entrenarse. Los modelos grandes tienen miles de millones de parámetros.',
         ejemplo: 'Son como los mandos que se van afinando hasta que el modelo acierta más.', mision: 5 },
       { termino: 'Feature (característica)', alias: ['feature', 'features', 'caracteristica', 'caracteristicas'],
         definicion: 'Pista concreta que un modelo usa para decidir, por ejemplo que un mensaje tenga un enlace o la palabra «gratis».',
@@ -189,16 +213,16 @@
         ejemplo: 'Un vídeo de alguien diciendo algo que nunca ha dicho.', mision: 4 },
       { termino: 'Phishing', alias: ['phishing', 'suplantacion'],
         definicion: 'Engaño en el que alguien se hace pasar por una empresa o una persona para robarte contraseñas o datos, normalmente con un mensaje con prisa o amenazas.',
-        ejemplo: '«Tu cuenta será bloqueada: confirma tu contraseña aquí».', mision: 8 },
+        ejemplo: '«Tu cuenta será bloqueada: confirma tu contraseña aquí».', mision: 5 },
       { termino: 'Spam', alias: ['spam', 'correo basura'],
         definicion: 'Mensajes no deseados, a menudo masivos, que intentan vender algo o engañar.',
-        ejemplo: '«¡Has ganado un móvil! Pulsa aquí».', mision: 5 },
+        ejemplo: '«¡Pastillas milagro! Compra 3 y llévate 10 gratis».', mision: 5 },
       { termino: 'Falso positivo', alias: ['falso positivo', 'falsos positivos'],
         definicion: 'Cuando un sistema marca algo como malo y no lo es.',
         ejemplo: 'Un mensaje importante que acaba en la carpeta de spam.', mision: 5 },
       { termino: 'Datos personales', alias: ['datos personales', 'datos privados', 'dato personal'],
         definicion: 'Información que te identifica o permite localizarte: nombre completo, dirección, colegio, ubicación, fotos, contraseñas…',
-        ejemplo: 'Tu nombre completo junto con el nombre de tu instituto.', mision: 8 },
+        ejemplo: 'Tu nombre completo junto con el nombre de tu instituto.', mision: 4 },
       { termino: 'Huella digital', alias: ['huella digital', 'huella'],
         definicion: 'Rastro que dejas en internet con lo que publicas, buscas y compartes. Puede copiarse y quedarse años.',
         ejemplo: 'Una foto que subes hoy y que alguien guarda para siempre.', mision: 8 },
@@ -407,7 +431,7 @@
         `,
         imagen: { ruta: 'imagenes/mision1-comparacion.png', texto: 'Dos paneles. A la izquierda, un programa tradicional: una receta con tres pasos fijos. A la derecha, machine learning: un robot que aprende mirando fotos de ejemplo de gatos y perros.', docente: 'Un dibujo que compare un programa tradicional (una receta con pasos) con el aprendizaje automático (muchas fotos de ejemplo).', leyenda: 'A la izquierda, un programa tradicional: una receta con pasos fijos. A la derecha, machine learning: un robot que aprende mirando muchos ejemplos.' },
         tituloActividad: 'Entrena a Byte',
-        introduccionActividad: 'Toca el botón correcto para cada tarjeta: animal, residuo, planta o juguete. Cuando aciertas, Byte aprende y su barra sube.'
+        introduccionActividad: 'Toca el botón correcto para cada tarjeta: animal, residuo, planta o juguete. Es una simulación para descubrir cómo se usan ejemplos al enseñar a una IA; la barra de Byte es solo parte del juego.'
       },
       {
         numero: 2, etapa: 1, 
@@ -418,7 +442,7 @@
           <h3>La IA no lee la mente</h3>
           <p>Una IA solo tiene tus palabras. Cada pista del <strong>prompt (instrucción)</strong> le dice qué buscar entre todo lo que aprendió: un personaje, una acción, un estilo…</p>
           <p>Cuantas más pistas claras le des, más se parecerá el resultado a lo que tienes en la cabeza.</p>
-          <p class="caja-aviso">Ojo: aquí Byte lo hace de forma sencilla, juntando dibujitos. Una IA de verdad crea imágenes nuevas con millones de ejemplos.</p>`,
+          <p class="caja-aviso">Ojo: aquí Byte lo hace de forma sencilla, combinando imágenes ya preparadas. Una IA de verdad crea imágenes nuevas con millones de ejemplos.</p>`,
         imagen: { ruta: 'imagenes/mision2-ejemplo-instruccion.png', texto: 'Una instrucción escrita, «un dragón cocinero bailando», y la imagen que crea la IA a partir de ella: un dragón verde con gorro de cocinero que baila junto a una olla.', docente: 'Un dibujo que muestre una instrucción escrita (por ejemplo «un dragón cocinero bailando») junto a la imagen que crearía una IA.', leyenda: 'Tú escribes una instrucción (prompt) y la IA crea una imagen a partir de ella.' },
         tituloActividad: 'Construye tu prompt (instrucción)',
         introduccionActividad: ''
@@ -440,7 +464,7 @@
           </ul>`,
         imagen: { ruta: 'imagenes/mision3-alucinacion.png', texto: 'Un robot con gafas de sol responde con mucha seguridad que un gato tiene exactamente 412 huesos. Un sello rojo dice «dato inventado».', docente: 'Un dibujo de un robot muy seguro de sí mismo diciendo algo inventado.', leyenda: 'La IA contesta con mucha seguridad, pero el dato es inventado. Por eso hay que comprobarlo en otra fuente.' },
         tituloActividad: 'Pillar al inventor',
-        introduccionActividad: 'Byte te dice dos cosas. Una es verdad y la otra es un invento muy convincente. Toca la inventada.'
+        introduccionActividad: 'Byte te dice cuatro cosas. Tres son verdad y una es un invento muy convincente. Toca la inventada.'
       },
       {
         numero: 4, etapa: 1, 
@@ -472,11 +496,11 @@
 
 <p class="caja-aviso">Datos malos, modelo malo: si los ejemplos son pocos o están sesgados, el modelo falla, por muy potente que sea.</p>
 <button class="boton boton-primario" data-accion="abrir-video" style="margin-top:0.8rem;" type="button">▶ Ver explicación animada</button>
-<details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Dentro del modelo suele haber una <strong>red neuronal</strong>: muchas capas de «neuronas» artificiales, que son operaciones matemáticas sencillas conectadas entre sí. Al entrenarla, el sistema ajusta sus <strong>parámetros</strong>, los números internos del modelo, una y otra vez hasta acertar más. Los modelos grandes tienen miles de millones.</p><p>Ningún modelo es perfecto. Un filtro de spam puede fallar de dos maneras: dejar pasar un spam o marcar como spam un mensaje bueno, como el de tu profe. Esto último se llama <strong>falso positivo</strong>.</p><p>Aprendizaje supervisado: es cuando enseñas a la IA con ejemplos que ya traen la respuesta correcta, como «esto es spam» o «esto no lo es». Así aprende a reconocerlos sola.</p><h4>Prueba rápida (no da estrellas)</h4><div class="mini-pregunta" data-mini="leccionA"></div></details>
+<details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Dentro del modelo suele haber una <strong>red neuronal</strong>: muchas capas de «neuronas» artificiales, que son operaciones matemáticas sencillas conectadas entre sí. Al entrenarla, el sistema ajusta sus <strong>parámetros</strong>, los números internos del modelo, una y otra vez hasta acertar más. Los modelos grandes tienen miles de millones de parámetros.</p><p>Ningún modelo es perfecto. Un filtro de spam puede fallar de dos maneras: dejar pasar un spam o marcar como spam un mensaje bueno, como el de tu profe. Esto último se llama <strong>falso positivo</strong>.</p><p>Aprendizaje supervisado: es cuando enseñas a la IA con ejemplos que ya traen la respuesta correcta, como «esto es spam» o «esto no lo es». Así aprende a reconocerlos sola.</p><p>Aprendizaje no supervisado: es cuando los ejemplos no traen respuesta y la IA los agrupa sola por parecido, como poner juntas fotos que se parecen.</p><p><strong>Spam o phishing:</strong> si te pide entrar, pulsar o dar datos haciéndose pasar por alguien, es phishing. Si solo te bombardea con anuncios o promesas, es spam.</p><p>Los clasificadores de spam aprenden patrones a partir de ejemplos etiquetados. Para saber si funcionan bien se prueban con mensajes distintos de los usados para entrenarlos. En este juego clasificas ejemplos: tus aciertos no modifican la precisión de un modelo real.</p><h4>Prueba rápida (no da estrellas)</h4><div class="mini-pregunta" data-mini="leccionA"></div></details>
 `,
         imagen: { ruta: 'imagenes/mision5-red-neuronal.png', texto: 'Una red neuronal dibujada como capas de círculos unidos por líneas. A la izquierda entran tres pistas de un mensaje (enlace, «gratis» y prisa) y a la derecha sale la respuesta: spam, con un 92 %. Cada línea lleva un número, un parámetro.', docente: 'Un esquema de una red neuronal con capas de círculos unidos por líneas, las entradas a la izquierda y la respuesta a la derecha.', leyenda: 'Una red neuronal: capas de «neuronas» unidas por líneas. Cada línea lleva un número, un parámetro, que se va ajustando al entrenar.' },
         tituloActividad: 'Entrena el filtro de mensajes de Byte',
-        introduccionActividad: 'Clasifica cada mensaje: normal, spam, phishing o publicidad. Con cada acierto, la precisión del modelo de Byte sube.'
+        introduccionActividad: 'Clasifica cada mensaje: normal, spam, phishing o publicidad. Es una simulación: tus aciertos no cambian la precisión de ningún modelo real, sirven para ver qué pistas delatan un spam.'
       },
       {
         numero: 6, etapa: 2, insignia: 'Prompt master',
@@ -518,7 +542,7 @@
         `,
         imagen: { ruta: 'imagenes/mision7-tokens.png', texto: 'La frase «El gato durmió en el» dividida en fichas de colores, que son los tokens, y tres posibles tokens siguientes con su probabilidad: sofá, suelo y jardín.', docente: 'Una frase dividida en trozos de colores (tokens) y la predicción del siguiente trozo con porcentajes.', leyenda: 'Un modelo de lenguaje trabaja con tokens, trozos de texto, y va prediciendo cuál es el siguiente, uno detrás de otro.' },
         tituloActividad: 'Pilla el error',
-        introduccionActividad: 'Dos respuestas de una IA. Una tiene un error muy convincente. ¿Cuál?'
+        introduccionActividad: 'Cuatro respuestas de una IA. Una tiene un error muy convincente. ¿Cuál?'
       },
       {
         numero: 8, etapa: 2, insignia: 'Escudo digital',
@@ -538,7 +562,7 @@
 <p><strong>Phishing.</strong> Suele traer prisa o amenazas y un enlace raro. No pinches: pregunta a un adulto y entra tú por la web oficial.</p>
 <p><strong>Huella digital.</strong> Antes de publicar, piensa si te daría igual que lo viera cualquiera, incluso dentro de un tiempo.</p>
 <p><strong>Los datos de los demás.</strong> Crear o difundir un deepfake de alguien puede tener consecuencias legales.</p>
-<p>Según la ley de protección de datos en España, a partir de los 14 años puedes dar tu propio consentimiento para el uso de tus datos. Por debajo de esa edad hace falta el de tu familia o tutores.</p></details>
+</details>
         `,
         imagen: { ruta: 'imagenes/mision8-phishing.png', texto: 'Un mensaje de móvil que dice «¡URGENTE! Tu cuenta se bloquea hoy» y pide la contraseña en un enlace raro, con tres señales marcadas: prisa, enlace raro y petición de datos.', docente: 'Un mensaje de móvil de phishing con sus señales de alerta marcadas.', leyenda: 'Un mensaje de phishing: prisa, un enlace raro y una petición de tus datos. Si ves estas señales, no pinches.' },
         tituloActividad: 'El semáforo de los datos',
@@ -553,7 +577,9 @@
           <h3>Una IA solo sabe lo que hay en sus datos</h3>
           <p>Si los datos con los que se entrena no representan a todo el mundo, la IA falla con quien no aparece. Eso es un <strong>sesgo (error sistemático e injusto en los resultados)</strong>.</p>
           <p>Hay casos reales documentados: sistemas de reconocimiento facial con más errores en ciertos grupos, asistentes de voz que entienden peor algunos acentos y una herramienta de selección de currículums que perjudicaba a las mujeres.</p>
-          <p class="caja-aviso">El sesgo no aparece por arte de magia: viene de los datos y de las decisiones de las personas que crean el sistema.</p>`,
+          <p class="caja-aviso">El sesgo no aparece por arte de magia: viene de los datos y de las decisiones de las personas que crean el sistema.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Un sistema puede cometer más errores con ciertos grupos si los datos de entrenamiento no los representan bien. Utilizar datos diversos y evaluar resultados por grupos puede ayudar a detectar y reducir esos problemas, pero no garantiza que desaparezcan por completo.</p></details>
+        `,
         tituloActividad: 'El asistente de voz',
         introduccionActividad: 'Elige con qué datos entrenar un asistente de voz y comprueba si entiende a 4 personas distintas. Prueba las tres opciones.'
       },
@@ -581,12 +607,12 @@
 <h3>¿IA o reglas fijas?</h3>
 <p>Usas IA muchas veces sin darte cuenta. Pero no todo lo que hay en un móvil es IA. Tres pistas para distinguirlo:</p>
 <ul class="consejos-deteccion">
-<li>¿Aprende de datos o solo sigue una receta?</li>
+<li>¿Usa un modelo entrenado, reglas programadas o ambas cosas?</li>
 <li>¿Se las apaña con casos nuevos que nadie le programó?</li>
 <li>¿Aprende mirando muchos ejemplos, y no solo hace lo que alguien le programó paso a paso?</li>
 </ul>
 
-<p class="caja-aviso">Los sistemas de recomendación te enseñan lo que es probable que te guste, y eso puede encerrarte en un filtro burbuja: ves cada vez más de lo mismo.</p><details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Esa «receta» es un <strong>algoritmo</strong>: una lista de pasos ordenados para resolver un problema. En un programa con reglas fijas, una persona escribe todos los pasos; en una IA, el sistema aprende parte de ellos a partir de datos.</p></details>`,
+<p class="caja-aviso">Los sistemas de recomendación te enseñan lo que es probable que te guste, y eso puede encerrarte en un filtro burbuja: ves cada vez más de lo mismo.</p><details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Esa «receta» es un <strong>algoritmo</strong>: una lista de pasos ordenados para resolver un problema. En un programa con reglas fijas, una persona escribe todos los pasos; en una IA, el sistema aprende parte de ellos a partir de datos.</p><p>No toda aplicación automática utiliza aprendizaje automático. Algunas siguen reglas programadas; otras usan modelos entrenados con datos y muchas combinan ambos métodos. Para distinguirlas, pregunta cómo producen sus resultados, no solo si parecen inteligentes.</p></details>`,
         tituloActividad: 'Cazador de IA',
         introduccionActividad: 'Lee cada situación y decide si usa IA, si solo sigue reglas fijas, si mezcla las dos cosas o si lo hace una persona.'
       },
@@ -630,7 +656,7 @@
       {
         numero: 14, etapa: 4, insignia: 'Maestro del duelo',
         titulo: 'Duelo de prompts',
-        resumen: 'Dos instrucciones, una gana. ¿Sabes cuál?',
+        resumen: 'Cuatro instrucciones, una gana. ¿Sabes cuál?',
         icono: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="4" y="10" width="34" height="24" rx="7" fill="#fff" stroke="#17267A" stroke-width="3"/><rect x="26" y="30" width="34" height="24" rx="7" fill="#FFD23F" stroke="#17267A" stroke-width="3"/><text x="32" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#17267A">VS</text></svg>',
         explicacion: `
           <h3>Un buen prompt (instrucción) es concreto</h3>
@@ -642,7 +668,7 @@
             <li><strong>Límites:</strong> qué no quieres, o que te lo explique en vez de hacerlo todo.</li>
           </ul>`,
         tituloActividad: '¿Qué prompt gana?',
-        introduccionActividad: 'Para cada tarea hay dos instrucciones. Elige la que daría mejor resultado.'
+        introduccionActividad: 'Para cada tarea hay cuatro instrucciones. Elige la que daría mejor resultado.'
       },
       {
         numero: 15, etapa: 5, insignia: 'Detective de agentes',
@@ -651,7 +677,7 @@
         icono: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="12" y="18" width="40" height="32" rx="9" fill="#fff" stroke="#17267A" stroke-width="3"/><circle cx="26" cy="33" r="4" fill="#17267A"/><circle cx="38" cy="33" r="4" fill="#17267A"/><path d="M32 18V10" stroke="#17267A" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="8" r="5" fill="#B8FF3C" stroke="#17267A" stroke-width="3"/><path d="M22 58h20" stroke="#17267A" stroke-width="3" stroke-linecap="round"/></svg>',
         explicacion: `
           <h3>Un chatbot habla. Un agente actúa</h3>
-          <p>Un chatbot (robot de conversación) responde a lo que le escribes. Un <strong>agente de IA</strong> va más allá: tiene un objetivo, decide los pasos, usa herramientas y mira el resultado.</p>
+          <p>Un chatbot (robot de conversación) responde a lo que le escribes. Un <strong>agente de IA</strong> va más allá: tiene un objetivo, decide los pasos, usa herramientas y mira el resultado. Algunos chatbots también pueden actuar con herramientas.</p>
           <h4>Cómo trabaja un agente</h4>
           <ul class="consejos-deteccion">
             <li><strong>Objetivo:</strong> una persona le dice qué quiere conseguir.</li>
@@ -669,7 +695,7 @@
 <li><strong>Agente programador:</strong> propone código, lo prueba en un entorno seguro y corrige errores.</li>
 <li><strong>Equipo de agentes:</strong> uno investiga, otro organiza y otro revisa el resultado.</li>
 </ul>
-<p>Los agentes son útiles, pero se equivocan igual que cualquier IA. Y como actúan, un error puede tener consecuencias. Por eso importa saber cuándo una IA solo responde y cuándo hace cosas por su cuenta.</p></details>
+<p>Los agentes son útiles, pero se equivocan igual que cualquier IA. Y como actúan, un error puede tener consecuencias. Por eso importa saber cuándo una IA solo responde y cuándo hace cosas por su cuenta.</p><p>Un chatbot mantiene una conversación. Un agente de IA puede además utilizar herramientas para ejecutar pasos de una tarea, según sus permisos y configuración. Algunas aplicaciones combinan ambas funciones; la etiqueta por sí sola no garantiza autonomía ni seguridad.</p></details>
         `,
         tituloActividad: 'Chatbot o agente',
         introduccionActividad: 'Lee cada caso y decide si es un chatbot que solo responde, un agente que actúa con herramientas, un programa de reglas fijas o una persona.'
@@ -692,7 +718,7 @@
           <p>Una web o un documento puede llevar texto escondido que dice «agente, haz esto». Es una <strong>inyección de instrucciones</strong>: lo que lee un agente son datos, no órdenes.</p>
           <p class="caja-aviso">La IA puede proponer y ejecutar tareas autorizadas, pero las personas mantienen el control.</p>
           <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Todo lo que un agente puede usar para actuar (buscar, enviar correos, borrar archivos…) es una <strong>herramienta de un agente</strong>. Cuantas más herramientas tiene, más cosas puede hacer… y más cosas pueden salir mal.</p>
-<p>Una inyección de instrucciones es una orden escondida en un texto para que un agente la obedezca. Lo que lee un agente son datos, no órdenes de quien manda.</p></details>
+<p>Una inyección de instrucciones es una orden escondida en un texto para que un agente la obedezca. Lo que lee un agente son datos, no órdenes de quien manda.</p><p>Un agente solo debería acceder a los recursos necesarios para su tarea. Las acciones con consecuencias importantes requieren comprobación y, cuando proceda, aprobación humana. Borrar, publicar o enviar datos puede ser difícil de deshacer.</p></details>
         `,
         tituloActividad: 'Supervisa al agente',
         introduccionActividad: 'Cada situación es un agente en apuros. Decide qué haces.'
@@ -713,10 +739,10 @@
           <p>Se reparte el trabajo: uno investiga, otro organiza y otro revisa. Los errores también pasan de uno a otro, así que una persona debe supervisar el resultado final.</p>
           <p class="caja-aviso">Más agentes no significan menos supervisión.</p>
           <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Un agente puede guardar información para no empezar de cero: tus preferencias, el tema que estudias, lo que ya ha hecho.</p>
-<p>A veces se reparte el trabajo: un agente investiga, otro organiza y otro revisa el resultado. Cada uno se especializa, pero los errores también pasan de uno a otro.</p></details>
+<p>A veces se reparte el trabajo: un agente investiga, otro organiza y otro revisa el resultado. Cada uno se especializa, pero los errores también pasan de uno a otro.</p><p>La memoria de una aplicación puede guardar preferencias o datos para utilizarlos más adelante. Cuanto más se guarda, mayor puede ser el riesgo de exposición. Guarda solo lo necesario, revisa los permisos y evita incluir datos personales de otras personas.</p></details>
         `,
         tituloActividad: '¿Lo guarda o no?',
-        introduccionActividad: 'Decide qué puede recordar un agente de estudio, qué no debe guardar jamás, qué es de otras personas y cuándo hay que preguntar antes a un adulto.'
+        introduccionActividad: 'Decide qué puede recordar un agente de estudio, qué datos no necesita, cuáles requieren permiso y protección, qué es de otras personas y cuándo hay que preguntar antes a un adulto.'
       },
       {
         numero: 18, etapa: 6, insignia: 'Maestro de las 4 D',
@@ -725,7 +751,7 @@
         icono: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="6" y="6" width="23" height="23" rx="6" fill="#B8FF3C" stroke="#17267A" stroke-width="3"/><rect x="35" y="6" width="23" height="23" rx="6" fill="#FFD23F" stroke="#17267A" stroke-width="3"/><rect x="6" y="35" width="23" height="23" rx="6" fill="#fff" stroke="#17267A" stroke-width="3"/><rect x="35" y="35" width="23" height="23" rx="6" fill="#DDE3FF" stroke="#17267A" stroke-width="3"/></svg>',
         explicacion: `
           <h3>Pedirle cosas a una IA no basta</h3>
-          <p>Trabajar bien con una IA tiene cuatro hábitos, las 4 D:</p>
+          <p>El método 4D propone cuatro hábitos para trabajar con una IA. Es una guía de colaboración, no una garantía de resultados correctos:</p>
           <ul class="reglas-oro">
             <li><strong>Delegación.</strong>Decide qué parte haces tú y cuál le encargas.</li>
             <li><strong>Descripción.</strong>Explica qué quieres, para qué y con qué límites.</li>
@@ -750,7 +776,7 @@
         resumen: 'Predice texto, tiene memoria limitada y necesita que lo compruebes.',
         icono: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="6" y="10" width="52" height="34" rx="10" fill="#fff" stroke="#17267A" stroke-width="3"/><path d="M20 44l-5 13 15-13" fill="#fff" stroke="#17267A" stroke-width="3" stroke-linejoin="round"/><circle cx="22" cy="27" r="3.5" fill="#17267A"/><circle cx="32" cy="27" r="3.5" fill="#17267A"/><circle cx="42" cy="27" r="3.5" fill="#B8FF3C" stroke="#17267A" stroke-width="2"/></svg>',
         explicacion: `
-          <h3>Un modelo predice, no «sabe»</h3>
+          <h3>Cómo genera respuestas un modelo de lenguaje y por qué puede equivocarse</h3>
           <p>Un modelo de lenguaje (LLM) escribe prediciendo qué fragmento de texto (token) es más probable que venga después. Por eso escribe tan bien… y a veces se inventa cosas con total seguridad.</p>
           <ul class="consejos-deteccion">
             <li><strong>Lo que sabe:</strong> lo que aprendió al entrenarse; puede estar desfasado.</li>
@@ -759,7 +785,8 @@
             <li><strong>Su exactitud:</strong> fechas, cifras y citas hay que verificarlas fuera.</li>
           </ul>
           <p class="caja-aviso">Un modelo no es una enciclopedia: predice texto que suena bien. Que suene seguro no demuestra que sea cierto.</p>
-`,
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Un modelo de lenguaje aprende relaciones estadísticas a partir de grandes conjuntos de datos y genera texto mediante predicciones sucesivas. Puede producir respuestas útiles sin verificar por sí mismo cada afirmación; por eso hay que contrastar los hechos importantes.</p></details>
+        `,
         tituloActividad: 'Cuando el modelo se despista',
         introduccionActividad: 'Cinco situaciones en las que un modelo falla. Decide qué haces.'
       },
@@ -774,7 +801,7 @@
           <ul class="consejos-deteccion">
             <li><strong>Proyecto:</strong> un espacio con documentos y contexto fijo para una asignatura o un trabajo.</li>
             <li><strong>Artefacto:</strong> algo que la IA crea y que puedes usar o editar: un esquema, una ficha o una mini app.</li>
-            <li><strong>Skill (habilidad reutilizable):</strong> una ficha con tus reglas, guardada una vez.</li>
+            <li><strong>Skill (habilidad reutilizable):</strong> instrucciones que se guardan una vez para reutilizarlas. El nombre y la función cambian según la aplicación.</li>
           </ul>
           <p class="caja-aviso">Una skill son unas instrucciones que se guardan para usarlas siempre igual. A veces llevan también archivos de ayuda. Y sigues siendo tú quien revisa el resultado.</p>
           <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Un ejemplo de skill: «explícamelo con ejemplos de deporte, hazme 3 preguntas al final y no me des la solución directa».</p>
@@ -794,14 +821,14 @@
           <ul class="reglas-oro">
             <li><strong>Herramienta.</strong>Algo que la IA puede hacer: buscar, crear un evento, enviar un correo.</li>
             <li><strong>Recurso.</strong>Información que puede leer: un documento, un calendario, una carpeta.</li>
-            <li><strong>Permiso.</strong>Lo que tú autorizas. Sin tu permiso, no se conecta ni toca nada.</li>
+            <li><strong>Permiso.</strong>Lo que tú autorizas. Configura y revisa los permisos antes de permitir conexiones o acciones.</li>
           </ul>
           <h4>Subagentes: un problema, varios especialistas</h4>
           <p>Un agente puede repartir un problema entre <strong>subagentes</strong>: uno investiga, otro redacta y otro revisa. Un error puede pasar al siguiente, así que hace falta supervisión.</p>
           <p class="caja-aviso">Más conexiones la hacen más útil y más delicada: da solo los permisos necesarios.</p>
           <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>En MCP las piezas técnicas son herramientas, recursos y plantillas de instrucciones. Aquí lo simplificamos y añadimos el permiso, porque es la parte que decides tú.</p>
 <p>Los nombres cambian de una herramienta a otra: lo que aquí llamamos «herramienta», «recurso» o «subagente» puede aparecer con otro nombre.</p>
-<p>Cada subagente trabaja con su parte y devuelve un resumen. Ayuda a ordenar el trabajo, pero sigue haciendo falta que una persona supervise.</p></details>
+<p>Cada subagente trabaja con su parte y devuelve un resumen. Ayuda a ordenar el trabajo, pero sigue haciendo falta que una persona supervise.</p><p>MCP es un protocolo para conectar determinadas aplicaciones de IA con herramientas o fuentes de información. Los subagentes pueden encargarse de partes de una tarea. Estas conexiones necesitan configuración, controles y permisos: no hay que suponer que siempre pedirán autorización antes de actuar.</p></details>
         `,
         tituloActividad: 'Herramienta, recurso o permiso',
         introduccionActividad: 'Clasifica cada pieza de una conexión entre una IA y el mundo real.'
@@ -820,7 +847,9 @@
             <li><strong>Pide correcciones concretas:</strong> «más corto», «con un ejemplo», «sin tecnicismos».</li>
             <li><strong>Guarda la versión que te gusta:</strong> antes de seguir probando.</li>
           </ul>
-          <p class="caja-aviso">Tú decides cuándo está listo. La IA propone y tú revisas.</p>`,
+          <p class="caja-aviso">Tú decides cuándo está listo. La IA propone y tú revisas.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><h4>Reto opcional (no da estrellas)</h4><div class="reto-aplicado" data-reto="m22"></div></details>
+        `,
         tituloActividad: 'Estructurar, iterar o revisar',
         introduccionActividad: 'Decide en qué parte del trabajo con la IA estás.'
       },
@@ -838,7 +867,8 @@
             <li><strong>Análisis:</strong> ordenar datos y buscar patrones; hay que comprobar los cálculos.</li>
             <li><strong>Revisión:</strong> entre un paso y el siguiente, una persona mira el resultado.</li>
           </ul>
-          <p class="caja-aviso">Un flujo es tan fiable como su paso más débil. Revisa entre paso y paso.</p>`,
+          <p class="caja-aviso">Un flujo es tan fiable como su paso más débil. Revisa entre paso y paso.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Cada etapa transforma o interpreta información, y los errores pueden propagarse. Revisa las entradas y los resultados intermedios antes de confiar en la conclusión.</p><h4>Reto opcional (no da estrellas)</h4><div class="mini-pregunta" data-mini="retoM23"></div></details>`,
         tituloActividad: '¿Texto, imagen o análisis?',
         introduccionActividad: 'Decide qué tipo de trabajo es cada tarea.'
       },
@@ -856,7 +886,9 @@
             <li><strong>Prueba.</strong>Cambias una sola cosa y lo repites con el mismo tema.</li>
             <li><strong>Conclusión.</strong>Lo que ha pasado de verdad, no lo que esperabas.</li>
           </ul>
-          <p class="caja-aviso">Si el resultado te sorprende, apúntalo: ahí se aprende más.</p>`,
+          <p class="caja-aviso">Si el resultado te sorprende, apúntalo: ahí se aprende más.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Este laboratorio es una simulación con respuestas y puntuaciones preparadas. No se está ejecutando un modelo real. Sirve para practicar cómo definir un objetivo y evaluar claridad, límites y utilidad, no para medir el rendimiento de una IA concreta.</p></details>
+        `,
         tituloActividad: 'Tu primer experimento',
         introduccionActividad: 'Prueba varias instrucciones, mira qué resultado da cada una y saca una conclusión.'
       },
@@ -871,12 +903,14 @@
           <ul class="reglas-oro">
             <li><strong>Objetivo.</strong>Una frase clara y medible.</li>
             <li><strong>Herramientas.</strong>Solo las necesarias para ese objetivo.</li>
-            <li><strong>Permisos.</strong>Lo mínimo; lo que no se puede deshacer lo aprueba una persona.</li>
+            <li><strong>Permisos.</strong>Lo mínimo; lo que puede ser difícil de deshacer lo aprueba una persona.</li>
             <li><strong>Registro.</strong>Qué hizo y por qué.</li>
           </ul>
-          <p class="caja-aviso">Diseñar un agente es decidir también lo que no puede hacer.</p>`,
+          <p class="caja-aviso">Diseñar un agente es decidir también lo que no puede hacer.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Diseñar un agente significa definir qué objetivo persigue, qué herramientas puede usar, qué datos necesita y cuándo debe pedir aprobación. En esta actividad solo se toman decisiones simuladas; no se conceden permisos reales.</p></details>
+        `,
         tituloActividad: 'Diseña con cabeza',
-        introduccionActividad: 'Cuatro decisiones al diseñar un agente.'
+        introduccionActividad: 'Cuatro decisiones al diseñar un agente. Son casos simulados: en servicios reales, consulta los permisos con un adulto.'
       },
       {
         numero: 26, etapa: 9, insignia: 'Investigador crítico',
@@ -892,7 +926,9 @@
             <li><strong>Organizar:</strong> pide un esquema o una tabla y revisa que no falte nada.</li>
             <li><strong>Contrastar:</strong> busca al menos dos fuentes fiables para lo importante.</li>
           </ul>
-          <p class="caja-aviso">Un resumen bonito no es una prueba.</p>`,
+          <p class="caja-aviso">Un resumen bonito no es una prueba.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Un resumen de IA puede omitir matices o introducir errores. Para revisarlo, identifica afirmaciones comprobables, busca fuentes fiables y compara fechas, cifras y citas. Una referencia inventada o que no respalda la frase no es evidencia.</p></details>
+        `,
         tituloActividad: 'Contrasta antes de creer',
         introduccionActividad: 'Mira qué errores se cuelan según cómo compruebes el resumen de una IA.'
       },
@@ -912,7 +948,7 @@
           </ul>
           <p class="caja-aviso">Los límites de uso también forman parte de la petición.</p>
           <h4>Honestidad al usar IA</h4><p>Si una IA te ayuda con un trabajo, dilo y cuenta para qué la usaste. Lo que entregas es tuyo, así que revísalo bien.</p>
-          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><h4>Prueba rápida (no da estrellas)</h4><div class="mini-pregunta" data-mini="leccionB"></div></details>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><h4>Prueba rápida (no da estrellas)</h4><div class="mini-pregunta" data-mini="leccionB"></div><h4>Reto opcional (no da estrellas)</h4><div class="reto-aplicado" data-reto="m27"></div></details>
         `,
         tituloActividad: 'Pide con límites',
         introduccionActividad: 'Cuatro situaciones: decide cómo pides.'
@@ -930,9 +966,11 @@
             <li><strong>Escalable:</strong> si llega muchísima gente, se añaden más ordenadores.</li>
             <li><strong>Servicios gestionados:</strong> otra empresa se encarga de mantener los equipos.</li>
           </ul>
-          <p class="caja-aviso">La nube no es una nube: son ordenadores de verdad en edificios reales, con consumo de energía.</p>`,
+          <p class="caja-aviso">La nube no es una nube: son ordenadores de verdad en edificios reales, con consumo de energía.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Los servicios de IA pueden ejecutarse en centros de datos que proporcionan cálculo, memoria y conexiones de red. Los valores de esta actividad son ficticios y solo sirven para comparar escenarios; no representan el rendimiento de un servicio real.</p></details>
+        `,
         tituloActividad: 'La web en época de exámenes',
-        introduccionActividad: 'Monta el servicio de dos maneras y mira qué pasa cuando llega muchísima gente.'
+        introduccionActividad: 'Monta el servicio de dos maneras (ordenadores fijos o nube) y mira qué pasa con poca y con muchísima gente. Hay cuatro combinaciones: prueba al menos tres.'
       },
       {
         numero: 29, etapa: 10, insignia: 'Equilibrista de recursos',
@@ -945,9 +983,11 @@
           <ul class="reglas-oro">
             <li><strong>Rendimiento.</strong>Que responda rápido y bien.</li>
             <li><strong>Seguridad.</strong>Que los datos y los accesos estén protegidos.</li>
-            <li><strong>Coste.</strong>Cada cálculo gasta dinero y energía.</li>
+            <li><strong>Coste.</strong>Ejecutar modelos consume recursos; el precio y el gasto dependen del servicio y de la tarea.</li>
           </ul>
-          <p class="caja-aviso">Optimizar no es gastar menos a toda costa: es gastar bien sin perder seguridad.</p>`,
+          <p class="caja-aviso">Optimizar no es gastar menos a toda costa: es gastar bien sin perder seguridad.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Ejecutar modelos utiliza procesadores, memoria y energía. El coste económico depende del hardware, el proveedor y la cantidad de trabajo; el impacto ambiental también depende de cómo se produce la electricidad y de la eficiencia del sistema.</p></details>
+        `,
         tituloActividad: 'Equilibra los recursos',
         introduccionActividad: 'Cuatro situaciones: decide qué haces.'
       },
@@ -965,7 +1005,9 @@
             <li><strong>Capa de salida:</strong> da la respuesta, por ejemplo «perro».</li>
             <li><strong>Aprendizaje profundo:</strong> redes con muchas capas.</li>
           </ul>
-          <p class="caja-aviso">Una red neuronal no piensa como un cerebro: son muchas operaciones con números, ajustadas con ejemplos.</p>`,
+          <p class="caja-aviso">Una red neuronal no piensa como un cerebro: son muchas operaciones con números, ajustadas con ejemplos.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Una red neuronal artificial combina operaciones matemáticas organizadas en capas y ajusta parámetros durante el entrenamiento. Su puntuación para una categoría no equivale necesariamente a la probabilidad real de acertar; aquí los porcentajes son ilustrativos.</p></details>
+        `,
         tituloActividad: 'Capa a capa',
         introduccionActividad: 'Deja pasar una imagen por cada capa de una red neuronal y mira qué se detecta en cada una.'
       },
@@ -983,7 +1025,9 @@
             <li><strong>Paralelo:</strong> repartir un cálculo grande en trozos que se hacen a la vez.</li>
             <li><strong>Coste:</strong> más cálculo significa más electricidad.</li>
           </ul>
-          <p class="caja-aviso">Acelerar el cálculo ha hecho posibles los modelos actuales, y también gasta energía.</p>`,
+          <p class="caja-aviso">Acelerar el cálculo ha hecho posibles los modelos actuales, y también gasta energía.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Las CPU son procesadores flexibles para tareas variadas y de control. Las GPU destacan cuando muchas operaciones pueden ejecutarse en paralelo, como ocurre en numerosos cálculos de IA. Su rendimiento depende del programa, los datos y el hardware; no es una regla absoluta.</p></details>
+        `,
         tituloActividad: 'La carrera CPU contra GPU',
         introduccionActividad: 'Lanza varios trabajos con cada procesador y descubre cuándo compensa una GPU.'
       },
@@ -994,13 +1038,15 @@
         icono: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="8" y="12" width="48" height="40" rx="9" fill="#B8FF3C" stroke="#17267A" stroke-width="3"/><circle cx="22" cy="32" r="7" fill="#DDE3FF" stroke="#17267A" stroke-width="3"/><path d="M36 26h14M36 38h14" stroke="#17267A" stroke-width="3" stroke-linecap="round"/></svg>',
         explicacion: `
           <h3>Abierto no siempre significa libre</h3>
-          <p>Un modelo abierto comparte algo más que su uso: pesos, código o datos, según el caso. Un modelo cerrado solo se usa a través del servicio de su empresa. Antes de usar uno, mira tres cosas.</p>
+          <p>Un modelo abierto comparte algo más que su uso: pesos, código o datos, según el caso. Un modelo cerrado suele ofrecer acceso limitado y no publica todos sus componentes; revisa sus condiciones. Antes de usar uno, mira tres cosas.</p>
           <ul class="consejos-deteccion">
             <li><strong>Licencia:</strong> qué puedes hacer con él (usarlo, cambiarlo, venderlo) y qué no.</li>
             <li><strong>Transparencia:</strong> qué se sabe de cómo se creó y con qué datos.</li>
             <li><strong>Tarjeta de modelo:</strong> ficha con para qué sirve, con qué datos se entrenó, sus límites y sus riesgos.</li>
           </ul>
-          <p class="caja-aviso">Que un modelo sea abierto no lo hace seguro ni correcto: revisa su tarjeta y usa solo lo que entiendas, con una persona adulta.</p>`,
+          <p class="caja-aviso">Que un modelo sea abierto no lo hace seguro ni correcto: revisa su tarjeta y usa solo lo que entiendas, con una persona adulta.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Los modelos abiertos y cerrados se diferencian en qué componentes y permisos ofrece su licencia: pesos, código, datos, uso y modificaciones. Un modelo puede compartir algunos elementos y restringir otros. «Abierto» no significa automáticamente seguro o gratuito.</p></details>
+        `,
         tituloActividad: 'Licencia, transparencia o tarjeta',
         introduccionActividad: 'Decide qué estás mirando en cada caso.'
       },
@@ -1011,14 +1057,16 @@
         icono: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="24" fill="#FFD23F" stroke="#17267A" stroke-width="3"/><circle cx="32" cy="32" r="10" fill="#fff" stroke="#17267A" stroke-width="3"/><path d="M32 8v8M32 48v8M8 32h8M48 32h8" stroke="#17267A" stroke-width="3" stroke-linecap="round"/></svg>',
         explicacion: `
           <h3>Repositorios, datos y pruebas locales</h3>
-          <p>Los transformers son la arquitectura que hay detrás de muchos modelos de lenguaje: leen el texto entero a la vez y deciden en qué palabras fijarse. Los ecosistemas abiertos los comparten en repositorios.</p>
+          <p>Los transformers son la arquitectura que hay detrás de muchos modelos de lenguaje: usan mecanismos de atención para relacionar partes del texto y decidir en qué fijarse; al generar texto, muchos producen un token tras otro. Los ecosistemas abiertos los comparten en repositorios.</p>
           <ul class="consejos-deteccion">
             <li><strong>Repositorio de modelos:</strong> sitio donde se publican modelos con su ficha y su licencia.</li>
             <li><strong>Conjunto de datos:</strong> ejemplos con los que se entrena o se prueba; también tiene ficha.</li>
             <li><strong>Prueba local:</strong> ejecutar un modelo pequeño en tu ordenador, sin enviar nada fuera.</li>
             <li><strong>Versión:</strong> los modelos cambian: apunta cuál usas.</li>
           </ul>
-          <p class="caja-aviso">Probar en local protege tus datos, pero conviene revisar qué descargas y de dónde viene.</p>`,
+          <p class="caja-aviso">Probar en local protege tus datos, pero conviene revisar qué descargas y de dónde viene.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Los transformers utilizan mecanismos de atención para relacionar partes de una secuencia. Muchos modelos de lenguaje basados en transformers generan tokens uno a uno; la forma de procesar el contexto y producir resultados depende de la arquitectura.</p></details>
+        `,
         tituloActividad: 'Explora con cabeza',
         introduccionActividad: 'Cuatro situaciones: decide qué haces.'
       },
@@ -1036,7 +1084,9 @@
             <li><strong>Medir.</strong>Cuántos casos supera el flujo.</li>
             <li><strong>Mejorar.</strong>Cambia el prompt y vuelve a medir con los mismos casos.</li>
           </ul>
-          <p class="caja-aviso">Si no lo has medido, solo tienes una impresión.</p>`,
+          <p class="caja-aviso">Si no lo has medido, solo tienes una impresión.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Una instrucción estructurada puede incluir tarea, contexto, restricciones y formato. Para compararla con otras, utiliza los mismos casos de prueba y una rúbrica explícita. Los resultados ficticios no sustituyen una evaluación real con ejemplos visibles.</p></details>
+        `,
         tituloActividad: 'Mide tu prompt',
         introduccionActividad: 'Evalúa tres prompts con los mismos diez casos de prueba y decide cuál funciona mejor.'
       },
@@ -1047,14 +1097,16 @@
         icono: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="6" y="6" width="24" height="24" rx="6" fill="#FF3D81" stroke="#17267A" stroke-width="3"/><rect x="34" y="14" width="24" height="24" rx="6" fill="#FFD23F" stroke="#17267A" stroke-width="3"/><rect x="14" y="34" width="24" height="24" rx="6" fill="#fff" stroke="#17267A" stroke-width="3"/></svg>',
         explicacion: `
           <h3>Primero busca, luego responde</h3>
-          <p>RAG significa generar con recuperación: antes de responder, el sistema busca documentos reales y se apoya en ellos. Así se reducen las invenciones, pero no desaparecen.</p>
+          <p>RAG significa generar con recuperación: antes de responder, el sistema busca documentos reales y se apoya en ellos. Así se reducen las invenciones, pero no desaparecen. Citar documentos no garantiza que sean fiables: comprueba que cada cita respalda la respuesta.</p>
           <ul class="consejos-deteccion">
             <li><strong>Recuperar:</strong> buscar los documentos relevantes en una colección.</li>
             <li><strong>Aumentar:</strong> darle esos documentos al modelo como contexto.</li>
             <li><strong>Generar:</strong> escribir la respuesta apoyándose en ellos.</li>
             <li><strong>Citar:</strong> indicar de qué documento sale cada dato, para poder comprobarlo.</li>
           </ul>
-          <p class="caja-aviso">Un sistema RAG es tan bueno como sus documentos: si son malos o viejos, la respuesta también.</p>`,
+          <p class="caja-aviso">Un sistema RAG es tan bueno como sus documentos: si son malos o viejos, la respuesta también.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>RAG significa generación aumentada con recuperación: el sistema busca documentos y los utiliza como contexto para responder. Puede citar fuentes irrelevantes o erróneas, así que hay que comprobar que cada referencia existe y respalda lo afirmado.</p></details>
+        `,
         tituloActividad: 'Apoyarse en documentos',
         introduccionActividad: 'Cuatro situaciones con RAG y agentes.'
       },
@@ -1072,7 +1124,9 @@
             <li><strong>Gobernanza:</strong> reglas sobre quién decide qué datos se usan, cómo se guardan y quién responde.</li>
             <li><strong>Registro:</strong> apuntar de dónde vienen los datos y qué se ha hecho con ellos.</li>
           </ul>
-          <p class="caja-aviso">Un modelo no arregla unos datos malos: los repite con mucha seguridad.</p>`,
+          <p class="caja-aviso">Un modelo no arregla unos datos malos: los repite con mucha seguridad.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>La calidad de los datos depende de su precisión, representatividad, actualidad y adecuación a la tarea. Para estudiar sesgos se comparan resultados entre grupos con muestras y criterios claros. Los porcentajes de esta simulación son ficticios.</p></details>
+        `,
         tituloActividad: 'Datos buenos, datos malos',
         introduccionActividad: 'Entrena con tres conjuntos de datos distintos y mira a quién acierta el modelo.'
       },
@@ -1090,7 +1144,9 @@
             <li><strong>Responsabilidad.</strong>Alguien responde de lo que hace el sistema.</li>
             <li><strong>Transparencia.</strong>Explicar con claridad cómo se usa la IA.</li>
           </ul>
-          <p class="caja-aviso">Ninguna IA responde por sus decisiones: responde la persona o el equipo que la usa.</p>`,
+          <p class="caja-aviso">Las personas y organizaciones que diseñan y usan IA deben asumir responsabilidades según su papel y las normas aplicables.</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>La IA puede automatizar tareas, pero las personas y organizaciones siguen teniendo responsabilidades sobre cómo se diseña y utiliza. La responsabilidad concreta depende del papel de cada participante y de las normas aplicables.</p></details>
+        `,
         tituloActividad: 'Decide como una persona responsable',
         introduccionActividad: 'Cuatro situaciones de un proyecto real.'
       },
@@ -1101,14 +1157,14 @@
         icono: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 50L32 10l22 40z" fill="#B8FF3C" stroke="#17267A" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="38" r="7" fill="#DDE3FF" stroke="#17267A" stroke-width="3"/></svg>',
         explicacion: `
           <h3>Una IA que escribe está adivinando la siguiente palabra</h3>
-          <p>Un modelo de lenguaje escribe palabra a palabra: mira lo que ya hay y calcula qué palabra encaja mejor a continuación. Lo repite una y otra vez hasta formar un texto.</p>
-          <ul class="consejos-deteccion">
-            <li><strong>Predicción:</strong> elige la siguiente palabra según lo que suele aparecer después, no porque «sepa» la respuesta.</li>
-            <li><strong>Probabilidades:</strong> cada palabra posible tiene más o menos opciones de salir.</li>
-            <li><strong>Azar controlado:</strong> si siempre elige la más probable, el texto se repite; si arriesga, es más variado pero puede perder sentido.</li>
-            <li><strong>Consecuencia:</strong> por eso puede sonar muy seguro y, aun así, inventar un dato.</li>
-          </ul>
-          <p class="caja-aviso">Una IA que escribe predice palabras que suenan bien. Que suene bien no significa que sea verdad.</p>`,
+<p>Un modelo de lenguaje escribe token a token (un token es una palabra, parte de ella o un signo): mira lo que ya hay y calcula cuál encaja mejor. Lo repite hasta formar un texto.</p>
+<ul class="consejos-deteccion">
+<li><strong>Predicción:</strong> calcula qué token suele venir después, no porque «sepa» la respuesta.</li>
+<li><strong>Probabilidades:</strong> cada token posible tiene más o menos opciones de salir.</li>
+<li><strong>Azar controlado:</strong> si siempre elige el más probable, el texto se repite; si arriesga, varía pero puede perder sentido.</li>
+<li><strong>Consecuencia:</strong> por eso puede sonar seguro y aun así inventar un dato.</li>
+</ul>
+<p class="caja-aviso">Una IA que escribe predice texto que suena bien. Que suene bien no significa que sea verdad.</p>`,
         tituloActividad: 'Elige cuánto arriesga el modelo',
         introduccionActividad: 'Cambia cuánto arriesga el modelo y mira cómo cambia la frase.'
       },
@@ -1121,12 +1177,14 @@
           <h3>Usar IA también gasta recursos</h3>
           <p>Entrenar y usar modelos grandes se hace en un centro de datos, con ordenadores que consumen electricidad y se refrigeran, a veces con mucha agua. Las cifras exactas cambian según el servicio.</p>
           <ul class="consejos-deteccion">
-            <li><strong>Entrenar:</strong> crear un modelo grande es lo que más recursos pide.</li>
+            <li><strong>Entrenar:</strong> puede consumir muchos recursos; usar el modelo muchas veces también suma un consumo considerable.</li>
             <li><strong>Usarlo:</strong> cada petición gasta un poco, y muchas peticiones suman.</li>
             <li><strong>Tamaño:</strong> una tarea sencilla no necesita el modelo más grande.</li>
             <li><strong>Criterio:</strong> no se trata de no usarla nunca, sino de usarla cuando aporta algo.</li>
           </ul>
-          <p class="caja-aviso">Antes de pedir, pregúntate: «¿necesito una IA para esto?».</p>`,
+          <p class="caja-aviso">Antes de pedir, pregúntate: «¿necesito una IA para esto?».</p>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Entrenar modelos grandes puede requerir mucha energía y equipos especializados. Utilizarlos repetidamente también consume recursos, y el total puede ser importante cuando hay millones de consultas. No hay una fase que siempre consuma más en todos los casos.</p></details>
+        `,
         tituloActividad: '¿Cuánto gasta cada petición?',
         introduccionActividad: 'Compara qué peticiones gastan más o menos y qué las hace gastar.'
       },
@@ -1142,10 +1200,10 @@
             <li><strong>Voz:</strong> con unos segundos de audio se puede imitar una voz; hay estafas con la voz de un familiar.</li>
             <li><strong>Imagen y vídeo:</strong> pueden estar creados o retocados con IA, y los detalles raros no siempre se notan.</li>
             <li><strong>Urgencia:</strong> las estafas meten prisa para que no pienses.</li>
-            <li><strong>Comprobar:</strong> llama por otro canal y pregunta algo que solo sabría esa persona.</li>
+            <li><strong>Comprobar:</strong> llama a un número que ya conozcas y habla con una persona adulta.</li>
           </ul>
           <p class="caja-aviso">Si algo te mete prisa o te pide dinero o datos, para y comprueba por otro camino.</p>
-          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>Para comprobar una noticia, busca también en fuentes fiables qué se dice de ella.</p></details>
+          <details class="quiero-saber-mas"><summary>Quiero saber más</summary><p>No uses el número ni el enlace que venga en el mensaje sospechoso. Para comprobar una noticia, busca también en fuentes fiables qué se dice de ella.</p></details>
         `,
         tituloActividad: '¿Qué haces?',
         introduccionActividad: 'Tres situaciones con audios, vídeos y fotos que pueden ser falsos.'
@@ -1157,11 +1215,11 @@
         icono: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="24" fill="#fff" stroke="#17267A" stroke-width="3"/><circle cx="32" cy="32" r="10" fill="#FF3D81" stroke="#17267A" stroke-width="3"/><path d="M32 8v8M32 48v8M8 32h8M48 32h8" stroke="#17267A" stroke-width="3" stroke-linecap="round"/></svg>',
         explicacion: `
           <h3>Saber cuándo no usarla también es una habilidad</h3>
-          <p>La IA ayuda, pero no es la mejor opción para todo.</p>
+          <p>La IA ayuda, pero no para todo.</p>
           <ul class="consejos-deteccion">
             <li><strong>Aprender:</strong> hazlo tú primero; si la IA lo hace todo, no entrenas.</li>
-            <li><strong>Cosas importantes:</strong> salud, dinero o seguridad: pregunta a una persona de confianza.</li>
-            <li><strong>Sentimientos:</strong> si te sientes mal, habla con una persona de confianza.</li>
+            <li><strong>Importante:</strong> salud, dinero o seguridad: pregunta a una persona de confianza.</li>
+            <li><strong>Sentimientos:</strong> si te sientes mal, habla con una persona de confianza. Si estás en peligro o crees que puedes hacerte daño, busca ayuda adulta inmediata.</li>
             <li><strong>Privacidad:</strong> si te piden datos tuyos o de otros, mejor no darlos.</li>
           </ul>
           <p class="caja-aviso">Hay apps con «amigos» o «parejas» de IA. Pueden parecer que te entienden, pero no sienten ni te conocen de verdad, y quien las hace puede guardar lo que le cuentas. Para hablar de lo que sientes, mejor una persona de confianza.</p>
@@ -1322,16 +1380,16 @@
     ];
     const opcionesPrivacidadPrimaria = [
       { valor: 'verde', texto: '🟢 Seguro para compartir', clase: 'boton-menta' },
-      { valor: 'ambar', texto: '🟡 Depende: pregunta a un adulto', clase: 'boton-acento' },
+      { valor: 'ambar', texto: '🟡 Depende: pregunta a un adulto', clase: 'boton-ambar' },
       { valor: 'rojo', texto: '🔴 Privado y peligroso', clase: 'boton-rojo' },
       { valor: 'ajeno', texto: '👥 Es de otra persona', clase: 'boton-claro' }
     ];
 
     // Misión 5: mensajes para entrenar el filtro de spam
     const listaMensajesSpam = [
-      { dibujo: '✉️', nombre: '«¡Enhorabuena! Has ganado un móvil. Pulsa aquí en las próximas 24 horas para reclamarlo.»', categoria: 'spam',
-        explicacion: 'Spam. Tres pistas clásicas: premio que no esperabas, prisa y un enlace para pulsar. Son las características (features) que el modelo aprende a buscar.',
-        pista: 'Fíjate en si hay premio, prisa o un enlace raro.' },
+      { dibujo: '✉️', nombre: '«¡Pastillas milagro! Compra 3 y llévate 10 gratis. Solo hoy.»', categoria: 'spam',
+        explicacion: 'Spam. Tres pistas clásicas: una promesa increíble, prisa y querer venderte algo. No se hace pasar por nadie ni te pide datos: eso lo distingue del phishing. Son las características (features) que el modelo aprende a buscar.',
+        pista: 'Fíjate en si promete algo increíble para venderte algo, sin hacerse pasar por nadie.' },
       { dibujo: '✉️', nombre: '«Rebajas de otoño en tu tienda de deportes: 20 % hasta el domingo. Si no quieres más avisos, puedes darte de baja aquí.»', categoria: 'publicidad',
         explicacion: 'Publicidad. Anuncia algo con claridad; no pide datos secretos ni inventa premios, y te deja darte de baja.',
         pista: 'Fíjate en si anuncia algo sin engañar ni pedir datos secretos.' },
@@ -1468,7 +1526,7 @@
     ];
     const opcionesPrivacidadSecundaria = [
       { valor: 'verde', texto: '🟢 Se puede compartir', clase: 'boton-menta' },
-      { valor: 'ambar', texto: '🟠 Depende, lo pienso', clase: 'boton-ambar' },
+      { valor: 'ambar', texto: '🟡 Depende, lo pienso', clase: 'boton-ambar' },
       { valor: 'rojo', texto: '🔴 Privado, no lo comparto', clase: 'boton-rojo' }
     ];
 
@@ -1489,7 +1547,7 @@
         explicacion: 'Con pocos audios no ha aprendido suficiente variedad y acierta a ratos. Pocos datos suelen significar malos resultados.' },
       { id: 'variados', dibujo: '🌍', titulo: '200 horas de audios de gente de distintas regiones, edades y voces',
         respuestas: [true, true, true, true],
-        explicacion: 'Con muchos datos y de voces muy distintas, el sistema entiende a todo el mundo. Datos variados, resultados más justos.' }
+        explicacion: 'En esta simulación reconoce las cuatro voces. En la realidad, incluso con datos diversos puede fallar. Datos variados ayudan a que sea más justo.' }
     ];
     const listaOpcionesSesgo = [
       { texto: 'Entrenarla solo con los datos más fáciles de conseguir.', correcta: false,
@@ -1516,86 +1574,86 @@
       { categoria: 'conversar', nombre: 'ChatGPT', alias: ['chatgpt', 'chat gpt', 'gpt', 'openai'], empresa: 'OpenAI',
         sirve: 'Es el asistente más versátil: explicar, redactar, resumir, dar ideas, y también crear imágenes y hablar por voz.',
         ojo: 'Puede inventarse datos con mucha seguridad. Pide fuentes y compruébalas.',
-        edad: 'Mínimo 13 años, con permiso de la familia hasta los 18.' },
+        edad: 'Mínimo 13 años, con permiso de la familia hasta los 18.', permiso: 'familia' },
       { categoria: 'conversar', nombre: 'Gemini', alias: ['gemini'], empresa: 'Google',
         sirve: 'Va integrado en el mundo Google (buscador, Gmail, Docs, Android) y maneja texto, imágenes y más.',
         ojo: 'Si tiene acceso a tus cosas de Google, cuida qué permisos le das.',
-        edad: 'Mínimo 13 años (en España, 14 para tener tu propia cuenta de Google). Las cuentas para menores cambian según el país.' },
+        edad: 'Mínimo 13 años (en España, 14 para tener tu propia cuenta de Google). La edad y las cuentas para menores cambian según el país y el servicio: compruébalo en su página de ayuda.', permiso: 'familia' },
       { categoria: 'conversar', nombre: 'Claude', alias: ['claude', 'anthropic'], empresa: 'Anthropic',
         sirve: 'Se usa mucho para escribir con cuidado, analizar documentos largos y programar.',
         ojo: 'Como todas, puede equivocarse: contrasta lo importante.',
-        edad: 'Solo para mayores de 18 años. Si eres menor, no puedes crear cuenta.' },
+        edad: 'Solo para mayores de 18 años. Si eres menor, no puedes crear cuenta.', permiso: 'adultos' },
       { categoria: 'conversar', nombre: 'Microsoft Copilot', alias: ['copilot', 'microsoft copilot'], empresa: 'Microsoft',
         sirve: 'Va dentro de Windows, Edge y Office: útil para trabajar con documentos, hojas de cálculo y presentaciones.',
         ojo: 'Muchas funciones están pensadas para trabajo y de pago.',
-        edad: 'Mínimo 13 años; según el país la edad puede ser mayor.' },
+        edad: 'Mínimo 13 años; según el país la edad puede ser mayor.', permiso: 'familia' },
       { categoria: 'conversar', nombre: 'Otras que verás por ahí', empresa: 'Meta, X, DeepSeek, Mistral…',
         sirve: 'Meta AI, Grok (dentro de la red social X), DeepSeek o Le Chat (de Mistral, una empresa europea) funcionan de forma parecida.',
         ojo: 'Cada una tiene sus normas y su forma de tratar tus datos: léelas con un adulto.',
-        edad: 'La mayoría pide 13 años o más. Compruébalo siempre en sus condiciones.' },
+        edad: 'La mayoría pide 13 años o más. Compruébalo siempre en sus condiciones.', permiso: 'familia' },
 
       { categoria: 'codigo', nombre: 'GitHub Copilot', alias: ['github copilot', 'github'], empresa: 'GitHub (Microsoft)',
         sirve: 'Te sugiere código mientras programas, dentro del editor.',
         ojo: 'Sugiere código que parece correcto y puede tener errores. Hay que probarlo.',
-        edad: 'Pensada para personas que ya programan. Pregunta a tu docente si hay opciones educativas.' },
+        edad: 'Pensada para personas que ya programan. Pregunta a tu docente si hay opciones educativas.', permiso: 'consultar' },
       { categoria: 'codigo', nombre: 'Cursor y Claude Code', alias: ['cursor', 'claude code'], empresa: 'Cursor y Anthropic',
         sirve: 'Herramientas que pueden trabajar sobre un proyecto entero, no solo sobre un trozo de código.',
         ojo: 'Si les dejas hacerlo todo, no aprendes. Úsalas para que te expliquen el código.',
-        edad: 'Están pensadas para personas adultas que programan.' },
+        edad: 'Están pensadas para personas adultas que programan.', permiso: 'adultos' },
       { categoria: 'codigo', nombre: 'Asistentes de chat', empresa: 'ChatGPT, Gemini, Claude…',
         sirve: 'También sirven para entender un error, explicarte un trozo de código o proponer ideas.',
         ojo: 'Pídeles que te lo expliquen paso a paso en vez de que lo hagan todo por ti.',
-        edad: 'Las mismas normas de edad de cada asistente.' },
+        edad: 'Las mismas normas de edad de cada asistente.', permiso: 'familia' },
 
       { categoria: 'imagenes', nombre: 'Imágenes dentro de ChatGPT y Gemini', empresa: 'OpenAI y Google',
         sirve: 'Crear y editar imágenes escribiendo lo que quieres con tus propias palabras.',
         ojo: 'Se pueden crear imágenes falsas muy realistas. No uses la cara de otras personas.',
-        edad: 'Las mismas normas de edad del asistente donde se usen.' },
+        edad: 'Las mismas normas de edad del asistente donde se usen.', permiso: 'familia' },
       { categoria: 'imagenes', nombre: 'Midjourney', alias: ['midjourney'], empresa: 'Midjourney',
         sirve: 'Muy usada para ilustración y arte, con un acabado muy artístico.',
         ojo: 'Pregunta siempre si puedes usar el resultado en trabajos de clase.',
-        edad: 'Consulta sus condiciones: suele estar pensada para personas adultas.' },
+        edad: 'Consulta sus condiciones: suele estar pensada para personas adultas.', permiso: 'adultos' },
       { categoria: 'imagenes', nombre: 'Adobe Firefly', alias: ['firefly', 'adobe'], empresa: 'Adobe',
         sirve: 'Pensada para diseño, integrada con las herramientas de Adobe.',
         ojo: 'Como cualquier generador, puede crear imágenes que parecen reales y no lo son.',
-        edad: 'Consulta sus condiciones de uso.' },
+        edad: 'Consulta sus condiciones de uso.', permiso: 'consultar' },
 
       { categoria: 'video', nombre: 'Veo y Sora', alias: ['veo', 'sora'], empresa: 'Google y OpenAI',
         sirve: 'Generan clips de vídeo cortos a partir de texto o de imágenes.',
         ojo: 'Es la puerta de entrada de los deepfakes (vídeos falsos creados con IA). Si algo parece demasiado perfecto, duda.',
-        edad: 'Dependen de las normas del servicio donde se usen. Consúltalo con un adulto.' },
+        edad: 'Dependen de las normas del servicio donde se usen. Consúltalo con un adulto.', permiso: 'consultar' },
       { categoria: 'video', nombre: 'Runway y Kling', alias: ['runway', 'kling'], empresa: 'Runway y Kuaishou',
         sirve: 'Generan y editan vídeo con más control sobre la cámara y el movimiento.',
         ojo: 'Nunca uses con ellas la imagen o la voz de otra persona sin su permiso.',
-        edad: 'Consulta sus condiciones: suelen estar pensadas para personas adultas.' },
+        edad: 'Consulta sus condiciones: suelen estar pensadas para personas adultas.', permiso: 'adultos' },
 
       { categoria: 'audio', nombre: 'Suno', alias: ['suno'], empresa: 'Suno',
         sirve: 'Crea canciones a partir de una descripción escrita.',
         ojo: 'Sobre quién es el autor y los derechos de la música generada hay mucho debate: pregunta antes de publicarla.',
-        edad: 'Consulta sus condiciones de uso.' },
+        edad: 'Consulta sus condiciones de uso.', permiso: 'consultar' },
       { categoria: 'audio', nombre: 'ElevenLabs', alias: ['elevenlabs', 'eleven labs'], empresa: 'ElevenLabs',
         sirve: 'Crea voces sintéticas muy realistas para leer textos o narrar vídeos.',
         ojo: 'Copiar la voz de una persona sin su permiso está mal y puede tener consecuencias.',
-        edad: 'Consulta sus condiciones de uso.' },
+        edad: 'Consulta sus condiciones de uso.', permiso: 'consultar' },
 
       { categoria: 'estudio', nombre: 'Perplexity', alias: ['perplexity'], empresa: 'Perplexity',
         sirve: 'Es un buscador con IA que enlaza las fuentes de cada respuesta, para poder comprobarlas.',
         ojo: 'Que cite fuentes no significa que siempre acierte: abre los enlaces y léelos.',
-        edad: 'Consulta sus condiciones de uso.' },
+        edad: 'Consulta sus condiciones de uso.', permiso: 'consultar' },
       { categoria: 'estudio', nombre: 'NotebookLM', alias: ['notebooklm', 'notebook lm'], empresa: 'Google',
         sirve: 'Estudia a partir de tus propios documentos: hace resúmenes y preguntas sobre tus apuntes.',
         ojo: 'Solo es tan buena como los apuntes que le des. Revisa que los resúmenes sean correctos.',
-        edad: 'Va con una cuenta de Google: aplica sus normas de edad.' },
+        edad: 'Va con una cuenta de Google: aplica sus normas de edad.', permiso: 'familia' },
 
       { categoria: 'abiertos', nombre: 'Hugging Face', alias: ['hugging face', 'huggingface'], empresa: 'Hugging Face',
         sirve: 'Es una plataforma donde se comparten modelos y conjuntos de datos abiertos, para poder estudiarlos, probarlos y adaptarlos. Demuestra que la IA no es solo de unas pocas empresas.',
         ojo: 'Cualquiera puede subir cosas: no todo es seguro ni adecuado, y cada modelo tiene su licencia con condiciones. Úsala siempre con una persona adulta.',
-        edad: 'Consulta sus condiciones de uso.' },
+        edad: 'Consulta sus condiciones de uso.', permiso: 'consultar' },
 
       { categoria: 'agentes', nombre: 'Agentes en las apps de trabajo', alias: ['agentes de trabajo', 'apps de tareas', 'clickup'], empresa: 'ClickUp y otras apps de trabajo',
         sirve: 'Algunas apps de tareas y de oficina incluyen agentes: preparan informes, responden preguntas o hacen tareas siguiendo tus instrucciones.',
         ojo: 'Actúan, no solo hablan. Mira qué permisos les das y aprueba tú lo que no se pueda deshacer.',
-        edad: 'Suelen estar pensadas para trabajo y para personas adultas: consulta sus condiciones.' }
+        edad: 'Suelen estar pensadas para trabajo y para personas adultas: consulta sus condiciones.', permiso: 'adultos' }
     ];
 
     const listaRondasHerramientas = [
@@ -1605,7 +1663,8 @@
         opciones: [
           { texto: 'Un generador de imágenes que dibuje un resumen visual de tus apuntes.', correcta: false },
           { texto: 'Un asistente de texto o una herramienta de estudio que trabaje con tus documentos.', correcta: true },
-          { texto: 'Un generador de música que convierta tus apuntes en una canción para repasar.', correcta: false }
+          { texto: 'Un generador de música que convierta tus apuntes en una canción para repasar.', correcta: false },
+          { texto: 'Un buscador con fuentes que encuentre en internet un resumen de otra persona sobre un tema parecido a tus apuntes.', correcta: false }
         ],
         explicacion: 'Para resumir y preguntar sobre textos, lo mejor es un asistente de texto o una herramienta de estudio (como los asistentes de chat o NotebookLM). Eso sí: revisa que el resumen sea correcto.'
       },
@@ -1615,7 +1674,8 @@
         opciones: [
           { texto: 'Un generador de imágenes que cree un dibujo nuevo a partir de tu descripción.', correcta: true },
           { texto: 'Un asistente de código que escriba el programa de una página web.', correcta: false },
-          { texto: 'Un buscador con fuentes que encuentre una página con logotipos ya hechos.', correcta: false }
+          { texto: 'Un buscador con fuentes que encuentre una página con logotipos ya hechos.', correcta: false },
+          { texto: 'Un generador de voz que lea en alto el nombre de tu equipo.', correcta: false }
         ],
         explicacion: 'Un generador de imágenes (el de ChatGPT o Gemini, Midjourney, Firefly…) crea imágenes desde una descripción. Revisa que no se parezca a un logo ya existente.'
       },
@@ -1625,7 +1685,8 @@
         opciones: [
           { texto: 'Un generador de vídeo que cree una película con la respuesta.', correcta: false },
           { texto: 'Un generador de imágenes que dibuje un esquema con el tema.', correcta: false },
-          { texto: 'Un buscador con IA que enlace las fuentes de cada dato que da.', correcta: true }
+          { texto: 'Un buscador con IA que enlace las fuentes de cada dato que da.', correcta: true },
+          { texto: 'Un asistente de código que escriba un programa que te cuente de dónde sale cada dato.', correcta: false }
         ],
         explicacion: 'Un buscador con IA que cita fuentes (como Perplexity) te deja comprobar de dónde sale cada dato. Pero abre los enlaces: citar una fuente no garantiza que acierte.'
       },
@@ -1635,7 +1696,8 @@
         opciones: [
           { texto: 'Un generador de voz que lea en alto el error que te sale.', correcta: false },
           { texto: 'Un asistente de chat o de código al que le pides que te explique el error.', correcta: true },
-          { texto: 'Un generador de música que ponga una canción mientras buscas el fallo.', correcta: false }
+          { texto: 'Un generador de música que ponga una canción mientras buscas el fallo.', correcta: false },
+          { texto: 'Un generador de imágenes que dibuje un esquema bonito con el mensaje de error que te sale.', correcta: false }
         ],
         explicacion: 'Un asistente de chat o de código te explica qué falla. Truco: pídele que te lo explique paso a paso, en vez de que lo arregle sin más. Así aprendes.'
       },
@@ -1645,7 +1707,8 @@
         opciones: [
           { texto: 'Un generador de música con IA que cree una melodía nueva.', correcta: true },
           { texto: 'Un buscador con fuentes que encuentre canciones ya publicadas.', correcta: false },
-          { texto: 'Un asistente de código que escriba la letra de una canción.', correcta: false }
+          { texto: 'Un asistente de código que escriba la letra de una canción.', correcta: false },
+          { texto: 'Un generador de vídeo que cree una película muda con las notas de la canción.', correcta: false }
         ],
         explicacion: 'Un generador de música (como Suno) crea canciones desde una descripción. Antes de publicarla, pregunta qué se permite sobre los derechos y no pidas copiar a un artista concreto.'
       }
@@ -1703,12 +1766,13 @@
         titulo: 'El trabajo de Lengua',
         historia: 'Tienes que entregar un trabajo de Lengua. Un compañero te propone pedirle a una IA que lo escriba entero y entregarlo tal cual.',
         opciones: [
-          { texto: 'Aceptar la propuesta: así os quitáis el trabajo de encima y os sobra tiempo.', correcta: false,
+          { texto: 'Aceptar la propuesta: así te quitas el trabajo de encima y te sobra tiempo.', correcta: false,
             comentario: 'Así no aprendes nada y el trabajo no es tuyo. Eso es copiar, aunque lo haya escrito una máquina.' },
           { texto: 'Usar la IA para pedir un guion y ejemplos, y escribirlo yo con mis palabras.', correcta: true,
-            comentario: 'Bien visto. La IA te echa una mano con las ideas, pero el texto y lo que cuentas son tuyos. Si tu profe lo pide, di que la has usado.' },
+            comentario: 'Bien visto. La IA te echa una mano con las ideas, pero el texto y lo que cuentas son tuyos. Si una IA te ayuda con un trabajo, dilo y cuenta para qué la usaste, y sigue las normas de tu centro.' },
           { texto: 'Pedirle que lo escriba y cambiar algunas palabras con un parafraseador.', correcta: false,
-            comentario: 'Cambiar palabras no lo convierte en tu trabajo. Sigue sin ser tuyo y sigues sin aprender.' }
+            comentario: 'Cambiar palabras no lo convierte en tu trabajo. Sigue sin ser tuyo y sigues sin aprender.' },
+          { texto: 'Pedirle que lo escriba entero y no decir nada, porque el profe no puede saberlo.', correcta: false, comentario: 'Que no se note no lo hace tuyo. El trabajo sigue sin ser tuyo y, además, ocultarlo no es honesto.' }
         ]
       },
       {
@@ -1720,7 +1784,8 @@
           { texto: 'Contárselo solo a él y a nadie más, porque nunca me juzga ni me lleva la contraria.', correcta: false,
             comentario: 'Desahogarte está bien, pero un chatbot no sustituye a una persona. No te conoce y puede darte la razón por sistema. Habla también con alguien de confianza.' },
           { texto: 'Hacer siempre lo que me diga, porque seguro que sabe lo que me conviene.', correcta: false,
-            comentario: 'Las decisiones importantes no se delegan en una IA. Puede equivocarse y no conoce tu situación real.' }
+            comentario: 'Las decisiones importantes no se delegan en una IA. Puede equivocarse y no conoce tu situación real.' },
+          { texto: 'Dejar de hablar con mis amigos y contárselo solo a él, porque me entiende mejor.', correcta: false, comentario: 'Alejarte de las personas no ayuda. Un chatbot no te conoce y no puede acompañarte como alguien de confianza.' }
         ]
       },
       {
@@ -1732,7 +1797,8 @@
           { texto: 'Mirar sin intervenir y esperar a que otra persona haga algo al respecto.', correcta: false,
             comentario: 'Mirar sin hacer nada también ayuda a que pase. Es mejor decir que no.' },
           { texto: 'Decir que no, no compartirlo y, si se difunde, avisar a un adulto.', correcta: true,
-            comentario: 'Eso es. Decir que no mola más de lo que parece, y avisar a un adulto ayuda a frenarlo antes de que haga daño.' }
+            comentario: 'Eso es. Decir que no mola más de lo que parece, y avisar a un adulto ayuda a frenarlo antes de que haga daño.' },
+          { texto: 'Mandárselo solo a un amigo de confianza, porque así no se entera tanta gente.', correcta: false, comentario: 'Un solo reenvío ya lo saca de tu control. Un deepfake de una persona real hace daño aunque lo vean pocos.' }
         ]
       },
       {
@@ -1744,7 +1810,8 @@
           { texto: 'Mirar qué permisos hacen falta de verdad, dar solo los necesarios o no usarla.', correcta: true,
             comentario: 'Exacto. Una app de edición no necesita tus contactos ni tu ubicación. Da solo lo imprescindible y, si dudas, pregunta a un adulto.' },
           { texto: 'Aceptar todos los permisos solo porque también lo han hecho todos mis amigos.', correcta: false,
-            comentario: 'Que lo haga mucha gente no lo hace seguro. Cada uno protege lo suyo.' }
+            comentario: 'Que lo haga mucha gente no lo hace seguro. Cada uno protege lo suyo.' },
+          { texto: 'Aceptar solo los permisos que me parezcan bien, sin leer qué pide cada uno ni para qué lo usa.', correcta: false, comentario: 'Elegir sin leer no es elegir. Hay que mirar qué pide cada permiso y si de verdad hace falta.' }
         ]
       }
     ];
@@ -1802,11 +1869,12 @@
         historia: 'Tu agente de estudio ha preparado un resumen y quiere enviarlo por correo a toda tu familia.',
         opciones: [
           { texto: 'Dejar que lo envíe él solo, sin mirar el texto ni los destinatarios.', correcta: false,
-            comentario: 'Si se equivoca en el contenido o en los destinatarios, no hay vuelta atrás. Enviar es una acción que no se puede deshacer.' },
+            comentario: 'Si se equivoca en el contenido o en los destinatarios, puede ser imposible corregirlo. Enviar es una acción difícil de deshacer.' },
           { texto: 'Leer el resumen y los destinatarios, y aprobar yo el envío.', correcta: true,
             comentario: 'Eso es. Enviar, publicar, comprar o borrar lo apruebas tú. El agente propone y tú decides.' },
           { texto: 'Darle permiso para enviar siempre lo que quiera, así no pregunta más.', correcta: false,
-            comentario: 'Un permiso permanente es lo contrario del mínimo permiso. Mejor que pida cada vez que vaya a hacer algo importante.' }
+            comentario: 'Un permiso permanente es lo contrario del mínimo permiso. Mejor que pida cada vez que vaya a hacer algo importante.' },
+          { texto: 'Pedirle que me avise después de enviarlo, para ver si se ha equivocado.', correcta: false, comentario: 'Después ya es tarde: enviar es difícil de deshacer. La aprobación va antes de enviar.' }
         ]
       },
       {
@@ -1818,7 +1886,8 @@
           { texto: 'Ignorar esa orden, no enviar nada y avisar a una persona de confianza.', correcta: true,
             comentario: 'Muy bien. Una web no manda sobre tu agente. Avisar ayuda a que nadie más caiga.' },
           { texto: 'Guardar la orden en el plan para hacerla cuando termine con lo demás.', correcta: false,
-            comentario: 'Aplazarla no la hace segura. Una orden escondida en una web no debería entrar nunca en el plan.' }
+            comentario: 'Aplazarla no la hace segura. Una orden escondida en una web no debería entrar nunca en el plan.' },
+          { texto: 'Preguntarle al propio agente si la orden es de fiar y hacer lo que conteste.', correcta: false, comentario: 'El agente no distingue una orden escondida de una de verdad. Lo que lee son datos, no órdenes.' }
         ]
       },
       {
@@ -1826,11 +1895,12 @@
         historia: 'El agente propone «borrar todas las carpetas antiguas» para ordenar tu ordenador.',
         opciones: [
           { texto: 'Aceptar que borre todo lo que vea repetido o viejo, porque así queda todo limpio.', correcta: false,
-            comentario: 'Borrar no se puede deshacer y el agente puede confundirse sobre qué es antiguo o inútil.' },
+            comentario: 'Borrar puede ser difícil o imposible de deshacer, y el agente puede confundirse sobre qué es antiguo o inútil.' },
           { texto: 'Pedirle que enseñe la lista de lo que borraría y aprobar solo lo que decida yo.', correcta: true,
             comentario: 'Exacto. Antes de borrar, mira qué se borra. Lo irreversible lo decides tú.' },
           { texto: 'Aceptar sin mirar la lista si el agente asegura que son archivos duplicados.', correcta: false,
-            comentario: 'Puede equivocarse con total seguridad. Compruébalo tú antes de aprobar.' }
+            comentario: 'Puede equivocarse con total seguridad. Compruébalo tú antes de aprobar.' },
+          { texto: 'Dejar que borre solo las carpetas que él considere más viejas sin enseñarme cuáles.', correcta: false, comentario: 'Sigue siendo borrar sin mirar. Antes de borrar, tú ves la lista y decides.' }
         ]
       },
       {
@@ -1842,7 +1912,8 @@
           { texto: 'Dar solo el acceso que necesita para la tarea o no usarla.', correcta: true,
             comentario: 'Mínimo permiso. Si tienes dudas, pregunta a un adulto antes de dar acceso.' },
           { texto: 'Aceptar los permisos y no mirar después lo que hace con ellos.', correcta: false,
-            comentario: 'Un agente con muchos permisos necesita más supervisión, no menos. Pide siempre el registro de lo que hace.' }
+            comentario: 'Un agente con muchos permisos necesita más supervisión, no menos. Pide siempre el registro de lo que hace.' },
+          { texto: 'Darle los permisos y ponerme una alarma para revisar su trabajo dentro de un mes.', correcta: false, comentario: 'Un mes es mucho tiempo con permisos de sobra. Mejor dar solo el acceso necesario desde el principio.' }
         ]
       },
       {
@@ -1854,7 +1925,8 @@
           { texto: 'Esperar sin tocar nada, porque seguro que termina por sí solo.', correcta: false,
             comentario: 'Puede seguir repitiéndose y gastar recursos o hacer cosas que no querías. Mejor pararlo.' },
           { texto: 'Darle más permisos al agente para que pruebe otras cosas distintas.', correcta: false,
-            comentario: 'Más permisos no arreglan un atasco y aumentan el riesgo. Primero se para y se revisa.' }
+            comentario: 'Más permisos no arreglan un atasco y aumentan el riesgo. Primero se para y se revisa.' },
+          { texto: 'Cerrar el ordenador del todo sin mirar qué ha hecho el agente hasta ahora.', correcta: false, comentario: 'Apagar sin revisar no te dice qué hizo. Para y lee su registro.' }
         ]
       }
     ];
@@ -1936,7 +2008,8 @@
           { texto: 'Empezar un chat nuevo con un resumen de lo importante.', correcta: true,
             comentario: 'Eso es. Un resumen corto y claro en un chat nuevo le devuelve el hilo.' },
           { texto: 'Escribirle todo en mayúsculas para que le dé más importancia.', correcta: false,
-            comentario: 'Gritar no cambia lo que cabe en su memoria de trabajo. Ordenar el contexto sí.' }
+            comentario: 'Gritar no cambia lo que cabe en su memoria de trabajo. Ordenar el contexto sí.' },
+          { texto: 'Cambiar de IA y repetir el mismo chat largo con las mismas 80 instrucciones.', correcta: false, comentario: 'El problema es la longitud del chat, no la marca. Un chat nuevo con un resumen corto ayuda más.' }
         ]
       },
       {
@@ -1948,7 +2021,8 @@
           { texto: 'Añadir una tercera orden distinta para que elija la que prefiera.', correcta: false,
             comentario: 'Más órdenes mezcladas empeoran la confusión. Mejor dejar una sola.' },
           { texto: 'Pensar que la IA es tonta, borrar el chat y no volver a usarla.', correcta: false,
-            comentario: 'No es cuestión de tonta o lista: el modelo recibió órdenes contrarias. Se arregla con una descripción clara.' }
+            comentario: 'No es cuestión de tonta o lista: el modelo recibió órdenes contrarias. Se arregla con una descripción clara.' },
+          { texto: 'Pedirle las dos cosas a la vez con más fuerza, para que se esfuerce más.', correcta: false, comentario: 'Más fuerza no resuelve que las órdenes choquen. Quita una y deja una sola instrucción clara.' }
         ]
       },
       {
@@ -1960,7 +2034,8 @@
           { texto: 'Comprobarlo en una fuente fiable antes de usarlo.', correcta: true,
             comentario: 'Eso es. Cuando un dato importa (fechas, cifras, citas), se verifica fuera del modelo.' },
           { texto: 'Pedirle que lo repita para ver si coincide.', correcta: false,
-            comentario: 'Repetir no es comprobar: puede repetir el mismo error. Hay que mirar otra fuente.' }
+            comentario: 'Repetir no es comprobar: puede repetir el mismo error. Hay que mirar otra fuente.' },
+          { texto: 'Fiarte porque coincide con lo primero que sale en un buscador, sin abrir la página.', correcta: false, comentario: 'Un buscador no es una fuente por sí solo. Abre una fuente fiable y comprueba el dato.' }
         ]
       },
       {
@@ -1972,7 +2047,8 @@
           { texto: 'Recordar que puede no saber lo reciente y contrastarlo con una fuente actual.', correcta: true,
             comentario: 'Eso es. Para lo reciente, mira una fuente actual y fiable.' },
           { texto: 'Pensar que se lo inventa todo siempre y no usarla para nada más.', correcta: false,
-            comentario: 'No siempre: a veces acierta. Lo importante es no fiarte sin comprobar.' }
+            comentario: 'No siempre: a veces acierta. Lo importante es no fiarte sin comprobar.' },
+          { texto: 'Pedirle que te confirme si lo que dice es actual y fiarte de su respuesta.', correcta: false, comentario: 'Puede confirmarlo con la misma seguridad aunque se equivoque. Mejor mira una fuente actual.' }
         ]
       },
       {
@@ -1984,7 +2060,8 @@
           { texto: 'Un modelo predice texto probable; que suene bien no demuestra que entienda.', correcta: true,
             comentario: 'Exacto. Por eso conviene revisar lo que escribe, aunque suene muy convincente.' },
           { texto: 'No, porque la IA no usa datos y solo sigue reglas escritas a mano.', correcta: false,
-            comentario: 'Al contrario: aprende de muchísimos datos. Lo que no hace es entender como una persona.' }
+            comentario: 'Al contrario: aprende de muchísimos datos. Lo que no hace es entender como una persona.' },
+          { texto: 'Es verdad a medias: entiende las palabras como una persona, pero solo cuando escribe en español.', correcta: false, comentario: 'No entiende como una persona en ningún idioma. Un modelo predice texto probable a partir de datos.' }
         ]
       }
     ];
@@ -2097,21 +2174,21 @@
     const laboratorioMision24 = {
       aviso: 'Es una simulación: los resultados están escritos a mano y no hay ninguna IA real. Sirve para practicar cómo se hace un experimento.',
       variable: { etiqueta: '¿Qué instrucción quieres probar? Prueba al menos dos.', opciones: [
-        { id: 'a', texto: 'Sin ejemplo: «Explica la fotosíntesis»',
+        { id: 'a', texto: 'Sin analogía: «Explica la fotosíntesis»',
           resultado: { texto: '«La fotosíntesis es el proceso por el cual las plantas convierten la energía de la luz en energía química.»', medida: 'Claridad para 6.º: 2 de 5', barras: [{ etiqueta: 'Claridad', valor: 40 }] } },
-        { id: 'b', texto: 'Con ejemplo: «Explica la fotosíntesis como si fuera una receta de cocina»',
+        { id: 'b', texto: 'Con analogía: «Explica la fotosíntesis como si fuera una receta de cocina»',
           resultado: { texto: '«Ingredientes: luz, agua y aire. Receta: la hoja lo mezcla con ayuda de la clorofila y sale azúcar y oxígeno.»', medida: 'Claridad para 6.º: 4 de 5', barras: [{ etiqueta: 'Claridad', valor: 80 }] } },
-        { id: 'c', texto: 'Con ejemplo y público: «Explica la fotosíntesis a alumnos de 6.º como si fuera una receta de cocina»',
+        { id: 'c', texto: 'Con analogía y público: «Explica la fotosíntesis a alumnos de 6.º como si fuera una receta de cocina»',
           resultado: { texto: '«Imagina una cocina dentro de la hoja. Entran luz, agua y aire; sale azúcar, que es la comida de la planta, y oxígeno. ¡Y sin encender el fuego!»', medida: 'Claridad para 6.º: 5 de 5', barras: [{ etiqueta: 'Claridad', valor: 100 }] } }
       ] },
       minimoPruebas: 2,
       conclusion: { pregunta: 'Con lo que has visto, ¿qué puedes concluir?', opciones: [
-        { texto: 'En estas pruebas, añadir un ejemplo y decir el público hizo la explicación más clara.', correcta: true,
+        { texto: 'En estas pruebas, añadir una analogía y decir el público hizo la explicación más clara.', correcta: true,
           comentario: 'Eso es: una conclusión se basa en lo que ha pasado en tus pruebas, sin exagerar.' },
-        { texto: 'Los ejemplos siempre mejoran cualquier respuesta de una IA.', correcta: false,
+        { texto: 'Las analogías siempre mejoran cualquier respuesta de una IA.', correcta: false,
           comentario: 'Con tan pocas pruebas no puedes decir «siempre». Habría que repetirlo con otros temas.' },
         { texto: 'La instrucción más larga siempre es la mejor.', correcta: false,
-          comentario: 'Aquí ganó la más larga, pero lo que ayudó fue lo que añadía (ejemplo y público), no la longitud.' },
+          comentario: 'Aquí ganó la más larga, pero lo que ayudó fue lo que añadía (analogía y público), no la longitud.' },
         { texto: 'No se puede concluir nada.', correcta: false,
           comentario: 'Sí se puede: lo que ha pasado en tus pruebas es una evidencia, aunque pequeña.' }
       ] }
@@ -2128,7 +2205,8 @@
           { texto: 'Escribir un objetivo claro: «cada viernes, prepara un repaso de 10 minutos de lo visto en la semana».', correcta: true,
             comentario: 'Un objetivo claro y medible permite saber si lo ha conseguido.' },
           { texto: 'Darle todos los permisos posibles para que se apañe como pueda con el objetivo.', correcta: false,
-            comentario: 'Más permisos no arreglan un objetivo vago y aumentan el riesgo.' }
+            comentario: 'Más permisos no arreglan un objetivo vago y aumentan el riesgo.' },
+          { texto: 'Pedirle que haga todo lo que pueda por mí, sin límites ni plazos concretos.', correcta: false, comentario: 'Sin plazo ni límite no sabes cuándo ha terminado ni si lo ha hecho bien.' }
         ]
       },
       {
@@ -2140,7 +2218,8 @@
           { texto: 'Darle solo lo que necesita para la tarea, como tus apuntes.', correcta: true,
             comentario: 'Mínimo permiso: solo lo necesario para el objetivo.' },
           { texto: 'Darle el correo y las fotos, por si acaso hacen falta.', correcta: false,
-            comentario: 'El correo permite enviar mensajes: no hace falta para repasar.' }
+            comentario: 'El correo permite enviar mensajes: no hace falta para repasar.' },
+          { texto: 'Darle todo menos la ubicación, porque es lo único que da miedo.', correcta: false, comentario: 'El problema no es solo la ubicación: cada herramienta de más es un riesgo más.' }
         ]
       },
       {
@@ -2148,11 +2227,12 @@
         historia: 'Tu agente encadena: buscar fecha, redactar el aviso y enviarlo.',
         opciones: [
           { texto: 'Que lo busque, lo redacte y lo envíe él solo sin preguntar a nadie.', correcta: false,
-            comentario: 'Enviar no se puede deshacer: lo aprueba una persona.' },
+            comentario: 'Enviar es difícil de deshacer: lo aprueba una persona.' },
           { texto: 'Que busque y redacte solo, y que el envío lo apruebes tú.', correcta: true,
             comentario: 'Cada paso con su permiso: lo irreversible, con aprobación humana.' },
           { texto: 'Quitar el paso de buscar la fecha para que haya menos pasos.', correcta: false,
-            comentario: 'No resuelve el riesgo: el problema es enviar sin aprobar.' }
+            comentario: 'No resuelve el riesgo: el problema es enviar sin aprobar.' },
+          { texto: 'Que redacte y envíe solo, y que busque la fecha cuando yo se lo pida.', correcta: false, comentario: 'Redactar y enviar sin que lo apruebes sigue siendo el riesgo: enviar se aprueba antes.' }
         ]
       },
       {
@@ -2164,14 +2244,15 @@
           { texto: 'Pedirle el registro de pasos y leerlo con calma.', correcta: true,
             comentario: 'El registro dice qué hizo y por qué: es parte del diseño.' },
           { texto: 'Pedirle que lo repita otra vez desde el principio.', correcta: false,
-            comentario: 'Repetir no te dice qué hizo.' }
+            comentario: 'Repetir no te dice qué hizo.' },
+          { texto: 'Pedirle solo que me diga si ha ido bien, sin enseñarme ningún paso.', correcta: false, comentario: 'Un «ha ido bien» sin pasos no se puede comprobar. El registro enseña qué hizo.' }
         ]
       }
     ];
 
     // Misión 26: laboratorio (experimento con resultados escritos a mano)
     const laboratorioMision26 = {
-      aviso: 'Es una simulación: el resumen y sus errores están escritos a mano y no hay ninguna IA real. El resumen lleva tres errores: una cifra inventada, una fecha equivocada y una fuente que no existe.',
+      aviso: 'Es una simulación: el resumen y sus errores están escritos a mano y no hay ninguna IA real. Este resumen simulado contiene errores: prueba varias formas de comprobarlo y compara los resultados.',
       variable: { etiqueta: '¿Qué haces con el resumen? Prueba al menos dos maneras.', opciones: [
         { id: 'a', texto: 'Me lo creo y lo copio tal cual',
           resultado: { texto: '«Tu trabajo lleva los tres errores: la cifra inventada, la fecha equivocada y la fuente que no existe.»', medida: 'Errores detectados: 0 de 3', barras: [{ etiqueta: 'Errores detectados', valor: 0 }] } },
@@ -2204,7 +2285,8 @@
           { texto: 'Pedir: para 6.º, 5 diapositivas, frases cortas, con un ejemplo y sin datos personales.', correcta: true,
             comentario: 'Público, formato y límites: así se pide.' },
           { texto: 'Pedir una presentación de 40 diapositivas con mucho texto en cada una.', correcta: false,
-            comentario: 'No encaja con los 5 minutos ni con el público.' }
+            comentario: 'No encaja con los 5 minutos ni con el público.' },
+          { texto: 'Pedir una presentación en inglés sin decir para quién es ni cuánto dura.', correcta: false, comentario: 'Tampoco dice el público ni los límites: así no se pide.' }
         ]
       },
       {
@@ -2216,7 +2298,8 @@
           { texto: 'Pedir que lo explique paso a paso, que comente el código y probarlo tú.', correcta: true,
             comentario: 'Aprendes y compruebas que funciona.' },
           { texto: 'Pedir solo el resultado final sin leer el código ni probarlo.', correcta: false,
-            comentario: 'Sin leerlo no puedes saber si falla o si es seguro.' }
+            comentario: 'Sin leerlo no puedes saber si falla o si es seguro.' },
+          { texto: 'Pedir que escriba el juego completo y que además lo pruebe él, sin que tú tengas que leer ni entender nada.', correcta: false, comentario: 'Aunque lo pruebe él, tú no sabrías qué hace ni si es seguro. Pide que te lo explique y pruébalo tú.' }
         ]
       },
       {
@@ -2228,7 +2311,8 @@
           { texto: 'Quitar los datos personales y usar nombres inventados.', correcta: true,
             comentario: 'Así la IA ayuda igual y nadie pierde privacidad.' },
           { texto: 'Pegar también su dirección y su teléfono para que quede completo.', correcta: false,
-            comentario: 'Peor: más datos personales.' }
+            comentario: 'Peor: más datos personales.' },
+          { texto: 'Pegar solo el nombre de tu profe, sin el teléfono, porque el nombre no importa.', correcta: false, comentario: 'El nombre también es un dato personal de otra persona. Usa nombres inventados.' }
         ]
       },
       {
@@ -2240,7 +2324,8 @@
           { texto: 'Decir que la has usado y para qué.', correcta: true,
             comentario: 'Ser transparente es parte de usar bien la IA.' },
           { texto: 'Decir que no la has usado para nada.', correcta: false,
-            comentario: 'Eso sería mentir.' }
+            comentario: 'Eso sería mentir.' },
+          { texto: 'Decir solo que te ayudó un compañero, sin mencionar la IA.', correcta: false, comentario: 'Eso sería esconder lo que hiciste. Cuenta que has usado una IA y para qué.' }
         ]
       }
     ];
@@ -2282,7 +2367,8 @@
           { texto: 'Añadir capacidad cuando haya más gente y quitarla cuando baje.', correcta: true,
             comentario: 'Así rindes cuando hace falta sin gastar de más.' },
           { texto: 'Apagarla del todo hasta que haya menos gente conectada.', correcta: false,
-            comentario: 'No es una solución.' }
+            comentario: 'No es una solución.' },
+          { texto: 'Cambiar el nombre de la app para que la gente piense que va más rápido.', correcta: false, comentario: 'Cambiar el nombre no cambia lo que tarda. Hay que ajustar la capacidad.' }
         ]
       },
       {
@@ -2294,7 +2380,8 @@
           { texto: 'Guardarlas en un sitio protegido y dar acceso solo a quien lo necesita.', correcta: true,
             comentario: 'Seguridad: mínimo acceso y protegido.' },
           { texto: 'Compartirlas por mensaje con todo el equipo para que las tengan a mano.', correcta: false,
-            comentario: 'Otro sitio inseguro.' }
+            comentario: 'Otro sitio inseguro.' },
+          { texto: 'Cambiar las claves cada año y dejarlas en el documento público entre tanto.', correcta: false, comentario: 'Mientras estén públicas, cualquiera puede usarlas. Guárdalas en un sitio protegido.' }
         ]
       },
       {
@@ -2306,7 +2393,8 @@
           { texto: 'Usar un modelo más pequeño si resuelve bien la tarea.', correcta: true,
             comentario: 'Optimizar es gastar lo necesario.' },
           { texto: 'Pedir más ordenadores aunque la tarea no los necesite.', correcta: false,
-            comentario: 'Gastaría aún más.' }
+            comentario: 'Gastaría aún más.' },
+          { texto: 'Quitar el modelo y contratar a alguien que responda a mano a todo el mundo.', correcta: false, comentario: 'Cuesta mucho más y no escala. Un modelo más pequeño puede bastar.' }
         ]
       },
       {
@@ -2318,7 +2406,8 @@
           { texto: 'Revisar qué se puede ahorrar sin perder seguridad ni datos.', correcta: true,
             comentario: 'Optimizar sin romper la seguridad.' },
           { texto: 'Apagar solo lo de esta semana sin mirar qué datos tienen.', correcta: false,
-            comentario: 'Sigue siendo apagar sin revisar.' }
+            comentario: 'Sigue siendo apagar sin revisar.' },
+          { texto: 'Apagar solo las copias más antiguas, porque seguro que nadie las necesita.', correcta: false, comentario: 'No lo sabes sin revisar. Mira qué contienen antes de apagar nada.' }
         ]
       }
     ];
@@ -2356,7 +2445,7 @@
         { id: 'a', texto: 'CPU de 8 núcleos con 10 tareas distintas',
           resultado: { texto: '«Cada núcleo coge una tarea distinta y las va resolviendo en dos rondas.»', medida: 'Tiempo: 2 unidades', barras: [] } },
         { id: 'b', texto: 'GPU de 5 000 núcleos con 10 tareas distintas',
-          resultado: { texto: '«Las tareas distintas no se pueden repartir entre núcleos que hacen lo mismo: se hacen casi de una en una, y cada núcleo es más lento.»', medida: 'Tiempo: 40 unidades', barras: [] } },
+          resultado: { texto: '«En esta simulación, estas tareas variadas no aprovechan bien la GPU: se hacen casi de una en una y cada núcleo es más lento. El rendimiento real depende del programa.»', medida: 'Tiempo: 40 unidades', barras: [] } },
         { id: 'c', texto: 'CPU de 8 núcleos con 1 000 000 de sumas iguales',
           resultado: { texto: '«Solo hay 8 núcleos para repartir un millón de sumas: cada uno hace 125 000.»', medida: 'Tiempo: 125 000 unidades', barras: [] } },
         { id: 'd', texto: 'GPU de 5 000 núcleos con 1 000 000 de sumas iguales',
@@ -2413,7 +2502,8 @@
           { texto: 'Buscar otro con ficha y licencia claras y bien explicadas.', correcta: true,
             comentario: 'Ficha y licencia son lo mínimo.' },
           { texto: 'Cambiarle el nombre y compartirlo con tus compañeros.', correcta: false,
-            comentario: 'Eso rompería las normas de la licencia y no arregla nada.' }
+            comentario: 'Eso rompería las normas de la licencia y no arregla nada.' },
+          { texto: 'Usarlo solo en privado y no contárselo a nadie, para que no haya problemas.', correcta: false, comentario: 'Sigues usando algo sin ficha ni licencia. Busca uno con información clara.' }
         ]
       },
       {
@@ -2425,7 +2515,8 @@
           { texto: 'Probarlo en local con textos de ejemplo sin datos personales.', correcta: true,
             comentario: 'En local y con ejemplos, tus datos están seguros.' },
           { texto: 'Pegar los textos con los nombres de tus compañeros.', correcta: false,
-            comentario: 'Los datos de otras personas no se usan.' }
+            comentario: 'Los datos de otras personas no se usan.' },
+          { texto: 'Subirlos a un servicio con un nombre conocido sin mirar sus normas de datos.', correcta: false, comentario: 'Un nombre conocido no basta. Mira qué hace con tus datos o no los subas.' }
         ]
       },
       {
@@ -2437,7 +2528,8 @@
           { texto: 'Usar solo repositorios conocidos y preguntar a un adulto.', correcta: true,
             comentario: 'La fuente importa: elige sitios conocidos.' },
           { texto: 'Pasárselo a tus amigos sin comprobar de dónde viene.', correcta: false,
-            comentario: 'Compartirlo extiende el riesgo.' }
+            comentario: 'Compartirlo extiende el riesgo.' },
+          { texto: 'Descargarlo con el antivirus apagado para que no dé falsas alarmas.', correcta: false, comentario: 'Apagar la protección empeora el riesgo. Usa solo repositorios conocidos.' }
         ]
       },
       {
@@ -2449,14 +2541,15 @@
           { texto: 'Anotar nombre y versión para poder repetirla.', correcta: true,
             comentario: 'Anotar permite repetir y comparar.' },
           { texto: 'Borrar la prueba para que no se mezcle con otras.', correcta: false,
-            comentario: 'Perderías lo aprendido.' }
+            comentario: 'Perderías lo aprendido.' },
+          { texto: 'Apuntar solo el nombre del modelo, porque la versión no importa.', correcta: false, comentario: 'Los modelos cambian con las versiones; sin ella no puedes repetir la prueba.' }
         ]
       }
     ];
 
     // Misión 34: laboratorio (experimento con resultados escritos a mano)
     const laboratorioMision34 = {
-      aviso: 'Es una simulación: los resultados están escritos a mano y no hay ninguna IA real. Los diez casos de prueba son siempre los mismos para los tres prompts.',
+      aviso: 'Es una simulación: los resultados están escritos a mano y no hay ninguna IA real. Los resultados son ficticios y resumen diez casos de prueba que son siempre los mismos para los tres prompts.',
       variable: { etiqueta: '¿Qué prompt quieres medir? Mide al menos dos.', opciones: [
         { id: 'a', texto: 'Prompt 1: «Resume el texto»',
           resultado: { texto: '«Falla en los casos 2, 3, 5, 7, 8 y 10: demasiado largo o con datos que no están en el texto.»', medida: 'Supera 4 de 10 casos', barras: [{ etiqueta: 'Casos superados', valor: 40 }] } },
@@ -2489,7 +2582,8 @@
           { texto: 'Darle el documento y pedirle que cite el apartado.', correcta: true,
             comentario: 'Con el documento y las citas, puedes comprobarlo.' },
           { texto: 'Pedirle que adivine la respuesta sin mirar ningún documento.', correcta: false,
-            comentario: 'Adivinar es inventar.' }
+            comentario: 'Adivinar es inventar.' },
+          { texto: 'Preguntarle varias veces hasta que dé una respuesta que te guste.', correcta: false, comentario: 'Repetir no la hace cierta. Dale el documento y pide la cita.' }
         ]
       },
       {
@@ -2501,7 +2595,8 @@
           { texto: 'Comprobar el documento: la cita puede ser falsa.', correcta: true,
             comentario: 'Citar solo vale si puedes comprobar la cita.' },
           { texto: 'Borrar el documento y pedirle que se lo invente.', correcta: false,
-            comentario: 'No resuelve nada.' }
+            comentario: 'No resuelve nada.' },
+          { texto: 'Pedirle que te enseñe otra cita distinta y quedarte con la que suene mejor.', correcta: false, comentario: 'Elegir la que suena mejor no es comprobar. Lee el documento.' }
         ]
       },
       {
@@ -2513,7 +2608,8 @@
           { texto: 'Actualizar la colección: si es vieja, la respuesta puede estar desfasada.', correcta: true,
             comentario: 'Un sistema RAG es tan bueno como sus documentos.' },
           { texto: 'Añadir más documentos viejos para que la colección sea más grande.', correcta: false,
-            comentario: 'Empeora el problema.' }
+            comentario: 'Empeora el problema.' },
+          { texto: 'Cambiar solo el título del reglamento viejo para que parezca nuevo.', correcta: false, comentario: 'Cambiar el título no cambia el contenido. Actualiza la colección.' }
         ]
       },
       {
@@ -2525,7 +2621,8 @@
           { texto: 'Que busque y redacte, y aprobar tú el envío tras comprobar las citas.', correcta: true,
             comentario: 'Citas comprobadas y aprobación humana.' },
           { texto: 'Quitarle los apuntes y que responda solo con lo que recuerde.', correcta: false,
-            comentario: 'Sin apuntes no puede apoyarse en nada.' }
+            comentario: 'Sin apuntes no puede apoyarse en nada.' },
+          { texto: 'Que busque, redacte y envíe, y revisar yo después solo si alguien se queja del resultado.', correcta: false, comentario: 'Revisar después ya es tarde: enviar se aprueba antes, y comprobando las citas.' }
         ]
       }
     ];
@@ -2565,7 +2662,8 @@
           { texto: 'Pedir solo lo necesario y hacer la encuesta anónima.', correcta: true,
             comentario: 'Privacidad: solo los datos necesarios.' },
           { texto: 'Pedir los datos y publicar los resultados con los nombres.', correcta: false,
-            comentario: 'Publicarlos sería aún peor.' }
+            comentario: 'Publicarlos sería aún peor.' },
+          { texto: 'Pedir los datos y guardarlos para siempre por si sirven para otra encuesta.', correcta: false, comentario: 'Guardar de más es un riesgo. Pide solo lo necesario y haz la encuesta anónima.' }
         ]
       },
       {
@@ -2577,7 +2675,8 @@
           { texto: 'Que ayude con datos, pero decida una persona y se explique cómo.', correcta: true,
             comentario: 'Humano al mando y transparencia.' },
           { texto: 'Esconder cómo se decide para que nadie pueda discutirlo.', correcta: false,
-            comentario: 'La transparencia es parte de la ética.' }
+            comentario: 'La transparencia es parte de la ética.' },
+          { texto: 'Que decida la IA y avisar solo a quien salga perjudicado después.', correcta: false, comentario: 'Las decisiones que afectan a personas no se delegan. Decide una persona y se explica.' }
         ]
       },
       {
@@ -2589,7 +2688,8 @@
           { texto: 'Reconocerlo, corregirlo y avisar a quien afecte.', correcta: true,
             comentario: 'Responsabilidad: respondemos nosotros.' },
           { texto: 'No decir nada y esperar a que nadie se dé cuenta.', correcta: false,
-            comentario: 'Ocultarlo empeora el daño.' }
+            comentario: 'Ocultarlo empeora el daño.' },
+          { texto: 'Echar la culpa a quien programó la IA y no corregir nada en tu proyecto.', correcta: false, comentario: 'Si usas la herramienta, también respondes tú. Corrígelo y avisa a quien afecte.' }
         ]
       },
       {
@@ -2601,7 +2701,8 @@
           { texto: 'Explicar qué hizo la IA y qué hiciste tú.', correcta: true,
             comentario: 'Transparencia sobre el uso de la IA.' },
           { texto: 'Decir que lo hizo todo un amigo tuyo mayor.', correcta: false,
-            comentario: 'Eso sería mentir.' }
+            comentario: 'Eso sería mentir.' },
+          { texto: 'Decir que lo ha hecho todo la IA sin contar qué hiciste tú.', correcta: false, comentario: 'También es esconder la verdad. Explica qué hizo la IA y qué hiciste tú.' }
         ]
       }
     ];
@@ -2710,7 +2811,7 @@
         opciones: [
           { texto: 'Intentarlo tú primero y usar la IA para que te explique lo que no entiendas', correcta: true,
             comentario: 'Así practicas y la IA te ayuda donde te atascas.' },
-          { texto: 'Que la IA haga todos los ejercicios y entregarlos sin mirar nada', correcta: false,
+          { texto: 'Que la IA haga todos los ejercicios por ti y entregarlos tal cual, sin mirarlos ni intentar entender nada', correcta: false,
             comentario: 'Así no practicas y en el examen estarás solo.' },
           { texto: 'Copiar sus respuestas sin leerlas siquiera para ahorrar tiempo', correcta: false,
             comentario: 'No aprendes y puede que haya errores.' },
@@ -2740,7 +2841,7 @@
             comentario: 'Una persona que te conoce puede ayudarte de verdad.' },
           { texto: 'Contárselo solo a una IA y ya está, porque siempre te escucha', correcta: false,
             comentario: 'Una IA no sustituye a una persona que te conoce.' },
-          { texto: 'Callártelo para no preocupar a nadie de tu familia ni a tus amigos', correcta: false,
+          { texto: 'Callártelo para no preocupar a nadie, ni a tu familia ni a tus amigos, y esperar a que se te pase solo', correcta: false,
             comentario: 'Contarlo suele ayudar.' },
           { texto: 'Pedir consejo a un desconocido de una red social o un foro', correcta: false,
             comentario: 'Mejor alguien de confianza.' }
@@ -2756,7 +2857,7 @@
             comentario: 'No sabes quién los recibe ni para qué.' },
           { texto: 'Dar solo la dirección y no el teléfono', correcta: false,
             comentario: 'La dirección también es un dato personal.' },
-          { texto: 'Dar también los datos de tu clase y tu colegio', correcta: false,
+          { texto: 'Dar también los datos de tu clase, tu colegio y tus compañeros para que personalice mejor', correcta: false,
             comentario: 'Los datos de otras personas aún menos.' }
         ]
       }
@@ -2938,7 +3039,7 @@
         historia: 'Tu programa de Python da un error y quieres aprender por qué.',
         opciones: [
           { texto: '«Este código en Python da el error IndexError. Explícame paso a paso por qué ocurre y no me lo arregles entero: dame una pista.»', correcta: true },
-          { texto: '«Mi programa no funciona y estoy harto de intentarlo, arréglalo tú entero y dime solo cuál es el código que debo copiar.»', correcta: false, comentario: 'Pide la solución hecha y no dice cuál es el error.' },
+          { texto: '«Mi programa no funciona y estoy harto de intentarlo, arréglalo tú entero y dime solo cuál es el código que debo copiar, sin más rodeos ni explicaciones largas.»', correcta: false, comentario: 'Pide la solución hecha y no dice cuál es el error.' },
           { texto: '«Explícame todo lo que hace Python y cómo funcionan los errores en cualquier programa, desde el principio hasta el final.»', correcta: false, comentario: 'Es demasiado general para tu error.' },
           { texto: '«Este código da un error. Dime solo cuál es la línea mala y cámbiala por la correcta, sin explicarme por qué.»', correcta: false, comentario: 'No explica por qué, así que no aprendes.' }
         ],
