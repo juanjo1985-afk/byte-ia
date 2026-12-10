@@ -1,0 +1,42 @@
+# Publicación controlada en GitHub Pages: publica SOLO el contenido de dist-publico/ (la lista de permitidos), nunca la raíz del repositorio.
+# Requiere: Ajustes del repositorio → Pages → «Source: GitHub Actions».
+name: Publicar la web
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar la pieza que importa la comprobación (no abre ningún navegador)
+        run: python -m pip install playwright
+      - name: Comprobar que nada privado está versionado ni en el historial
+        run: python3 pruebas/prueba_publicacion.py
+      - name: Construir la carpeta pública
+        run: python3 herramientas/construir_dist.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-publico
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4
