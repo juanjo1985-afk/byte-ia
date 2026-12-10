@@ -37,7 +37,7 @@
 | Elemento | Detalle |
 |---|---|
 | `index.html` | Archivo ensamblado y publicable: {{TAM_HTML}}. Contiene un `<style>` y dos `<script>` en línea. |
-| `examen.html` y `corregir.html` | Las dos páginas del examen: la del alumnado (sin respuestas) y la del docente (con claves y rúbricas). Las genera el ensamblador. |
+| `examen.html` y `docente/corregir.html` | Las dos páginas del examen: la del alumnado (sin respuestas) y la del docente (con claves y rúbricas). Las genera el ensamblador. |
 | `README.md` | El README del proyecto. |
 | `fuente/` | Código fuente: `plantilla.html`, `estilos.css`, 4 trozos de HTML en `fuente/html/` y 25 archivos de JavaScript en `fuente/js/` (20 de la web y 5 del examen). Hay además dos plantillas más, para las páginas del examen. |
 | `herramientas/` | `ensamblar.py` (genera `index.html`), `generar_documentacion.py` (genera este documento) y `probador-de-voces.html` (página independiente para oír y comparar las voces de un dispositivo). |
@@ -65,7 +65,7 @@
 - **Herramientas de Byte**: detector de datos personales, mejorador de prompts, comprobador de bulos y repaso del glosario. Funcionan íntegramente en el navegador.
 - **Perfiles locales** (hasta {{MAX_PERFILES}} por dispositivo) con exportación e importación en JSON.
 - **Escuchar el temario**: cada misión tiene una barra para oír su teoría en voz alta, con pausa, parada, tres velocidades y selector de voz. Elige sola la voz en español más natural: «Google español» en Chrome, las voces «Natural» en Edge y las «mejoradas» en Safari (ver [11](#11-seguridad-y-riesgos)).
-- **Examen** de 20 preguntas (`examen.html`) con **corrección asistida** para el docente (`corregir.html`): el test se corrige solo y las respuestas escritas se corrigen con rúbrica, con sugerencias que el docente confirma (ver [6.13](#613-examen-en-la-web)).
+- **Examen** de 20 preguntas (`examen.html`) con **corrección asistida** para el docente (`docente/corregir.html`): el test se corrige solo y las respuestas escritas se corrigen con rúbrica, con sugerencias que el docente confirma (ver [6.13](#613-examen-en-la-web)).
 - **Exámenes de bloque**: un examen al final de cada etapa que hay que aprobar para abrir la siguiente (ver [6.15](#615-exámenes-de-bloque)).
 - **Avatares** compuestos por piezas que se desbloquean por nivel.
 - **Ajustes de accesibilidad**: tema claro/oscuro, «Texto cómodo» y «Menos movimiento».

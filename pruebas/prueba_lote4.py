@@ -57,6 +57,42 @@ async def principal():
         y0 = await pag.evaluate("() => window.scrollY"); await botones.nth(4).click(); await pag.wait_for_timeout(300)
         prueba('pulsar «Etapa 9» lleva a esa etapa', await pag.evaluate("() => window.scrollY") > y0 + 200)
 
+        print('\n4-04b. «MÁS CAMINOS» REFUERZA LA MISIÓN RECOMENDADA (SIN ETIQUETAS POR ETAPA)')
+        await pag.set_viewport_size({'width': 390, 'height': 844}); await pag.evaluate("() => { irAlMapa(); document.getElementById('grupo-academias').open = true; }"); await pag.wait_for_timeout(250)
+        nota = await pag.locator('#nota-ruta').inner_text()
+        recomendada = await pag.evaluate("() => { const p = siguientePasoPendiente(); return p && p.tipo === 'mision' ? p.mision.numero : null; }")
+        prueba('la primera cosa que se ve al abrir «Más caminos» es la nota de ruta y nombra la misión recomendada', recomendada is not None and f'la {recomendada},' in nota and '★ Recomendada' in nota, nota[:120])
+        texto_etapas = await pag.locator('#lista-etapas').inner_text()
+        prueba('no hay etiquetas por etapa («Ruta recomendada», «Ampliación», «Reto avanzado»)', not any(x in texto_etapas for x in ('Ruta recomendada', 'Ampliación', 'Reto avanzado')))
+        if recomendada:
+            await pag.click('#boton-ir-recomendada')
+            previo = -1
+            for _ in range(40):   # el desplazamiento puede ser suave: se espera a que la página deje de moverse
+                await pag.wait_for_timeout(100); actual = await pag.evaluate("Math.round(window.scrollY)")
+                if actual == previo: break
+                previo = actual
+            caja = await pag.evaluate("(n) => { const r = document.querySelector('.tarjeta-mision[data-numero-mision=\"' + n + '\"]').getBoundingClientRect(); return [r.top, r.bottom, innerHeight]; }", recomendada)
+            prueba('«Ir a la misión recomendada» deja esa misión a la vista', caja[0] >= 0 and caja[1] <= caja[2] + 2, caja)
+
+        print('\n4-05b. BOTONES CON TEXTO DESCRIPTIVO Y QUE CABEN EN UN MÓVIL PEQUEÑO (320 PX)')
+        await pag.set_viewport_size({'width': 320, 'height': 568})
+        fuera = []
+        await pag.evaluate("() => { irAlMapa(); }"); await pag.evaluate("() => abrirAjustes()"); await pag.wait_for_selector('#ventana-ajustes[open]'); await pag.wait_for_timeout(200)
+        ajustes = await pag.evaluate("() => { const b = document.getElementById('boton-guardar-ajustes'); const r = b.getBoundingClientRect(); return [b.textContent.trim(), r.left, r.right, innerWidth]; }")
+        prueba('Ajustes: el botón dice «Guardar ajustes» y cabe en la pantalla', ajustes[0] == 'Guardar ajustes' and ajustes[1] >= 0 and ajustes[2] <= ajustes[3], ajustes)
+        await pag.keyboard.press('Escape')
+        await pag.evaluate("() => irAMision(1)"); await pag.wait_for_timeout(250)
+        await pag.evaluate("() => { const d = document.querySelector('#vista-mision-1 details.teoria'); if (d) { d.open = true; } }")
+        await pag.click('#vista-mision-1 [data-accion="abrir-video"]'); await pag.wait_for_selector('#ventana-video[open]'); await pag.wait_for_timeout(250)
+        diap = await pag.evaluate("() => { const dlg = document.getElementById('ventana-video'); return ['boton-diapositiva-anterior', 'boton-diapositiva-siguiente'].map(i => { const b = document.getElementById(i); const r = b.getBoundingClientRect(); return [b.textContent.trim(), r.left, r.right, innerWidth]; }).concat([[dlg.scrollWidth, dlg.clientWidth]]); }")
+        prueba('Diapositivas: «Diapositiva anterior» y «Siguiente diapositiva» caben a 320 px y el diálogo no se desborda hacia los lados', diap[0][0] == 'Diapositiva anterior' and diap[1][0] == 'Siguiente diapositiva' and all(d[1] >= 0 and d[2] <= d[3] for d in diap[:2]) and diap[2][0] <= diap[2][1], diap)
+        await pag.keyboard.press('Escape')
+        await pag.evaluate("() => irAlRapido()"); await pag.wait_for_timeout(250)
+        await pag.click('#boton-rapido-sin-tiempo'); await pag.wait_for_timeout(300); await pag.click('#boton-terminar-rapido'); await pag.wait_for_timeout(300)
+        otra = await pag.evaluate("() => { const b = [...document.querySelectorAll('#juego-rapido button')].find(x => /otra vez/i.test(x.textContent)); const r = b.getBoundingClientRect(); return [b.textContent.trim(), r.left, r.right, innerWidth]; }")
+        prueba('Modo rápido: el botón dice «Jugar otra vez» y cabe en la pantalla', otra[0] == 'Jugar otra vez' and otra[1] >= 0 and otra[2] <= otra[3], otra)
+        await pag.set_viewport_size({'width': 390, 'height': 844})
+
         print('\n4-05. MICROCOPY')
         for f in ('dibujitos', 'Mientras no haya vídeo', 'Herramientas para adolescentes', 'Con ejemplo:', 'os quitáis', 'Nivel instituto', 'nivel instituto)', 'la Etapa 1 (primaria)'):
             prueba(f'no aparece «{f}»', f not in fuente)

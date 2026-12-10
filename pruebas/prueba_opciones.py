@@ -72,9 +72,11 @@ async def principal():
         teoria = await pag.evaluate("""() => listaMisiones.map(m => { const d = new DOMParser().parseFromString('<div>' + m.explicacion + '</div>', 'text/html').body.firstChild;
           d.querySelectorAll('details.quiero-saber-mas').forEach(x => x.remove()); const t = d.textContent.replace(/\s+/g, ' ').trim();
           const p = t.split(' ').filter(Boolean).length, f = t.split(/[.!?:]+/).filter(x => x.trim()).length; return { n: m.numero, palabras: p, media: p / Math.max(1, f) }; })""")
-        largas = [(x['n'], x['palabras']) for x in teoria if x['palabras'] > 120]
-        frases = [(x['n'], round(x['media'], 1)) for x in teoria if x['media'] > 20]
-        prueba('ninguna misión pasa de 120 palabras visibles (lo demás va en «Quiero saber más»)', not largas, largas)
+        # Excepción decidida a propósito (consolidación de auditorías, pregunta 10): la misión 8 lleva la precisión legal de la edad de consentimiento en el texto visible (hasta 145 palabras y 30 de media por frase)
+        excepciones = {8: 145, 15: 135, 21: 135, 32: 130, 39: 125}   # decididas a propósito (consolidación de auditorías, preguntas 10 y 12)
+        largas = [(x['n'], x['palabras']) for x in teoria if x['palabras'] > excepciones.get(x['n'], 120)]
+        frases = [(x['n'], round(x['media'], 1)) for x in teoria if x['media'] > (30 if x['n'] == 8 else 20)]
+        prueba('ninguna misión pasa de 120 palabras visibles, salvo la 8, 15, 21, 32 y 39 con su tope propio; lo demás va en «Quiero saber más»', not largas, largas)
         prueba('la media de palabras por frase de la teoría visible no pasa de 20 en ninguna misión', not frases, frases)
         print('\n8. ALTERNATIVA A :has() PARA NAVEGADORES ANTIGUOS (examen de bloque)')
         await pag.evaluate("() => { abrirExamenDeBloque(1, 31); }"); await pag.wait_for_selector('#contenido-examen-bloque fieldset')

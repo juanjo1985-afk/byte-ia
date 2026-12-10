@@ -54,11 +54,15 @@ async def principal():
         prueba('misión 23: el caso de dos pasos tiene 4 opciones y solo una correcta', await mini.count() == 4 and await pag.locator('#vista-mision-23 .mini-pregunta[data-mini="retoM23"] [data-correcta="si"]').count() == 1)
 
         print('\n3-03. RÚBRICA DE EVALUACIÓN')
-        rubrica = (RAIZ / 'docs' / 'rubrica-evaluacion.md').read_text(encoding='utf-8'); guia = (RAIZ / 'docs' / 'guia-docente.md').read_text(encoding='utf-8')
-        prueba('la rúbrica trae las seis preguntas escritas (15 a 20) y la advertencia de que no sustituye al docente', all(f'### Pregunta {n} ' in rubrica for n in range(15, 21)) and 'la puntuación la decide siempre el docente' in rubrica)
-        prueba('la guía docente enlaza con la rúbrica', 'rubrica-evaluacion.md' in guia)
-        correccion = (RAIZ / 'corregir.html').read_text(encoding='utf-8')
-        prueba('el informe del docente dice que mide aciertos y no comprensión', 'Qué mide este informe: los aciertos de este examen' in correccion)
+        guia = (RAIZ / 'docs' / 'guia-docente.md').read_text(encoding='utf-8')
+        prueba('la guía docente remite a la rúbrica, que está en la carpeta privada docente/', 'rubrica-evaluacion.md' in guia and 'docente/' in guia)
+        ruta_rubrica = RAIZ / 'docente' / 'rubrica-evaluacion.md'
+        if ruta_rubrica.exists():
+            rubrica = ruta_rubrica.read_text(encoding='utf-8')
+            prueba('la rúbrica trae las seis preguntas escritas (15 a 20) y la advertencia de que no sustituye al docente', all(f'### Pregunta {n} ' in rubrica for n in range(15, 21)) and 'la puntuación la decide siempre el docente' in rubrica)
+        prueba('la rúbrica no está en docs/ (lleva las respuestas modelo)', not (RAIZ / 'docs' / 'rubrica-evaluacion.md').exists())
+        fuente_correccion = (RAIZ / 'fuente' / 'js' / 'examen_docente.js').read_text(encoding='utf-8')   # el informe se escribe desde este archivo público; no hace falta la página privada
+        prueba('el informe del docente dice que mide aciertos y no comprensión', 'Qué mide este informe: los aciertos de este examen' in fuente_correccion)
         prueba('el examen del alumno recuerda que la nota cuenta aciertos', 'Tu nota cuenta los aciertos de este examen' in (RAIZ / 'examen.html').read_text(encoding='utf-8'))
 
         print('\n3-04. LOS MENSAJES NO AFIRMAN DOMINIO')

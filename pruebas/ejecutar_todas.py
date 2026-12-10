@@ -47,7 +47,7 @@ def veredicto_sin_hallazgos(gravedades):
 # nombre corto → (veredicto)
 PRUEBAS = {
     'agentes': veredicto_resultado, 'publicacion': veredicto_resultado, 'laboratorios': veredicto_resultado, 'criterio': veredicto_resultado, 'estatica': veredicto_resultado, 'auditoria': veredicto_resultado, 'academias': veredicto_resultado, 'colabora': veredicto_resultado, 'comparar': veredicto_resultado, 'completa': veredicto_texto('PRUEBA COMPLETA SUPERADA'),
-    'seguridad_chat': veredicto_resultado, 'opciones': veredicto_resultado, 'reanudar': veredicto_resultado, 'lecciones': veredicto_resultado, 'lote1': veredicto_resultado, 'lote3': veredicto_resultado, 'lote4': veredicto_resultado, 'lote5': veredicto_resultado, 'lote6': veredicto_resultado,
+    'seguridad_chat': veredicto_resultado, 'opciones': veredicto_resultado, 'reanudar': veredicto_resultado, 'lecciones': veredicto_resultado, 'lote1': veredicto_resultado, 'lote3': veredicto_resultado, 'lote4': veredicto_resultado, 'lote5': veredicto_resultado, 'lote6': veredicto_resultado, 'lote7': veredicto_resultado, 'lote8': veredicto_resultado, 'csp': veredicto_resultado,
     'regresion': veredicto_resultado, 'avatares': veredicto_resultado, 'byte': veredicto_resultado,
     'herramientas_logica': veredicto_resultado, 'herramientas_pantalla': veredicto_resultado,
     'transparencia': veredicto_resultado, 'comodidad': veredicto_resultado, 'escuchar': veredicto_resultado, 'probador': veredicto_resultado, 'examen': veredicto_resultado, 'mision': veredicto_resultado, 'examenes_bloque': veredicto_resultado,
@@ -65,9 +65,17 @@ def ejecutar(nombres):
     fallos = 0
     for nombre in nombres:
         script = CARPETA / ('prueba_' + nombre + '.py')
+        if not script.exists() and nombre == 'examen':   # la prueba del examen lleva las respuestas: vive en la carpeta privada docente/
+            script = CARPETA.parent / 'docente' / 'prueba_examen.py'
+            if not script.exists():
+                print(f'  OMITIDA  {nombre:<22} (falta docente/prueba_examen.py: es privada)')
+                continue
         try:
             proceso = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=SEGUNDOS_MAXIMOS)
             pasa, detalle = PRUEBAS[nombre](proceso.stdout + proceso.stderr, proceso.returncode)
+            if not pasa:   # se guarda la salida completa para poder ver qué comprobación ha fallado (por ejemplo, en una prueba intermitente)
+                carpeta_salida = CARPETA / 'salida'; carpeta_salida.mkdir(exist_ok=True)
+                (carpeta_salida / ('fallo_' + nombre + '.txt')).write_text(proceso.stdout + proceso.stderr, encoding='utf-8')
         except subprocess.TimeoutExpired:
             pasa, detalle = False, 'se pasó del tiempo máximo'
         print(('  PASA  ' if pasa else '  FALLA ') + nombre.ljust(24) + detalle)

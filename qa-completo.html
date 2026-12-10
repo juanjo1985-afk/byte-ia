@@ -341,9 +341,13 @@
       comprobar('V-03', 'Durante el recorrido la web no pide nada a otros dominios (tipografías, imágenes, analíticas…)', !externos.length, externos.slice(0, 4));
     } catch (e) { nota('V-03', 'Peticiones a otros dominios', 'NO VERIFICABLE', 'este navegador no ofrece el registro de recursos'); }
     var local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
-    if (local) { nota('C-04', 'corregir.html no está publicada', 'NO VERIFICABLE', 'solo se comprueba contra la web publicada'); return; }
-    try { var rc = await fetch('corregir.html', { cache: 'no-store' }); comprobar('C-04', 'corregir.html (con las respuestas del examen) no está publicada: la dirección pública devuelve un error', rc.status >= 400, 'HTTP ' + rc.status); }
-    catch (e) { comprobar('C-04', 'corregir.html no está publicada', true, 'sin respuesta'); }
+    if (local) { nota('C-04', 'Ni la corrección del docente ni las claves están publicadas', 'NO VERIFICABLE', 'solo se comprueba contra la web publicada'); return; }
+    var abiertasPrivadas = [];
+    var rutas = ['corregir.html', 'docente/corregir.html', 'fuente/js/examen_claves.js', 'docente/claves/examen_claves.js'];
+    for (var r = 0; r < rutas.length; r++) {
+      try { var rc = await fetch(rutas[r], { cache: 'no-store' }); if (rc.status < 400) { abiertasPrivadas.push(rutas[r] + ' (HTTP ' + rc.status + ')'); } } catch (e) { /* sin respuesta: no está */ }
+    }
+    comprobar('C-04', 'Ni la corrección del docente ni las claves del examen están publicadas: sus direcciones devuelven un error', !abiertasPrivadas.length, abiertasPrivadas);
   }
 
   // ---- 8. páginas sueltas del examen ----
@@ -355,8 +359,8 @@
     medir('examen.html (preguntas)');
     var opcion = $('label.opcion'); pulsar(opcion); await dormir(100);
     comprobar('X-1', 'En examen.html la opción elegida queda marcada (sin depender de :has())', !!opcion && opcion.classList.contains('marcada'));
-    var ok2 = await cargar('corregir.html');
-    if (ok2) { w = iframe.contentWindow; d = iframe.contentDocument; await dormir(300); if ($('#contenido')) { medir('corregir.html'); } else { noAbiertas.push('corregir.html (no existe aquí a propósito si no se publica)'); } }
+    var ok2 = await cargar('docente/corregir.html');
+    if (ok2) { w = iframe.contentWindow; d = iframe.contentDocument; await dormir(300); if ($('#contenido')) { medir('docente/corregir.html'); } else { noAbiertas.push('docente/corregir.html (privada: no existe en la web publicada a propósito)'); } }
   }
 
   // ---- ejecución completa ----
@@ -403,7 +407,7 @@
       fijarEstado('Reto y diploma…', 87); await retoYDiploma();
       fijarEstado('Chat de seguridad…', 88); await chat();
       fijarEstado('Datos, ruta y glosario…', 92); datos();
-      fijarEstado('Red y corregir.html…', 94); await redYCorreccion();
+      fijarEstado('Red y archivos privados…', 94); await redYCorreccion();
       fijarEstado('Páginas del examen…', 95); await paginasDelExamen();
 
       comprobar('D-1', 'Sin desborde horizontal en las ' + pantallas + ' pantallas medidas', !hall.desborde.length, hall.desborde.slice(0, 4));
@@ -431,7 +435,7 @@
   }
 
   function informe() {
-    var cab = ['INFORME QA EN EL DISPOSITIVO — ' + new Date().toLocaleString('es-ES'), 'Dirección: ' + location.href, 'Navegador: ' + navigator.userAgent,
+    var cab = ['INFORME QA EN EL DISPOSITIVO — ' + new Date().toLocaleString('es-ES'), 'Dirección: ' + location.href, 'Tipo de ejecución: ' + (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? 'LOCAL (copia del proyecto)' : 'PÚBLICA (web publicada)'), 'Si cambia el código, este informe ya no vale para la nueva versión', 'Navegador: ' + navigator.userAgent,
       'Pantalla: ' + window.innerWidth + '×' + window.innerHeight + ' px CSS, densidad ' + window.devicePixelRatio, document.getElementById('resumen').textContent, ''];
     var manuales = MANUALES.map(function (m) { return (document.getElementById(m[0]).checked ? 'COMPROBADO A MANO' : 'SIN COMPROBAR     ') + '  ' + m[0] + '  ' + m[1]; });
     return cab.concat(R.map(function (x) { return x.estado + '  ' + x.id + '  ' + x.nombre + (x.detalle && x.estado !== 'PASA' ? '  [' + x.detalle + ']' : ''); })).concat(['', 'COMPROBACIONES A MANO EN ESTE DISPOSITIVO'], manuales).join('\n');

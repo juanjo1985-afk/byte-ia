@@ -43,7 +43,7 @@ async def principal():
         prueba('misión 5: la regla de phishing y spam está en la teoría', 'phishing' in texto5 and 'spam' in texto5 and 'haciéndose pasar por alguien' in texto5)
 
         print('\nC-08. CIFRAS ANTIGUAS Y ALCANCE DEL EXAMEN')
-        prueba('la cabecera inicial no tiene «de 14» ni «/ 42»', 'Misiones: 0 de 14' not in fuente and '0 / 42' not in fuente and 'Misiones: 0 de 41' in fuente)
+        prueba('la cabecera y el diploma no tienen cifras antiguas («de 14», «/ 42», «0 de 42»)', 'Misiones: 0 de 14' not in fuente and '0 / 42' not in fuente and '0 de 42' not in fuente and 'Misiones: 0 de 41' in fuente and '0 de 123' in fuente)
         prueba('examen.html dice qué misiones cubre y no «los mismos de las etapas de la web»', 'misiones 1 a 14' in examen and 'los mismos de las etapas' not in examen)
 
         print('\nC-09. FRASES QUE LA AUDITORÍA MARCÓ NO VUELVEN')
@@ -59,7 +59,9 @@ async def principal():
                     'El resumen lleva tres errores', 'Los diez casos de prueba son siempre los mismos', 'una ficha con tus reglas, guardada una vez']
         for f in marcadas:
             prueba(f'no aparece «{f}»', fuente.count(f) - banco.count(f) == 0)
-        prueba('la nota de los 14 años aparece una sola vez en la misión 8', (await pag.evaluate("listaMisiones[7].explicacion")).count('14 años') == 1)
+        m8 = await pag.evaluate("listaMisiones[7].explicacion")
+        visible8 = m8[:m8.index('<details')]
+        prueba('la nota corta de los 14 años aparece una sola vez a la vista en la misión 8 y su ampliación está en «Quiero saber más»', visible8.count('14 años') == 1 and '¿Qué significa tener 14 años?' in m8[m8.index('<details'):])
 
         print('\nCT-02. LAS CIFRAS DE LOS LABORATORIOS LLEVAN LA ETIQUETA DE «FICTICIAS»')
         await pag.evaluate("() => { estadoJuego.desbloquearTodo = true; almacen.ajustes.desbloquearTodo = true; irAMision(28); }"); await pag.wait_for_timeout(250)

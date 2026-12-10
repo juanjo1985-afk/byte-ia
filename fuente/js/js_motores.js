@@ -955,7 +955,7 @@
           titulo.appendChild(empresa);
           tarjeta.appendChild(titulo);
 
-          [['Se usa para: ', herramienta.sirve], ['Ojo con: ', herramienta.ojo], ['Edad y permiso: ', herramienta.edad]].forEach(function (par) {
+          [['Se usa para: ', herramienta.sirve], ['Ojo con: ', herramienta.ojo], ['Edad y permiso: ', herramienta.edad], ['Comprobación: ', herramienta.comprobacion]].filter(function (par) { return Boolean(par[1]); }).forEach(function (par) {
             const linea = document.createElement('p');
             const etiqueta = document.createElement('strong');
             etiqueta.textContent = par[0];

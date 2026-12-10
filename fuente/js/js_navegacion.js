@@ -643,6 +643,40 @@
         indiceEtapas.appendChild(enlace);
       });
       cuerpoGrupo.insertBefore(indiceEtapas, cuerpoGrupo.firstChild);
+
+      // Sin etiquetas por etapa: se refuerza la misión «★ Recomendada» con una nota al abrir «Más caminos» y un botón que lleva hasta ella
+      const notaRuta = document.createElement('div');
+      notaRuta.className = 'caja-aviso nota-ruta';
+      notaRuta.id = 'nota-ruta';
+      const textoRuta = document.createElement('p');
+      textoRuta.style.margin = '0 0 0.5rem';
+      notaRuta.appendChild(textoRuta);
+      if (pasoRecomendado && pasoRecomendado.tipo === 'mision') {
+        const recomendada = pasoRecomendado.mision;
+        const etapaRecomendada = listaEtapas.find(function (e) { return e.misiones.indexOf(recomendada.numero) >= 0; });
+        textoRuta.textContent = 'Puedes elegir cualquier etapa. Si dudas, sigue la misión «★ Recomendada»: la ' + recomendada.numero + ', «' + recomendada.titulo + '»' + (etapaRecomendada ? ' (etapa ' + etapaRecomendada.numero + ')' : '') + '.';
+        const irARecomendada = document.createElement('button');
+        irARecomendada.type = 'button';
+        irARecomendada.className = 'boton boton-claro';
+        irARecomendada.id = 'boton-ir-recomendada';
+        irARecomendada.textContent = 'Ir a la misión recomendada';
+        irARecomendada.addEventListener('click', function () {
+          if (!grupo.open) { grupo.open = true; abiertoGrupoEtapas = true; }
+          const tarjetaRecomendada = document.querySelector('.tarjeta-mision[data-numero-mision="' + recomendada.numero + '"]');
+          if (!tarjetaRecomendada) { return; }
+          tarjetaRecomendada.scrollIntoView({ block: 'center' });
+          const botonTarjeta = tarjetaRecomendada.querySelector('button, a');
+          if (botonTarjeta) { botonTarjeta.focus({ preventScroll: true }); }
+        });
+        notaRuta.appendChild(irARecomendada);
+      } else if (pasoRecomendado && pasoRecomendado.tipo === 'examen') {
+        textoRuta.textContent = 'Puedes elegir cualquier etapa. Ahora te toca el examen de la etapa ' + pasoRecomendado.etapa + ': hazlo para seguir avanzando.';
+      } else if (pasoRecomendado && pasoRecomendado.tipo === 'espera') {
+        textoRuta.textContent = 'Puedes elegir cualquier etapa. Hoy ya has hecho el examen de la etapa ' + pasoRecomendado.etapa + ': vuelve mañana.';
+      } else {
+        textoRuta.textContent = 'Has hecho todo lo que tocaba. Puedes repetir las misiones que quieras para practicar.';
+      }
+      cuerpoGrupo.insertBefore(notaRuta, cuerpoGrupo.firstChild);
       grupo.open = abiertoGrupoEtapas === null ? conProgresoEnElGrupo : abiertoGrupoEtapas;   // plegado salvo que ya haya progreso: así el mapa del móvil sigue siendo corto
       tituloGrupo.addEventListener('click', function () { abiertoGrupoEtapas = !grupo.open; });
       contenedor.appendChild(grupo);

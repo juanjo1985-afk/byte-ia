@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="theme-color" content="#07070D">
   <title>Byte IA: aprende inteligencia artificial con criterio</title>
   <meta name="description" content="Byte IA Academy: 41 misiones para entender, cuestionar y usar la inteligencia artificial con criterio. Para alumnado de 1.º de ESO (11 a 13 años), pensada para España.">
@@ -59,11 +60,12 @@
     <section class="vista" id="vista-perfiles" aria-labelledby="titulo-perfiles" hidden>
       <h1 id="titulo-perfiles" tabindex="-1" style="font-size:clamp(1.8rem,6.5vw,3rem);font-weight:700;">Elige tu perfil</h1>
       <p class="introduccion">
-        Sigue con tus estrellas o crea un perfil nuevo. Tu progreso se guarda solo en este dispositivo:
-        no se envía a ningún sitio.
+        Elige un perfil para seguir jugando o crea uno nuevo. Tu progreso se guarda únicamente en este dispositivo;
+        no se envía a internet ni a ninguna empresa.
       </p>
 
       <div class="lista-perfiles" id="lista-perfiles"></div>
+      <p class="caja-aviso" id="aviso-dispositivo"><strong>🛡️ Tu progreso se guarda en este dispositivo.</strong> Byte guarda tu apodo, tu avatar y tu progreso en este navegador; no necesitas cuenta. Si compartes el ordenador o la tableta, otra persona que use el mismo navegador podría ver tu perfil. Usa un apodo, no compartas tu archivo de copia y pide ayuda a tu docente si necesitas borrar tus datos.</p>
 
       <article class="tarjeta-seccion" id="zona-nuevo-perfil">
         <h2 style="font-size:1.35rem;">Crear un perfil nuevo</h2>
@@ -92,6 +94,7 @@
           <input type="checkbox" id="casilla-desbloquear">
           Desbloquear todas las etapas y no exigir los exámenes de bloque (para repasar, o para docentes)
         </label>
+        <p id="aviso-copia">Antes de guardar una copia: el archivo contiene tu apodo y tu progreso. Guárdalo en un lugar privado y compártelo solo con tu docente si te lo pide.</p>
         <div class="fila-botones">
           <button type="button" class="boton boton-claro" data-accion="exportar-perfiles">Guardar copia en un archivo</button>
           <input type="file" id="archivo-copia" class="oculto-visualmente" accept="application/json,.json">
@@ -178,7 +181,7 @@
         <p class="nombre-diploma" id="nombre-diploma">Nombre del alumno o alumna</p>
         <p id="texto-logros">por completar el recorrido de Byte.</p>
         <div class="insignias" id="insignias-extra" hidden></div>
-        <p style="font-weight:700;">Estrellas conseguidas: <span id="estrellas-diploma">0 de 42</span></p>
+        <p style="font-weight:700;">Estrellas conseguidas: <span id="estrellas-diploma">0 de 123</span></p>
         <p id="fecha-diploma"></p>
       </div>
 
@@ -209,6 +212,7 @@
       <button type="button" class="enlace-boton" data-accion="abrir-privacidad">Privacidad</button>
       <button type="button" class="enlace-boton" data-accion="abrir-familias">Para familias y docentes</button>
     </nav>
+    <p class="pie-origen" id="pie-origen">© 2026 Juanjo GG · Byte IA Academy es un proyecto educativo independiente.<span id="pie-licencia" hidden> Código bajo licencia MIT y contenidos bajo CC BY-NC-SA 4.0.</span></p>
   </footer>
 
 {{asistente.html}}{{ventana_video.html}}{{historia.html}}  </dialog>
@@ -269,7 +273,7 @@
       <h3>Cómo se organiza</h3>
       <p>Son 41 misiones en 15 etapas. Las cuatro primeras (misiones 1 a 14) son el itinerario principal y cada una acaba con un examen de bloque. Al aprobar el del bloque 4 se abren, a la vez y en cualquier orden, las etapas 5 a 15, que están en «Más caminos». Cada misión combina una explicación breve y una actividad; el avance se guarda en el navegador y se puede retomar otro día.</p>
       <h3>Qué datos guarda</h3>
-      <p>No hay cuentas ni servidor propio. El apodo, el avatar, las estrellas, los ajustes y el avance se guardan solo en el navegador del dispositivo. No usa cookies ni anuncios, y no pide cámara, micrófono ni ubicación. Una excepción: la lectura en voz alta puede usar la voz del navegador, y según el navegador esa voz puede enviar a su proveedor el texto que lee. El detalle está en «Privacidad».</p>
+      <p>No hay cuentas ni servidor propio. El apodo, el avatar, las estrellas, los ajustes y el avance se guardan solo en el navegador del dispositivo. No usa cookies ni anuncios, y no pide cámara, micrófono ni ubicación. Además, la web le indica al navegador que no se conecte con otros sitios mientras la usas. Una excepción: la lectura en voz alta puede usar la voz del navegador, y según el navegador esa voz puede enviar a su proveedor el texto que lee. El detalle está en «Privacidad».</p>
       <h3>Qué puede hacer el adulto</h3>
       <ul>
         <li>Acompañar y comentar lo que ha hecho: la web ayuda, pero no sustituye una conversación.</li>
@@ -279,7 +283,8 @@
       <h3>Examen para docentes</h3>
       <p>Hay un examen opcional de 20 preguntas sobre las misiones 1 a 14 (página examen.html) y una rúbrica para corregir las respuestas escritas. La puntuación que sugiere la página de corrección no sustituye la valoración del docente.</p>
       <h3>Límites</h3>
-      <p>Las simulaciones usan cifras ficticias y no hay ninguna IA real detrás; el chat de Byte es un programa de reglas, no una IA. Las herramientas de IA y sus normas cambian muy rápido: la guía de la misión 10 indica la fecha de su última revisión.</p>
+      <p>Las simulaciones usan cifras ficticias y no hay ninguna IA real detrás; el chat de Byte es un programa de reglas escritas a mano, no un modelo de lenguaje. Las herramientas de IA y sus normas de edad y privacidad cambian muy rápido: la guía de la misión 10 indica la fecha de su última revisión. Antes de crear cualquier cuenta, revisad siempre las condiciones actuales con el alumnado.</p>
+      <p>Los nombres de otras academias se citan solo como inspiración temática; no hay vinculación ni aval.</p>
       <div id="apartado-contacto-ficha" hidden>
         <h3>Contacto</h3>
         <p id="texto-contacto-ficha"></p>
@@ -342,7 +347,7 @@
       <p class="nota-ajustes" id="nota-ajustes"></p>
       <p class="retroalimentacion" id="aviso-ajustes" role="status" aria-live="polite"></p>
       <div class="fila-botones">
-        <button type="button" class="boton boton-primario" id="boton-guardar-ajustes">Guardar</button>
+        <button type="button" class="boton boton-primario" id="boton-guardar-ajustes">Guardar ajustes</button>
       </div>
     </div>
   </dialog>

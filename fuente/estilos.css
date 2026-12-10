@@ -1380,7 +1380,8 @@
     /* =====================================================================
        Privacidad, aviso de salida y detector
        ===================================================================== */
-    .pie-pagina { padding: 1rem 1rem 7rem; text-align: center; }
+    .pie-origen { margin: 0.75rem auto 0; max-width: 40rem; font-size: 0.85rem; line-height: 1.5; color: var(--tinta-suave); text-align: center; }
+    .pie-pagina { padding: 1rem 1rem 11rem; text-align: center; }   /* margen para que ni el globo ni el orbe de Byte tapen los enlaces del pie */
     .pie-pagina .enlace-boton { min-height: 48px; padding: 0 1rem; }
     .texto-privacidad h3 { margin: 1.2rem 0 0.4rem; font-size: 1.05rem; }
     .texto-privacidad ul { margin: 0 0 0.6rem; padding-left: 1.2rem; }

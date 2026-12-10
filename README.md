@@ -13,7 +13,7 @@ fuente, en castellano y comentado, está en la carpeta `fuente/` y se ensambla c
 - **Herramientas de Byte**: detector de datos personales, mejorador de prompts, comprobador de bulos, **constructor de agentes** (se diseña un agente ficticio y una misión simulada enseña qué cambia según las herramientas, la memoria y los límites que se le dan; no usa ninguna IA) y repaso de los términos del glosario. Todo se calcula en el dispositivo.
 - **Perfiles** de alumnado en el mismo dispositivo, con un avatar personalizable: 6 skins y piezas sueltas (cabeza, cara, color y efecto) que se **desbloquean al subir de nivel**.
 - **Escuchar el temario**: cada misión tiene una barra para **oír su teoría en voz alta**, con pausa, parada, tres velocidades (lenta, normal y rápida) y selector de voz. Es útil para quien lee con dificultad o prefiere escuchar. Elige sola la voz en español más natural que encuentre: «Google español» en Chrome, las voces «Natural» en Edge y las «mejoradas» o «premium» en Safari (si están descargadas), y recuerda la que elijas. Necesita un navegador con voz en español.
-- **Examen de 20 preguntas** con corrección asistida para el docente (`examen.html` y `corregir.html`): el test se corrige solo y las respuestas escritas se corrigen con una rúbrica. Ver «Examen en la web» más abajo.
+- **Examen de 20 preguntas** con corrección asistida para el docente (`examen.html` y `docente/corregir.html`): el test se corrige solo y las respuestas escritas se corrigen con una rúbrica. Ver «Examen en la web» más abajo.
 - **Exámenes por bloques** (uno al final de cada etapa): hay que aprobar el examen de una etapa para abrir la siguiente. Ver «Exámenes por bloques» más abajo.
 - **Reto del día** con racha, **modo rápido** de 30 segundos, **glosario** de 52 términos y **tarjeta de progreso** para compartir (sin nombre). En cada misión, el botón del glosario enseña solo los términos que aparecen en esa página, con la opción de ver todos.
 - Mapa de las **IA más conocidas** y para qué se usa cada una, con las edades mínimas. Incluye también los **modelos abiertos** (por ejemplo, Hugging Face) y los **agentes** de las apps de trabajo. Es información orientativa que cambia rápido y que no sustituye a las condiciones de cada servicio.
@@ -38,7 +38,7 @@ Con una cuenta gratuita, GitHub Pages solo funciona con repositorios públicos. 
 byte-ia/
 ├── index.html            La aplicación completa (generada: no se edita a mano)
 ├── examen.html           El examen para el alumnado (generada; no contiene las respuestas)
-├── (corregir.html)       La corrección del docente, CON las respuestas: se genera en tu ordenador y NO se sube (está en .gitignore)
+├── docente/                      PRIVADA: la corrección del docente (corregir.html) y las claves del examen. NO se sube (está en .gitignore)
 ├── README.md             Este archivo
 ├── requisitos.txt        Dependencia de las pruebas (Playwright)
 ├── .gitignore  .nojekyll
@@ -51,7 +51,7 @@ byte-ia/
 │   ├── ensamblar.py      Genera index.html a partir de fuente/
 │   ├── generar_documentacion.py   Genera docs/DOCUMENTACION.md a partir del código
 │   └── probador-de-voces.html     Página para oír y comparar las voces de un dispositivo (se puede abrir desde el móvil o el iPad)
-├── pruebas/              37 pruebas con Playwright, ejecutar_todas.py y qa_chrome_debug.py
+├── pruebas/              39 pruebas con Playwright (más una privada del examen, en `docente/`), ejecutar_todas.py y qa_chrome_debug.py
 ├── docs/                 DOCUMENTACION.md y sus plantillas
 ├── tipografias/              (opcional) Tipografías propias reducidas: unbounded.woff, inter.woff y jetbrains-mono.woff (237 KB en total, frente a 1,8 MB de los originales). Los originales están en `tipografias/originales/`
 ├── explicacion.mp4       (opcional) Vídeo de la ventana «Ver explicación animada»
@@ -130,11 +130,11 @@ Cada etapa termina con un examen. **Para abrir la etapa siguiente (de la 2 a la 
 Hay un examen de **20 preguntas** (10 de test, 4 de verdadero o falso, 4 de respuesta corta y 2 casos prácticos; 45 minutos; 10 puntos) basado exclusivamente en el temario de la web. Son dos páginas:
 
 - **`examen.html`** es para el alumnado. Se sube a GitHub Pages con el resto y se comparte el enlace (`https://juanjo1985-afk.github.io/byte-ia/examen.html`). Las 20 preguntas están **agrupadas en los 4 bloques** de las etapas (Empezamos, Subimos de nivel, Modo experto y Pon a prueba tu criterio) y numeradas del 1 al 20 siguiendo los bloques; cada pregunta dice su formato. **Solo se puede hacer un examen al día** por dispositivo: tras entregar, el botón de empezar otro se activa a partir del día siguiente. Guarda las respuestas en el navegador mientras se hace, y al terminar descarga un archivo `examen-ia-nombre.json` que el alumno entrega a su docente. **No contiene las respuestas correctas.**
-- **`corregir.html`** es para el docente. Se carga con los archivos de entrega: el test y el verdadero o falso se corrigen solos, y las respuestas escritas se corrigen con una rúbrica de criterios y puntos. Se pueden descargar los resultados de la clase en CSV (una columna por bloque) e imprimir un informe por alumno.
+- **`docente/corregir.html`** es para el docente. Se carga con los archivos de entrega: el test y el verdadero o falso se corrigen solos, y las respuestas escritas se corrigen con una rúbrica de criterios y puntos. Se pueden descargar los resultados de la clase en CSV (una columna por bloque) e imprimir un informe por alumno.
 
 **Cómo se corrigen las respuestas escritas.** La página sugiere una puntuación buscando palabras clave, pero **no entiende la respuesta**: puede puntuar una respuesta equivocada que use una palabra clave, o no reconocer una buena escrita con otras palabras. Por eso **una sugerencia nunca cuenta en la nota hasta que el docente la confirma**, y la nota se muestra siempre en dos versiones: la confirmada y la que saldría si se aceptaran todas las sugerencias. La corrección es del docente; la página solo le ahorra tiempo. Las sugerencias se han probado con respuestas de ejemplo, no con respuestas reales de alumnado.
 
-**Importante: `corregir.html` contiene las respuestas correctas.** Por eso está en `.gitignore` y **no debe subirse a GitHub**: se genera en tu ordenador con `python3 herramientas/ensamblar.py` (o se guarda aparte) y se abre con doble clic; funciona sin internet. Todo ocurre en el navegador: las entregas no se envían a ningún sitio. Se guardan en el ordenador del docente para no perder la corrección; si es compartido, pulsa «Borrar todo» al terminar.
+**Importante: `docente/corregir.html` contiene las respuestas correctas.** Por eso está en `.gitignore` y **no debe subirse a GitHub**: se genera en tu ordenador con `python3 herramientas/ensamblar.py` (o se guarda aparte) y se abre con doble clic; funciona sin internet. Todo ocurre en el navegador: las entregas no se envían a ningún sitio. Se guardan en el ordenador del docente para no perder la corrección; si es compartido, pulsa «Borrar todo» al terminar.
 
 **Limitaciones.** No hay servidor, así que la entrega es un archivo que el alumnado lleva a su docente, y no hay garantía de integridad: el archivo no está firmado y el cronómetro es del propio navegador. Para un examen formal, hazlo con supervisión.
 
@@ -163,6 +163,21 @@ En **Ajustes** hay dos opciones que valen para todo el dispositivo: **Texto cóm
 
 La misión 18 (el método 4D) se inspira en el marco **AI Fluency** de Rick Dakan y Joseph Feller, publicado por Anthropic en Claude Academy con licencia CC BY-NC-SA 4.0 (atribución, uso no comercial y compartir igual). Los textos de Byte están escritos con otras palabras y adaptados a la edad del alumnado; si reutilizas esa parte, mantén la atribución y revisa que tu licencia sea compatible. Las misiones 22 a 37 (etapas 7 a 14) están inspiradas en los temas que trabajan OpenAI Academy, Microsoft Learn, Google, AWS Skill Builder, NVIDIA Deep Learning Institute, Hugging Face Learn, DeepLearning.AI e IBM SkillsBuild. No copian contenido de esas academias, no son material oficial y Byte no está afiliado a ninguna: enseñan conceptos generales y no se han contrastado con sus catálogos reales. Las misiones 19 a 21 se apoyan en ideas generales sobre modelos de lenguaje, proyectos y artefactos, skills, MCP y subagentes: Byte las enseña sin depender de ninguna marca y sin que el alumnado tenga que usar ningún servicio externo (varios de esos servicios no admiten a menores de 18 años).
 
+## Material privado del docente (carpeta `docente/`)
+
+- `docente/claves/examen_claves.js` guarda **las respuestas del examen** y `docente/corregir.html` es la página de corrección; se genera con `python3 herramientas/ensamblar.py` (si no están las claves, solo se generan las páginas públicas).
+- **Nunca se suben a GitHub.** `.gitignore` lo evita si trabajas con Git. **Ojo:** si subes archivos arrastrándolos a la web de GitHub, `.gitignore` no se aplica. Sube solo lo de la raíz que está en la lista de permitidos (`index.html`, `examen.html`, `qa-completo.html`, `README.md`, `LICENSE`, `requisitos.txt`, `.nojekyll` y las carpetas `fuente`, `herramientas`, `pruebas`, `docs`, `tipografias` y `datos`), nunca `docente/`.
+- `python3 pruebas/prueba_publicacion.py` comprueba que nada privado está en las páginas públicas, que la raíz solo tiene archivos permitidos y, si es un repositorio de Git, que no hay archivos privados versionados ni en su historial.
+- **Si las claves estuvieron públicas alguna vez, borrarlas no basta:** el historial de Git las conserva. Hay que reescribir el historial (por ejemplo, `git filter-repo --invert-paths --path fuente/js/examen_claves.js --path corregir.html`, tras hacer una copia de seguridad y sabiendo que obliga a forzar la subida) o crear un repositorio nuevo, y **renovar las preguntas y las claves del examen**. No lo he podido probar en tu repositorio.
+
+## Política de seguridad del navegador (CSP parcial)
+
+`index.html`, `examen.html` y la corrección privada llevan una etiqueta `Content-Security-Policy` que le dice al navegador que **no se conecte con otros sitios** (`connect-src 'self'`) ni cargue imágenes, fuentes o medios de fuera, que no use plugins, que no cambie la dirección base y que no envíe formularios. Es una protección **parcial**: no prohíbe el código escrito dentro de la propia página (la web tiene todo su código en `index.html`, y varias pruebas y `qa-completo.html` dependen de ejecutar código dentro de ella), así que no frena un código inyectado que se ejecute en la página. `python3 pruebas/prueba_csp.py` comprueba que la política está declarada, que no salta ninguna infracción al usar la web (también abierta desde el disco) y que el navegador bloquea de verdad una conexión y una imagen de otro sitio. Si algún día cambias a un alojamiento que permita cabeceras HTTP, conviene revisar una política estricta.
+
+## Publicación controlada (opcional)
+
+`python3 herramientas/construir_dist.py` genera `dist-publico/` con **solo** los archivos de la lista de permitidos (`index.html`, `examen.html`, `qa-completo.html`, `herramientas/medir-dispositivo.html`, `.nojekyll`, las tipografías y, cuando estén revisados y publicados, `LICENSE` y `AVISO_LEGAL.md`) y falla si encuentra algo privado. Publicar esa carpeta, y no la raíz del repositorio, evita que un archivo interno se publique por accidente. En `.github/workflows/publicar.yml.ejemplo` hay un ejemplo de flujo de GitHub Actions que lo hace solo; no está activo y no se ha podido probar en tu repositorio.
+
 ## Ficha para familias y docentes
 
 La web trae una ficha («Para familias y docentes», en el pie de página) con la edad, lo que se aprende, cómo se organiza, qué datos se guardan, qué puede hacer el adulto y los límites. El contacto se escribe en `CONTACTO_DE_LA_FICHA`, en `fuente/js/js_datos.js`; mientras esté vacío, el apartado «Contacto» no se muestra.
@@ -174,20 +189,20 @@ La web trae una ficha («Para familias y docentes», en el pie de página) con l
 - **Examen de bloque:** se aprueba con **6 de 8** aciertos (`ACIERTOS_PARA_APROBAR` en `js_datos_examenes.js`). Todas las preguntas tienen 4 opciones y se barajan en cada intento.
 - **Copia de seguridad:** se descarga como `byte-ia-perfiles.json`. No cambies la clave interna donde el navegador guarda los perfiles (`chispa-ia-perfiles-v3`) o se perderían los perfiles ya guardados.
 - **Las estrellas no son evidencia de evaluación:** se guardan en el navegador y se pueden editar. Para evaluar, usa el examen del docente.
-- **Para docentes:** guía completa en `docs/guia-docente.md`. `corregir.html` contiene las respuestas: no lo publiques ni lo compartas con el alumnado; no tiene contraseña ni cifrado y su única protección es no publicarlo.
+- **Para docentes:** guía completa en `docs/guia-docente.md`. `docente/corregir.html` contiene las respuestas: no lo publiques ni lo compartas con el alumnado; no tiene contraseña ni cifrado y su única protección es no publicarlo.
 - **Navegadores:** probado en Chrome (Chromium). Edge se comprueba a mano. Firefox y Safari **no están verificados**.
 - **Accesibilidad:** comprobada con pruebas automáticas (teclado, foco, contraste, tamaño de los objetivos). **No se ha probado con un lector de pantalla real.**
 
-## Licencia (BORRADOR pendiente de revisión legal)
+## Licencia (pendiente de revisión legal)
 
-Ver `LICENSE`. El código va bajo MIT y los contenidos educativos bajo CC BY-NC-SA 4.0; las tipografías conservan su licencia SIL OFL. Debe revisarlo una persona con criterio legal antes de publicar.
+Todavía no hay un archivo `LICENSE` ni un `AVISO_LEGAL.md` publicados en este repositorio: **todos los derechos están reservados** hasta que se publiquen. Los textos definitivos están preparados y esperan la revisión de una persona con criterio legal. Cuando se publique, el código irá bajo MIT, los contenidos educativos bajo CC BY-NC-SA 4.0 y las tipografías conservarán su licencia SIL OFL 1.1.
 
 
 ## QA de aceptación en Chrome (modo debug)
 
 `pruebas/qa_chrome_debug.py` es la comprobación final en un navegador real: chat de seguridad, opciones de los exámenes, enlaces y aviso de
 salida, importación manipulada, objetivos de 24 px, contraste alto, ruta recomendada, reanudar actividades y carga simulada con CPU lenta y 3G.
-Además recorre **todas las pantallas y diálogos** (perfiles, mapa, las 41 misiones, las 6 herramientas, reto, diploma, examen de bloque, chat, `examen.html` y `corregir.html`) en portátil (1366×768 y 1920×1080), iPhone 14, un Huawei Mate **aproximado**, un Pixel 7 y tableta (iPad vertical y horizontal y Galaxy Tab S4), y mide desbordes, objetivos de 24 px, nombres accesibles y errores de consola. Los móviles se emulan en Chromium (el iPhone usa Safari real solo si tienes WebKit instalado). Opciones: `--dispositivos portatil,iphone14,huawei,pixel7,tablet`, `--misiones todas|muestra` y `--capturas [carpeta]`, que guarda una captura JPEG de cada pantalla y dispositivo más un `indice.html` para revisarlas a ojo (sin `--misiones muestra`, unas 300 capturas y más de 50 MB). Informa PASA, AVISO, FALLA o NO VERIFICABLE por prueba y lo escribe en `pruebas/salida/informe_qa_chrome.txt`. No sustituye a la suite
+Además recorre **todas las pantallas y diálogos** (perfiles, mapa, las 41 misiones, las 6 herramientas, reto, diploma, examen de bloque, chat, `examen.html` y `docente/corregir.html`) en portátil (1366×768 y 1920×1080), iPhone 14, un Huawei Mate **aproximado**, un Pixel 7 y tableta (iPad vertical y horizontal y Galaxy Tab S4), y mide desbordes, objetivos de 24 px, nombres accesibles y errores de consola. Los móviles se emulan en Chromium (el iPhone usa Safari real solo si tienes WebKit instalado). Opciones: `--dispositivos portatil,iphone14,huawei,pixel7,tablet`, `--misiones todas|muestra` y `--capturas [carpeta]`, que guarda una captura JPEG de cada pantalla y dispositivo más un `indice.html` para revisarlas a ojo (sin `--misiones muestra`, unas 300 capturas y más de 50 MB). Informa PASA, AVISO, FALLA o NO VERIFICABLE por prueba y lo escribe en `pruebas/salida/informe_qa_chrome.txt`. No sustituye a la suite
 (`ejecutar_todas.py`, que se ejecuta una a una, no en paralelo) ni a la revisión de personas: lo que un script no puede medir sale como NO VERIFICABLE.
 
     chrome --remote-debugging-port=9222 --user-data-dir=/tmp/perfil-qa      # abre Chrome en modo debug

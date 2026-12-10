@@ -125,6 +125,7 @@
     // Arranca la aplicación: aplica los ajustes de lectura y el tema, carga los perfiles guardados, prepara el historial del navegador, el avatar y el chat,
     // crea las pantallas de las misiones y abre la pantalla de perfiles.
     function iniciarAplicacion() {
+      actualizarPieOrigen(typeof LICENCIA_PUBLICADA !== 'undefined' && LICENCIA_PUBLICADA === true);
       aplicarComodidad(leerComodidad());
       // La primera pantalla es siempre la de perfiles; el resto se va apuntando en el historial
       try { history.replaceState({ vista: 'vista-perfiles' }, '', '#perfiles'); } catch (error) { /* no pasa nada */ }

@@ -11,7 +11,7 @@
  fuente/  plantilla.html + estilos.css + html/*.html + js/*.js
     │
     ▼   python3 herramientas/ensamblar.py
- index.html + examen.html  ───►  GitHub Pages   (corregir.html: solo en el ordenador del docente)
+ index.html + examen.html  ───►  GitHub Pages   (docente/corregir.html: solo en el ordenador del docente)
     ▲
     └── pruebas/ (Playwright + Chromium) sirven una copia de index.html y la prueban
 
@@ -44,13 +44,13 @@ En ejecución es una *single-page app* sin framework: el HTML contiene las vista
 | `fuente/js/js_escuchar.js` | Escuchar el temario: lectura en voz alta de la teoría de cada misión, elección de voz y selector |
 | `fuente/js/js_imagenes_video.js` | Las siete ilustraciones SVG de las misiones 1 a 5, 7 y 8 (con un recuadro genérico de respaldo para otras imágenes) y la ventana del vídeo con su explicación en diapositivas |
 | `fuente/js/js_eventos.js` | Eventos globales y arranque |
-| `fuente/plantilla_examen.html`, `fuente/plantilla_correccion.html` | Esqueletos de las páginas `examen.html` (alumnado) y `corregir.html` (docente) |
+| `fuente/plantilla_examen.html`, `fuente/plantilla_correccion.html` | Esqueletos de las páginas `examen.html` (alumnado) y `docente/corregir.html` (docente) |
 | `fuente/examen_estilos.css` | Estilos comunes de las dos páginas del examen |
 | `fuente/js/examen_preguntas.js` | Las 20 preguntas (sin respuestas): común a las dos páginas |
-| `fuente/js/examen_claves.js` | Respuestas correctas, explicaciones, respuestas modelo y criterios de corrección: **solo entra en `corregir.html`** |
+| `fuente/js/examen_claves.js` | Respuestas correctas, explicaciones, respuestas modelo y criterios de corrección: **solo entra en `docente/corregir.html`** |
 | `fuente/js/examen_logica.js` | Lógica común: validar entregas, limpiar texto, formato de puntos, CSV |
 | `fuente/js/examen_alumno.js`, `examen_docente.js` | Programa de cada página |
-| `examen.html`, `corregir.html` | Páginas generadas del examen (`corregir.html` está en `.gitignore`) |
+| `examen.html`, `docente/corregir.html` | Páginas generadas del examen (`docente/corregir.html` está en `.gitignore`) |
 | `herramientas/ensamblar.py` | Ensamblador (ver 6.3) |
 | `herramientas/generar_documentacion.py`, `docs/` | Generador de esta documentación, sus plantillas y el resultado |
 | `herramientas/probador-de-voces.html` | Página independiente (no forma parte de la web) para oír las voces de un dispositivo, compararlas y marcar favoritas. Usa la misma regla de elección automática que la web |
@@ -58,7 +58,7 @@ En ejecución es una *single-page app* sin framework: el HTML contiene las vista
 
 ### 6.3 Cómo se ensambla `index.html`
 
-**[Hecho]** `herramientas/ensamblar.py` es autosuficiente (solo necesita Python 3) y genera tres páginas (`index.html`, `examen.html` y `corregir.html`), cada una con su plantilla:
+**[Hecho]** `herramientas/ensamblar.py` es autosuficiente (solo necesita Python 3) y genera tres páginas (`index.html`, `examen.html` y `docente/corregir.html`), cada una con su plantilla:
 
 1. Lee la plantilla de cada página (`fuente/plantilla.html`, `plantilla_examen.html` y `plantilla_correccion.html`), que contiene el esqueleto del documento con marcadores del tipo `{{nombre.ext}}`.
 2. Sustituye cada marcador por el contenido de su bloque (`.css` en `fuente/`, `.html` en `fuente/html/`, `.js` en `fuente/js/`), en una sola pasada, de modo que el contenido de un bloque nunca se vuelve a interpretar como marcador. Si falta un bloque, se detiene con un aviso claro.
@@ -182,18 +182,18 @@ Cada pantalla de misión tiene, bajo el título, una barra (`.barra-escucha`) qu
 | Página | Para quién | Qué contiene | Se publica |
 |---|---|---|---|
 | `examen.html` | Alumnado | Las 20 preguntas agrupadas en 4 bloques, el cronómetro y la descarga del archivo de entrega. **No contiene respuestas** | Sí |
-| `corregir.html` | Docente | Las preguntas, las claves, las rúbricas y la corrección | **No** por defecto: está en `.gitignore` |
+| `docente/corregir.html` | Docente | Las preguntas, las claves, las rúbricas y la corrección | **No** por defecto: está en `.gitignore` |
 
-Se construyen con los bloques `examen_*.js`: `examen_preguntas.js` es común y `examen_claves.js` solo entra en `corregir.html`. Todo ocurre en el navegador: no hay servidor y nada se envía.
+Se construyen con los bloques `examen_*.js`: `examen_preguntas.js` es común y `examen_claves.js` solo entra en `docente/corregir.html`. Todo ocurre en el navegador: no hay servidor y nada se envía.
 
 1. **Hacer el examen.** El alumnado entra en `examen.html`, escribe su nombre y responde. `guardarBorrador()` guarda cada respuesta en el navegador (`byte-ia-examen-borrador`) y el cronómetro se calcula desde la hora de inicio, así que sigue contando si se recarga la página.
 2. **Entregar.** `entregarExamen()` construye el archivo de entrega (formato en [7.6](#76-archivo-de-entrega-del-examen)), lo guarda en `byte-ia-examen-entrega` y ofrece descargarlo o copiarlo. Una vez entregado no se puede rehacer sin confirmar.
-3. **Cargar.** El docente carga uno o varios archivos en `corregir.html`. `validarEntrega()` reconstruye cada entrega desde cero: descarta formatos y versiones desconocidos, limita la longitud de los textos y vacía los valores no válidos.
+3. **Cargar.** El docente carga uno o varios archivos en `docente/corregir.html`. `validarEntrega()` reconstruye cada entrega desde cero: descarta formatos y versiones desconocidos, limita la longitud de los textos y vacía los valores no válidos.
 4. **Test y verdadero o falso.** `calcularResumen()` los corrige solos comparando con `CLAVES_DEL_EXAMEN`.
 5. **Respuestas escritas.** Cada pregunta tiene criterios con niveles de puntos. `sugerirNivel()` propone un nivel buscando grupos de palabras clave (expresiones regulares sobre el texto sin tildes ni signos). **Una sugerencia no cuenta en la nota hasta que el docente la confirma**: la barra de puntos distingue «nota con lo confirmado» de «si confirmaras todas las sugerencias».
 6. **Resultados.** El docente puede descargar el resumen de la clase en CSV (`descargarResumen()`) o imprimir el informe de cada alumno.
 
-**Agrupado por bloques y un examen al día [Hecho].** Las 20 preguntas se ven en los cuatro bloques de las etapas (`BLOQUES_DEL_EXAMEN`): cada pregunta tiene un `bloque` (la misión cuya teoría evalúa: bloque 1 → 1, 5, 9, 11, 13 y 15; bloque 2 → 2, 3, 6, 7, 16, 18 y 19; bloque 3 → 4, 8, 10, 12 y 14; bloque 4 → 17 y 20, que valen 2,5, 4, 2 y 1,5 puntos). La pregunta 18 mezcla las misiones 4 y 8 y la 20, las 13 y 4/12: se asignan al bloque de la última. **El `numero` de cada pregunta es un identificador interno que no cambia** (es la clave del archivo de entrega y de las claves de corrección, así que los archivos ya descargados siguen valiendo); lo que ve el alumnado es `numeroVisible()`, del 1 al 20 en el orden de los bloques. `corregir.html` usa la misma numeración y reparte los puntos por bloque (`calcularResumen().bloques`, una columna por bloque en el CSV). Tras entregar, `puedeEmpezarOtroExamen()` solo permite empezar otro si hoy es una fecha **posterior** a la de la entrega (atrasar el reloj no sirve).
+**Agrupado por bloques y un examen al día [Hecho].** Las 20 preguntas se ven en los cuatro bloques de las etapas (`BLOQUES_DEL_EXAMEN`): cada pregunta tiene un `bloque` (la misión cuya teoría evalúa: bloque 1 → 1, 5, 9, 11, 13 y 15; bloque 2 → 2, 3, 6, 7, 16, 18 y 19; bloque 3 → 4, 8, 10, 12 y 14; bloque 4 → 17 y 20, que valen 2,5, 4, 2 y 1,5 puntos). La pregunta 18 mezcla las misiones 4 y 8 y la 20, las 13 y 4/12: se asignan al bloque de la última. **El `numero` de cada pregunta es un identificador interno que no cambia** (es la clave del archivo de entrega y de las claves de corrección, así que los archivos ya descargados siguen valiendo); lo que ve el alumnado es `numeroVisible()`, del 1 al 20 en el orden de los bloques. `docente/corregir.html` usa la misma numeración y reparte los puntos por bloque (`calcularResumen().bloques`, una columna por bloque en el CSV). Tras entregar, `puedeEmpezarOtroExamen()` solo permite empezar otro si hoy es una fecha **posterior** a la de la entrega (atrasar el reloj no sirve).
 
 **Qué es y qué no es la corrección de las respuestas escritas.** Es una ayuda para ir más rápido, no un corrector. Busca palabras, no entiende la respuesta: puede sugerir puntos a una respuesta equivocada que contenga una palabra clave (por ejemplo, «adivina»), y puede no reconocer una buena respuesta escrita con otras palabras. Por eso la decisión final es siempre del docente.
 
@@ -258,7 +258,7 @@ Al recargar, la aplicación vuelve siempre a `#perfiles`. Una misión bloqueada 
 | `byte-ia-escucha-voz` | Nombre e idioma de la voz elegida, con el formato `nombre\|idioma` (vacío o ausente = automática) | Actual |
 | `byte-ia-examen-borrador` | Examen empezado: nombre, curso, hora de inicio, cronómetro y respuestas | Actual (`examen.html`) |
 | `byte-ia-examen-entrega` | Entrega ya hecha, con el mismo formato que el archivo descargable | Actual (`examen.html`) |
-| `byte-ia-correccion` | Entregas cargadas, criterios confirmados y comentarios del docente (**datos del alumnado**) | Actual (`corregir.html`) |
+| `byte-ia-correccion` | Entregas cargadas, criterios confirmados y comentarios del docente (**datos del alumnado**) | Actual (`docente/corregir.html`) |
 | `byte-ia-escucha` | `"lenta"`, `"normal"` o `"rapida"` (velocidad de la lectura en voz alta) | Actual |
 | `chispa-ia-perfiles-v2`, `chispa-ia-progreso` | Formatos antiguos | Solo lectura, para migrar |
 

@@ -1,4 +1,6 @@
-# Guía de pruebas en dispositivo real y contra la web publicada (tareas 6-01, 6-02, 6-03, 6-04 y 6-07)
+# Guía de pruebas en dispositivo real y contra la web publicada
+
+> Para hacerlo todo en una tarde, con tiempos y hojas de apuntes: [`TARDE_DE_PRUEBAS.md`](TARDE_DE_PRUEBAS.md). (tareas 6-01, 6-02, 6-03, 6-04 y 6-07)
 
 ## 6-01 · `qa-completo.html` en cada dispositivo
 1. Publica la versión nueva en GitHub Pages (con `qa-completo.html` junto a `index.html`).
@@ -12,7 +14,7 @@
 ```
 python pruebas/qa_chrome_debug.py --cdp http://localhost:9222 --url https://juanjo1985-afk.github.io/byte-ia/ --capturas pruebas/salida/capturas --jugado
 ```
-Comprueba especialmente: **V-03** (ninguna petición a otros dominios) y **C-04** (`corregir.html` devuelve error). Si V-03 falla, aparece el dominio.
+Comprueba especialmente: **V-03** (ninguna petición a otros dominios) y **C-04** (`docente/corregir.html` devuelve error). Si V-03 falla, aparece el dominio.
 
 ## 6-02 · Lector de pantalla y teclado
 Prueba con NVDA (Windows), VoiceOver (iPhone y Mac) y, si puedes, TalkBack (Android). Recorre estas pantallas y anota lo que ocurre:

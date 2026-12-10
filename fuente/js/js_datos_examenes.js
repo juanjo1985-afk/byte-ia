@@ -142,7 +142,7 @@
       4: [
         preguntaDeTest(13, 'En el dibujo, la imagen de la derecha es falsa. ¿En qué falla?',
           ['En los dedos de la mano, los pendientes y las letras de la camiseta', 'En el tamaño de la cabeza, que es mucho mayor que el cuerpo entero', 'En el color de la ropa, que es demasiado vivo y brillante para ser real', 'En el fondo de la imagen, que sale totalmente borroso y sin ningún detalle'], 0,
-          'Las imágenes creadas con IA suelen fallar en las manos, el texto, los accesorios, las sombras y los objetos.', 'imagenes/mision4-ultrafalso.png'),
+          'Las imágenes creadas con IA suelen fallar en las manos, el texto, los accesorios, las sombras y los objetos, pero cada vez fallan menos. Por eso, además de mirar los detalles, comprueba quién la publicó, cuándo y si fuentes fiables lo confirman.', 'imagenes/mision4-ultrafalso.png'),
         preguntaDeTest(13, 'Cada vez fallan menos las imágenes falsas. ¿Qué implica?',
           ['Que mirar los detalles no basta: hay que mirar también el origen', 'Que las imágenes falsas desaparecerán pronto, así que no hay que preocuparse', 'Que basta con mirar solo las manos, porque son lo único que aún falla mucho', 'Que las imágenes reales ya tampoco se pueden creer, aunque tengan origen claro'], 0,
           'Hoy hay deepfakes casi perfectos, así que mirar los detalles no basta.'),

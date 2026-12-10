@@ -2,3 +2,9 @@ __pycache__/
 *.pyc
 pruebas/salida/
 .DS_Store
+# Material del docente: contiene las respuestas del examen, NO debe subirse nunca (ni la carpeta ni sus archivos sueltos)
+docente/
+corregir.html
+examen_claves.js
+# Se genera con herramientas/construir_dist.py
+dist-publico/

@@ -35,9 +35,14 @@ async def principal():
         await pag.tap('#chat-cerrar'); cerrado = not await pag.is_visible('#chat-panel')
         (ok if cerrado else lambda *a: hallazgo('MEDIA','táctil','la X del chat no lo cierra'))('táctil', 'la X cierra el chat')
         # ¿el orbe tapa algún botón importante al hacer scroll hasta el final del mapa?
-        await pag.evaluate("window.scrollTo(0, document.body.scrollHeight)"); await pag.wait_for_timeout(300)
+        await pag.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        previo = -1
+        for _ in range(40):   # el desplazamiento puede ser suave: se espera a que la página deje de moverse (antes bastaba un tiempo fijo y fallaba con páginas más largas)
+            await pag.wait_for_timeout(100); actual = await pag.evaluate("Math.round(window.scrollY)")
+            if actual == previo: break
+            previo = actual
         tapado = await pag.evaluate("""() => { const o=document.getElementById('asistente-orbe').getBoundingClientRect(); const malos=[];
-          document.querySelectorAll('main button:not(:disabled), main a[href], main summary').forEach(e => { const r=e.getBoundingClientRect(); if (r.width===0||e.closest('[hidden]')) return;
+          document.querySelectorAll('main button:not(:disabled), main a[href], main summary').forEach(e => { const r=e.getBoundingClientRect(); if (r.width===0||e.closest('[hidden]')||(e.checkVisibility && !e.checkVisibility())) return;   // lo que está en un desplegable cerrado no se ve, aunque su recuadro quede a medias
             const cx=Math.max(r.left, Math.min(o.left, r.right)), cy=Math.max(r.top, Math.min(o.top, r.bottom));
             if (r.right>o.left && r.left<o.right && r.bottom>o.top && r.top<o.bottom) malos.push((e.textContent||'').trim().slice(0,25)); }); return malos; }""")
         (hallazgo('MEDIA','orbe flotante', f'al final de la pantalla el orbe tapa: {tapado}') if tapado else ok('orbe flotante', 'al llegar al final del mapa el orbe no tapa ningún botón'))

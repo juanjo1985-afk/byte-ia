@@ -34,6 +34,12 @@
       abrirDialogo('ventana-privacidad');
     }
 
+    // Línea de origen del pie de página: «© 2026 …» siempre; la licencia solo si el LICENSE está publicado.
+    function actualizarPieOrigen(licenciaPublicada) {
+      const licencia = document.getElementById('pie-licencia');
+      if (licencia) { licencia.hidden = !licenciaPublicada; }
+    }
+
     // Ficha para familias y docentes; el apartado «Contacto» solo sale si CONTACTO_DE_LA_FICHA tiene texto.
     function abrirFamilias() {
       const contacto = (typeof CONTACTO_DE_LA_FICHA === 'string') ? CONTACTO_DE_LA_FICHA.trim() : '';

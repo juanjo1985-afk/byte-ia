@@ -4,8 +4,9 @@
 
 ## 1. Cómo usar la plataforma
 - Es una web que funciona en el navegador, sin cuentas ni formularios. El progreso se guarda **solo en el navegador del alumno**.
-- **Recurso complementario:** el núcleo para el aula son las **etapas 1 a 5**. Las demás etapas son ampliación guiada.
-- **Las estrellas no son evidencia de evaluación.** Se guardan en el navegador y pueden editarse. Para evaluar usa el examen del docente.
+- **Recorrido básico:** etapas 1 a 4, que se desbloquean una tras otra.
+- **Ampliación:** al aprobar el examen del bloque 4 se desbloquean a la vez las etapas 5 a 15. Conviene seguir el itinerario que propone la web (la misión «★ Recomendada»), aunque el alumnado puede explorar otras etapas con orientación docente.
+- **Las estrellas no son evidencia de evaluación.** Representan el progreso dentro del juego, se guardan en el navegador y pueden editarse: no acreditan por sí solas que el alumno haya comprendido los contenidos. Para evaluar usa el examen del docente y, mejor aún, habla con el alumnado.
 - Pide al alumnado que use un **apodo**, no su nombre completo.
 - Si el equipo es compartido, usa un perfil por alumno. La pantalla de perfiles ya no enseña las estrellas de cada uno.
 
@@ -18,11 +19,11 @@
 | 10 | Puesta en común |
 | 5 | Tarjeta de salida: «una cosa que haré antes de fiarme de una IA» |
 
-## 3. El examen del docente (`examen.html` y `corregir.html`)
+## 3. El examen del docente (`examen.html` y `docente/corregir.html`)
 - `examen.html` es para el alumnado y no lleva respuestas. Se puede publicar.
-- **`corregir.html` contiene las respuestas correctas.** No lo publiques ni lo compartas con el alumnado. **No tiene contraseña ni cifrado**: su única protección es no publicarlo. Por eso está en `.gitignore`.
+- **`docente/corregir.html` contiene las respuestas correctas.** No lo publiques ni lo compartas con el alumnado. **No tiene contraseña ni cifrado**: su única protección es no publicarlo. Por eso está en `.gitignore`.
 - **Cómo conseguirlo (docentes sin Python):** la persona responsable del proyecto lo genera con `python3 herramientas/ensamblar.py` y lo envía por un **canal privado** (correo o nube del centro). No lo subas a GitHub ni a una web abierta. Objetivo: que un docente lo tenga en menos de 5 minutos.
-- El test se corrige solo y las respuestas escritas se corrigen con una rúbrica: las sugerencias solo buscan palabras clave y no cuentan hasta que las confirmes.
+- El test se corrige solo y las respuestas escritas se corrigen con una rúbrica. La herramienta no comprende las respuestas: solo busca palabras clave y puede sugerir una puntuación incorrecta. Lee cada respuesta y confirma tú la valoración; nada cuenta hasta que la confirmes.
 - El examen de bloque se aprueba con **6 de 8**. Se puede hacer un examen al día.
 
 ## 4. Protección de datos (para el centro)
@@ -42,4 +43,4 @@ Hoy la explicación animada son diapositivas. Para añadir un vídeo habría que
 
 ## Rúbrica de las respuestas escritas
 
-Los criterios con los que la página de corrección sugiere una puntuación están en [`rubrica-evaluacion.md`](rubrica-evaluacion.md), con la respuesta modelo de cada pregunta escrita, adaptaciones recomendadas y lo que la rúbrica no hace. La sugerencia no cuenta hasta que la confirmas y no sustituye tu valoración.
+Los criterios con los que la página de corrección sugiere una puntuación están en `rubrica-evaluacion.md` (en la carpeta privada `docente/`, porque lleva las respuestas modelo), con la respuesta modelo de cada pregunta escrita, adaptaciones recomendadas y lo que la rúbrica no hace. La sugerencia no cuenta hasta que la confirmas y no sustituye tu valoración.

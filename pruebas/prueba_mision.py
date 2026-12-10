@@ -30,31 +30,31 @@ ESPERADOS = {
     14: {'Prompt'},
     15: {'Agente de IA', 'Chatbot', 'IA'},
     16: {'Agente de IA', 'Herramienta de un agente', 'Humano al mando', 'IA', 'Inyección de instrucciones', 'Prompt'},
-    17: {'Agente de IA', 'Memoria de un agente', 'Datos personales'},
+    17: {'Agente de IA', 'Memoria de un agente', 'Datos personales', 'Ventana de contexto', 'IA', 'Modelo'},   # el matiz contexto/memoria de la propuesta de auditoría se explica ya en M17
     18: {'IA', 'Método 4D'},
     19: {'LLM', 'Modelo', 'Prompt', 'Token', 'Ventana de contexto', 'Predicción'},
     20: {'IA', 'Prompt', 'Skill'},
     21: {'Agente de IA', 'IA', 'MCP', 'Prompt', 'Subagente'},
     22: {'IA', 'Prompt'},
-    23: {'IA'},
+    23: {'IA', 'Datos personales'},
     24: {'IA', 'IA generativa', 'Prompt', 'Modelo'},
     25: {'Agente de IA'},
     26: {'IA'},
     27: {'IA'},
-    28: {'Centro de datos', 'Computación en la nube', 'Escalabilidad', 'IA', 'Modelo'},
+    28: {'Centro de datos', 'Computación en la nube', 'Escalabilidad', 'IA', 'Modelo', 'Entrenamiento'},
     29: {'Computación en la nube', 'IA', 'Modelo'},   # «Ejecutar modelos consume recursos» (BIA-M29)
-    30: {'Aprendizaje profundo', 'Red neuronal', 'Entrenamiento', 'Parámetro'},
+    30: {'Aprendizaje profundo', 'Red neuronal', 'Entrenamiento', 'Parámetro', 'Modelo'},   # «Modelo» sale desde que la teoría dice «es un modelo matemático» (consolidación de auditorías, pregunta 12)
     31: {'CPU', 'Cálculo en paralelo', 'Entrenamiento', 'GPU', 'IA', 'Modelo'},
     32: {'Licencia de un modelo', 'Modelo', 'Modelo abierto', 'Tarjeta de modelo'},
-    33: {'Licencia de un modelo', 'Modelo', 'Token', 'Transformer'},   # «un token tras otro» (BIA-M33)
+    33: {'Licencia de un modelo', 'Modelo', 'Token', 'Transformer', 'Entrenamiento'},   # «un token tras otro» (BIA-M33)
     34: {'Caso de prueba', 'Prompt'},
     35: {'Agente de IA', 'Modelo', 'RAG'},
-    36: {'Gobernanza de datos', 'Modelo', 'Sesgo'},
+    36: {'Gobernanza de datos', 'Modelo', 'Sesgo', 'Datos personales', 'IA'},
     37: {'IA'},
     38: {'IA', 'LLM', 'Modelo', 'Predicción', 'Token'},   # la misión 38 ya habla de tokens (plan de mejora, tarea 1-05)
     39: {'Centro de datos', 'Entrenamiento', 'IA', 'Modelo'},
     40: {'Deepfake', 'IA'},
-    41: {'IA'}
+    41: {'IA', 'Datos personales'}
 }
 
 

@@ -367,7 +367,7 @@
         const botonOtra = document.createElement('button');
         botonOtra.type = 'button';
         botonOtra.className = 'boton boton-primario';
-        botonOtra.textContent = 'Otra vez';
+        botonOtra.textContent = 'Jugar otra vez';
         botonOtra.addEventListener('click', function () { empezarRapido(sinTiempo); });
         const botonMapa = document.createElement('button');
         botonMapa.type = 'button';

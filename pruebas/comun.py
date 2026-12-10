@@ -57,9 +57,11 @@ def arrancar_servidor():
         sys.exit('No existe index.html: ejecuta antes  python3 herramientas/ensamblar.py')
     carpeta = tempfile.mkdtemp(prefix='byte-ia-pruebas-')
     # Se sirven las tres páginas del proyecto (la web, el examen y la corrección)
-    for nombre in ('index.html', 'examen.html', 'corregir.html'):
+    for nombre in ('index.html', 'examen.html'):
         if (RAIZ / nombre).exists():
             shutil.copy(RAIZ / nombre, Path(carpeta) / nombre)
+    if (RAIZ / 'docente' / 'corregir.html').exists():   # la corrección es privada (docente/); en la prueba se sirve como corregir.html
+        shutil.copy(RAIZ / 'docente' / 'corregir.html', Path(carpeta) / 'corregir.html')
     # Y las tipografías reducidas, para que las pruebas vean lo mismo que verá quien abra la web publicada
     (Path(carpeta) / 'tipografias').mkdir()
     for fuente in (RAIZ / 'tipografias').glob('*.woff'):

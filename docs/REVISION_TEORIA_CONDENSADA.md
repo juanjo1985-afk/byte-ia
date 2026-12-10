@@ -48,6 +48,11 @@ Resultado medido en las 41 misiones: **máximo 118 palabras visibles** (media 91
 - Limitación: soy un modelo de IA revisando textos de IA y puedo tener puntos ciegos. Hay que comprobar una muestra contra una fuente fiable (misiones 7, 15, 20 y 21).
 
 ## Para revisar por una persona (con prioridad)
-1. **M18 (atribución):** el aviso visible se acortó; el texto completo está en el desplegable. Revisión externa a Anthropic (ver `ATRIBUCIONES_PARA_REVISION.md`).
+1. **M18 (atribución):** el aviso visible se acortó; el texto completo está en el desplegable.
 2. **M8 (nota legal de los 14 años):** se acortó a una frase. Que lo confirme quien lleve la protección de datos.
 3. **M16 y M41:** que se vean bien en el móvil del niño.
+
+## Excepciones posteriores: misiones 8, 15, 21, 32 y 39
+Tras la consolidación de auditorías (9 de diciembre de 2026, pregunta 10) la teoría visible de la **misión 8** lleva la precisión legal de la edad de consentimiento («la ley de protección de datos fija los 14 años como edad general… patria potestad o tutela…») y mide unas 141 palabras, por encima del límite de 120. Es una excepción decidida a propósito; las pruebas la admiten hasta 145 palabras y 30 de media por frase. Las demás misiones siguen en 120 o menos.
+
+También en la consolidación de auditorías (pregunta 12) se aplicaron tal cual las mejoras de rigor técnico de la Auditoría 3 en las misiones 15 (agente que «recibe un objetivo» y «planifica»), 21 (MCP como conector común y piezas didácticas), 30 (red neuronal como modelo matemático), 32 (qué comparte un modelo abierto y cuál cerrado) y 39 (consumo de electricidad y agua con matices). Su teoría visible pasa de 120 palabras en las misiones 15 (unas 134), 21 (unas 131), 32 (unas 129) y 39 (unas 123); la 30 se queda en unas 103. Los topes que admiten las pruebas son 145 para la 8, 135 para la 15 y la 21, 130 para la 32 y 125 para la 39. Queda una pequeña incoherencia sin resolver: la misión 15 ya dice «programa de conversación», mientras que el glosario sigue diciendo «Chatbot (robot de conversación)».

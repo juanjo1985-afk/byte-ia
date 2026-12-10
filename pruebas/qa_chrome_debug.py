@@ -105,7 +105,7 @@ async def recorrer_pantallas(pag, url, errores, todas, carpeta=None, capturadas=
             archivo = f"{len(capturadas) + 1:03d}-{re.sub('[^a-z0-9]+', '-', (nombre + sufijo).lower()).strip('-')[:55]}.jpg"
             await pag.evaluate("() => { const g = document.getElementById('asistente-globo'); if (g) { g.hidden = true; } }")   # el globo de Byte es pasajero
             hay_dialogo = await pag.evaluate("() => !!document.querySelector('dialog[open]')")
-            entera = clip is not None or ((not hay_dialogo) and nombre.split(' ')[0] in ('misión', 'examen', 'perfiles:', 'reto', 'diploma', 'examen.html', 'corregir.html'))
+            entera = clip is not None or ((not hay_dialogo) and nombre.split(' ')[0] in ('misión', 'examen', 'perfiles:', 'reto', 'diploma', 'examen.html', 'docente/corregir.html'))
             await pag.evaluate(MARCAR_JS)
             opciones = dict(path=str(carpeta / archivo), full_page=entera, scale='css', type='jpeg', quality=65)
             if clip: opciones['clip'] = clip
@@ -202,10 +202,10 @@ async def recorrer_pantallas(pag, url, errores, todas, carpeta=None, capturadas=
         finally:
             await pag.set_viewport_size(vs)
     await pag.keyboard.press('Escape')
-    for nombre in ('examen.html', 'corregir.html'):
+    for nombre in ('examen.html', 'docente/corregir.html'):
         try:
             r = await pag.goto(urljoin(url, nombre))
-            if r is not None and r.status >= 400: no_abiertas.append(f'{nombre} (no existe aquí: HTTP {r.status}; corregir.html no se publica a propósito)')
+            if r is not None and r.status >= 400: no_abiertas.append(f'{nombre} (no existe aquí: HTTP {r.status}; la corrección del docente es privada y no se publica a propósito)')
             else: await pag.wait_for_timeout(250); await medir(nombre)
         except Exception as ex: no_abiertas.append(f'{nombre} ({str(ex).splitlines()[0][:50]})')
     sin_errores = [e for e in errores if 'forced' not in e]
@@ -345,8 +345,10 @@ async def principal(args):
         teoria = await pag.evaluate("""() => listaMisiones.map(m => { const d = new DOMParser().parseFromString('<div>' + m.explicacion.split('</').join(' </') + '</div>', 'text/html').body.firstChild;
           d.querySelectorAll('details.quiero-saber-mas').forEach(x => x.remove()); const t = d.textContent.replace(/\\s+/g, ' ').trim();
           const p = t.split(' ').filter(Boolean).length, f = t.split(/[.!?:]+/).filter(x => x.trim()).length; return { n: m.numero, palabras: p, media: p / Math.max(1, f) }; })""")
-        largas = [(x['n'], x['palabras']) for x in teoria if x['palabras'] > 120]
-        comprobar('P-13', 'teoría visible de 120 palabras o menos y frases de 20 de media o menos en las 41 misiones', not largas and all(x['media'] <= 20 for x in teoria), largas)
+        # Excepción decidida a propósito (consolidación de auditorías, pregunta 10): la misión 8 hasta 145 palabras y 30 de media por frase
+        excepciones = {8: 145, 15: 135, 21: 135, 32: 130, 39: 125}   # decididas a propósito (consolidación de auditorías, preguntas 10 y 12)
+        largas = [(x['n'], x['palabras']) for x in teoria if x['palabras'] > excepciones.get(x['n'], 120)]
+        comprobar('P-13', 'teoría visible de 120 palabras o menos (salvo las misiones 8, 15, 21, 32 y 39, con su tope propio) y frases de 20 de media o menos (la 8, hasta 30) en las 41 misiones', not largas and all(x['media'] <= (30 if x['n'] == 8 else 20) for x in teoria), largas)
         anotar('P-13b', 'que la teoría condensada sea clara y correcta para un alumno', 'NO VERIFICABLE', 'revisión de docente y del niño')
 
         lec = await pag.evaluate("() => Object.entries(listaMiniPreguntas).map(([k, v]) => [k, v.preguntas.every(x => x.opciones.length === 4 && x.opciones.filter(o => o.correcta).length === 1 && x.opciones.filter(o => !o.correcta).every(o => o.comentario))])")
@@ -368,11 +370,14 @@ async def principal(args):
 
         ctx.remove_listener('request', _anotar_peticion)
         comprobar('V-03', 'durante el recorrido la web no hace peticiones a otros dominios (tipografías, imágenes, analíticas…)', not hosts_terceros, sorted(hosts_terceros)[:5])
-        if '127.0.0.1' in sitio or 'localhost' in sitio: anotar('C-04', 'corregir.html no está publicada', 'NO VERIFICABLE', 'solo se comprueba contra la web publicada')
+        if '127.0.0.1' in sitio or 'localhost' in sitio: anotar('C-04', 'ni la corrección del docente ni las claves están publicadas', 'NO VERIFICABLE', 'solo se comprueba contra la web publicada')
         else:
-            try: estado_corregir = (await ctx.request.get(urljoin(url, 'corregir.html'))).status
-            except Exception: estado_corregir = 0
-            comprobar('C-04', 'corregir.html (con las respuestas del examen) no está publicada: la dirección pública devuelve un error', estado_corregir >= 400 or estado_corregir == 0, f'HTTP {estado_corregir}')
+            abiertas_privadas = []
+            for ruta in ('corregir.html', 'docente/corregir.html', 'fuente/js/examen_claves.js', 'docente/claves/examen_claves.js'):
+                try: estado_ruta = (await ctx.request.get(urljoin(url, ruta))).status
+                except Exception: estado_ruta = 0
+                if 0 < estado_ruta < 400: abiertas_privadas.append(f'{ruta} (HTTP {estado_ruta})')
+            comprobar('C-04', 'ni la corrección del docente ni las claves del examen están publicadas: sus direcciones devuelven un error', not abiertas_privadas, abiertas_privadas)
         print('\n5. ENLACES EXTERNOS Y AVISO DE SALIDA')
         n_enlaces = await pag.evaluate("() => listaRecursos.length")
         comprobar('L-1', 'hay 12 recursos externos (el 2 se eliminó)', n_enlaces == 12, n_enlaces)
@@ -491,11 +496,19 @@ def escribir_indice_de_capturas(raiz):
     partes.append('</body></html>')
     Path(raiz).mkdir(parents=True, exist_ok=True); (Path(raiz) / 'indice.html').write_text('\n'.join(partes), encoding='utf-8')
 
+def datos_de_trazabilidad(url):
+    """Cabecera del informe: qué versión del código y qué entorno se han probado (para no mezclar informes de ejecuciones distintas)."""
+    import platform, subprocess
+    try: sha = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=RAIZ, capture_output=True, text=True, timeout=5).stdout.strip() or 'sin Git (copia del paquete)'
+    except Exception: sha = 'sin Git (copia del paquete)'
+    local = '127.0.0.1' in url or 'localhost' in url
+    return [f'Tipo de ejecución: {"LOCAL (copia del proyecto)" if local else "PÚBLICA (web publicada)"}', f'Commit: {sha}', f'Sistema: {platform.platform()}', f'Ejecución: pruebas secuenciales; si cambia el código, este informe ya no vale para la nueva versión']
+
 def informe(url, modo):
     if INDICE_CAPTURAS: escribir_indice_de_capturas(ruta_capturas(ARGS.capturas))
     total = {'PASA': 0, 'AVISO': 0, 'FALLA': 0, 'NO VERIFICABLE': 0}
     for r in RESULTADOS: total[r[2]] += 1
-    texto = [f'INFORME QA EN NAVEGADOR — {time.strftime("%Y-%m-%d %H:%M")}', f'Modo: {modo}', f'Dirección: {url}', f"PASA {total['PASA']} · AVISO {total['AVISO']} · FALLA {total['FALLA']} · NO VERIFICABLE {total['NO VERIFICABLE']}", '']
+    texto = [f'INFORME QA EN NAVEGADOR — {time.strftime("%Y-%m-%d %H:%M")}', f'Modo: {modo}', f'Dirección: {url}', *datos_de_trazabilidad(url), f"PASA {total['PASA']} · AVISO {total['AVISO']} · FALLA {total['FALLA']} · NO VERIFICABLE {total['NO VERIFICABLE']}", '']
     texto += [f'{e:<15} {i:<7} {n}' + (f'  [{d}]' if d and e != 'PASA' else '') for i, n, e, d in RESULTADOS]
     salida = RAIZ / 'pruebas' / 'salida'; salida.mkdir(exist_ok=True); (salida / 'informe_qa_chrome.txt').write_text('\n'.join(texto), encoding='utf-8')
     print('\n' + '\n'.join(texto[:4])); print(f'Informe: {salida / "informe_qa_chrome.txt"}')
