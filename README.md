@@ -1,19 +1,26 @@
 # Byte IA: aprende inteligencia artificial con criterio
 
 Aplicación web educativa y gamificada para entender qué es la inteligencia artificial, cómo funciona, qué errores
-comete, qué herramientas existen y cómo usarla con criterio. Está pensada para alumnado de **1.º de ESO (11 a 13 años)** en España y se juega desde el móvil, la tableta o el ordenador.
+comete, qué herramientas existen y cómo usarla con criterio. El escenario decidido por Juanjo el 17 dic 2026 es **familias en casa**, con esta promesa: **aprender IA jugando, sin cuentas y sin que los datos salgan del dispositivo**. Está pensada para alumnado de **1.º de ESO (11-13 años, fijado por Juanjo el 17 dic 2026)** en España y se juega desde el móvil, la tableta o el ordenador. Cada familia es responsable de los datos guardados en su dispositivo; no hay servidor propio con datos de menores. Juan Jose Gonzalez Gasalla consta como responsable del proyecto y de sus firmas, no como receptor de esos datos.
 
 La web que se publica es **un único archivo** (`index.html`): sin instalaciones, sin servidor propio y sin claves. El código
 fuente, en castellano y comentado, está en la carpeta `fuente/` y se ensambla con un script.
 
+**Contenido en JSON como fuente única.** Todo el contenido educativo y de interfaz vive en `contenido/` (castellano en
+`contenido/es/`, catalán en `contenido/ca/traducciones.json`, manifiesto y esquemas incluidos). El JavaScript de
+`fuente/js/` es solo el motor: lógica, selectores y patrones de seguridad del chat. Al ensamblar,
+`herramientas/ensamblar.py` incrusta los JSON dentro de `index.html` y `examen.html` y rellena los textos de las
+plantillas, así las páginas siguen funcionando como archivo local. Para cambiar un texto o una misión se edita el
+JSON, se valida con `python3 herramientas/validar_contenido.py` y se reensambla.
+
 ## Qué incluye
 
-- **41 misiones en 15 etapas**. Las etapas 1 a 4 (Empezamos, Subimos de nivel, Modo experto y Pon a prueba tu criterio) se abren una tras otra; al aprobar el examen del bloque 4 se abren a la vez, y en cualquier orden, las etapas 5 a 15, que en el mapa van plegadas en un grupo: **Agentes**, **Colabora con la IA** (método 4D, límites de un modelo, proyectos y skills, MCP y subagentes) y ocho etapas de conceptos generales (pedir y revisar, experimentar y diseñar agentes, buscar con criterio, la nube, redes neuronales y GPUs, modelos abiertos, evaluar y apoyarse en documentos, datos y criterio humano), cada una inspirada en una academia de IA, y una etapa final, **Criterio con IA** (cómo escribe una IA, cuánto gasta, voces e imágenes falsas y cuándo es mejor no usarla). Cada misión da hasta 3 estrellas: 123 en total. Los niveles del jugador son ocho: NPC, Aprendiz, Pro, Crack, Leyenda, Maestro, Sabio y Mito (con 0, 7, 16, 28, 40, 60, 85 y 105 estrellas). Las misiones 24, 26, 28, 30, 31, 34, 36, 38 y 39 son **laboratorios**: se elige qué probar, se ven resultados simulados escritos a mano y se saca una conclusión.
+- **42 misiones en 15 etapas**. Las etapas 1 a 4 (Empezamos, Subimos de nivel, Modo experto y Pon a prueba tu criterio) se abren una tras otra; al aprobar el examen del bloque 4 se abren a la vez, y en cualquier orden, las etapas 5 a 15, que en el mapa van plegadas en un grupo: **Agentes**, **Colabora con la IA** (método 4D, límites de un modelo, proyectos y skills, MCP y subagentes) y ocho etapas de conceptos generales (pedir y revisar, experimentar y diseñar agentes, buscar con criterio, la nube, redes neuronales y GPUs, modelos abiertos, evaluar y apoyarse en documentos, datos y criterio humano), cada una inspirada en una academia de IA, y una etapa final, **Criterio con IA** (cómo escribe una IA, cuánto gasta, voces e imágenes falsas y cuándo es mejor no usarla). Cada misión da hasta 3 estrellas: 126 en total. Los niveles del jugador son ocho: Principiante, Aprendiz, Pro, Experto, Leyenda, Maestro, Sabio y Mito (con 0, 7, 16, 28, 40, 60, 85 y 105 estrellas). Las misiones 25, 27, 29, 31, 32, 35, 37, 39 y 40 son **laboratorios**: se elige qué probar, se ven resultados simulados escritos a mano y se saca una conclusión.
 - **Byte**, una guía con la que se puede chatear. Es un bot de reglas, no una IA generativa: si no sabe algo, lo dice. Entiende erratas y jerga, recuerda de qué se hablaba, obedece órdenes («llévame a la misión 5», «pon el modo claro») y explica cómo ha decidido con el botón «¿Por qué has dicho eso?».
 - **Herramientas de Byte**: detector de datos personales, mejorador de prompts, comprobador de bulos, **constructor de agentes** (se diseña un agente ficticio y una misión simulada enseña qué cambia según las herramientas, la memoria y los límites que se le dan; no usa ninguna IA) y repaso de los términos del glosario. Todo se calcula en el dispositivo.
 - **Perfiles** de alumnado en el mismo dispositivo, con un avatar personalizable: 6 skins y piezas sueltas (cabeza, cara, color y efecto) que se **desbloquean al subir de nivel**.
 - **Escuchar el temario**: cada misión tiene una barra para **oír su teoría en voz alta**, con pausa, parada, tres velocidades (lenta, normal y rápida) y selector de voz. Es útil para quien lee con dificultad o prefiere escuchar. Elige sola la voz en español más natural que encuentre: «Google español» en Chrome, las voces «Natural» en Edge y las «mejoradas» o «premium» en Safari (si están descargadas), y recuerda la que elijas. Necesita un navegador con voz en español.
-- **Examen de 20 preguntas** con corrección asistida para el docente (`examen.html` y `docente/corregir.html`): el test se corrige solo y las respuestas escritas se corrigen con una rúbrica. Ver «Examen en la web» más abajo.
+- **Examen de 24 preguntas** con corrección asistida para el docente (`examen.html` y `docente/corregir.html`): el test se corrige solo y las respuestas escritas se corrigen con una rúbrica. Ver «Examen en la web» más abajo.
 - **Exámenes por bloques** (uno al final de cada etapa): hay que aprobar el examen de una etapa para abrir la siguiente. Ver «Exámenes por bloques» más abajo.
 - **Reto del día** con racha, **modo rápido** de 30 segundos, **glosario** de 52 términos y **tarjeta de progreso** para compartir (sin nombre). En cada misión, el botón del glosario enseña solo los términos que aparecen en esa página, con la opción de ver todos.
 - Mapa de las **IA más conocidas** y para qué se usa cada una, con las edades mínimas. Incluye también los **modelos abiertos** (por ejemplo, Hugging Face) y los **agentes** de las apps de trabajo. Es información orientativa que cambia rápido y que no sustituye a las condiciones de cada servicio.
@@ -47,13 +54,13 @@ byte-ia/
 │   ├── estilos.css       Todos los estilos
 │   ├── html/             Trozos de HTML (barra superior, guía, ventana del vídeo, diapositivas)
 │   └── js/               El programa: 20 bloques de la web y 5 del examen
-├── herramientas/
-│   ├── ensamblar.py      Genera index.html a partir de fuente/
-│   ├── generar_documentacion.py   Genera docs/DOCUMENTACION.md a partir del código
-│   └── probador-de-voces.html     Página para oír y comparar las voces de un dispositivo (se puede abrir desde el móvil o el iPad)
-├── pruebas/              39 pruebas con Playwright (más una privada del examen, en `docente/`), ejecutar_todas.py y qa_chrome_debug.py
-├── docs/                 DOCUMENTACION.md y sus plantillas
-├── tipografias/              (opcional) Tipografías propias reducidas: unbounded.woff, inter.woff y jetbrains-mono.woff (237 KB en total, frente a 1,8 MB de los originales). Los originales están en `tipografias/originales/`
+├── herramientas/         ensamblar.py (fabrica las páginas), validar_contenido.py,
+│                         construir_dist.py, informe_pruebas.py, empaquetar.py…
+├── pruebas/              Pruebas estáticas, de navegador y unitarias (unitarias/)
+├── docs/                 Documentación MkDocs (guia/ por tareas; histórico aparte)
+├── contenido/materias/   Materias genéricas solo JSON + manifiesto (prueba/)
+├── tipografias/          Solo LICENCIAS.txt: tipografías del sistema como diseño
+│                         (decisión de Juanjo, 17 dic 2026); sin .woff ni 404
 ├── explicacion.mp4       (opcional) Vídeo de la ventana «Ver explicación animada»
 └── imagenes/             (opcional) Ilustraciones del docente para las misiones 1 a 5, 7 y 8
     ├── mision1-comparacion.png
@@ -66,13 +73,15 @@ byte-ia/
 - Las misiones 1 a 5, 7 y 8 llevan una ilustración dibujada en el propio código, así que no necesitas subir nada. Si prefieres usar tus propias imágenes, súbelas a `imagenes/` con esos nombres y se usarán en su lugar. Si ya habías subido imágenes con los nombres antiguos (`mision2-ejemplo-prompt.png`, `mision4-deepfake.png`), renómbralas.
 - Mientras no existan las carpetas opcionales, el navegador mostrará algún aviso 404 en la consola: es normal.
 
-## Tipografías propias (opcional)
+## Tipografías del sistema
 
-La web usa tres tipografías: **Unbounded** (títulos), **Inter** (texto) y **JetBrains Mono** (cifras). Para no pedírselas a Google, se leen de una carpeta `tipografias` de tu propio repositorio. Si la carpeta no existe, la web funciona igual con las tipografías del sistema, pero con otro aspecto.
-
-1. Descarga cada una de fonts.google.com (botón «Get font» → «Download all»). Las tres tienen licencia SIL OFL, que permite usarlas y redistribuirlas: conserva el archivo de licencia que viene en cada descarga.
-2. Del archivo descargado, coge la versión variable (`.ttf`) y renómbrala exactamente como `unbounded.ttf`, `inter.ttf` y `jetbrains-mono.ttf`. Guárdalas en `tipografias/originales/` y ejecuta `python3 herramientas/subconjunto_fuentes.py` (necesita `pip install fonttools`): genera las versiones reducidas `.woff` que carga la web (de 1,8 MB a unos 240 KB).
-3. Crea la carpeta `tipografias` en tu repositorio y sube los tres archivos.
+Decisión de Juanjo (17 dic 2026, caso 13): la web usa las tipografías
+del sistema como diseño. No se distribuye ni se pide ningún archivo de
+letra de terceros (sin `.woff`), así que no hay peticiones que puedan
+dar 404 y no aplica ninguna licencia de tipografía a lo servido. La
+carpeta `tipografias/` conserva solo el registro de la decisión en
+`LICENCIAS.txt`; si algún día se aportan letras propias, habrá que
+registrar allí su origen y licencia antes de distribuirlas.
 
 ## Desarrollo
 
@@ -82,10 +91,10 @@ Solo hace falta Python 3 para ensamblar la web. Para las pruebas, además, Playw
 pip install -r requisitos.txt
 playwright install chromium
 
-python3 herramientas/ensamblar.py                 # genera index.html a partir de fuente/
-python3 pruebas/ejecutar_todas.py                 # todas las pruebas (varios minutos)
-python3 pruebas/ejecutar_todas.py byte avatares   # solo algunas
-python3 herramientas/generar_documentacion.py     # regenera docs/DOCUMENTACION.md
+python3 herramientas/ensamblar.py --publico       # genera index, examen y materias
+python3 herramientas/validar_contenido.py         # contenido JSON válido
+python3 pruebas/prueba_accesibilidad.py           # accesibilidad y materia de prueba
+mkdocs build --strict                             # documentación (site/, no se entrega)
 ```
 
 - **No edites `index.html`**: se genera. Cambia los archivos de `fuente/` y vuelve a ensamblar.
@@ -104,7 +113,7 @@ python3 herramientas/generar_documentacion.py     # regenera docs/DOCUMENTACION.
 Si la voz que elige sola no te gusta, hay dos formas de cambiarla:
 
 - En la barra **«Escuchar la teoría»** de cualquier misión, el selector **Voz** lista las voces en español de tu dispositivo. La elección se recuerda.
-- Con la página `herramientas/probador-de-voces.html` puedes oír cada voz con un texto de la propia web, probar velocidad y tono, y marcar tus favoritas. Una vez publicada la web, se abre en `https://juanjo1985-afk.github.io/byte-ia/herramientas/probador-de-voces.html`, también desde un móvil o un iPad. No guarda nada fuera de tu navegador.
+- (Histórico, ya no existe en el repo) Con la página `herramientas/probador-de-voces.html` podías oír cada voz con un texto de la propia web, probar velocidad y tono, y marcar tus favoritas. Una vez publicada la web, se abre en `https://juanjo1985-afk.github.io/byte-ia/herramientas/probador-de-voces.html`, también desde un móvil o un iPad. No guarda nada fuera de tu navegador.
 
 Las voces dependen de cada dispositivo. En **Chrome** (ordenador y Chromebook) la web usa «Google español», que necesita internet. Para mejorarlas: en **Edge** (Windows) aparecen voces «Online (Natural)»; en **iPhone y iPad**, *Ajustes → Accesibilidad → Contenido leído → Voces* permite descargar voces de calidad mejorada o premium; en **Android**, mantén actualizados los «Servicios de voz de Google».
 
@@ -121,15 +130,15 @@ Cada etapa termina con un examen. **Para abrir la etapa siguiente (de la 2 a la 
 - **Para docentes:** el ajuste «Desbloquear todas las etapas y no exigir los exámenes de bloque» (pantalla de perfiles) salta el bloqueo.
 - Byte sabe explicarlo («¿cómo funciona el examen del bloque?») y llevarte a él («hazme el examen del bloque 1»), y si hoy ya se hizo, te lo dice.
 
-**Ajustar la exigencia.** Con 6 de 8, un fallo o dos no impiden aprobar, pero sigue habiendo un intento al día. Si quieres exigir más, cambia `ACIERTOS_PARA_APROBAR` en `fuente/js/js_datos_examenes.js` (8 sería acertarlas todas) y ejecuta `python3 herramientas/ensamblar.py`. Las pruebas de `pruebas/prueba_examenes_bloque.py` están escritas para 6 de 8.
+**Ajustar la exigencia.** Con 6 de 8, un fallo o dos no impiden aprobar, pero sigue habiendo un intento al día. Si quieres exigir más, cambia `ACIERTOS_PARA_APROBAR` en `contenido/es/examenes-bloque.json` (8 sería acertarlas todas) y ejecuta `python3 herramientas/ensamblar.py`. Las pruebas de `pruebas/prueba_examenes_bloque.py` están escritas para 6 de 8.
 
 **Límites.** Es una evaluación **formativa**: las preguntas y las respuestas están en el código de la página y el límite diario se apoya en la fecha del dispositivo (que se puede adelantar o cambiar borrando los datos del navegador), así que no sirve para certificar ni es a prueba de trampas. Para una evaluación formal, usa el examen del docente (más abajo). Las 49 preguntas están basadas en el temario pero **no se han probado todavía con alumnado**.
 
 ## Examen en la web
 
-Hay un examen de **20 preguntas** (10 de test, 4 de verdadero o falso, 4 de respuesta corta y 2 casos prácticos; 45 minutos; 10 puntos) basado exclusivamente en el temario de la web. Son dos páginas:
+Hay un examen de **23 preguntas** (13 de test, 4 de verdadero o falso, 4 de respuesta corta y 2 casos prácticos; 45 minutos; 11,5 puntos) basado exclusivamente en el temario de la web. Son dos páginas:
 
-- **`examen.html`** es para el alumnado. Se sube a GitHub Pages con el resto y se comparte el enlace (`https://juanjo1985-afk.github.io/byte-ia/examen.html`). Las 20 preguntas están **agrupadas en los 4 bloques** de las etapas (Empezamos, Subimos de nivel, Modo experto y Pon a prueba tu criterio) y numeradas del 1 al 20 siguiendo los bloques; cada pregunta dice su formato. **Solo se puede hacer un examen al día** por dispositivo: tras entregar, el botón de empezar otro se activa a partir del día siguiente. Guarda las respuestas en el navegador mientras se hace, y al terminar descarga un archivo `examen-ia-nombre.json` que el alumno entrega a su docente. **No contiene las respuestas correctas.**
+- **`examen.html`** es para el alumnado. Se sube a GitHub Pages con el resto y se comparte el enlace (`https://juanjo1985-afk.github.io/byte-ia/examen.html`). Las 23 preguntas están **agrupadas en los 4 bloques** de las etapas (Empezamos, Subimos de nivel, Modo experto y Pon a prueba tu criterio) y numeradas del 1 al 23 siguiendo los bloques; cada pregunta dice su formato. **Solo se puede hacer un examen al día** por dispositivo: tras entregar, el botón de empezar otro se activa a partir del día siguiente. Guarda las respuestas en el navegador mientras se hace, y al terminar descarga un archivo `examen-ia-nombre.json` que el alumno entrega a su docente. **No contiene las respuestas correctas.**
 - **`docente/corregir.html`** es para el docente. Se carga con los archivos de entrega: el test y el verdadero o falso se corrigen solos, y las respuestas escritas se corrigen con una rúbrica de criterios y puntos. Se pueden descargar los resultados de la clase en CSV (una columna por bloque) e imprimir un informe por alumno.
 
 **Cómo se corrigen las respuestas escritas.** La página sugiere una puntuación buscando palabras clave, pero **no entiende la respuesta**: puede puntuar una respuesta equivocada que use una palabra clave, o no reconocer una buena escrita con otras palabras. Por eso **una sugerencia nunca cuenta en la nota hasta que el docente la confirma**, y la nota se muestra siempre en dos versiones: la confirmada y la que saldría si se aceptaran todas las sugerencias. La corrección es del docente; la página solo le ahorra tiempo. Las sugerencias se han probado con respuestas de ejemplo, no con respuestas reales de alumnado.
@@ -161,12 +170,12 @@ En **Ajustes** hay dos opciones que valen para todo el dispositivo: **Texto cóm
 
 ## Atribución
 
-La misión 18 (el método 4D) se inspira en el marco **AI Fluency** de Rick Dakan y Joseph Feller, publicado por Anthropic en Claude Academy con licencia CC BY-NC-SA 4.0 (atribución, uso no comercial y compartir igual). Los textos de Byte están escritos con otras palabras y adaptados a la edad del alumnado; si reutilizas esa parte, mantén la atribución y revisa que tu licencia sea compatible. Las misiones 22 a 37 (etapas 7 a 14) están inspiradas en los temas que trabajan OpenAI Academy, Microsoft Learn, Google, AWS Skill Builder, NVIDIA Deep Learning Institute, Hugging Face Learn, DeepLearning.AI e IBM SkillsBuild. No copian contenido de esas academias, no son material oficial y Byte no está afiliado a ninguna: enseñan conceptos generales y no se han contrastado con sus catálogos reales. Las misiones 19 a 21 se apoyan en ideas generales sobre modelos de lenguaje, proyectos y artefactos, skills, MCP y subagentes: Byte las enseña sin depender de ninguna marca y sin que el alumnado tenga que usar ningún servicio externo (varios de esos servicios no admiten a menores de 18 años).
+La misión 19 (el método 4D; antigua 18) adapta el marco **AI Fluency** de Rick Dakan y Joseph Feller (copyright 2025 Rick Dakan, Joseph Feller y Anthropic, licencia CC BY-NC-SA 4.0, consultado el 14 dic 2026 en el curso «AI Fluency: Framework & Foundations» de Claude Academy; ver `docs/REFERENCIA_AI_FLUENCY.md`). Byte IA Academy es independiente: no es un curso ni un certificado de Anthropic (atribución, uso no comercial y compartir igual). Los textos de Byte están escritos con otras palabras y adaptados a la edad del alumnado; si reutilizas esa parte, mantén la atribución y revisa que tu licencia sea compatible. Las misiones 22 a 37 (etapas 7 a 14) están inspiradas en los temas que trabajan OpenAI Academy, Microsoft Learn, Google, AWS Skill Builder, NVIDIA Deep Learning Institute, Hugging Face Learn, DeepLearning.AI e IBM SkillsBuild. No copian contenido de esas academias, no son material oficial y Byte no está afiliado a ninguna: enseñan conceptos generales y no se han contrastado con sus catálogos reales. Las misiones 19 a 21 se apoyan en ideas generales sobre modelos de lenguaje, proyectos y artefactos, skills, MCP y subagentes: Byte las enseña sin depender de ninguna marca y sin que el alumnado tenga que usar ningún servicio externo (varios de esos servicios no admiten a menores de 18 años).
 
 ## Material privado del docente (carpeta `docente/`)
 
 - `docente/claves/examen_claves.js` guarda **las respuestas del examen** y `docente/corregir.html` es la página de corrección; se genera con `python3 herramientas/ensamblar.py` (si no están las claves, solo se generan las páginas públicas).
-- **Nunca se suben a GitHub.** `.gitignore` lo evita si trabajas con Git. **Ojo:** si subes archivos arrastrándolos a la web de GitHub, `.gitignore` no se aplica. Sube solo lo de la raíz que está en la lista de permitidos (`index.html`, `examen.html`, `qa-completo.html`, `README.md`, `LICENSE`, `requisitos.txt`, `.nojekyll` y las carpetas `fuente`, `herramientas`, `pruebas`, `docs`, `tipografias` y `datos`), nunca `docente/`.
+- **Nunca se suben a GitHub.** `.gitignore` lo evita si trabajas con Git. **Ojo:** si subes archivos arrastrándolos a la web de GitHub, `.gitignore` no se aplica. Sube solo lo de la raíz que está en la lista de permitidos (`index.html`, `examen.html`, `README.md`, `LICENSE`, `NOTICE`, `AVISO_LEGAL.md`, `requisitos.txt`, `.nojekyll` y las carpetas `fuente`, `herramientas`, `pruebas`, `docs`, `tipografias` y `modulos`), nunca `docente/`.
 - `python3 pruebas/prueba_publicacion.py` comprueba que nada privado está en las páginas públicas, que la raíz solo tiene archivos permitidos y, si es un repositorio de Git, que no hay archivos privados versionados ni en su historial.
 - **Si las claves estuvieron públicas alguna vez, borrarlas no basta:** el historial de Git las conserva. Hay que reescribir el historial (por ejemplo, `git filter-repo --invert-paths --path fuente/js/examen_claves.js --path corregir.html`, tras hacer una copia de seguridad y sabiendo que obliga a forzar la subida) o crear un repositorio nuevo, y **renovar las preguntas y las claves del examen**. No lo he podido probar en tu repositorio.
 
@@ -176,33 +185,42 @@ La misión 18 (el método 4D) se inspira en el marco **AI Fluency** de Rick Daka
 
 ## Publicación controlada (opcional)
 
-`python3 herramientas/construir_dist.py` genera `dist-publico/` con **solo** los archivos de la lista de permitidos (`index.html`, `examen.html`, `qa-completo.html`, `herramientas/medir-dispositivo.html`, `.nojekyll`, las tipografías y, cuando estén revisados y publicados, `LICENSE` y `AVISO_LEGAL.md`) y falla si encuentra algo privado. Publicar esa carpeta, y no la raíz del repositorio, evita que un archivo interno se publique por accidente. En `.github/workflows/publicar.yml.ejemplo` hay un ejemplo de flujo de GitHub Actions que lo hace solo; no está activo y no se ha podido probar en tu repositorio.
+`python3 herramientas/construir_dist.py` genera `dist-publico/` con **solo** los archivos de la lista de permitidos (`index.html`, `examen.html`, `.nojekyll`, las tipografías, los JSON/MD de `modulos/` y `LICENSE`, `NOTICE` y `AVISO_LEGAL.md` desde la aprobación del responsable del 17 dic 2026; `qa-completo.html` NO entra, es diagnóstico interno) y falla si encuentra algo privado. Publicar esa carpeta, y no la raíz del repositorio, evita que un archivo interno se publique por accidente. El flujo `.github/workflows/publicar.yml` lo hace solo en GitHub Actions: construye `dist-publico/`, ejecuta las pruebas y solo despliega desde `main` si la aprobación legal consta registrada (ver `docs/REGISTRO_REVISION_LEGAL.md`); abrir la puerta no autoriza por sí solo el despliegue.
 
 ## Ficha para familias y docentes
 
-La web trae una ficha («Para familias y docentes», en el pie de página) con la edad, lo que se aprende, cómo se organiza, qué datos se guardan, qué puede hacer el adulto y los límites. El contacto se escribe en `CONTACTO_DE_LA_FICHA`, en `fuente/js/js_datos.js`; mientras esté vacío, el apartado «Contacto» no se muestra.
+La web trae una ficha («Para familias y docentes», en el pie de página) con la edad, lo que se aprende, cómo se organiza, qué datos se guardan, qué puede hacer el adulto y los límites. El contacto se escribe en `CONTACTO_DE_LA_FICHA`, en `contenido/es/datos.json`; mientras esté vacío, el apartado «Contacto» no se muestra.
 
 ## Estado tras la auditoría (diciembre de 2026)
 
-- **Carpeta canónica:** el código se edita solo en `fuente/`. Las tipografías están en `tipografias/` (antes `fuentes/`, que además guardaba una copia antigua del código; ya se ha retirado).
-- **Pruebas:** `python3 pruebas/ejecutar_todas.py` ejecuta las pruebas **una a una**. No admiten ejecución en paralelo; si se lanzan a la vez, muchas fallan sin que haya un fallo real.
-- **Examen de bloque:** se aprueba con **6 de 8** aciertos (`ACIERTOS_PARA_APROBAR` en `js_datos_examenes.js`). Todas las preguntas tienen 4 opciones y se barajan en cada intento.
+- **Carpeta canónica:** el código se edita solo en `fuente/`. Las tipografías son las del sistema (caso 13); `tipografias/` solo guarda el registro de la decisión.
+- **Pruebas (histórico):** `ejecutar_todas.py` ya no existe; las suites actuales están en `docs/guia/pruebas.md` y se ejecutan una a una. No admiten ejecución en paralelo; si se lanzan a la vez, muchas fallan sin que haya un fallo real.
+- **Examen de bloque:** se aprueba con **6 de 8** aciertos (`ACIERTOS_PARA_APROBAR` en `contenido/es/examenes-bloque.json`). Todas las preguntas tienen 4 opciones y se barajan en cada intento.
 - **Copia de seguridad:** se descarga como `byte-ia-perfiles.json`. No cambies la clave interna donde el navegador guarda los perfiles (`chispa-ia-perfiles-v3`) o se perderían los perfiles ya guardados.
 - **Las estrellas no son evidencia de evaluación:** se guardan en el navegador y se pueden editar. Para evaluar, usa el examen del docente.
 - **Para docentes:** guía completa en `docs/guia-docente.md`. `docente/corregir.html` contiene las respuestas: no lo publiques ni lo compartas con el alumnado; no tiene contraseña ni cifrado y su única protección es no publicarlo.
 - **Navegadores:** probado en Chrome (Chromium). Edge se comprueba a mano. Firefox y Safari **no están verificados**.
-- **Accesibilidad:** comprobada con pruebas automáticas (teclado, foco, contraste, tamaño de los objetivos). **No se ha probado con un lector de pantalla real.**
+- **Accesibilidad:** comprobada con pruebas automáticas (teclado, foco, contraste, tamaño de los objetivos). El responsable asumió publicar **sin prueba con lector de pantalla ni dispositivos físicos** el 17 dic 2026 y **no se declara conformidad WCAG**.
 
-## Licencia (pendiente de revisión legal)
+## Licencia (aprobada por el responsable; sin revisión jurídica externa)
 
-Todavía no hay un archivo `LICENSE` ni un `AVISO_LEGAL.md` publicados en este repositorio: **todos los derechos están reservados** hasta que se publiquen. Los textos definitivos están preparados y esperan la revisión de una persona con criterio legal. Cuando se publique, el código irá bajo MIT, los contenidos educativos bajo CC BY-NC-SA 4.0 y las tipografías conservarán su licencia SIL OFL 1.1.
-
+El 17 de diciembre de 2026, Juan Jose Gonzalez Gasalla aprobó como
+responsable del proyecto `LICENSE` (MIT), `NOTICE` y `AVISO_LEGAL.md`
+(versión 2026-12-17) y autorizó abrir la puerta legal. **No consta revisión
+jurídica externa** y no debe citarse como firma de una persona jurista.
+`LICENCIA_PUBLICADA` vale `true` en `contenido/es/datos.json`, el pie de
+licencia de la web se muestra y `herramientas/construir_dist.py` incluye los
+tres archivos en `dist-publico/`. El código va bajo MIT y los contenidos
+educativos bajo CC BY-NC-SA 4.0; las tipografías son las del sistema, sin
+archivos de terceros. La atribución de la misión 19 fue aprobada por el
+responsable el 17 dic 2026, sin verificación externa ni legal, y desplegar
+sigue necesitando autorización expresa y destino elegidos.
 
 ## QA de aceptación en Chrome (modo debug)
 
-`pruebas/qa_chrome_debug.py` es la comprobación final en un navegador real: chat de seguridad, opciones de los exámenes, enlaces y aviso de
+(Histórico, ya no existe) `pruebas/qa_chrome_debug.py` era la comprobación final en un navegador real: chat de seguridad, opciones de los exámenes, enlaces y aviso de
 salida, importación manipulada, objetivos de 24 px, contraste alto, ruta recomendada, reanudar actividades y carga simulada con CPU lenta y 3G.
-Además recorre **todas las pantallas y diálogos** (perfiles, mapa, las 41 misiones, las 6 herramientas, reto, diploma, examen de bloque, chat, `examen.html` y `docente/corregir.html`) en portátil (1366×768 y 1920×1080), iPhone 14, un Huawei Mate **aproximado**, un Pixel 7 y tableta (iPad vertical y horizontal y Galaxy Tab S4), y mide desbordes, objetivos de 24 px, nombres accesibles y errores de consola. Los móviles se emulan en Chromium (el iPhone usa Safari real solo si tienes WebKit instalado). Opciones: `--dispositivos portatil,iphone14,huawei,pixel7,tablet`, `--misiones todas|muestra` y `--capturas [carpeta]`, que guarda una captura JPEG de cada pantalla y dispositivo más un `indice.html` para revisarlas a ojo (sin `--misiones muestra`, unas 300 capturas y más de 50 MB). Informa PASA, AVISO, FALLA o NO VERIFICABLE por prueba y lo escribe en `pruebas/salida/informe_qa_chrome.txt`. No sustituye a la suite
+Además recorre **todas las pantallas y diálogos** (perfiles, mapa, las 42 misiones, las 6 herramientas, reto, diploma, examen de bloque, chat, `examen.html` y `docente/corregir.html`) en portátil (1366×768 y 1920×1080), iPhone 14, un Huawei Mate **aproximado**, un Pixel 7 y tableta (iPad vertical y horizontal y Galaxy Tab S4), y mide desbordes, objetivos de 24 px, nombres accesibles y errores de consola. Los móviles se emulan en Chromium (el iPhone usa Safari real solo si tienes WebKit instalado). Opciones: `--dispositivos portatil,iphone14,huawei,pixel7,tablet`, `--misiones todas|muestra` y `--capturas [carpeta]`, que guarda una captura JPEG de cada pantalla y dispositivo más un `indice.html` para revisarlas a ojo (sin `--misiones muestra`, unas 300 capturas y más de 50 MB). Informa PASA, AVISO, FALLA o NO VERIFICABLE por prueba y lo escribe en `pruebas/salida/informe_qa_chrome.txt`. No sustituye a la suite
 (`ejecutar_todas.py`, que se ejecuta una a una, no en paralelo) ni a la revisión de personas: lo que un script no puede medir sale como NO VERIFICABLE.
 
     chrome --remote-debugging-port=9222 --user-data-dir=/tmp/perfil-qa      # abre Chrome en modo debug
@@ -213,7 +231,7 @@ Además recorre **todas las pantallas y diálogos** (perfiles, mapa, las 41 misi
 ## QA completo en el propio dispositivo (`qa-completo.html`)
 
 Para probar en un móvil, una tableta o un portátil reales (donde no se puede conectar un script), `qa-completo.html` hace el recorrido **dentro del navegador**:
-abre la app en un marco de la misma página, **juega las 41 misiones y los 15 exámenes de bloque con respuestas correctas**, abre todas las pantallas y diálogos y mide desbordes,
+abre la app en un marco de la misma página, **juega las 42 misiones y los 15 exámenes de bloque con respuestas correctas**, abre todas las pantallas y diálogos y mide desbordes,
 objetivos de 24 px, nombres accesibles y errores de consola. También comprueba el chat de seguridad, la importación manipulada, la ruta recomendada, reanudar actividades y el glosario.
 El informe sale en pantalla (PASA, AVISO, FALLA o NO VERIFICABLE), con botones para copiarlo o descargarlo. No envía nada a ningún sitio.
 

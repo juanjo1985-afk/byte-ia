@@ -1,5 +1,9 @@
 /* =====================================================================
-   EXAMEN: lógica común a la página del alumnado y a la del docente
+   EXAMEN: lógica común (alumnado y docente)
+   --------------------------------------------------------------------
+   En plantilla_examen.html se carga js_ui_comun.js ANTES que este archivo.
+   Las funciones porId, crearNodo, abrirDialogo y cerrarDialogo se definen
+   aquí solo como respaldo si faltara ui_comun.
    ===================================================================== */
 
 // Letra de una opción de test: 0 es la A, 1 la B, 2 la C y 3 la D
@@ -17,6 +21,17 @@ function limpiarTexto(texto, maximo) {
   const comoTexto = (texto === undefined || texto === null) ? '' : String(texto);
   // Intervalos: del 0 al 9 y del 11 al 31 y el 127; el 10 es el salto de línea y se conserva
   return comoTexto.replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '').trim().slice(0, maximo);
+}
+
+// Escudo de privacidad del examen: devuelve el motivo por el que el nombre (o el curso) no vale, o '' si vale.
+// Rechaza correos, teléfonos (también escritos con espacios o guiones) y nombres con tres o más palabras.
+// Un nombre de dos palabras («Ana García») no se puede distinguir de un nombre compuesto («Ana María»): lo recuerda el texto del formulario.
+function motivoDeDatosPersonales(texto, esNombre) {
+  const t = String(texto || '').replace(/\s+/g, ' ').trim();
+  if (/@/.test(t)) { return textoContenido('no-escribas-correos-usa-solo-tu-nombre'); }
+  if (/\d{3,}/.test(t) || (t.match(/\d/g) || []).length >= 5) { return textoContenido('no-escribas-telefonos-ni-numeros-largos-usa'); }
+  if (esNombre && t.split(' ').length >= 3) { return textoContenido('escribe-solo-tu-nombre-de-pila-o'); }
+  return '';
 }
 
 // Normaliza un texto para buscar palabras: minúsculas, sin tildes y con todo lo que no sea letra o número convertido en un espacio
@@ -82,15 +97,15 @@ function construirEntrega(alumno, respuestas, inicio, fin) {
 // Todo lo que se guarda se vuelve a construir desde cero, así que nada raro que traiga el archivo pasa a la entrega.
 function validarEntrega(bruto) {
   if (!bruto || typeof bruto !== 'object' || bruto.formato !== DATOS_DEL_EXAMEN.formato) {
-    return { entrega: null, errores: ['No es un archivo de entrega del examen de Byte IA.'] };
+    return { entrega: null, errores: [textoContenido('no-es-un-archivo-de-entrega-del')] };
   }
   if (bruto.version !== DATOS_DEL_EXAMEN.version) {
-    return { entrega: null, errores: ['La versión del archivo no es compatible con esta página.'] };
+    return { entrega: null, errores: [textoContenido('la-version-del-archivo-no-es-compatible')] };
   }
   const datosAlumno = (bruto.alumno && typeof bruto.alumno === 'object') ? bruto.alumno : {};
   const nombre = limpiarTexto(datosAlumno.nombre, 60).replace(/\n/g, ' ');
   if (nombre === '') {
-    return { entrega: null, errores: ['Falta el nombre del alumno o de la alumna.'] };
+    return { entrega: null, errores: [textoContenido('falta-el-nombre-del-alumno-o-de')] };
   }
   const respuestasBrutas = (bruto.respuestas && typeof bruto.respuestas === 'object') ? bruto.respuestas : {};
   const respuestas = {};
@@ -158,45 +173,91 @@ function copiarAlPortapapeles(texto, caja) {
   return Promise.resolve(alternativa());
 }
 
-// Atajo para buscar un elemento por su identificador
-function porId(identificador) {
-  return document.getElementById(identificador);
+// porId: preferible js_ui_comun.js; respaldo si este archivo se carga solo en pruebas
+if (typeof porId !== 'function') {
+  // Respaldo de porId si js_ui_comun.js no se ha cargado: busca un elemento por su identificador.
+  porId = function (identificador) {
+    return document.getElementById(identificador);
+  };
 }
 
-// Crea un elemento con una clase y un texto; el texto se pone con textContent, así que nunca se interpreta como HTML
-function crearNodo(etiqueta, clase, texto) {
-  const nodo = document.createElement(etiqueta);
-  if (clase) { nodo.className = clase; }
-  if (texto !== undefined && texto !== null) { nodo.textContent = texto; }
-  return nodo;
+// crearNodo: preferible js_ui_comun.js (antes en plantilla_examen.html)
+if (typeof crearNodo !== 'function') {
+  // Respaldo de crearNodo si js_ui_comun.js no se ha cargado: crea un elemento con clase y texto opcionales; el texto va con textContent, nunca como HTML.
+  crearNodo = function (etiqueta, clase, texto) {
+    const nodo = document.createElement(etiqueta);
+    if (clase) { nodo.className = clase; }
+    if (texto !== undefined && texto !== null) { nodo.textContent = texto; }
+    return nodo;
+  };
+}
+
+// Días que se conserva una copia corrupta apartada; después caduca sola (caso 22).
+const DIAS_CADUCIDAD_COPIA_CORRUPTA = 30;
+
+// Borra las copias corruptas de una clave: todas, o solo las caducadas si se pide.
+function borrarCopiasCorruptasDe(clave, soloCaducadas) {
+  try {
+    const prefijo = clave + '-corrupto-';
+    const claves = [];
+    for (let indice = 0; indice < localStorage.length; indice++) {
+      const candidata = localStorage.key(indice);
+      if (candidata && candidata.startsWith(prefijo)) { claves.push(candidata); }
+    }
+    claves.forEach(function (copia) {
+      const fecha = copia.slice(prefijo.length);
+      const instante = Date.parse(fecha + 'T00:00:00Z');
+      const caducada = !/^\d{4}-\d{2}-\d{2}$/.test(fecha) || Number.isNaN(instante) ||
+        Date.now() - instante > DIAS_CADUCIDAD_COPIA_CORRUPTA * 24 * 60 * 60 * 1000;
+      if (!soloCaducadas || caducada) { localStorage.removeItem(copia); }
+    });
+  } catch (error) { /* sin almacenamiento: no hay copias que borrar */ }
 }
 
 // Lee un valor guardado en este navegador (convertido desde JSON); null si no hay nada o no se puede leer
 function leerAlmacenado(clave) {
+  borrarCopiasCorruptasDe(clave, true);
+  let texto = null;
   try {
-    const texto = localStorage.getItem(clave);
+    texto = localStorage.getItem(clave);
     return texto ? JSON.parse(texto) : null;
-  } catch (error) { return null; }
+  } catch (error) {
+    // Copia corrupta apartada con fecha, para no perderla ni bloquear (TEC-08)
+    try {
+      if (texto) { localStorage.setItem(clave + '-corrupto-' + new Date().toISOString().slice(0, 10), texto); }
+      localStorage.removeItem(clave);
+    } catch (error2) { /* sin almacenamiento */ }
+    return null;
+  }
 }
 
 // Guarda un valor en este navegador; si no se puede, solo vale mientras la página esté abierta
 function guardarAlmacenado(clave, valor) {
-  try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (error) { /* no pasa nada */ }
+  try { localStorage.setItem(clave, JSON.stringify(valor)); return true; } catch (error) { return false; }
 }
 
-// Borra un valor guardado en este navegador
+// Borra un valor guardado en este navegador y también sus copias corruptas apartadas (caso 22)
 function borrarAlmacenado(clave) {
   try { localStorage.removeItem(clave); } catch (error) { /* no pasa nada */ }
+  borrarCopiasCorruptasDe(clave, false);
 }
 
 // Abre una ventana emergente (<dialog>) en modo modal
-function abrirDialogo(identificador) {
-  const dialogo = porId(identificador);
-  if (typeof dialogo.showModal === 'function') { dialogo.showModal(); } else { dialogo.setAttribute('open', ''); }
+if (typeof abrirDialogo !== 'function') {
+  // Respaldo de abrirDialogo si js_ui_comun.js no se ha cargado: abre el diálogo en modo modal si el navegador lo admite y, si no, con el atributo open.
+  abrirDialogo = function (identificador) {
+    const dialogo = porId(identificador);
+    if (!dialogo) { return; }
+    if (typeof dialogo.showModal === 'function') { dialogo.showModal(); } else { dialogo.setAttribute('open', ''); }
+  };
 }
 
 // Cierra una ventana emergente (<dialog>)
-function cerrarDialogo(identificador) {
-  const dialogo = porId(identificador);
-  if (typeof dialogo.close === 'function') { dialogo.close(); } else { dialogo.removeAttribute('open'); }
+if (typeof cerrarDialogo !== 'function') {
+  // Respaldo de cerrarDialogo si js_ui_comun.js no se ha cargado: cierra el diálogo con su método close si existe y, si no, quitando el atributo open.
+  cerrarDialogo = function (identificador) {
+    const dialogo = porId(identificador);
+    if (!dialogo) { return; }
+    if (typeof dialogo.close === 'function') { dialogo.close(); } else { dialogo.removeAttribute('open'); }
+  };
 }

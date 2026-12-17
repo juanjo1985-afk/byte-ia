@@ -5,7 +5,7 @@
 // Clave de localStorage donde se guardan las entregas cargadas y las correcciones, para no perder el trabajo al recargar
 const CLAVE_CORRECCION = 'byte-ia-correccion';
 
-// Un archivo de entrega no debería pasar de 1 MB (20 respuestas de 4000 caracteres como mucho ocupan unos 100 KB)
+// Un archivo de entrega no debería pasar de 1 MB (22 respuestas de 4000 caracteres como mucho ocupan unos 100 KB)
 const MAXIMO_BYTES_ARCHIVO = 1048576;
 
 // Máximo de alumnos que se pueden tener cargados a la vez
@@ -62,30 +62,32 @@ function buscarAlumno(identificador) {
   return estado.alumnos.find(function (alumno) { return alumno.entrega.id === identificador; }) || null;
 }
 
-// Añade una entrega a la lista si es válida. Devuelve { ok, texto } con el resultado para mostrárselo al docente.
+// Añade una entrega a la lista si es válida. Devuelve { correcto, texto } con el resultado para mostrárselo al docente.
 function incorporarEntrega(bruto, etiqueta) {
   const resultado = validarEntrega(bruto);
-  if (!resultado.entrega) { return { ok: false, texto: etiqueta + ': ' + resultado.errores[0] }; }
-  if (estado.alumnos.length >= MAXIMO_ALUMNOS) { return { ok: false, texto: etiqueta + ': ya hay ' + MAXIMO_ALUMNOS + ' entregas cargadas, que es el máximo.' }; }
-  if (buscarAlumno(resultado.entrega.id)) { return { ok: false, texto: etiqueta + ': la entrega de ' + resultado.entrega.nombre + ' ya estaba cargada.' }; }
+  if (!resultado.entrega) { return { correcto: false, texto: etiqueta + ': ' + resultado.errores[0] }; }
+  if (estado.alumnos.length >= MAXIMO_ALUMNOS) { return { correcto: false, texto: etiqueta + textoContenido('ya-hay') + MAXIMO_ALUMNOS + textoContenido('trozo-entregas-cargadas-que-es-el-maximo') }; }
+  if (buscarAlumno(resultado.entrega.id)) { return { correcto: false, texto: etiqueta + textoContenido('la-entrega-de') + resultado.entrega.nombre + textoContenido('trozo-ya-estaba-cargada') }; }
   estado.alumnos.push({ entrega: resultado.entrega, correccion: {}, comentario: '' });
-  return { ok: true, texto: etiqueta + ': cargada la entrega de ' + resultado.entrega.nombre + '.' };
+  return { correcto: true, texto: etiqueta + textoContenido('cargada-la-entrega-de') + resultado.entrega.nombre + '.' };
 }
 
 // Interpreta un texto como entrega: lo convierte desde JSON y lo incorpora; si el texto no es JSON válido, lo dice
 function incorporarTexto(texto, etiqueta) {
   let bruto = null;
-  try { bruto = JSON.parse(texto); } catch (error) { return { ok: false, texto: etiqueta + ': no es un archivo JSON válido.' }; }
+  try { bruto = JSON.parse(texto); } catch (error) { return { correcto: false, texto: etiqueta + textoContenido('no-es-un-archivo-json-valido') }; }
   return incorporarEntrega(bruto, etiqueta);
 }
 
-// Lee un archivo seleccionado y devuelve una promesa con { ok, texto } de haberlo incorporado
+// Lee un archivo seleccionado y devuelve una promesa con { correcto, texto } de haberlo incorporado
 function leerArchivo(archivo) {
   return new Promise(function (resolver) {
-    if (archivo.size > MAXIMO_BYTES_ARCHIVO) { resolver({ ok: false, texto: archivo.name + ': pesa demasiado para ser una entrega (máximo 1 MB).' }); return; }
+    if (archivo.size > MAXIMO_BYTES_ARCHIVO) { resolver({ correcto: false, texto: archivo.name + textoContenido('pesa-demasiado-para-ser-una-entrega-maximo') }); return; }
     const lector = new FileReader();
+    // Al terminar de leer el archivo, incorpora su texto como entrega y resuelve la promesa con el resultado.
     lector.onload = function () { resolver(incorporarTexto(String(lector.result), archivo.name)); };
-    lector.onerror = function () { resolver({ ok: false, texto: archivo.name + ': no se ha podido leer.' }); };
+    // Si la lectura del archivo falla, resuelve la promesa con un mensaje de error con su nombre.
+    lector.onerror = function () { resolver({ correcto: false, texto: archivo.name + textoContenido('no-se-ha-podido-leer') }); };
     lector.readAsText(archivo);
   });
 }
@@ -94,9 +96,9 @@ function leerArchivo(archivo) {
 function pintarMensajes(resultados) {
   const zona = porId('mensajes-carga');
   zona.innerHTML = '';
-  const buenos = resultados.filter(function (resultado) { return resultado.ok; }).length;
-  zona.appendChild(crearNodo('p', '', buenos + (buenos === 1 ? ' entrega cargada' : ' entregas cargadas') + ', ' + (resultados.length - buenos) + ' con problemas.'));
-  resultados.forEach(function (resultado) { zona.appendChild(crearNodo('p', resultado.ok ? 'nota' : 'error', resultado.texto)); });
+  const buenos = resultados.filter(function (resultado) { return resultado.correcto; }).length;
+  zona.appendChild(crearNodo('p', '', buenos + (buenos === 1 ? textoContenido('trozo-entrega-cargada') : textoContenido('trozo-entregas-cargadas')) + ', ' + (resultados.length - buenos) + textoContenido('trozo-con-problemas')));
+  resultados.forEach(function (resultado) { zona.appendChild(crearNodo('p', resultado.correcto ? 'nota' : 'error', resultado.texto)); });
 }
 
 // Carga los archivos elegidos uno detrás de otro, guarda y vuelve a pintar la lista
@@ -116,8 +118,8 @@ function cargarArchivos(archivos) {
 // Carga el contenido de una entrega pegado en la caja de texto
 function cargarPegado() {
   const caja = porId('campo-pegado');
-  const resultado = incorporarTexto(caja.value, 'Texto pegado');
-  if (resultado.ok) { caja.value = ''; }
+  const resultado = incorporarTexto(caja.value, textoContenido('texto-pegado'));
+  if (resultado.correcto) { caja.value = ''; }
   guardarEstado();
   pintarLista();
   pintarMensajes([resultado]);
@@ -161,7 +163,8 @@ function calcularResumen(alumno) {
   PREGUNTAS_EN_ORDEN.forEach(function (pregunta) {
     const clave = CLAVES_DEL_EXAMEN[pregunta.numero];
     if (pregunta.tipo !== 'escrita') {
-      const puntos = alumno.entrega.respuestas[pregunta.numero] === clave.correcta ? pregunta.puntos : 0;
+      // Sin clave en el archivo privado (pregunta nueva aún no añadida allí) puntúa 0 y no rompe el resto de la corrección
+      const puntos = clave && alumno.entrega.respuestas[pregunta.numero] === clave.correcta ? pregunta.puntos : 0;
       objetiva += puntos;
       bloques[pregunta.bloque] += puntos;
       porPregunta.push({ numero: pregunta.numero, bloque: pregunta.bloque, puntos: puntos, maximo: pregunta.puntos, pendientes: 0 });
@@ -199,7 +202,7 @@ function calcularResumen(alumno) {
 // Texto del estado de la corrección de un alumno: completa o provisional (con cuántos criterios faltan)
 function describirEstado(resumen) {
   const faltan = resumen.criteriosTotal - resumen.criteriosConfirmados;
-  return resumen.completo ? 'Completa' : 'Provisional: faltan ' + faltan + (faltan === 1 ? ' criterio' : ' criterios') + ' por confirmar';
+  return resumen.completo ? 'Completa' : textoContenido('provisional-faltan') + faltan + (faltan === 1 ? ' criterio' : ' criterios') + textoContenido('trozo-por-confirmar');
 }
 
 // Pinta la tabla de alumnado con sus puntos y el botón para corregir a cada uno; activa o desactiva los botones de resumen y de borrado
@@ -240,13 +243,14 @@ function crearTablaObjetiva(alumno) {
   tabla.appendChild(cabecera);
   PREGUNTAS_EN_ORDEN.filter(function (pregunta) { return pregunta.tipo !== 'escrita'; }).forEach(function (pregunta) {
     const respuesta = alumno.entrega.respuestas[pregunta.numero];
-    const correcta = CLAVES_DEL_EXAMEN[pregunta.numero].correcta;
-    const acierto = respuesta === correcta;
+    const clave = CLAVES_DEL_EXAMEN[pregunta.numero];
+    const correcta = clave ? clave.correcta : '';
+    const acierto = Boolean(clave) && respuesta === correcta;
     const fila = document.createElement('tr');
     fila.appendChild(crearNodo('td', '', String(numeroVisible(pregunta))));
     fila.appendChild(crearNodo('td', '', String(pregunta.bloque)));
     fila.appendChild(crearNodo('td', acierto ? 'acierto' : (respuesta === '' ? '' : 'fallo'), describirRespuesta(pregunta, respuesta)));
-    fila.appendChild(crearNodo('td', '', describirRespuesta(pregunta, correcta)));
+    fila.appendChild(crearNodo('td', '', clave ? describirRespuesta(pregunta, correcta) : textoContenido('falta-la-clave-en-el-archivo-del-docente')));
     fila.appendChild(crearNodo('td', 'numero', formatearPuntos(acierto ? pregunta.puntos : 0) + ' de ' + formatearPuntos(pregunta.puntos)));
     tabla.appendChild(fila);
   });
@@ -263,13 +267,13 @@ function sincronizarCriterio(alumno, pregunta, criterio) {
   const boton = porId('sugerencia-' + nombre);
   if (confirmado !== undefined) {
     texto.textContent = 'Confirmado: ' + formatearPuntos(confirmado) + ' puntos.';
-    texto.className = 'estado-criterio confirmado';
+    texto.className = textoContenido('estado-criterio-confirmado');
     boton.hidden = true;
   } else {
     const sugerido = nivelSugerido(alumno, pregunta, criterio);
-    texto.textContent = 'Sin confirmar. Sugerencia automática (solo busca palabras, revísala): ' + formatearPuntos(sugerido) + ' puntos.';
+    texto.textContent = textoContenido('sin-confirmar-sugerencia-automatica-solo-busca-palab') + formatearPuntos(sugerido) + ' puntos.';
     texto.className = 'estado-criterio';
-    boton.textContent = 'Usar la sugerencia (' + formatearPuntos(sugerido) + ')';
+    boton.textContent = textoContenido('usar-la-sugerencia') + formatearPuntos(sugerido) + ')';
     boton.hidden = false;
   }
 }
@@ -332,14 +336,14 @@ function crearBloqueEscrito(alumno, pregunta) {
   pregunta.campos.forEach(function (campo) {
     const texto = alumno.entrega.respuestas[pregunta.numero][campo.id];
     bloque.appendChild(crearNodo('p', 'nota', campo.etiqueta));
-    bloque.appendChild(crearNodo('div', 'respuesta-alumno' + (texto === '' ? ' vacia' : ''), texto === '' ? '(Sin respuesta)' : texto));
+    bloque.appendChild(crearNodo('div', 'respuesta-alumno' + (texto === '' ? ' vacia' : ''), texto === '' ? textoContenido('sin-respuesta') : texto));
   });
   const detalles = crearNodo('details');
-  detalles.appendChild(crearNodo('summary', '', 'Ver la respuesta modelo'));
+  detalles.appendChild(crearNodo('summary', '', textoContenido('ver-la-respuesta-modelo')));
   detalles.appendChild(crearNodo('div', 'modelo', CLAVES_DEL_EXAMEN[pregunta.numero].modelo));
   bloque.appendChild(detalles);
   CLAVES_DEL_EXAMEN[pregunta.numero].criterios.forEach(function (criterio) { bloque.appendChild(crearCriterio(alumno, pregunta, criterio)); });
-  const aceptar = crearNodo('button', '', 'Confirmar las sugerencias que falten en esta pregunta');
+  const aceptar = crearNodo('button', '', textoContenido('confirmar-las-sugerencias-que-falten-en-esta'));
   aceptar.type = 'button';
   aceptar.addEventListener('click', function () { aceptarSugerencias(alumno, pregunta); });
   bloque.appendChild(aceptar);
@@ -350,8 +354,8 @@ function crearBloqueEscrito(alumno, pregunta) {
 function construirInforme(alumno) {
   const resumen = calcularResumen(alumno);
   const informe = crearNodo('div', 'solo-impresion');
-  informe.appendChild(crearNodo('h2', '', 'Informe de corrección: ' + DATOS_DEL_EXAMEN.titulo));
-  informe.appendChild(crearNodo('p', '', 'Alumno o alumna: ' + alumno.entrega.nombre + (alumno.entrega.curso ? ' (' + alumno.entrega.curso + ')' : '')));
+  informe.appendChild(crearNodo('h2', '', textoContenido('informe-de-correccion') + DATOS_DEL_EXAMEN.titulo));
+  informe.appendChild(crearNodo('p', '', textoContenido('alumno-o-alumna') + alumno.entrega.nombre + (alumno.entrega.curso ? ' (' + alumno.entrega.curso + ')' : '')));
   const tabla = document.createElement('table');
   const cabecera = document.createElement('tr');
   ['Pregunta', 'Bloque', 'Puntos', 'Máximo', 'Observaciones'].forEach(function (titulo) { cabecera.appendChild(crearNodo('th', '', titulo)); });
@@ -362,13 +366,13 @@ function construirInforme(alumno) {
     celdas.appendChild(crearNodo('td', '', String(fila.bloque)));
     celdas.appendChild(crearNodo('td', 'numero', formatearPuntos(fila.puntos)));
     celdas.appendChild(crearNodo('td', 'numero', formatearPuntos(fila.maximo)));
-    celdas.appendChild(crearNodo('td', '', fila.pendientes > 0 ? 'Sin corregir del todo (' + fila.pendientes + ' criterio' + (fila.pendientes === 1 ? '' : 's') + ')' : ''));
+    celdas.appendChild(crearNodo('td', '', fila.pendientes > 0 ? textoContenido('sin-corregir-del-todo') + fila.pendientes + ' criterio' + (fila.pendientes === 1 ? '' : 's') + ')' : ''));
     tabla.appendChild(celdas);
   });
   informe.appendChild(tabla);
-  informe.appendChild(crearNodo('p', '', 'Nota: ' + formatearPuntos(resumen.nota) + ' de ' + DATOS_DEL_EXAMEN.puntos + (resumen.completo ? '.' : ' (provisional: faltan criterios por confirmar).')));
-  informe.appendChild(crearNodo('p', '', 'Qué mide este informe: los aciertos de este examen. Que se haya entendido de verdad lo trabajado se valora además con la rúbrica y hablando con el alumno o la alumna.'));
-  if (alumno.comentario) { informe.appendChild(crearNodo('p', '', 'Comentario del docente: ' + alumno.comentario)); }
+  informe.appendChild(crearNodo('p', '', 'Nota: ' + formatearPuntos(resumen.nota) + ' de ' + DATOS_DEL_EXAMEN.puntos + (resumen.completo ? '.' : textoContenido('trozo-provisional-faltan-criterios-por-confirmar'))));
+  informe.appendChild(crearNodo('p', '', textoContenido('que-mide-este-informe-los-aciertos-de')));
+  if (alumno.comentario) { informe.appendChild(crearNodo('p', '', textoContenido('comentario-del-docente') + alumno.comentario)); }
   return informe;
 }
 
@@ -377,11 +381,11 @@ function actualizarResumen(alumno) {
   const resumen = calcularResumen(alumno);
   const barra = porId('barra-resumen');
   barra.innerHTML = '';
-  barra.appendChild(crearNodo('p', '', 'Test y verdadero o falso: ' + formatearPuntos(resumen.objetiva) + ' de 6 puntos (corrección automática).'));
-  barra.appendChild(crearNodo('p', '', 'Respuestas escritas confirmadas: ' + formatearPuntos(resumen.escritas) + ' de 4 puntos (' + resumen.criteriosConfirmados + ' de ' + resumen.criteriosTotal + ' criterios).'));
+  barra.appendChild(crearNodo('p', '', textoContenido('test-y-verdadero-o-falso') + formatearPuntos(resumen.objetiva) + textoContenido('trozo-de-6-puntos-correccion-automatica')));
+  barra.appendChild(crearNodo('p', '', textoContenido('respuestas-escritas-confirmadas') + formatearPuntos(resumen.escritas) + textoContenido('trozo-de-4-puntos') + resumen.criteriosConfirmados + ' de ' + resumen.criteriosTotal + ' criterios).'));
   const nota = crearNodo('p', '');
-  nota.appendChild(crearNodo('strong', '', 'Nota con lo confirmado: ' + formatearPuntos(resumen.nota) + ' de ' + DATOS_DEL_EXAMEN.puntos + '.'));
-  if (!resumen.completo) { nota.appendChild(document.createTextNode(' Si confirmaras todas las sugerencias: ' + formatearPuntos(resumen.notaConSugerencias) + '.')); }
+  nota.appendChild(crearNodo('strong', '', textoContenido('nota-con-lo-confirmado') + formatearPuntos(resumen.nota) + ' de ' + DATOS_DEL_EXAMEN.puntos + '.'));
+  if (!resumen.completo) { nota.appendChild(document.createTextNode(textoContenido('trozo-si-confirmaras-todas-las-sugerencias') + formatearPuntos(resumen.notaConSugerencias) + '.')); }
   barra.appendChild(nota);
   const zonaInforme = porId('zona-informe');
   zonaInforme.innerHTML = '';
@@ -397,7 +401,7 @@ function abrirCorreccion(identificador) {
   pantalla.innerHTML = '';
   const contenido = crearNodo('div', 'no-imprimir');
   const navegacion = crearNodo('div', 'fila');
-  [['Volver a la lista', volverALista, false], ['Alumno anterior', function () { irAlVecino(-1); }, false], ['Alumno siguiente', function () { irAlVecino(1); }, false]].forEach(function (datos) {
+  [[textoContenido('volver-a-la-lista'), volverALista, false], [textoContenido('alumno-anterior'), function () { irAlVecino(-1); }, false], [textoContenido('alumno-siguiente'), function () { irAlVecino(1); }, false]].forEach(function (datos) {
     const boton = crearNodo('button', '', datos[0]);
     boton.type = 'button';
     boton.addEventListener('click', datos[1]);
@@ -408,18 +412,18 @@ function abrirCorreccion(identificador) {
   titulo.id = 'titulo-correccion';
   titulo.tabIndex = -1;
   contenido.appendChild(titulo);
-  contenido.appendChild(crearNodo('p', 'nota', 'Tiempo empleado: ' + formatearTiempo(alumno.entrega.segundos) + ' minutos.'));
+  contenido.appendChild(crearNodo('p', 'nota', textoContenido('tiempo-empleado') + formatearTiempo(alumno.entrega.segundos) + ' minutos.'));
   const barra = crearNodo('div', 'barra-resumen');
   barra.id = 'barra-resumen';
   contenido.appendChild(barra);
-  contenido.appendChild(crearNodo('h3', '', 'Test y verdadero o falso (corrección automática)'));
+  contenido.appendChild(crearNodo('h3', '', textoContenido('test-y-verdadero-o-falso-correccion-automatica')));
   contenido.appendChild(crearTablaObjetiva(alumno));
-  contenido.appendChild(crearNodo('h3', '', 'Respuestas escritas: corrige con la rúbrica'));
-  contenido.appendChild(crearNodo('p', 'nota', 'Elige los puntos de cada criterio. Las sugerencias solo buscan palabras clave: no cuentan hasta que las confirmes.'));
+  contenido.appendChild(crearNodo('h3', '', textoContenido('respuestas-escritas-corrige-con-la-rubrica')));
+  contenido.appendChild(crearNodo('p', 'nota', textoContenido('elige-los-puntos-de-cada-criterio-las')));
   PREGUNTAS_EN_ORDEN.filter(function (pregunta) { return pregunta.tipo === 'escrita'; }).forEach(function (pregunta) { contenido.appendChild(crearBloqueEscrito(alumno, pregunta)); });
   const campoComentario = document.createElement('div');
   campoComentario.className = 'campo';
-  const etiqueta = crearNodo('label', '', 'Comentario para el informe (opcional)');
+  const etiqueta = crearNodo('label', '', textoContenido('comentario-para-el-informe-opcional'));
   etiqueta.setAttribute('for', 'campo-comentario');
   const comentario = document.createElement('textarea');
   comentario.id = 'campo-comentario';
@@ -429,7 +433,7 @@ function abrirCorreccion(identificador) {
   campoComentario.appendChild(etiqueta);
   campoComentario.appendChild(comentario);
   contenido.appendChild(campoComentario);
-  const imprimir = crearNodo('button', 'principal', 'Imprimir el informe de este alumno');
+  const imprimir = crearNodo('button', 'principal', textoContenido('imprimir-el-informe-de-este-alumno'));
   imprimir.type = 'button';
   imprimir.addEventListener('click', function () { window.print(); });
   contenido.appendChild(crearNodo('div', 'fila')).appendChild(imprimir);
@@ -468,7 +472,7 @@ function irAlVecino(paso) {
 // Descarga el resumen de la clase en CSV: una fila por alumno con los puntos de cada bloque y la nota
 function descargarResumen() {
   const cabeceraBloques = BLOQUES_DEL_EXAMEN.map(function (bloque) { return bloque.titulo + ' (de ' + formatearPuntos(puntosDeBloque(bloque.id)) + ')'; });
-  const filas = [['Nombre', 'Curso'].concat(cabeceraBloques, ['Nota de 10', 'Estado'])];
+  const filas = [['Nombre', 'Curso'].concat(cabeceraBloques, [textoContenido('nota-de-10'), 'Estado'])];
   estado.alumnos.slice().sort(function (a, b) { return a.entrega.nombre.localeCompare(b.entrega.nombre, 'es'); }).forEach(function (alumno) {
     const resumen = calcularResumen(alumno);
     const puntosPorBloque = BLOQUES_DEL_EXAMEN.map(function (bloque) { return formatearPuntos(resumen.bloques[bloque.id]); });
@@ -506,14 +510,17 @@ iniciar();
 
 // Alternativa para navegadores antiguos sin :has(): marca con clases la opción elegida y la que tiene el foco del teclado (el CSS usa :has() cuando existe)
 (function () {
-  function etiquetaDe(entrada) { return entrada.closest ? entrada.closest('label.examen-opcion, label.opcion, label.nivel') : null; }
+  // Devuelve la etiqueta que envuelve a una entrada de opción (radio o casilla), o null si no está dentro de ninguna.
+  function etiquetaDe(entrada) { return entrada.closest(textoContenido('label-examen-opcion-label-opcion-label-nivel')); }
+  // Marca con la clase «marcada» la etiqueta de cada opción elegida y desmarca las demás.
   function refrescarTodo() {
-    document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(function (entrada) {
+    document.querySelectorAll(textoContenido('input-type-radio-input-type-checkbox')).forEach(function (entrada) {
       const etiqueta = etiquetaDe(entrada);
       if (etiqueta) { etiqueta.classList.toggle('marcada', entrada.checked); }
     });
   }
   let pendiente = false;
+  // Pide un refresco de marcas en el siguiente fotograma; si ya hay uno pendiente, no encola otro.
   function pedirRefresco() { if (pendiente) { return; } pendiente = true; requestAnimationFrame(function () { pendiente = false; refrescarTodo(); }); }
   document.addEventListener('change', function (evento) { if (evento.target && evento.target.tagName === 'INPUT') { refrescarTodo(); } });
   document.addEventListener('focusin', function (evento) {

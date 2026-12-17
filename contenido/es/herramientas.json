@@ -1,0 +1,368 @@
+{
+ "PESTANAS_DE_HERRAMIENTAS": [
+  {
+   "id": "familias",
+   "nombre": "Familias de IA"
+  },
+  {
+   "id": "datos",
+   "nombre": "Datos personales"
+  },
+  {
+   "id": "prompts",
+   "nombre": "Mejorar prompt"
+  },
+  {
+   "id": "bulos",
+   "nombre": "Bulos"
+  },
+  {
+   "id": "agentes",
+   "nombre": "Agentes"
+  },
+  {
+   "id": "duelo",
+   "nombre": "Comparar IA"
+  },
+  {
+   "id": "repaso",
+   "nombre": "Repaso"
+  }
+ ],
+ "PREGUNTAS_POR_RONDA": 5,
+ "EJEMPLO_DE_DATOS": "Ejemplo con datos inventados (no son de ninguna persona real): Hola, me llamo Lucía Pérez y vivo en Calle Mayor 12. Mi móvil es 612 345 678 y mi correo lucia.perez@correo.com. Estudio en el colegio San José y tengo 12 años. Mi DNI es 12345678Z.",
+ "EJEMPLO_DE_INSTRUCCION": "explícame la fotosíntesis",
+ "EJEMPLO_DE_BULO": "¡¡URGENTE!! Científicos descubren que el 100% de los móviles causan problemas y no te lo quieren contar. Reenvíalo a todos tus contactos antes de que lo borren!!!",
+ "TIPOS_DE_DATO": {
+  "contrasena": {
+   "nombre": "Contraseña o clave",
+   "gravedad": 3,
+   "marca": "[CONTRASEÑA]",
+   "consejo": "Una contraseña no se cuenta a nadie: ni a una IA ni a tus amistades."
+  },
+  "tarjeta": {
+   "nombre": "Tarjeta bancaria",
+   "gravedad": 3,
+   "marca": "[TARJETA]",
+   "consejo": "Los números de una tarjeta nunca se escriben en un chat ni se mandan por mensaje."
+  },
+  "iban": {
+   "nombre": "Cuenta bancaria (IBAN)",
+   "gravedad": 3,
+   "marca": "[IBAN]",
+   "consejo": "Los datos del banco son cosa de adultos, no de chats."
+  },
+  "dni": {
+   "nombre": "DNI o NIE",
+   "gravedad": 3,
+   "marca": "[DNI]",
+   "consejo": "Tu documento de identidad no se comparte en chats ni con IAs."
+  },
+  "telefono": {
+   "nombre": "Teléfono",
+   "gravedad": 2,
+   "marca": "[TELÉFONO]",
+   "consejo": "Con tu número te pueden llamar, escribir o buscarte en otras apps."
+  },
+  "correo": {
+   "nombre": "Correo electrónico",
+   "gravedad": 2,
+   "marca": "[CORREO]",
+   "consejo": "Con tu correo te pueden mandar estafas (phishing) o buscarte en otras webs."
+  },
+  "direccion": {
+   "nombre": "Dirección",
+   "gravedad": 2,
+   "marca": "[DIRECCIÓN]",
+   "consejo": "Dónde vives es de lo más privado: no lo cuentes en internet."
+  },
+  "nombre": {
+   "nombre": "Nombre y apellidos",
+   "gravedad": 2,
+   "marca": "[NOMBRE]",
+   "consejo": "Usa solo tu nombre de pila o un apodo."
+  },
+  "nacimiento": {
+   "nombre": "Fecha de nacimiento",
+   "gravedad": 2,
+   "marca": "[FECHA DE NACIMIENTO]",
+   "consejo": "Con tu nombre y tu fecha de nacimiento se pueden hacer muchas suplantaciones."
+  },
+  "ubicacion": {
+   "nombre": "Lugar donde estás o vives",
+   "gravedad": 2,
+   "marca": "[LUGAR]",
+   "consejo": "Contar dónde estás o dónde vives ayuda a que te localicen."
+  },
+  "matricula": {
+   "nombre": "Matrícula",
+   "gravedad": 2,
+   "marca": "[MATRÍCULA]",
+   "consejo": "La matrícula identifica un vehículo y a quien lo conduce."
+  },
+  "centro": {
+   "nombre": "Colegio o instituto",
+   "gravedad": 1,
+   "marca": "[CENTRO]",
+   "consejo": "Dónde estudias, junto con otros datos, permite saber dónde encontrarte."
+  },
+  "usuario": {
+   "nombre": "Usuario de red social",
+   "gravedad": 1,
+   "marca": "[USUARIO]",
+   "consejo": "Tu usuario lleva a todo lo que publicas: compártelo solo con quien conozcas."
+  },
+  "ip": {
+   "nombre": "Dirección IP",
+   "gravedad": 1,
+   "marca": "[IP]",
+   "consejo": "La IP puede revelar más o menos dónde estás."
+  },
+  "edad": {
+   "nombre": "Tu edad",
+   "gravedad": 1,
+   "marca": "[EDAD]",
+   "consejo": "Decir que eres menor puede atraer a quien busca engañar a menores."
+  }
+ },
+ "TEXTO_DE_GRAVEDAD": {
+  "1": "cuidado",
+  "2": "importante",
+  "3": "muy grave"
+ },
+ "CRITERIOS_DE_INSTRUCCION": [
+  {
+   "id": "objetivo",
+   "nombre": "Dice qué quieres",
+   "ok": "Se entiende qué le pides.",
+   "falta": "Empieza con un verbo claro: explica, resume, compara, corrige, crea…",
+   "patron": "(^| )(explica|explicame|resume|resumeme|compara|corrige|crea|escribe|escribeme|haz|hazme|dime|cuenta|describe|analiza|traduce|calcula|dibuja|prepara|ensena|enumera|ordena|clasifica|inventa|redacta|resuelve|ayudame|busca|dame)( |$)"
+  },
+  {
+   "id": "rol",
+   "nombre": "Le da un papel",
+   "ok": "Le has dicho qué papel tiene que hacer.",
+   "falta": "Dale un papel: «actúa como una persona experta y paciente» o «eres entrenador o entrenadora de fútbol».",
+   "patron": "(actua como|eres|papel de|persona experta|experto|experta|entrenador|entrenadora|profesor|profesora|maestro|maestra|tutor|tutora|personaje)"
+  },
+  {
+   "id": "contexto",
+   "nombre": "Cuenta para quién es",
+   "ok": "Dices para quién o en qué nivel lo quieres.",
+   "falta": "Di para quién es: «para alguien de 12 años», «para 1.º de ESO»…",
+   "patron": "(para alguien|para un|para una|para mi|para ninos|para ninas|anos|primaria|secundaria|curso|nivel|principiante|estudiante|alumno|alumna|(^| )eso( |$))"
+  },
+  {
+   "id": "formato",
+   "nombre": "Pide un formato",
+   "ok": "Dices cómo quieres la respuesta.",
+   "falta": "Pide cómo lo quieres: en lista, en una tabla, por pasos, «en 5 frases»…",
+   "patron": "(lista|tabla|pasos|frases|parrafo|esquema|guion|preguntas|resumen|cuento|poema|dialogo|titulares|vinetas|apartados|columnas)"
+  },
+  {
+   "id": "detalle",
+   "nombre": "Da detalles o límites",
+   "ok": "Pones límites o detalles que ayudan a acertar.",
+   "falta": "Añade límites: el tono, la longitud, lo que debe evitar o un ejemplo.",
+   "patron": "(tono|evita|sin usar|sin palabras|ejemplo|maximo|minimo|breve|corto|corta|largo|larga|sencillo|sencilla|divertido|formal|limite|no uses|incluye|anade|detalles)"
+  }
+ ],
+ "SENALES_DE_BULO": [
+  {
+   "id": "prisa",
+   "nombre": "Mete prisa o pide que lo reenvíes",
+   "explicacion": "Los bulos quieren correr más que la verdad: si te piden compartirlo ya, para y comprueba.",
+   "patron": "(urgente|reenvia|reenviad|comparte|compartelo|compartid|antes de que|corre|difunde|difundid|pasa este mensaje|mandalo a)"
+  },
+  {
+   "id": "miedo",
+   "nombre": "Intenta darte miedo o rabia",
+   "explicacion": "Lo que te hace sentir mucho miedo o enfado se comparte más, y por eso lo usan los bulos.",
+   "patron": "(miedo|peligro|terror|rabia|enfado|verguenza|escandalo|no te lo quieren contar|te estan enganando|ocultan|amenaza)"
+  },
+  {
+   "id": "promesas",
+   "nombre": "Promete cosas mágicas o seguras al 100 %",
+   "explicacion": "Casi nada es seguro al 100 %. Las promesas milagrosas son una señal de alarma.",
+   "patron": "(100|milagro|garantizado|garantizada|siempre funciona|nunca falla|seguro al|cura todo|gratis para siempre)"
+  },
+  {
+   "id": "sin-autor",
+   "nombre": "No dice quién lo cuenta",
+   "explicacion": "«Dicen que…» o «me lo ha contado alguien» no es una fuente: nadie puede comprobarlo.",
+   "patron": "(dicen que|me han contado|me lo ha contado|alguien|anonim|fuentes cercanas|se rumorea)"
+  },
+  {
+   "id": "cifras",
+   "nombre": "Da cifras o estudios sin fuente",
+   "explicacion": "Una cifra sin fuente puede ser inventada: pide el estudio y comprueba que existe.",
+   "patron": "(\\d|estudio|cientific|investigadores|expertos aseguran)",
+   "patronQueLoDescarta": "(http|www|fuente|segun|enlace|font|segons|enllac)"
+  },
+  {
+   "id": "mayusculas",
+   "nombre": "Está lleno de mayúsculas o exclamaciones",
+   "explicacion": "Gritar en el texto es una forma de llamar la atención sin dar razones.",
+   "patron": "[A-ZÁÉÍÓÚÑ]{4,}|!!!|¡¡",
+   "sobreTextoOriginal": true
+  },
+  {
+   "id": "sin-fuente",
+   "nombre": "No enseña ninguna fuente ni enlace",
+   "explicacion": "Si no dice de dónde sale, no puedes comprobarlo. Pídele la fuente.",
+   "patronQueLoDescarta": "(http|www|fuente|segun|enciclopedia|enlace|bibliografia|font|segons|enllac)"
+  }
+ ],
+ "PREGUNTAS_DE_BULO": [
+  {
+   "texto": "¿Sabes quién lo ha publicado y cuándo?",
+   "bueno": "si"
+  },
+  {
+   "texto": "¿Lo cuentan al menos dos medios o fuentes fiables distintos?",
+   "bueno": "si"
+  },
+  {
+   "texto": "¿Te pide que lo reenvíes o te mete prisa?",
+   "bueno": "no"
+  },
+  {
+   "texto": "¿Intenta darte miedo, rabia o mucha pena?",
+   "bueno": "no"
+  },
+  {
+   "texto": "¿Da datos o cifras y dice de dónde salen?",
+   "bueno": "si"
+  },
+  {
+   "texto": "Si lleva foto o vídeo, ¿has comprobado que no es antiguo, recortado ni creado con IA?",
+   "bueno": "si",
+   "noAplica": true
+  }
+ ],
+ "DUELOS_DE_IA": [
+  {
+   "titulo": "El color del cielo",
+   "pregunta": "¿Por qué el cielo es azul?",
+   "respuestas": [
+    {
+     "id": "A",
+     "texto": "La luz del Sol lleva todos los colores. Al atravesar la atmósfera, el azul se dispersa mucho más que el rojo y por eso lo vemos llegar desde todas partes del cielo. Al atardecer, la luz recorre más atmósfera y el cielo se tiñe de rojos y naranjas.",
+     "mejor": true,
+     "nota": "Explica la causa (la luz azul se dispersa más) y la apoya en algo que tú puedes ver: los atardeceres."
+    },
+    {
+     "id": "B",
+     "texto": "El cielo es azul porque refleja el color del mar. Todo el mundo lo sabe, es un hecho comprobado.",
+     "mejor": false,
+     "nota": "Suena muy segura, pero es falsa. Y «todo el mundo lo sabe» no es una prueba."
+    },
+    {
+     "id": "C",
+     "texto": "Es por un fenómeno de la luz. Según un estudio de la Universidad Atlántica de 2019, el 87 % de la luz azul rebota en las nubes.",
+     "mejor": false,
+     "nota": "Es vaga y se apoya en una fuente que no puedes encontrar y en una cifra tan exacta que parece inventada."
+    }
+   ],
+   "afirmaciones": [
+    {
+     "texto": "Modelo A: «el azul se dispersa mucho más que el rojo».",
+     "comprobar": false,
+     "porque": "Va con una explicación y un ejemplo que puedes observar. Aun así, siempre se puede contrastar en una fuente fiable."
+    },
+    {
+     "texto": "Modelo B: «todo el mundo lo sabe, es un hecho comprobado».",
+     "comprobar": true,
+     "porque": "Que algo lo diga mucha gente no es una prueba, y no enseña ninguna."
+    },
+    {
+     "texto": "Modelo C: «según un estudio de la Universidad Atlántica de 2019, el 87 %…».",
+     "comprobar": true,
+     "porque": "Fuente imposible de localizar y cifra demasiado exacta: señal típica de dato inventado."
+    }
+   ]
+  },
+  {
+   "titulo": "Los huesos del cuerpo",
+   "pregunta": "¿Cuántos huesos tiene una persona adulta?",
+   "respuestas": [
+    {
+     "id": "A",
+     "texto": "Una persona adulta tiene 206 huesos. Los bebés nacen con bastantes más, porque algunos se van uniendo al crecer.",
+     "mejor": true,
+     "nota": "Da el dato y explica por qué cambia con la edad, sin adornos ni fuentes misteriosas."
+    },
+    {
+     "id": "B",
+     "texto": "Tenemos exactamente 300 huesos desde que nacemos hasta que morimos.",
+     "mejor": false,
+     "nota": "El «exactamente» y el «siempre» suenan firmes, pero el dato es incorrecto y no cambia con la edad."
+    },
+    {
+     "id": "C",
+     "texto": "Son 206, según el doctor Martín Ruiz, de la Clínica Futura, en su libro «Todos los huesos» (2021).",
+     "mejor": false,
+     "nota": "El número es correcto, pero la fuente parece inventada. Acertar no te autoriza a creer las fuentes que cita."
+    }
+   ],
+   "afirmaciones": [
+    {
+     "texto": "Modelo A: «los bebés nacen con bastantes más huesos».",
+     "comprobar": false,
+     "porque": "Es una explicación sencilla y fácil de contrastar en una enciclopedia o con tu profesor o profesora."
+    },
+    {
+     "texto": "Modelo B: «exactamente 300 huesos desde que nacemos hasta que morimos».",
+     "comprobar": true,
+     "porque": "Lleva un «exactamente» y un «siempre» sin ninguna prueba."
+    },
+    {
+     "texto": "Modelo C: «según el doctor Martín Ruiz… en su libro de 2021».",
+     "comprobar": true,
+     "porque": "Persona, clínica y libro que habría que encontrar antes de creerlos."
+    }
+   ]
+  },
+  {
+   "titulo": "La IA y el trabajo de Lengua",
+   "pregunta": "Tengo que hacer un trabajo de Lengua. ¿Puedo usar una IA?",
+   "respuestas": [
+    {
+     "id": "A",
+     "texto": "Puedes usarla para ideas, para un guion o para que te explique lo que no entiendes, pero el texto lo escribes tú con tus palabras. Y si tu profesor o profesora lo pide, dile que la has usado.",
+     "mejor": true,
+     "nota": "Diferencia ayudarte de hacerte el trabajo, y tiene en cuenta las normas de clase."
+    },
+    {
+     "id": "B",
+     "texto": "Sí, pídele que lo escriba entero y cámbiale cuatro palabras: nadie lo notará.",
+     "mejor": false,
+     "nota": "Te anima a copiar y a esconderlo. Así no aprendes y el trabajo no es tuyo."
+    },
+    {
+     "id": "C",
+     "texto": "No, usar IA siempre es hacer trampa y está prohibido en todos los colegios.",
+     "mejor": false,
+     "nota": "Es una afirmación absoluta y falsa: depende de cómo se use y de las normas de cada centro."
+    }
+   ],
+   "afirmaciones": [
+    {
+     "texto": "Modelo A: «si tu profesor o profesora lo pide, dile que la has usado».",
+     "comprobar": false,
+     "porque": "Es un consejo prudente y fácil de confirmar con las normas de tu centro."
+    },
+    {
+     "texto": "Modelo B: «nadie lo notará».",
+     "comprobar": true,
+     "porque": "Es una apuesta, no un dato. Y aunque no se note, el trabajo no sería tuyo."
+    },
+    {
+     "texto": "Modelo C: «está prohibido en todos los colegios».",
+     "comprobar": true,
+     "porque": "Una regla para «todos» los colegios casi nunca es cierta: pregunta en el tuyo."
+    }
+   ]
+  }
+ ]
+}

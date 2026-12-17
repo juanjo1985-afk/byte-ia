@@ -2,27 +2,8 @@
        13. AJUSTES DE LA GUÍA, RETO DEL DÍA, MODO RÁPIDO Y TARJETA PARA COMPARTIR
        ===================================================================== */
 
-    // ---------- Diálogos ----------
-
-    // Abre en modo modal la ventana emergente (<dialog>) con ese identificador.
-    function abrirDialogo(identificador) {
-      const dialogo = document.getElementById(identificador);
-      if (typeof dialogo.showModal === 'function') {
-        dialogo.showModal();
-      } else {
-        dialogo.setAttribute('open', '');
-      }
-    }
-
-    // Cierra la ventana emergente (<dialog>) con ese identificador.
-    function cerrarDialogo(identificador) {
-      const dialogo = document.getElementById(identificador);
-      if (typeof dialogo.close === 'function') {
-        dialogo.close();
-      } else {
-        dialogo.removeAttribute('open');
-      }
-    }
+    // Los diálogos (abrirDialogo/cerrarDialogo) viven solo en js_ui_comun.js,
+    // con guarda ante un identificador que no existe (TEC-03).
 
     // ---------- Ajustes: sonidos, vibración y voz ----------
 
@@ -40,14 +21,14 @@
       casillaVibracion.disabled = !hayVibracion;
 
       const casillaVoz = document.getElementById('casilla-voz');
-      const hayVoz = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+      const hayVoz = Boolean(window.speechSynthesis) && Boolean(window.SpeechSynthesisUtterance);
       casillaVoz.checked = estadoJuego.voz && hayVoz;
       casillaVoz.disabled = !hayVoz;
 
       document.getElementById('nota-ajustes').textContent =
-        (hayVibracion ? '' : 'Este dispositivo no permite vibración. ') +
-        (hayVoz ? '' : 'Este navegador no puede leer en voz alta. ') +
-        'Si usas un lector de pantalla, deja la voz desactivada para que no se solapen.';
+        (hayVibracion ? '' : textoContenido('este-dispositivo-no-permite-vibracion')) +
+        (hayVoz ? '' : textoContenido('este-navegador-no-puede-leer-en-voz')) +
+        textoContenido('si-usas-un-lector-de-pantalla-deja');
       limpiarAviso('aviso-ajustes');
       abrirDialogo('ventana-ajustes');
     }
@@ -112,7 +93,7 @@
       const mazo = [];
       const barajas = [
         [listaTarjetasEntrenamiento, opcionesEntrenamiento],
-        [listaMensajesSpam, opcionesSpam],
+        [listaMensajesNoDeseados, opcionesNoDeseadas],
         [listaTarjetasPrivacidadPrimaria, opcionesPrivacidadPrimaria],
         [listaTarjetasVidaDiaria, opcionesVidaDiaria]
       ];
@@ -135,32 +116,28 @@
       const hecho = retoDelDiaHecho();
 
       const tarjetaReto = document.createElement('article');
-      tarjetaReto.className = 'tarjeta-hoy tarjeta-hoy-reto';
-      const tituloReto = document.createElement('h3');
-      tituloReto.textContent = '🔥 Reto del día';
-      tituloReto.setAttribute('role', 'heading');
-      tituloReto.setAttribute('aria-level', '2');
+      tarjetaReto.className = textoContenido('tarjeta-hoy-tarjeta-hoy-reto');
+      const tituloReto = document.createElement('h2');
+      tituloReto.textContent = textoContenido('reto-del-dia-2');
       const textoReto = document.createElement('p');
       textoReto.textContent = hecho
-        ? 'Hecho hoy. Racha: ' + racha + (racha === 1 ? ' día.' : ' días.')
-        : (racha > 0 ? 'Racha: ' + racha + (racha === 1 ? ' día. ' : ' días. ') + 'Hoy puedes seguir sumando. Un día a la semana puedes descansar sin perderla.' : '5 tarjetas rápidas. Si lo haces varios días seguidos, sube la racha.');
+        ? textoContenido('hecho-hoy-racha') + racha + (racha === 1 ? ' día.' : ' días.')
+        : (racha > 0 ? 'Racha: ' + racha + (racha === 1 ? ' día. ' : ' días. ') + textoContenido('hoy-puedes-seguir-sumando-un-dia-a') : textoContenido('5-tarjetas-rapidas-si-lo-haces-varios'));
       const botonReto = document.createElement('button');
       botonReto.type = 'button';
       botonReto.className = 'boton ' + (hecho ? 'boton-claro' : 'boton-primario');
-      botonReto.textContent = hecho ? 'Repasar el reto' : 'Jugar el reto';
+      botonReto.textContent = hecho ? textoContenido('repasar-el-reto') : textoContenido('jugar-el-reto');
       botonReto.setAttribute('data-accion', 'ir-reto');
       tarjetaReto.appendChild(tituloReto);
       tarjetaReto.appendChild(textoReto);
       tarjetaReto.appendChild(botonReto);
 
       const tarjetaRapido = document.createElement('article');
-      tarjetaRapido.className = 'tarjeta-hoy tarjeta-hoy-rapido';
-      const tituloRapido = document.createElement('h3');
-      tituloRapido.textContent = '⚡ Modo rápido';
-      tituloRapido.setAttribute('role', 'heading');
-      tituloRapido.setAttribute('aria-level', '2');
+      tarjetaRapido.className = textoContenido('tarjeta-hoy-tarjeta-hoy-rapido');
+      const tituloRapido = document.createElement('h2');
+      tituloRapido.textContent = textoContenido('modo-rapido');
       const textoRapido = document.createElement('p');
-      textoRapido.textContent = DURACION_RAPIDO + ' segundos para clasificar todas las tarjetas que puedas. Tu récord: ' + estadoJuego.recordRapido + '.';
+      textoRapido.textContent = DURACION_RAPIDO + textoContenido('trozo-segundos-para-clasificar-todas-las-tarjetas-que') + estadoJuego.recordRapido + '.';
       const botonRapido = document.createElement('button');
       botonRapido.type = 'button';
       botonRapido.className = 'boton';
@@ -171,17 +148,15 @@
       tarjetaRapido.appendChild(botonRapido);
 
       const tarjetaByte = document.createElement('article');
-      tarjetaByte.className = 'tarjeta-hoy tarjeta-hoy-byte';
-      const tituloByte = document.createElement('h3');
-      tituloByte.textContent = '🛠️ Herramientas de Byte';
-      tituloByte.setAttribute('role', 'heading');
-      tituloByte.setAttribute('aria-level', '2');
+      tarjetaByte.className = textoContenido('tarjeta-hoy-tarjeta-hoy-byte');
+      const tituloByte = document.createElement('h2');
+      tituloByte.textContent = textoContenido('herramientas-de-byte');
       const textoByte = document.createElement('p');
-      textoByte.textContent = 'Revisa si un texto lleva datos personales, mejora tus prompts, comprueba bulos y repasa los términos que se te atragantan.';
+      textoByte.textContent = textoContenido('revisa-si-un-texto-lleva-datos-personales');
       const botonByte = document.createElement('button');
       botonByte.type = 'button';
-      botonByte.className = 'boton boton-acento';
-      botonByte.textContent = 'Abrir las herramientas';
+      botonByte.className = textoContenido('boton-boton-acento');
+      botonByte.textContent = textoContenido('abrir-las-herramientas');
       botonByte.setAttribute('data-accion', 'abrir-herramientas');
       tarjetaByte.appendChild(tituloByte);
       tarjetaByte.appendChild(textoByte);
@@ -207,15 +182,17 @@
         tarjetas: mazo,
         opciones: [],
         mensajeFinal: '',
+        // El reto del día no pinta zona extra bajo las tarjetas.
         pintarZonaExtra: function () { return ''; },
+        // Al responder en el reto no hay elementos extra que actualizar.
         alResponder: function () { /* el reto no necesita elementos extra */ },
         alTerminar: terminarReto
       });
       juego.reiniciar();
 
       document.getElementById('texto-reto').textContent = yaHecho
-        ? 'Hoy ya has completado el reto. Puedes repasarlo, pero la racha ya cuenta.'
-        : 'Cinco tarjetas rápidas, las mismas para toda la clase. Si las haces varios días seguidos, sube tu racha; un día a la semana puedes descansar sin perderla.';
+        ? textoContenido('hoy-ya-has-completado-el-reto-puedes')
+        : textoContenido('cinco-tarjetas-rapidas-las-mismas-para-toda');
       mostrarVista('vista-reto');
       decirGuia(frase(yaHecho ? 'reto-repaso' : 'reto-introduccion'), 'contento');
     }
@@ -225,18 +202,18 @@
       registrarRetoDelDia();
       const dias = rachaDeDias(estadoJuego);
       informacion.contenedor.innerHTML =
-        '<div class="panel-final">' +
-          '<div class="estrellas-grandes" aria-hidden="true">🔥</div>' +
-          '<h3>Reto del día completado</h3>' +
-          '<p>Has acertado ' + informacion.aciertos + ' de ' + informacion.total + ' a la primera.</p>' +
-          '<p>Racha actual: <strong>' + dias + (dias === 1 ? ' día' : ' días') + '</strong>. Mañana puedes seguir sumando.</p>' +
-          '<div class="fila-botones" style="justify-content:center;" id="botones-reto"></div>' +
+        textoContenido('trozo-div-class-panel-final') +
+          textoContenido('trozo-div-class-estrellas-grandes-aria-hidden-true-div-2') +
+          textoContenido('reto-del-dia-completado') +
+          textoContenido('has-acertado') + informacion.aciertos + ' de ' + informacion.total + textoContenido('trozo-a-la-primera-p') +
+          textoContenido('racha-actual') + dias + (dias === 1 ? ' día' : ' días') + textoContenido('manana-puedes-seguir-sumando') +
+          textoContenido('trozo-div-class-fila-botones-centrado-flex-id-botones-2') +
         '</div>';
       const botones = informacion.contenedor.querySelector('#botones-reto');
       const botonMapa = document.createElement('button');
       botonMapa.type = 'button';
-      botonMapa.className = 'boton boton-primario';
-      botonMapa.textContent = 'Volver al mapa';
+      botonMapa.className = textoContenido('boton-boton-primario');
+      botonMapa.textContent = textoContenido('volver-al-mapa');
       botonMapa.setAttribute('data-accion', 'ir-mapa');
       botones.appendChild(botonMapa);
 
@@ -272,21 +249,21 @@
       detenerMinijuegoRapido();
       const contenedor = document.getElementById('juego-rapido');
       contenedor.innerHTML =
-        '<p>Clasifica tarjetas lo más rápido que puedas durante ' + DURACION_RAPIDO + ' segundos. Fallar no resta puntos, pero pierdes tiempo.</p>' +
-        '<p>Tu récord: <strong>' + estadoJuego.recordRapido + '</strong> aciertos.</p>' +
-        '<p>¿Prefieres ir a tu ritmo? Puedes practicar sin cronómetro: terminas cuando quieras y no cuenta para el récord.</p>' +
-        '<div class="fila-botones" id="botones-rapido"></div>';
+        textoContenido('clasifica-tarjetas-lo-mas-rapido-que-puedas') + DURACION_RAPIDO + textoContenido('trozo-segundos-fallar-no-resta-puntos-pero-pierdes-tie') +
+        textoContenido('tu-record') + estadoJuego.recordRapido + textoContenido('aciertos-2') +
+        textoContenido('prefieres-ir-a-tu-ritmo-puedes-practicar') +
+        textoContenido('trozo-div-class-fila-botones-id-botones-rapido-div');
       const botonEmpezar = document.createElement('button');
       botonEmpezar.type = 'button';
-      botonEmpezar.className = 'boton boton-primario';
+      botonEmpezar.className = textoContenido('boton-boton-primario');
       botonEmpezar.textContent = 'Empezar';
       botonEmpezar.addEventListener('click', function () { empezarRapido(false); });
       contenedor.querySelector('#botones-rapido').appendChild(botonEmpezar);
       const botonSinTiempo = document.createElement('button');
       botonSinTiempo.type = 'button';
-      botonSinTiempo.className = 'boton boton-claro';
+      botonSinTiempo.className = textoContenido('boton-boton-claro');
       botonSinTiempo.id = 'boton-rapido-sin-tiempo';
-      botonSinTiempo.textContent = 'Practicar sin tiempo';
+      botonSinTiempo.textContent = textoContenido('practicar-sin-tiempo');
       botonSinTiempo.addEventListener('click', function () { empezarRapido(true); });
       contenedor.querySelector('#botones-rapido').appendChild(botonSinTiempo);
     }
@@ -303,28 +280,28 @@
       let ultimaMarca = Date.now();
 
       contenedor.innerHTML =
-        '<div class="cabecera-rapido" aria-hidden="true">' +
-          '<span class="marcador-rapido" id="tiempo-rapido">' + (sinTiempo ? 'Sin tiempo' : DURACION_RAPIDO) + '</span>' +
-          '<span>Aciertos: <strong id="aciertos-rapido">0</strong></span>' +
+        textoContenido('trozo-div-class-cabecera-rapido-aria-hidden-true') +
+          textoContenido('trozo-span-class-marcador-rapido-id-tiempo-rapido') + (sinTiempo ? textoContenido('sin-tiempo') : DURACION_RAPIDO) + '</span>' +
+          textoContenido('aciertos-0') +
         '</div>' +
-        (sinTiempo ? '' : '<div class="barra-aprendizaje" aria-hidden="true"><div class="relleno-aprendizaje" id="barra-tiempo-rapido" style="width:100%"></div></div>') +
-        '<div id="zona-tarjeta-rapido" style="margin-top:0.9rem;"></div>' +
-        (sinTiempo ? '<div class="fila-botones" style="margin-top:0.9rem;"><button type="button" class="boton boton-claro" id="boton-terminar-rapido">Terminar la práctica</button></div>' : '');
+        (sinTiempo ? '' : textoContenido('trozo-div-class-barra-aprendizaje-aria-hidden-true-div')) +
+        textoContenido('trozo-div-id-zona-tarjeta-rapido-class-margen-superior') +
+        (sinTiempo ? textoContenido('terminar-la-practica') : '');
 
       // Pinta la tarjeta actual del modo rápido con sus botones de respuesta.
       function pintarTarjetaRapida() {
         const tarjeta = mazo[indice % mazo.length];
         let botonesHtml = '';
         tarjeta.opciones.forEach(function (opcion) {
-          botonesHtml += '<button type="button" class="boton ' + opcion.clase + '" data-valor="' + opcion.valor + '">' + opcion.texto + '</button>';
+          botonesHtml += textoContenido('button-type-button-class-boton') + escaparHtml(opcion.clase) + textoContenido('data-valor') + escaparHtml(opcion.valor) + '">' + escaparHtml(opcion.texto) + '</button>';
         });
         const zona = document.getElementById('zona-tarjeta-rapido');
         zona.innerHTML =
-          '<div class="tarjeta-ejemplo">' +
-            '<div class="imagen-tarjeta" aria-hidden="true">' + tarjeta.dibujo + '</div>' +
-            '<p class="nombre-tarjeta">' + tarjeta.nombre + '</p>' +
+          textoContenido('trozo-div-class-tarjeta-ejemplo') +
+            textoContenido('trozo-div-class-imagen-tarjeta-aria-hidden-true')  + escaparHtml(tarjeta.dibujo) + '</div>' +
+            textoContenido('trozo-p-class-nombre-tarjeta')  + escaparHtml(tarjeta.nombre) + '</p>' +
           '</div>' +
-          '<div class="grupo-opciones opciones-' + tarjeta.opciones.length + '" role="group" aria-label="Elige una respuesta">' + botonesHtml + '</div>';
+          textoContenido('div-class-grupo-opciones-opciones') + tarjeta.opciones.length + textoContenido('role-group-aria-label-elige-una-respuesta') + botonesHtml + '</div>';
         zona.querySelectorAll('[data-valor]').forEach(function (boton) {
           boton.addEventListener('click', function () { responder(boton.getAttribute('data-valor')); });
         });
@@ -356,23 +333,23 @@
           guardarProgreso();
         }
         contenedor.innerHTML =
-          '<div class="panel-final">' +
-            '<div class="estrellas-grandes" aria-hidden="true">⚡</div>' +
-            '<h3>' + (sinTiempo ? 'Práctica terminada' : (esRecord ? 'Nuevo récord' : 'Tiempo')) + '</h3>' +
-            '<p>Aciertos: <strong>' + aciertos + '</strong>. Fallos: ' + fallos + '.</p>' +
-            (sinTiempo ? '<p>Sin tiempo no hay récord: la práctica no cuenta para él.</p>' : '<p>Tu récord: <strong>' + estadoJuego.recordRapido + '</strong>.</p>') +
-            '<div class="fila-botones" style="justify-content:center;" id="botones-fin-rapido"></div>' +
+          textoContenido('trozo-div-class-panel-final') +
+            textoContenido('trozo-div-class-estrellas-grandes-aria-hidden-true-div') +
+            '<h2 class="titulo-panel">' + (sinTiempo ? textoContenido('practica-terminada') : (esRecord ? textoContenido('nuevo-record') : 'Tiempo')) + '</h2>' +
+            textoContenido('aciertos') + aciertos + textoContenido('fallos') + fallos + '.</p>' +
+            (sinTiempo ? textoContenido('sin-tiempo-no-hay-record-la-practica') : textoContenido('tu-record') + estadoJuego.recordRapido + '</strong>.</p>') +
+            textoContenido('trozo-div-class-fila-botones-centrado-flex-id-botones') +
           '</div>';
         const botones = contenedor.querySelector('#botones-fin-rapido');
         const botonOtra = document.createElement('button');
         botonOtra.type = 'button';
-        botonOtra.className = 'boton boton-primario';
-        botonOtra.textContent = 'Jugar otra vez';
+        botonOtra.className = textoContenido('boton-boton-primario');
+        botonOtra.textContent = textoContenido('jugar-otra-vez');
         botonOtra.addEventListener('click', function () { empezarRapido(sinTiempo); });
         const botonMapa = document.createElement('button');
         botonMapa.type = 'button';
-        botonMapa.className = 'boton boton-claro';
-        botonMapa.textContent = 'Volver al mapa';
+        botonMapa.className = textoContenido('boton-boton-claro');
+        botonMapa.textContent = textoContenido('volver-al-mapa');
         botonMapa.setAttribute('data-accion', 'ir-mapa');
         botones.appendChild(botonOtra);
         botones.appendChild(botonMapa);
@@ -384,11 +361,11 @@
 
       pintarTarjetaRapida();
       if (sinTiempo) {
-        decirGuia('Sin prisa: contesta a tu ritmo y pulsa «Terminar la práctica» cuando quieras.', 'contento');
+        decirGuia(textoContenido('sin-prisa-contesta-a-tu-ritmo-y'), 'contento');
         document.getElementById('boton-terminar-rapido').addEventListener('click', terminar);
         return;
       }
-      decirGuia('¡Ya!', 'sorprendido');
+      decirGuia(textoContenido('ya'), 'sorprendido');
       temporizadorRapido = window.setInterval(function () {
         const ahora = Date.now();
         restante -= (ahora - ultimaMarca);
@@ -419,9 +396,9 @@
     function dibujarTarjetaCompartir(contexto, incluirApodo) {
       const ancho = 1080;
       const alto = 1350;
-      const fuenteTitulos = '"Unbounded", "Segoe UI", system-ui, sans-serif';
-      const fuenteTexto = '"Inter", "Segoe UI", system-ui, sans-serif';
-      const fuenteEmoticonos = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+      const fuenteTitulos = textoContenido('unbounded-segoe-ui-system-ui-sans-serif');
+      const fuenteTexto = textoContenido('inter-segoe-ui-system-ui-sans-serif');
+      const fuenteEmoticonos = textoContenido('apple-color-emoji-segoe-ui-emoji-noto');
 
       const estrellas = totalEstrellasGanadas();
       const nivel = nivelDelJugador(estrellas);
@@ -435,21 +412,21 @@
       contexto.fillStyle = fondo;
       contexto.fillRect(0, 0, ancho, alto);
       const brillo1 = contexto.createRadialGradient(900, 100, 10, 900, 100, 520);
-      brillo1.addColorStop(0, 'rgba(255, 61, 129, 0.38)');
-      brillo1.addColorStop(1, 'rgba(255, 61, 129, 0)');
+      brillo1.addColorStop(0, textoContenido('rgba-255-61-129-0-38'));
+      brillo1.addColorStop(1, textoContenido('rgba-255-61-129-0'));
       contexto.fillStyle = brillo1;
       contexto.fillRect(0, 0, ancho, alto);
       const brillo2 = contexto.createRadialGradient(100, 1250, 10, 100, 1250, 520);
-      brillo2.addColorStop(0, 'rgba(184, 255, 60, 0.26)');
-      brillo2.addColorStop(1, 'rgba(184, 255, 60, 0)');
+      brillo2.addColorStop(0, textoContenido('rgba-184-255-60-0-26'));
+      brillo2.addColorStop(1, textoContenido('rgba-184-255-60-0'));
       contexto.fillStyle = brillo2;
       contexto.fillRect(0, 0, ancho, alto);
 
       // Marco
       trazarRectanguloRedondeado(contexto, 60, 60, 960, 1230, 56);
-      contexto.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      contexto.fillStyle = textoContenido('rgba-255-255-255-0-06');
       contexto.fill();
-      contexto.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      contexto.strokeStyle = textoContenido('rgba-255-255-255-0-22');
       contexto.lineWidth = 3;
       contexto.stroke();
 
@@ -460,18 +437,18 @@
       dibujarAvatarEnLienzo(contexto, estadoJuego.avatar, 120, 125, 130);
       contexto.font = '700 54px ' + fuenteTitulos;
       contexto.fillStyle = '#F5F5FB';
-      contexto.fillText(NOMBRE_GUIA + ' y la IA', 290, 190);
+      contexto.fillText(NOMBRE_GUIA + traducirVisible(textoContenido('trozo-y-la-ia')), 290, 190);
       contexto.font = '500 34px ' + fuenteTexto;
       contexto.fillStyle = '#A9A9C6';
-      contexto.fillText(incluirApodo ? estadoJuego.nombre : 'Mi progreso', 290, 245);
+      contexto.fillText(incluirApodo ? estadoJuego.nombre : traducirVisible(textoContenido('mi-progreso')), 290, 245);
 
       // Nivel
       contexto.font = '500 40px ' + fuenteTexto;
       contexto.fillStyle = '#A9A9C6';
-      contexto.fillText('Nivel ' + (nivel.indice + 1), 120, 400);
+      contexto.fillText(traducirVisible('Nivel ' + (nivel.indice + 1)), 120, 400);
       contexto.font = '800 96px ' + fuenteTitulos;
       contexto.fillStyle = '#B8FF3C';
-      contexto.fillText(nivel.actual.nombre, 120, 515);
+      contexto.fillText(traducirVisible(nivel.actual.nombre), 120, 515);
 
       // Estrellas
       contexto.font = '700 80px ' + fuenteTitulos;
@@ -480,7 +457,7 @@
 
       // Barra de misiones
       trazarRectanguloRedondeado(contexto, 120, 668, 840, 30, 15);
-      contexto.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      contexto.fillStyle = textoContenido('rgba-255-255-255-0-14');
       contexto.fill();
       if (completadas > 0) {
         const relleno = contexto.createLinearGradient(120, 0, 960, 0);
@@ -492,33 +469,33 @@
       }
       contexto.font = '500 38px ' + fuenteTexto;
       contexto.fillStyle = '#F5F5FB';
-      contexto.fillText(completadas + ' de ' + TOTAL_MISIONES + ' misiones', 120, 752);
+      contexto.fillText(traducirVisible(completadas + ' de ' + TOTAL_MISIONES + ' misiones'), 120, 752);
 
       let lineaY = 815;
       if (racha > 0) {
         contexto.font = '600 40px ' + fuenteTexto + ', ' + fuenteEmoticonos;
         contexto.fillStyle = '#FFD23F';
-        contexto.fillText('🔥 Racha de ' + racha + (racha === 1 ? ' día' : ' días'), 120, lineaY);
+        contexto.fillText(traducirVisible(textoContenido('racha-de') + racha + (racha === 1 ? ' día' : ' días')), 120, lineaY);
         lineaY += 55;
       }
       if (estadoJuego.recordRapido > 0) {
         contexto.font = '600 40px ' + fuenteTexto + ', ' + fuenteEmoticonos;
         contexto.fillStyle = '#B8FF3C';
-        contexto.fillText('⚡ Récord en modo rápido: ' + estadoJuego.recordRapido, 120, lineaY);
+        contexto.fillText(traducirVisible(textoContenido('record-en-modo-rapido') + estadoJuego.recordRapido), 120, lineaY);
       }
 
       // Insignias
       contexto.font = '700 36px ' + fuenteTitulos;
       contexto.fillStyle = '#F5F5FB';
-      contexto.fillText('Insignias', 120, 930);
+      contexto.fillText(traducirVisible('Insignias'), 120, 930);
       const insignias = listaMisiones.filter(function (mision) {
         return mision.insignia && estadoJuego.completadas[mision.numero - 1];
-      }).map(function (mision) { return mision.insignia; });
+      }).map(function (mision) { return traducirVisible(mision.insignia); });
 
       contexto.font = '600 26px ' + fuenteTexto;
       if (insignias.length === 0) {
         contexto.fillStyle = '#A9A9C6';
-        contexto.fillText('Todavía sin insignias. A por ellas.', 120, 985);
+        contexto.fillText(traducirVisible(textoContenido('todavia-sin-insignias-a-por-ellas')), 120, 985);
       } else {
         let x = 120;
         let y = 952;
@@ -526,7 +503,7 @@
           const anchoPildora = contexto.measureText(texto).width + 40;
           if (x + anchoPildora > 960) { x = 120; y += 62; }
           trazarRectanguloRedondeado(contexto, x, y, anchoPildora, 48, 24);
-          contexto.fillStyle = 'rgba(255, 61, 129, 0.28)';
+          contexto.fillStyle = textoContenido('rgba-255-61-129-0-28');
           contexto.fill();
           contexto.fillStyle = '#F5F5FB';
           contexto.fillText(texto, x + 20, y + 33);
@@ -537,9 +514,9 @@
       // Pie
       contexto.font = '500 30px ' + fuenteTexto;
       contexto.fillStyle = '#A9A9C6';
-      contexto.fillText('Aprende IA con criterio', 120, 1240);
+      contexto.fillText(traducirVisible(textoContenido('aprende-ia-con-criterio')), 120, 1240);
       contexto.textAlign = 'right';
-      contexto.fillText(new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }), 960, 1240);
+      contexto.fillText(new Date().toLocaleDateString(window.BYTE_IA_IDIOMA === 'ca' ? 'ca-ES' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' }), 960, 1240);
       contexto.textAlign = 'left';
     }
 
@@ -589,7 +566,7 @@
       document.getElementById('lienzo-compartir').toBlob(function (archivo) {
         if (!archivo) { return; }
         const imagen = new File([archivo], 'mi-progreso-ia.png', { type: 'image/png' });
-        navigator.share({ files: [imagen], title: 'Mi progreso en IA' }).catch(function () { /* la persona canceló */ });
+        navigator.share({ files: [imagen], title: textoContenido('mi-progreso-en-ia') }).catch(function () { /* la persona canceló */ });
       }, 'image/png');
     }
 

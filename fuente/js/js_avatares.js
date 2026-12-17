@@ -57,12 +57,14 @@
       const vacio = '#07070D';
       const casco = '#2B2B44';
       const figuras = [{ t: 'rect', x: 0, y: 0, w: 100, h: 100, f: '#1B1B2A' }];
+      // Devuelve la figura de una estrella de cuatro puntas centrada en (cx, cy) con radio r, en el color del avatar.
       const estrella = function (cx, cy, r) {
         const c = r * 0.3;
         return { t: 'poly', p: [[cx, cy - r], [cx + c, cy - c], [cx + r, cy], [cx + c, cy + c], [cx, cy + r], [cx - c, cy + c], [cx - r, cy], [cx - c, cy - c]], f: k };
       };
+      // Añade a las figuras la capucha del avatar y el hueco oscuro de la cara.
       const capucha = function () {
-        figuras.push({ t: 'path', d: 'M22 70 Q18 18 50 17 Q82 18 78 70 Q50 78 22 70Z', f: casco, s: k, sw: 3 });
+        figuras.push({ t: 'path', d: textoContenido('m22-70-q18-18-50-17-q82'), f: casco, s: k, sw: 3 });
         figuras.push({ t: 'ellipse', cx: 50, cy: 47, rx: 17, ry: 20, f: vacio });
       };
 
@@ -77,7 +79,7 @@
       }
 
       // Hombros
-      figuras.push({ t: 'path', d: 'M10 100 Q12 68 50 66 Q88 68 90 100Z', f: k });
+      figuras.push({ t: 'path', d: textoContenido('m10-100-q12-68-50-66-q88'), f: k });
       figuras.push({ t: 'rect', x: 44, y: 64, w: 12, h: 8, f: vacio });
 
       // Cabeza
@@ -146,7 +148,7 @@
     // Construye los atributos SVG (relleno, trazo y opacidad) de una figura del avatar.
     function atributosDeFigura(figura) {
       let texto = ' fill="' + (figura.f || 'none') + '"';
-      if (figura.s) { texto += ' stroke="' + figura.s + '" stroke-width="' + figura.sw + '" stroke-linejoin="round" stroke-linecap="round"'; }
+      if (figura.s) { texto += ' stroke="' + figura.s + textoContenido('stroke-width') + figura.sw + textoContenido('stroke-linejoin-round-stroke-linecap-round'); }
       if (figura.o !== undefined) { texto += ' opacity="' + figura.o + '"'; }
       return texto;
     }
@@ -159,7 +161,7 @@
       }
       if (figura.t === 'circle') { return '<circle cx="' + figura.cx + '" cy="' + figura.cy + '" r="' + figura.r + '"' + atributos + '/>'; }
       if (figura.t === 'ellipse') { return '<ellipse cx="' + figura.cx + '" cy="' + figura.cy + '" rx="' + figura.rx + '" ry="' + figura.ry + '"' + atributos + '/>'; }
-      if (figura.t === 'poly') { return '<polygon points="' + figura.p.map(function (par) { return par.join(','); }).join(' ') + '"' + atributos + '/>'; }
+      if (figura.t === 'poly') { return textoContenido('polygon-points') + figura.p.map(function (par) { return par.join(','); }).join(' ') + '"' + atributos + '/>'; }
       return '<path d="' + figura.d + '"' + atributos + '/>';
     }
 
@@ -168,9 +170,9 @@
       contadorAvatares++;
       const idRecorte = 'avatar-recorte-' + contadorAvatares;
       const dibujo = figurasDeAvatar(identificador).map(figuraEnSvg).join('');
-      return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
-        '<defs><clipPath id="' + idRecorte + '"><circle cx="50" cy="50" r="50"/></clipPath></defs>' +
-        '<g clip-path="url(#' + idRecorte + ')">' + dibujo + '</g></svg>';
+      return textoContenido('trozo-svg-viewbox-0-0-100-100-xmlns-http-www-w3-org-20') +
+        textoContenido('clippath-id-2') + idRecorte + textoContenido('trozo-circle-cx-50-cy-50-r-50-clippath-defs') +
+        textoContenido('g-clip-path-url') + idRecorte + ')">' + dibujo + '</g></svg>';
     }
 
     // Dibuja una figura del avatar en un lienzo 2D: crea su trazado con Path2D y la rellena y/o la contornea.

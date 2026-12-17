@@ -1,5 +1,11 @@
     /* =====================================================================
-       4. PERFILES Y NAVEGACIÓN ENTRE VISTAS
+       NAVEGACIÓN ENTRE VISTAS Y PERFILES
+       --------------------------------------------------------------------
+       Cambia de pantalla (perfiles, mapa, misión, diploma), pinta listas
+       de perfiles y tarjetas de misión, e integra el historial del navegador
+       (atrás/adelante) sin recargar la página.
+       Depende de: almacen (estadoJuego, perfiles), datos (listaMisiones),
+       motores (contenido de misión) y UI del DOM ya presente en la plantilla.
        ===================================================================== */
 
     const reiniciadoresMision = {}; // Cada misión registra aquí su función para empezar de cero
@@ -34,7 +40,7 @@
       boton.hidden = !estadoJuego;
       if (estadoJuego) {
         document.getElementById('avatar-usuario').innerHTML = avatarSvg(estadoJuego.avatar);
-        boton.setAttribute('aria-label', 'Cambiar de usuario. Ahora juega ' + estadoJuego.nombre);
+        boton.setAttribute('aria-label', textoContenido('cambiar-de-usuario-ahora-juega') + estadoJuego.nombre);
       }
     }
 
@@ -47,7 +53,7 @@
       if (almacen.perfiles.length === 0) {
         const mensaje = document.createElement('p');
         mensaje.className = 'introduccion';
-        mensaje.textContent = 'Todavía no hay ningún perfil en este dispositivo. Crea el primero aquí abajo.';
+        mensaje.textContent = textoContenido('todavia-no-hay-ningun-perfil-en-este');
         contenedor.appendChild(mensaje);
       }
 
@@ -74,16 +80,16 @@
 
         const botonJugar = document.createElement('button');
         botonJugar.type = 'button';
-        botonJugar.className = 'boton boton-primario';
-        botonJugar.textContent = 'Jugar';
-        botonJugar.setAttribute('aria-label', 'Jugar como ' + perfil.nombre);
+        botonJugar.className = textoContenido('boton-boton-primario');
+        botonJugar.textContent = textoContenido('jugar');
+        botonJugar.setAttribute('aria-label', textoContenido('jugar-como') + perfil.nombre);
         botonJugar.addEventListener('click', function () { seleccionarPerfil(perfil.id); });
 
         const botonBorrar = document.createElement('button');
         botonBorrar.type = 'button';
-        botonBorrar.className = 'boton boton-claro';
-        botonBorrar.textContent = 'Borrar';
-        botonBorrar.setAttribute('aria-label', 'Borrar el perfil de ' + perfil.nombre);
+        botonBorrar.className = textoContenido('boton-boton-claro');
+        botonBorrar.textContent = textoContenido('borrar');
+        botonBorrar.setAttribute('aria-label', textoContenido('borrar-el-perfil-de') + perfil.nombre);
         botonBorrar.addEventListener('click', function () { borrarPerfil(perfil.id); });
 
         botones.appendChild(botonJugar);
@@ -97,29 +103,37 @@
       document.getElementById('zona-nuevo-perfil').hidden = (almacen.perfiles.length >= MAXIMO_PERFILES);
     }
 
+    // Marca el campo del nombre como no válido, lo asocia al aviso y le lleva el foco (ACC-06).
+    function marcarErrorNombrePerfil(mensaje) {
+      const campo = document.getElementById('campo-nuevo-nombre');
+      campo.setAttribute('aria-invalid', 'true');
+      mostrarAviso('aviso-perfiles', mensaje, false);
+      campo.focus();
+    }
+
     // Valida el nombre del perfil (sin apellidos, sin números largos ni correos, sin repetir y respetando el máximo de perfiles) y lo crea.
     function crearPerfilNuevo() {
       const campo = document.getElementById('campo-nuevo-nombre');
       const nombre = campo.value.replace(/\s+/g, ' ').trim();
 
       if (nombre.length === 0) {
-        mostrarAviso('aviso-perfiles', 'Escribe tu nombre o un apodo para crear el perfil.', false);
+        marcarErrorNombrePerfil(textoContenido('escribe-tu-nombre-o-un-apodo-para'));
         return;
       }
       const motivo = motivoDeNombreNoValido(nombre);
       if (motivo) {
-        mostrarAviso('aviso-perfiles', motivo, false);
+        marcarErrorNombrePerfil(motivo);
         return;
       }
       const repetido = almacen.perfiles.some(function (perfil) {
         return perfil.nombre.toLowerCase() === nombre.toLowerCase();
       });
       if (repetido) {
-        mostrarAviso('aviso-perfiles', 'Ya hay un perfil con ese nombre. Añade una inicial o usa otro apodo.', false);
+        marcarErrorNombrePerfil(textoContenido('ya-hay-un-perfil-con-ese-nombre'));
         return;
       }
       if (almacen.perfiles.length >= MAXIMO_PERFILES) {
-        mostrarAviso('aviso-perfiles', 'Ya hay demasiados perfiles en este dispositivo. Borra alguno que no uses.', false);
+        mostrarAviso('aviso-perfiles', textoContenido('ya-hay-demasiados-perfiles-en-este-dispositivo'), false);
         return;
       }
 
@@ -143,31 +157,47 @@
       decirGuia(frase('hola-perfil', { nombre: perfil.nombre }), 'contento');
     }
 
-    // Pide confirmación y borra un perfil.
+    // Confirmación reforzada sin PIN (caso 23): dos avisos seguidos; cancelar en cualquiera no hace nada.
+    function confirmacionReforzada(primerAviso, segundoAviso) {
+      return window.confirm(primerAviso) && window.confirm(segundoAviso);
+    }
+
+    // Pide confirmación reforzada y borra un perfil.
     function borrarPerfil(identificador) {
       const perfil = almacen.perfiles.find(function (candidato) { return candidato.id === identificador; });
       if (!perfil) { return; }
-      const confirmado = window.confirm('¿Seguro que quieres borrar el perfil de ' + perfil.nombre + '? Se perderán sus estrellas.');
+      const confirmado = confirmacionReforzada(
+        textoContenido('seguro-que-quieres-borrar-el-perfil-de') + perfil.nombre + textoContenido('se-perderan-sus-estrellas'),
+        textoContenido('confirmar-borrar-final'));
       if (!confirmado) { return; }
       almacen.perfiles = almacen.perfiles.filter(function (candidato) { return candidato.id !== identificador; });
+      borrarCopiasCorruptas();
       if (estadoJuego && estadoJuego.id === identificador) { estadoJuego = null; }
       guardarProgreso();
       pintarPerfiles();
     }
 
-    // Pide confirmación y borra todos los perfiles de este dispositivo.
+    // Pide confirmación reforzada y borra todos los perfiles de este dispositivo.
     function borrarTodosLosPerfiles() {
-      const confirmado = window.confirm('¿Seguro que quieres borrar TODOS los perfiles de este dispositivo? No se puede deshacer.');
+      const confirmado = confirmacionReforzada(
+        textoContenido('seguro-que-quieres-borrar-todos-los-perfiles'),
+        textoContenido('confirmar-borrar-final'));
       if (!confirmado) { return; }
       almacen.perfiles = [];
+      borrarCopiasCorruptas();
       estadoJuego = null;
       guardarProgreso();
       pintarPerfiles();
-      mostrarAviso('aviso-herramientas', 'Se han borrado todos los perfiles.', true);
+      mostrarAviso('aviso-herramientas', textoContenido('se-han-borrado-todos-los-perfiles'), true);
     }
 
-    // Descarga todos los perfiles en un archivo, para llevarlos a otro dispositivo
+    // Descarga todos los perfiles en un archivo, para llevarlos a otro dispositivo.
+    // Confirmación reforzada sin PIN (caso 23): cancelar en cualquiera de los dos avisos no descarga nada.
     function exportarPerfiles() {
+      const confirmado = confirmacionReforzada(
+        textoContenido('confirmar-exportar-perfiles'),
+        textoContenido('confirmar-exportar-perfiles-final'));
+      if (!confirmado) { return; }
       const texto = JSON.stringify(almacen, null, 2);
       const archivo = new Blob([texto], { type: 'application/json' });
       const direccion = URL.createObjectURL(archivo);
@@ -178,29 +208,31 @@
       enlace.click();
       document.body.removeChild(enlace);
       window.setTimeout(function () { URL.revokeObjectURL(direccion); }, 1000);
-      mostrarAviso('aviso-herramientas', 'Copia guardada en tus descargas con el nombre byte-ia-perfiles.json.', true);
+      mostrarAviso('aviso-herramientas', textoContenido('copia-guardada-en-tus-descargas-con-el'), true);
     }
 
     // Lee un archivo de copia y lo une a los perfiles que ya hay (se conservan las mejores estrellas)
     function importarPerfiles(archivo) {
       if (!archivo) { return; }
       if (archivo.size > 1024 * 1024) {
-        mostrarAviso('aviso-herramientas', 'Ese archivo es demasiado grande para ser una copia de Byte.', false);
+        mostrarAviso('aviso-herramientas', textoContenido('ese-archivo-es-demasiado-grande-para-ser'), false);
         return;
       }
       const lector = new FileReader();
+      // Al terminar de leer el archivo de copia, une sus perfiles a los existentes conservando las mejores estrellas.
       lector.onload = function () {
         try {
           const datos = JSON.parse(String(lector.result));
-          if (!datos || !Array.isArray(datos.perfiles)) { throw new Error('formato incorrecto'); }
+          if (!datos || !Array.isArray(datos.perfiles)) { throw new Error(textoContenido('formato-incorrecto')); }
 
           let perfilesNuevos = 0;
           let perfilesActualizados = 0;
           datos.perfiles.slice(0, MAXIMO_PERFILES).forEach(function (bruto) {
-            const perfil = normalizarPerfil(bruto);
+            const perfil = normalizarPerfil(migrarPerfil41a42(bruto, datos.version));
             if (!perfil) { return; }
             // Un archivo no puede saltarse el escudo de privacidad: el nombre importado pasa por las mismas reglas que al crear un perfil
             perfil.nombre = limpiarNombreImportado(perfil.nombre);
+            perfil.nombreDiploma = limpiarNombreDiploma(perfil.nombreDiploma);
             const existente = almacen.perfiles.find(function (candidato) { return candidato.id === perfil.id; });
             if (existente) {
               for (let posicion = 0; posicion < TOTAL_MISIONES; posicion++) {
@@ -217,9 +249,9 @@
           guardarProgreso();
           pintarPerfiles();
           mostrarAviso('aviso-herramientas',
-            'Copia cargada: ' + perfilesNuevos + ' perfil(es) nuevo(s) y ' + perfilesActualizados + ' actualizado(s).', true);
+            textoContenido('copia-cargada') + perfilesNuevos + textoContenido('trozo-perfil-es-nuevo-s-y') + perfilesActualizados + ' actualizado(s).', true);
         } catch (error) {
-          mostrarAviso('aviso-herramientas', 'No se ha podido leer ese archivo. ¿Es una copia guardada desde esta aplicación?', false);
+          mostrarAviso('aviso-herramientas', textoContenido('no-se-ha-podido-leer-ese-archivo'), false);
         }
       };
       lector.readAsText(archivo);
@@ -241,19 +273,19 @@
       } catch (error) { /* si el navegador no lo permite, no pasa nada */ }
     }
 
-    let retrocesosAIgnorar = 0;
+    let retrocesosPorIgnorar = 0;
 
     // Gestiona el botón «atrás» del navegador: con una ventana o el chat abiertos solo los cierra; si no, vuelve a la pantalla anterior, y solo se sale de la
     // web desde la primera pantalla.
     function alVolverAtras(evento) {
-      if (retrocesosAIgnorar > 0) { retrocesosAIgnorar--; return; }
+      if (retrocesosPorIgnorar > 0) { retrocesosPorIgnorar--; return; }
 
       // Con una ventana o el chat abiertos, «atrás» solo los cierra: la persona se queda donde estaba
       if (document.querySelector('dialog[open]') || chatAbierto) {
         document.querySelectorAll('dialog[open]').forEach(function (dialogo) { cerrarDialogo(dialogo.id); });
         cerrarChat(false);
-        retrocesosAIgnorar++;
-        try { history.forward(); } catch (error) { retrocesosAIgnorar--; }
+        retrocesosPorIgnorar++;
+        try { history.forward(); } catch (error) { retrocesosPorIgnorar--; }
         return;
       }
 
@@ -302,6 +334,35 @@
       if (!navegandoPorHistorial) { empujarHistorial(identificador); }
     }
 
+    // Guarda perfil y vista para retomarlos tras recargar por idioma (UX3-01).
+    function guardarVistaParaIdioma() {
+      try {
+        sessionStorage.setItem('byte-ia-vista-idioma', JSON.stringify({
+          perfil: estadoJuego ? estadoJuego.id : null,
+          vista: vistaDelHistorial || 'vista-perfiles'
+        }));
+      } catch (error) { /* sin almacenamiento de sesión: se empieza en perfiles */ }
+    }
+
+    // Restaura perfil y vista guardados al cambiar de idioma; true si lo hizo.
+    function restaurarVistaTrasIdioma() {
+      let guardado = null;
+      try {
+        guardado = JSON.parse(sessionStorage.getItem('byte-ia-vista-idioma') || 'null');
+        sessionStorage.removeItem('byte-ia-vista-idioma');
+      } catch (error) { guardado = null; }
+      if (!guardado || !guardado.perfil) { return false; }
+      const perfil = almacen.perfiles.find(function (candidato) { return candidato.id === guardado.perfil; });
+      if (!perfil) { return false; }
+      seleccionarPerfil(perfil.id);
+      const vista = guardado.vista || 'vista-mapa';
+      if (vista.indexOf('vista-mision-') === 0) { irAMision(Number(vista.replace('vista-mision-', ''))); }
+      else if (vista === 'vista-diploma') { irAlDiploma(); }
+      else if (vista === 'vista-reto') { irAlReto(); }
+      else if (vista === 'vista-rapido') { irAlRapido(); }
+      return true;
+    }
+
     // Vuelve a la pantalla de elegir perfil, sin ningún perfil activo.
     function irAPerfiles() {
       estadoJuego = null;
@@ -309,7 +370,7 @@
       reiniciarChat();
       actualizarMarcadores();
       mostrarVista('vista-perfiles');
-      decirGuia(frase('bienvenida'), 'contento');
+      decirGuia(frase('bienvenida'), 'contento', { sinGlobo: true });   // sin globo: taparía el aviso de privacidad en móviles de 360 px
     }
 
     // Abre una misión: reinicia su actividad y la guía da su consejo; si está bloqueada, vuelve al mapa.
@@ -325,7 +386,7 @@
       // La teoría se abre en pantallas grandes y se pliega en las pequeñas (se decide cada vez que se entra)
       const teoria = document.querySelector('#vista-mision-' + numero + ' details.teoria');
       if (teoria) {
-        teoria.open = Boolean(listaMisiones[numero - 1].teoriaAbierta) || window.matchMedia('(min-width: 860px)').matches;
+        teoria.open = Boolean(listaMisiones[numero - 1].teoriaAbierta) || window.matchMedia(textoContenido('min-width-860px')).matches;
       }
       mostrarVista('vista-mision-' + numero);
       decirGuia(fraseMision(numero, 'entrada'), 'contento');
@@ -363,15 +424,15 @@
       const siguiente = siguientePasoPendiente();
       const esRecomendada = Boolean(siguiente && siguiente.tipo === 'mision' && siguiente.mision.numero === mision.numero);
       if (!hecha && !esRecomendada) { tarjeta.classList.add('tarjeta-mision-compacta'); }   // en el móvil, solo la siguiente misión ocupa una tarjeta grande
-      const estado = hecha ? '<span class="estado-mision estado-hecha">✓ Hecha</span>'
-        : (esRecomendada ? '<span class="estado-mision estado-recomendada">★ Recomendada</span>'
+      const estado = hecha ? textoContenido('hecha')
+        : (esRecomendada ? textoContenido('recomendada')
         : '');   // «Nueva» ya no se repite en todas: la siguiente misión lleva «★ Recomendada»
       tarjeta.innerHTML =
-        '<div class="mision-fila"><div class="icono-mision">' + mision.icono + '</div>' + estado + '</div>' +
+        textoContenido('trozo-div-class-mision-fila-div-class-icono-mision')  + svgSeguroContenido(mision.icono) + '</div>' + estado + '</div>' +
         '<h3>Misión ' + mision.numero + '</h3>' +
-        '<p class="nombre-mision">' + mision.titulo + '</p>' +
-        '<p class="resumen-mision">' + mision.resumen + '</p>' +
-        '<p class="estrellas-mision" role="img" aria-label="' + estrellas + ' de ' + ESTRELLAS_POR_MISION + ' estrellas">' +
+        textoContenido('trozo-p-class-nombre-mision')  + escaparHtml(mision.titulo) + '</p>' +
+        textoContenido('trozo-p-class-resumen-mision')  + escaparHtml(mision.resumen) + '</p>' +
+        textoContenido('p-class-estrellas-mision-role-img-aria') + estrellas + ' de ' + ESTRELLAS_POR_MISION + ' estrellas">' +
           textoEstrellas(estrellas) + '</p>';
 
       const boton = document.createElement('button');
@@ -380,12 +441,12 @@
       boton.setAttribute('data-accion', 'ir-mision');
       boton.setAttribute('data-numero', String(mision.numero));
       if (desbloqueada) {
-        boton.textContent = hecha ? 'Repetir misión' : 'Empezar misión';
+        boton.textContent = hecha ? textoContenido('repetir-mision-2') : textoContenido('empezar-mision');
         // El nombre accesible empieza por lo que se ve y añade qué misión es, para distinguir los botones iguales
-        boton.setAttribute('aria-label', (hecha ? 'Repetir misión ' : 'Empezar misión ') + mision.numero + ': ' + mision.titulo);
+        boton.setAttribute('aria-label', (hecha ? textoContenido('repetir-mision') : textoContenido('empezar-mision-2')) + mision.numero + ': ' + mision.titulo);
       } else {
-        boton.textContent = '🔒 Bloqueada';
-        boton.setAttribute('aria-label', '🔒 Bloqueada: misión ' + mision.numero + ', ' + mision.titulo);
+        boton.textContent = textoContenido('boton-bloqueada');
+        boton.setAttribute('aria-label', textoContenido('bloqueada-mision') + mision.numero + ', ' + mision.titulo);
         boton.disabled = true;
       }
       tarjeta.appendChild(boton);
@@ -402,7 +463,7 @@
 
       const sobretitulo = document.createElement('p');
       sobretitulo.className = 'heroe-sobretitulo';
-      sobretitulo.textContent = NOMBRE_GUIA + ' y la Inteligencia Artificial';
+      sobretitulo.textContent = NOMBRE_GUIA + textoContenido('trozo-y-la-inteligencia-artificial');
 
       const fila = document.createElement('div');
       fila.className = 'heroe-fila';
@@ -424,19 +485,19 @@
       const rachaActual = rachaDeDias(estadoJuego);
       if (rachaActual > 0) {
         const insigniaRacha = document.createElement('span');
-        insigniaRacha.className = 'insignia-nivel insignia-racha';
-        insigniaRacha.textContent = '🔥 Racha: ' + rachaActual + (rachaActual === 1 ? ' día' : ' días');
+        insigniaRacha.className = textoContenido('insignia-nivel-insignia-racha');
+        insigniaRacha.textContent = 'Racha: ' + rachaActual + (rachaActual === 1 ? ' día' : ' días');
         bloque.appendChild(insigniaRacha);
       }
       fila.appendChild(avatar);
       fila.appendChild(bloque);
 
       const porcentaje = Math.round(nivel.progreso * 100);
-      const zonaXp = document.createElement('div');
+      const zonaExperiencia = document.createElement('div');
       const barra = document.createElement('div');
       barra.className = 'barra-xp';
       barra.setAttribute('role', 'progressbar');
-      barra.setAttribute('aria-label', 'Progreso hacia el siguiente nivel');
+      barra.setAttribute('aria-label', textoContenido('progreso-hacia-el-siguiente-nivel'));
       barra.setAttribute('aria-valuemin', '0');
       barra.setAttribute('aria-valuemax', '100');
       barra.setAttribute('aria-valuenow', String(porcentaje));
@@ -444,13 +505,13 @@
       relleno.className = 'relleno-xp';
       relleno.style.width = porcentaje + '%';
       barra.appendChild(relleno);
-      const textoXp = document.createElement('p');
-      textoXp.className = 'heroe-texto-xp';
-      textoXp.textContent = nivel.siguiente
-        ? (nivel.siguiente.minimo - estrellas === 1 ? 'Te falta 1 estrella' : 'Te faltan ' + (nivel.siguiente.minimo - estrellas) + ' estrellas') + ' para ser ' + nivel.siguiente.nombre + '.'
-        : 'Nivel máximo alcanzado. Eres un mito.';
-      zonaXp.appendChild(barra);
-      zonaXp.appendChild(textoXp);
+      const textoExperiencia = document.createElement('p');
+      textoExperiencia.className = 'heroe-texto-xp';
+      textoExperiencia.textContent = nivel.siguiente
+        ? (nivel.siguiente.minimo - estrellas === 1 ? textoContenido('te-falta-1-estrella') : textoContenido('te-faltan') + (nivel.siguiente.minimo - estrellas) + ' estrellas') + textoContenido('trozo-para-ser') + nivel.siguiente.nombre + '.'
+        : textoContenido('nivel-maximo-alcanzado-eres-un-mito');
+      zonaExperiencia.appendChild(barra);
+      zonaExperiencia.appendChild(textoExperiencia);
 
       const acciones = document.createElement('div');
       acciones.className = 'heroe-acciones';
@@ -458,9 +519,9 @@
       if (pendiente) {
         let botonContinuar = document.createElement('button');
         botonContinuar.type = 'button';
-        botonContinuar.className = 'boton boton-primario boton-ancho';
+        botonContinuar.className = textoContenido('boton-boton-primario-boton-ancho');
         if (pendiente.tipo === 'mision') {
-          botonContinuar.textContent = 'Continuar: misión ' + pendiente.mision.numero;
+          botonContinuar.textContent = textoContenido('continuar-mision') + pendiente.mision.numero;
           botonContinuar.setAttribute('data-accion', 'ir-mision');
           botonContinuar.setAttribute('data-numero', String(pendiente.mision.numero));
         } else if (pendiente.tipo === 'espera') {
@@ -468,10 +529,10 @@
           botonContinuar = null;
           const aviso = document.createElement('p');
           aviso.className = 'heroe-texto-xp';
-          aviso.textContent = 'Examen del bloque ' + pendiente.etapa + ': hoy ya lo has hecho. Vuelve mañana.';
+          aviso.textContent = textoContenido('examen-del-bloque') + pendiente.etapa + textoContenido('hoy-ya-lo-has-hecho-vuelve-manana');
           acciones.appendChild(aviso);
         } else {
-          botonContinuar.textContent = 'Continuar: examen del bloque ' + pendiente.etapa;
+          botonContinuar.textContent = textoContenido('continuar-examen-del-bloque') + pendiente.etapa;
           botonContinuar.setAttribute('data-accion', 'ir-examen');
           botonContinuar.setAttribute('data-etapa', String(pendiente.etapa));
         }
@@ -480,10 +541,10 @@
       const secundarias = document.createElement('div');
       secundarias.className = 'heroe-secundarias';
       const hayAvatarNuevo = (nivel.indice + 1) > (estadoJuego.nivelAvatarVisto || 1);
-      [['Mi avatar', 'abrir-avatar'], ['Glosario', 'abrir-glosario'], ['Ajustes', 'abrir-ajustes'], ['Compartir', 'abrir-compartir'], ['Cambiar de usuario', 'ir-perfiles']].forEach(function (par) {
+      [[textoContenido('mi-avatar'), 'abrir-avatar'], ['Glosario', 'abrir-glosario'], ['Ajustes', 'abrir-ajustes'], ['Compartir', 'abrir-compartir'], [textoContenido('cambiar-de-usuario'), 'ir-perfiles']].forEach(function (par) {
         const boton = document.createElement('button');
         boton.type = 'button';
-        boton.className = 'boton boton-claro';
+        boton.className = textoContenido('boton-boton-claro');
         boton.textContent = par[0];
         boton.setAttribute('data-accion', par[1]);
         if (par[1] === 'abrir-avatar' && hayAvatarNuevo) {
@@ -499,7 +560,7 @@
 
       heroe.appendChild(sobretitulo);
       heroe.appendChild(fila);
-      heroe.appendChild(zonaXp);
+      heroe.appendChild(zonaExperiencia);
       heroe.appendChild(acciones);
     }
 
@@ -509,6 +570,7 @@
     let abiertoGrupoEtapas = null;
     const PRIMERA_ETAPA_DEL_GRUPO = 5;
 
+    // Pinta el mapa completo: héroe, zona «Hoy» y la lista de etapas con sus misiones.
     function pintarMapa() {
       pintarHeroe();
       pintarZonaHoy();
@@ -538,7 +600,7 @@
         const hechas = etapa.misiones.filter(function (numero) { return estadoJuego.completadas[numero - 1]; }).length;
 
         const bloque = document.createElement('section');
-        bloque.className = 'etapa etapa-' + etapa.numero + (desbloqueada ? '' : ' etapa-bloqueada');
+        bloque.className = textoContenido('etapa-etapa') + etapa.numero + (desbloqueada ? '' : ' etapa-bloqueada');
         bloque.setAttribute('aria-labelledby', 'titulo-etapa-' + etapa.numero);
 
         // Cabecera de la etapa: número grande, nombre, resumen y misiones hechas
@@ -565,8 +627,14 @@
         bloqueTitulos.appendChild(resumen);
         const contador = document.createElement('span');
         contador.className = 'etapa-contador';
-        contador.textContent = desbloqueada ? hechas + '/' + etapa.misiones.length : '🔒';
-        contador.setAttribute('aria-label', desbloqueada ? hechas + ' de ' + etapa.misiones.length + ' misiones hechas' : 'Etapa bloqueada');
+        const contadorVisible = document.createElement('span');
+        contadorVisible.setAttribute('aria-hidden', 'true');
+        contadorVisible.textContent = desbloqueada ? hechas + '/' + etapa.misiones.length : '🔒';
+        const contadorOculto = document.createElement('span');
+        contadorOculto.className = 'oculto-visualmente';
+        contadorOculto.textContent = desbloqueada ? hechas + ' de ' + etapa.misiones.length + textoContenido('trozo-misiones-hechas') : textoContenido('etapa-bloqueada');
+        contador.appendChild(contadorVisible);
+        contador.appendChild(contadorOculto);
         cabecera.appendChild(numero);
         cabecera.appendChild(bloqueTitulos);
         cabecera.appendChild(contador);
@@ -576,8 +644,8 @@
           const aviso = document.createElement('p');
           aviso.className = 'caja-aviso';
           aviso.textContent = etapa.numero <= 4
-            ? '🔒 Completa las misiones de la etapa anterior y aprueba su examen para desbloquear esta.'
-            : '🔒 Aprueba el examen del bloque 4 para desbloquear esta etapa. No hace falta pasar por las demás.';
+            ? textoContenido('requisito-etapa-bloqueada') + (etapa.numero - 1) + textoContenido('requisito-etapa-bloqueada-fin')
+            : textoContenido('aprueba-el-examen-del-bloque-4-para');
           bloque.appendChild(aviso);
         }
 
@@ -593,7 +661,7 @@
           const plegable = document.createElement('details');
           plegable.className = 'misiones-plegadas';
           const verMisiones = document.createElement('summary');
-          verMisiones.textContent = 'Ver las ' + etapa.misiones.length + ' misiones de esta etapa';
+          verMisiones.textContent = textoContenido('ver-las') + etapa.misiones.length + textoContenido('trozo-misiones-de-esta-etapa');
           plegable.appendChild(verMisiones);
           plegable.appendChild(lista);
           bloque.appendChild(plegable);
@@ -603,11 +671,11 @@
         if (etapa.numero === 1 && diplomaDisponible()) {
           const aviso = document.createElement('div');
           aviso.className = 'zona-diploma-mapa';
-          aviso.innerHTML = '<h3>Etapa 1 superada: tu diploma está listo</h3><p>Y se ha desbloqueado la etapa del instituto.</p>';
+          aviso.innerHTML = textoContenido('etapa-1-superada-tu-diploma-esta-listo');
           const botonDiploma = document.createElement('button');
           botonDiploma.type = 'button';
-          botonDiploma.className = 'boton boton-primario';
-          botonDiploma.textContent = 'Ver mi diploma';
+          botonDiploma.className = textoContenido('boton-boton-primario');
+          botonDiploma.textContent = textoContenido('ver-mi-diploma');
           botonDiploma.setAttribute('data-accion', 'ir-diploma');
           aviso.appendChild(botonDiploma);
           bloque.appendChild(aviso);
@@ -626,15 +694,15 @@
         }
       });
 
-      tituloGrupo.textContent = 'Más caminos: ' + etapasDelGrupo + ' etapas para elegir (' + superadasDelGrupo + ' superadas)';
+      tituloGrupo.textContent = textoContenido('mas-caminos') + etapasDelGrupo + textoContenido('trozo-etapas-para-elegir') + superadasDelGrupo + ' superadas)';
       // Índice para saltar a una etapa del grupo sin recorrerlas todas
       const indiceEtapas = document.createElement('nav');
       indiceEtapas.className = 'indice-etapas';
-      indiceEtapas.setAttribute('aria-label', 'Ir a una etapa de «Más caminos»');
+      indiceEtapas.setAttribute('aria-label', textoContenido('ir-a-una-etapa-de-mas-caminos'));
       listaEtapas.filter(function (e) { return e.numero >= PRIMERA_ETAPA_DEL_GRUPO; }).forEach(function (e) {
         const enlace = document.createElement('button');
         enlace.type = 'button';
-        enlace.className = 'boton boton-claro';
+        enlace.className = textoContenido('boton-boton-claro');
         enlace.textContent = 'Etapa ' + e.numero;
         enlace.addEventListener('click', function () {
           const destino = document.getElementById('titulo-etapa-' + e.numero);
@@ -646,7 +714,7 @@
 
       // Sin etiquetas por etapa: se refuerza la misión «★ Recomendada» con una nota al abrir «Más caminos» y un botón que lleva hasta ella
       const notaRuta = document.createElement('div');
-      notaRuta.className = 'caja-aviso nota-ruta';
+      notaRuta.className = textoContenido('caja-aviso-nota-ruta');
       notaRuta.id = 'nota-ruta';
       const textoRuta = document.createElement('p');
       textoRuta.style.margin = '0 0 0.5rem';
@@ -654,12 +722,12 @@
       if (pasoRecomendado && pasoRecomendado.tipo === 'mision') {
         const recomendada = pasoRecomendado.mision;
         const etapaRecomendada = listaEtapas.find(function (e) { return e.misiones.indexOf(recomendada.numero) >= 0; });
-        textoRuta.textContent = 'Puedes elegir cualquier etapa. Si dudas, sigue la misión «★ Recomendada»: la ' + recomendada.numero + ', «' + recomendada.titulo + '»' + (etapaRecomendada ? ' (etapa ' + etapaRecomendada.numero + ')' : '') + '.';
+        textoRuta.textContent = textoContenido('puedes-elegir-cualquier-etapa-si-dudas-sigue') + recomendada.numero + ', «' + recomendada.titulo + '»' + (etapaRecomendada ? ' (etapa ' + etapaRecomendada.numero + ')' : '') + '.';
         const irARecomendada = document.createElement('button');
         irARecomendada.type = 'button';
-        irARecomendada.className = 'boton boton-claro';
+        irARecomendada.className = textoContenido('boton-boton-claro');
         irARecomendada.id = 'boton-ir-recomendada';
-        irARecomendada.textContent = 'Ir a la misión recomendada';
+        irARecomendada.textContent = textoContenido('ir-a-la-mision-recomendada');
         irARecomendada.addEventListener('click', function () {
           if (!grupo.open) { grupo.open = true; abiertoGrupoEtapas = true; }
           const tarjetaRecomendada = document.querySelector('.tarjeta-mision[data-numero-mision="' + recomendada.numero + '"]');
@@ -670,11 +738,11 @@
         });
         notaRuta.appendChild(irARecomendada);
       } else if (pasoRecomendado && pasoRecomendado.tipo === 'examen') {
-        textoRuta.textContent = 'Puedes elegir cualquier etapa. Ahora te toca el examen de la etapa ' + pasoRecomendado.etapa + ': hazlo para seguir avanzando.';
+        textoRuta.textContent = textoContenido('puedes-elegir-cualquier-etapa-ahora-te-toca') + pasoRecomendado.etapa + textoContenido('hazlo-para-seguir-avanzando');
       } else if (pasoRecomendado && pasoRecomendado.tipo === 'espera') {
-        textoRuta.textContent = 'Puedes elegir cualquier etapa. Hoy ya has hecho el examen de la etapa ' + pasoRecomendado.etapa + ': vuelve mañana.';
+        textoRuta.textContent = textoContenido('puedes-elegir-cualquier-etapa-hoy-ya-has') + pasoRecomendado.etapa + textoContenido('vuelve-manana');
       } else {
-        textoRuta.textContent = 'Has hecho todo lo que tocaba. Puedes repetir las misiones que quieras para practicar.';
+        textoRuta.textContent = textoContenido('has-hecho-todo-lo-que-tocaba-puedes');
       }
       cuerpoGrupo.insertBefore(notaRuta, cuerpoGrupo.firstChild);
       grupo.open = abiertoGrupoEtapas === null ? conProgresoEnElGrupo : abiertoGrupoEtapas;   // plegado salvo que ya haya progreso: así el mapa del móvil sigue siendo corto
@@ -689,7 +757,8 @@
       document.querySelectorAll('[data-recursos]').forEach(function (contenedor) {
         const clave = contenedor.getAttribute('data-recursos');
         const seleccion = listaRecursos.filter(function (recurso) {
-          return clave === 'todos' || recurso.misiones.indexOf(Number(clave)) >= 0;
+          if (clave === 'docente') { return recurso.publico === 'docente'; }
+          return recurso.publico !== 'docente' && (clave === 'todos' || recurso.misiones.indexOf(Number(clave)) >= 0);
         });
 
         contenedor.innerHTML = '';
@@ -702,18 +771,18 @@
           destino = document.createElement('details');
           destino.className = 'recursos-plegados';
           const resumenRecursos = document.createElement('summary');
-          resumenRecursos.textContent = 'Para saber más (con tu docente o tu familia)';
+          resumenRecursos.textContent = textoContenido('para-saber-mas-con-tu-docente-o');
           destino.appendChild(resumenRecursos);
           contenedor.appendChild(destino);
-        } else {
-          const titulo = document.createElement('h4');
-          titulo.textContent = 'Para saber más';
+        } else if (clave !== 'docente') {
+          const titulo = document.createElement('h3');
+          titulo.textContent = textoContenido('para-saber-mas');
           contenedor.appendChild(titulo);
         }
 
         const aviso = document.createElement('p');
         aviso.className = 'caja-aviso';
-        aviso.textContent = 'Los enlaces se abren en otra pestaña y necesitan internet. Si es para clase, confirma antes con tu docente.';
+        aviso.textContent = textoContenido('los-enlaces-se-abren-en-otra-pestana');
         destino.appendChild(aviso);
 
         const lista = document.createElement('ul');
@@ -725,14 +794,14 @@
           const enlace = document.createElement('a');
           enlace.href = recurso.url;
           enlace.target = '_blank';
-          enlace.rel = 'noopener noreferrer';
+          enlace.rel = textoContenido('noopener-noreferrer');
           enlace.className = 'enlace-externo';
           if (recurso.aviso) { enlace.setAttribute('data-aviso', recurso.aviso); }
-          enlace.textContent = recurso.titulo + ' (se abre en otra pestaña)';
+          enlace.textContent = recurso.titulo + textoContenido('trozo-se-abre-en-otra-pestana');
 
           const etiqueta = document.createElement('span');
           etiqueta.className = 'etiqueta-recurso';
-          etiqueta.textContent = recurso.tipo + '. ' + recurso.entidad;
+          etiqueta.textContent = (recurso.etiquetaPublico ? recurso.etiquetaPublico + ' · ' : '') + recurso.tipo + '. ' + recurso.entidad;
 
           const descripcion = document.createElement('p');
           descripcion.textContent = recurso.descripcion;
@@ -741,6 +810,12 @@
           elemento.appendChild(document.createElement('br'));
           elemento.appendChild(etiqueta);
           elemento.appendChild(descripcion);
+          if (recurso.aviso) {
+            const avisoRecurso = document.createElement('p');
+            avisoRecurso.className = 'caja-aviso';
+            avisoRecurso.textContent = recurso.aviso;
+            elemento.appendChild(avisoRecurso);
+          }
           lista.appendChild(elemento);
         });
         destino.appendChild(lista);
@@ -748,7 +823,7 @@
         const avisoConexion = document.createElement('p');
         avisoConexion.className = 'aviso-conexion';
         avisoConexion.hidden = true;
-        avisoConexion.textContent = 'Ahora mismo no tienes conexión a internet: estos enlaces no funcionarán hasta que vuelva.';
+        avisoConexion.textContent = textoContenido('ahora-mismo-no-tienes-conexion-a-internet');
         destino.appendChild(avisoConexion);
       });
       actualizarAvisoConexion();

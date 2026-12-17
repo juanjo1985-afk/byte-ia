@@ -1,5 +1,5 @@
     /* =====================================================================
-       14. CHAT CON LA GUÍA (robot de reglas) Y GLOSARIO
+       CHAT DE REGLAS DE BYTE (sin modelo de IA; respuestas por reglas)
        ===================================================================== */
 
     const MAXIMO_MENSAJES_CHAT = 60;
@@ -22,12 +22,9 @@
     // ---------- Mensajes ----------
 
     // Reglas del chat cuya respuesta lleva enlaces de ayuda
-    const ENLACES_DE_AYUDA_EN = ['peligro', 'apoyo', 'riesgo-en-linea'];
+    const ENLACES_DE_AYUDA_EN = contenidoJSON('es/chat').ENLACES_DE_AYUDA_EN;
     // Direcciones fijas (verificadas por el propietario del proyecto); el aviso de salida las atiende como a cualquier enlace externo
-    const ENLACES_DE_AYUDA = [
-      { texto: 'Chat de ANAR', url: 'https://chatanar.es/' },
-      { texto: 'Web de ANAR (anar.org)', url: 'https://www.anar.org/' }
-    ];
+    const ENLACES_DE_AYUDA = contenidoJSON('es/chat').ENLACES_DE_AYUDA;
 
     // Crea el bloque de enlaces de ayuda con elementos del DOM (sin innerHTML)
     function crearEnlacesDeAyuda() {
@@ -39,9 +36,9 @@
         enlace.className = 'enlace-externo';
         enlace.href = dato.url;
         enlace.target = '_blank';
-        enlace.rel = 'noopener noreferrer';
+        enlace.rel = textoContenido('noopener-noreferrer');
         enlace.textContent = dato.texto;
-        enlace.setAttribute('data-aviso', 'ANAR es una fundación que ayuda a niños y adolescentes. Si te da miedo o no sabes qué hacer, cuéntaselo antes a un adulto de confianza.');
+        enlace.setAttribute('data-aviso', textoContenido('anar-es-una-fundacion-que-ayuda-a'));
         bloque.appendChild(enlace);
       });
       return bloque;
@@ -51,14 +48,14 @@
     function anadirMensajeChat(autor, texto, regla) {
       const lista = document.getElementById('chat-mensajes');
       if (!lista) { return; }
-      const elemento = document.createElement('li');
+      const elemento = document.createElement('p');
       elemento.className = (autor === 'byte') ? 'mensaje-byte' : 'mensaje-persona';
       elemento.textContent = texto;
       if (autor === 'byte' && regla) {
         const boton = document.createElement('button');
         boton.type = 'button';
         boton.className = 'por-que-byte';
-        boton.textContent = '¿Por qué has dicho eso?';
+        boton.textContent = textoContenido('por-que-has-dicho-eso');
         boton.setAttribute('aria-expanded', 'false');
         const caja = document.createElement('div');
         caja.className = 'explicacion-byte';
@@ -99,10 +96,10 @@
         publicar();
         return;
       }
-      const escribiendo = document.createElement('li');
-      escribiendo.className = 'mensaje-byte mensaje-escribiendo';
+      const escribiendo = document.createElement('p');
+      escribiendo.className = textoContenido('mensaje-byte-mensaje-escribiendo');
       escribiendo.setAttribute('aria-hidden', 'true');
-      escribiendo.innerHTML = '<span class="puntos-escribiendo"><i></i><i></i><i></i></span>';
+      escribiendo.innerHTML = textoContenido('trozo-span-class-puntos-escribiendo-i-i-i-i-i-i-span');
       lista.appendChild(escribiendo);
       lista.scrollTop = lista.scrollHeight;
       temporizadorChat = window.setTimeout(publicar, MILISEGUNDOS_ESCRIBIENDO);
@@ -113,14 +110,14 @@
       const zona = document.getElementById('chat-sugerencias');
       zona.innerHTML = '';
       const sugerencias = [
-        { texto: 'Llévame a mi misión', pregunta: 'continua' },
-        { texto: 'Dame una pista', pregunta: 'dame una pista' },
-        { texto: '¿Qué es un prompt?', pregunta: 'que es un prompt' },
-        { texto: '¿Qué IA uso?', pregunta: 'que ia uso' },
-        { texto: 'Mis herramientas', pregunta: 'abre las herramientas' },
+        { texto: textoContenido('llevame-a-mi-mision'), pregunta: 'continua' },
+        { texto: textoContenido('dame-una-pista'), pregunta: textoContenido('dame-una-pista-2') },
+        { texto: textoContenido('que-es-un-prompt'), pregunta: textoContenido('que-es-un-prompt-2') },
+        { texto: textoContenido('que-ia-uso-2'), pregunta: textoContenido('que-ia-uso') },
+        { texto: textoContenido('mis-herramientas'), pregunta: textoContenido('abre-las-herramientas') },
         { texto: 'Repasar', pregunta: 'repaso' },
-        { texto: '¿Cómo voy?', pregunta: 'cuantas estrellas llevo' },
-        { texto: 'Abrir el glosario', pregunta: 'glosario' }
+        { texto: textoContenido('como-voy'), pregunta: textoContenido('cuantas-estrellas-llevo') },
+        { texto: textoContenido('abrir-el-glosario'), pregunta: 'glosario' }
       ];
       sugerencias.forEach(function (sugerencia) {
         const boton = document.createElement('button');
@@ -202,7 +199,7 @@
       teoria.querySelectorAll('.enlace-glosario, .recursos-externos').forEach(function (nodo) { nodo.remove(); });
       const actividad = vista.querySelectorAll('.tarjeta-seccion')[1];
       const introduccion = [actividad.querySelector('h3')].concat(Array.prototype.filter.call(actividad.children, function (hijo) { return hijo.tagName === 'P'; })).filter(Boolean);
-      const texto = [vista.querySelector('h2'), teoria].concat(introduccion).map(textoDeUnNodo).join(' ');
+      const texto = [vista.querySelector('h1'), teoria].concat(introduccion).map(textoDeUnNodo).join(' ');
       return ' ' + normalizarTexto(texto).replace(/[^a-z0-9]+/g, ' ') + ' ';
     }
 
@@ -253,7 +250,7 @@
           const enlace = document.createElement('button');
           enlace.type = 'button';
           enlace.className = 'enlace-boton';
-          enlace.textContent = 'Verlo en la misión ' + entrada.mision;
+          enlace.textContent = textoContenido('verlo-en-la-mision') + entrada.mision;
           enlace.setAttribute('data-accion', 'ir-mision-desde-glosario');
           enlace.setAttribute('data-numero', String(entrada.mision));
           tarjeta.appendChild(enlace);
@@ -263,15 +260,15 @@
 
       // El aviso de arriba dice qué se está viendo y deja pasar al glosario completo
       document.getElementById('zona-glosario-mision').hidden = !glosarioMision;
-      document.getElementById('titulo-glosario').textContent = glosarioMision ? 'Glosario de la misión ' + glosarioMision : 'Glosario';
+      document.getElementById('titulo-glosario').textContent = glosarioMision ? textoContenido('glosario-de-la-mision') + glosarioMision : 'Glosario';
       if (glosarioMision) {
         document.getElementById('texto-glosario-mision').textContent = base.length === 0
-          ? 'En esta misión no aparece ningún término del glosario.'
-          : (base.length === 1 ? 'Solo el término que aparece en esta misión' : 'Solo los ' + base.length + ' términos que aparecen en esta misión') + ' (el glosario completo tiene ' + listaGlosario.length + ').';
+          ? textoContenido('en-esta-mision-no-aparece-ningun-termino')
+          : (base.length === 1 ? textoContenido('solo-el-termino-que-aparece-en-esta') : textoContenido('solo-los') + base.length + textoContenido('trozo-terminos-que-aparecen-en-esta-mision')) + textoContenido('trozo-el-glosario-completo-tiene') + listaGlosario.length + ').';
       }
       let recuento = entradas.length + (entradas.length === 1 ? ' término' : ' términos');
       if (entradas.length === 0) {
-        recuento = base.length === 0 && glosarioMision ? '' : (glosarioMision ? 'No hay ningún término con eso en esta misión. Prueba con otra palabra o mira todo el glosario.' : 'No hay ningún término con eso. Prueba con otra palabra.');
+        recuento = base.length === 0 && glosarioMision ? '' : (glosarioMision ? textoContenido('no-hay-ningun-termino-con-eso-en') : textoContenido('no-hay-ningun-termino-con-eso-prueba'));
       }
       document.getElementById('recuento-glosario').textContent = recuento;
     }

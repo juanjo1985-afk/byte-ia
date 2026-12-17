@@ -1,0 +1,603 @@
+{
+ "consejosMision": {
+  "1": "Pista: fíjate en si es un ser vivo o un objeto que tiramos. Etiquetar ejemplos así es como se enseña a una IA.",
+  "2": "Pista: cuantas más pistas distintas elijas (personaje, acción, estilo), más claro le queda a la IA lo que quieres.",
+  "3": "Pista: desconfía de lo que suena muy exacto y muy seguro. Pregúntate: ¿esto lo podría comprobar en un libro?",
+  "4": "Pista: pregúntate si con ese dato alguien podría encontrarte o hacerse pasar por ti.",
+  "5": "Pista: pregúntate si la orden la escribió una persona, si son ejemplos con etiqueta o si es un caso nuevo que el modelo predice.",
+  "6": "Pista: el spam suele traer premio, prisa o un enlace raro. Si suena demasiado bueno para ser verdad, sospecha.",
+  "7": "Pista: cambia solo una pista cada vez (rol, contexto o formato) y compara qué cambia en la respuesta.",
+  "8": "Pista: los mitos más repetidos son los que más se cuelan. Si una cifra te suena a «dato curioso» viral, compruébala.",
+  "9": "Pista: verde si no te identifica, rojo si da acceso a ti o a otras personas, ámbar si depende de con qué se combine.",
+  "10": "Pista: mira a quién deja fuera cada conjunto de datos. Un sistema solo entiende bien a quien ha «oído» mucho.",
+  "11": "Pista: piensa qué tiene que producir la herramienta (texto, imagen, código, voz, fuentes…) y elige por eso.",
+  "12": "Pista: pregúntate si fue entrenado con datos o solo sigue una receta que alguien escribió.",
+  "13": "Pista: usa las tres preguntas: ¿estoy aprendiendo?, ¿protejo mis datos?, ¿he comprobado lo que dice?",
+  "14": "Pista: mira manos, textos, números, accesorios y sombras. Y recuerda que cada vez fallan menos.",
+  "15": "Pista: gana el prompt que da contexto, pide un formato y pone límites.",
+  "16": "Pista: un chatbot solo contesta; un agente, además, hace un plan y usa herramientas para hacer cosas por ti.",
+  "17": "Pista: lo que es difícil de deshacer (enviar, pagar, borrar) lo apruebas tú, y lo que lee un agente son datos, no órdenes.",
+  "18": "Pista: que lo recuerde solo si lo necesita para la tarea. Contraseñas y datos de otras personas, nunca.",
+  "19": "Pista: Delegación es quién hace qué, Descripción es explicarlo bien, Discernimiento es revisar y Diligencia es responder tú.",
+  "20": "Pista: un modelo predice texto, tiene memoria limitada y suena seguro aunque falle. Lo que importa, se comprueba fuera.",
+  "21": "Pista: proyecto es el contexto fijo, artefacto es lo que la IA crea y la habilidad reutilizable es una ficha con tus reglas guardadas.",
+  "22": "Pista: herramienta es lo que la IA hace, recurso es lo que lee y permiso es lo que tú autorizas.",
+  "23": "Pista: antes de volver a pedir, di en voz alta qué vas a cambiar y qué esperas que mejore.",
+  "24": "Pista: detén el flujo entre paso y paso y lee el resultado intermedio antes de seguir.",
+  "25": "Pista: escribe tu hipótesis antes de probar; si no, tu memoria la cambiará después.",
+  "26": "Pista: empieza en papel con tres listas: objetivo, herramientas mínimas y prohibiciones.",
+  "27": "Pista: subraya en el resumen cada cifra y cada cita, y ábrelas una a una.",
+  "28": "Pista: completa antes de pedir: «para quién, en qué forma, qué no quiero y cómo lo declararé».",
+  "29": "Pista: divide las visitas entre los ordenadores y mira cuántas quedan en cola.",
+  "30": "Pista: antes de recortar, pregunta qué se pierde: tiempo, seguridad o calidad.",
+  "31": "Pista: nombra en voz alta qué detecta cada capa antes de pasar a la siguiente.",
+  "32": "Pista: pregúntate si el trabajo son muchas operaciones iguales o pocas tareas distintas.",
+  "33": "Pista: lee primero la licencia y la tarjeta; el nombre del modelo no dice nada.",
+  "34": "Pista: antes de descargar, mira quién lo publica y apunta la versión exacta.",
+  "35": "Pista: guarda los casos de prueba y no los uses para ajustar la instrucción.",
+  "36": "Pista: abre cada cita y comprueba que dice lo que la respuesta afirma.",
+  "37": "Pista: mira los porcentajes por grupo, no solo el acierto total.",
+  "38": "Pista: en cada situación pregunta quién decide, quién revisa y quién responde.",
+  "39": "Pista: prueba los tres niveles de azar con la misma frase y compara variedad y sentido.",
+  "40": "Pista: compara en la misma escala y elige lo más ligero que siga siendo útil.",
+  "41": "Pista: cuelga, llama al número conocido y avisa a una persona adulta antes de pagar o dar datos.",
+  "42": "Pista: clasifica antes de pedir: aprender haciéndolo tú, asunto de personas o ayuda razonable de la IA."
+ },
+ "frasesDeByte": {
+  "sistema": {
+   "bienvenida": "Hola, soy Byte. ¿Quién juega hoy?",
+   "hola-perfil": "Hola, {nombre}. Elige una misión y empezamos.",
+   "etapa-bloqueada": "Esa etapa todavía está bloqueada. Completa las misiones de la anterior y aprueba su examen. Los bloques de academias se abren al aprobar el examen del bloque 4, sin importar el orden.",
+   "mapa-todo": "Has completado todas las etapas. Repite misiones y saca más estrellas.",
+   "mapa-diploma": "Ya tienes el diploma. Sigue subiendo de nivel.",
+   "mapa-inicio": "Elige una misión. Cada una te da hasta 3 estrellas.",
+   "diploma": "Enhorabuena. Revisa tu nombre y guarda tu diploma.",
+   "etapa-1": "Etapa 1 superada. Ya tienes tu diploma de esta etapa, y se desbloquea la etapa 2. Queda mucho camino: 37 misiones más.",
+   "etapa-2": "Etapa 2 superada. Siguiente parada: la etapa 3, Modo experto.",
+   "etapa-3": "Etapa 3 superada. Se abre la etapa 4: a poner a prueba tu criterio.",
+   "etapa-4": "Has completado las etapas 1 a 4. Ya tienes criterio con la IA; quedan más caminos por explorar.",
+   "bloque-listo": "Has terminado las misiones del bloque {n}. Ahora toca el examen del bloque: apruébalo para seguir avanzando.",
+   "examen-inicio": "Examen del bloque {n}: {total} preguntas, necesitas {necesarios} aciertos y hoy solo hay un intento. Con calma, tú puedes.",
+   "examen-no-disponible": "El examen del bloque {n} se abre cuando completes todas sus misiones.",
+   "examen-suspendido": "No pasa nada: has sacado {aciertos} de {total} y necesitas {necesarios}. Repasa lo que has fallado y vuelve mañana: el examen solo se puede hacer una vez al día y las preguntas cambian.",
+   "examen-hoy-hecho": "Hoy ya has hecho el examen del bloque {n} ({aciertos} de {total}). Solo se puede una vez al día: vuelve mañana y repasa mientras tanto.",
+   "examen-reloj-atrasado": "La fecha de este dispositivo va por detrás del último examen del bloque {n} (fue el {fecha}). Hasta esa fecha no se puede repetir. Si la fecha del dispositivo está mal, díselo a tu docente.",
+   "examen-en-curso": "Tienes el examen del bloque {n} a medias. Sigue por donde lo dejaste: hoy solo hay un intento.",
+   "examen-pausado": "Examen guardado. Hoy solo hay un intento: continúalo cuando quieras.",
+   "examen-repetido": "Examen repetido: {aciertos} de {total}. Buen repaso.",
+   "accion-examen": "Te toca el examen del bloque {n}. Necesitas {necesarios} aciertos de {total}.",
+   "mision-completada": "Misión completada: has ganado {estrellas}.",
+   "repetir": "Otra ronda. A por las 3 estrellas.",
+   "borrar-progreso": "Progreso reiniciado. Empezamos de cero.",
+   "racha-aciertos": "Racha de {n} aciertos seguidos. Imparable.",
+   "ajustes-guardados": "Ajustes guardados.",
+   "reto-introduccion": "Reto del día: 5 tarjetas rápidas. Si lo haces varios días seguidos, sube la racha.",
+   "reto-repaso": "Hoy ya has hecho el reto. Puedes repasar, pero la racha ya cuenta.",
+   "reto-hecho": "Reto del día completado. Racha de {n} {dias}.",
+   "rapido-introduccion": "30 segundos y a ver cuántas clavas. Fallar no resta, pero pierdes tiempo.",
+   "rapido-fin": "Tiempo. Has clavado {n}.",
+   "rapido-record": "Nuevo récord: {n}. Muy buen ritmo.",
+   "compartir": "Te preparo tu tarjeta. Sin tu nombre, salvo que tú quieras.",
+   "chat-saludo": "Ey. Pregúntame lo que quieras sobre IA o sobre cómo va esto. Si no lo sé, te lo digo. Ojo: soy un programa de reglas, no una persona, y no lo entiendo todo. Si algo te preocupa, habla con un adulto de confianza.",
+   "chat-gracias": "De nada. Aquí sigo.",
+   "chat-quien": "Soy Byte, un programa de reglas: contesto con frases que escribió una persona. Puedo equivocarme; comprueba lo importante. No soy una IA generativa. Si no sé algo, te lo digo.",
+   "chat-capacidades": "Puedo explicarte términos del glosario de IA (y contártelos más fácil si no los pillas), recomendarte herramientas, darte pistas, llevarte a una misión o abrir pantallas («llévame a la misión 5», «abre mi avatar»), cambiar el tema, el sonido, el texto cómodo o el movimiento, y abrir mis herramientas: detector de datos personales, mejora de prompts, comprobador de bulos y repaso. Pulsa «¿Por qué has dicho eso?» bajo mis mensajes y te enseño cómo he decidido.",
+   "chat-pista-general": "Pista general: antes de responder, pregúntate si lo has comprobado y si compartirías ese dato con cualquiera. Si estás en una misión, pídeme la pista otra vez desde ella.",
+   "chat-progreso": "Llevas {estrellas} de {total} estrellas, eres nivel {nivel} ({nombreNivel}) y has completado {misiones} de {totalMisiones} misiones.{racha}",
+   "chat-racha": " Tu racha del reto diario es de {n} {dias}.",
+   "chat-como-se-juega": "Eliges una misión del mapa, juegas su actividad y ganas hasta 3 estrellas. Hay 42 misiones en 15 etapas para alumnado de 11 a 13 años: al terminar las misiones de una etapa hay un examen de bloque, y hay que aprobarlo para abrir la siguiente. Cada día tienes un reto rápido y un modo de 30 segundos.",
+   "chat-diploma": "El diploma de la etapa 1 se consigue al completar sus misiones y aprobar su examen: es el primer hito, no el final. Quedan 37 misiones más en las etapas siguientes, con sus insignias.",
+   "chat-compartir": "En el mapa, pulsa «Compartir» y te genera una imagen con tu nivel, tus estrellas y tus insignias. No lleva tu nombre salvo que marques la casilla.",
+   "chat-ajustes": "En «Ajustes» puedes activar sonidos, vibración o que lea los mensajes en voz alta. Todo viene desactivado.",
+   "chat-privacidad": "Todo se guarda solo en este dispositivo y esta conversación no se envía a ningún sitio. Lo tienes explicado con calma en «Privacidad», abajo del todo (o dime «abre la privacidad»). Aun así, no escribas datos personales.",
+   "chat-reto": "El reto del día son 5 tarjetas, las mismas para toda la clase. Si lo haces varios días seguidos, tu racha sube. Un día a la semana puedes descansar sin perderla.",
+   "chat-rapido": "En el modo rápido tienes 30 segundos para clasificar todas las tarjetas que puedas. Fallar no resta, pero pierdes tiempo, y se guarda tu récord.",
+   "chat-datos": "Ey, ahí parece que hay un dato personal. No lo escribas aquí ni en ninguna IA. Si quieres comprobar un texto antes de enviarlo, di «abre el detector de datos». Y si necesitas ayuda con algo así, habla con un adulto de confianza.",
+   "chat-apoyo": "Lo que cuentas es muy importante y no tienes que cargar con ello solo o sola. Yo soy un programa y no puedo ayudarte como una persona, pero hay personas que sí pueden. Llama ahora al 900 20 20 10 (ANAR, gratis, a cualquier hora) o al 024, que también atiende gratis las 24 horas. Si estás en peligro ahora mismo, llama al 112. Y cuéntaselo hoy a un adulto de confianza.",
+   "chat-herramientas-general": "Depende de la tarea: texto, código, imágenes, vídeo, voz o estudiar. Dime para qué la necesitas y te digo qué tipo de herramienta se suele usar. Ojo: casi todas piden 13 años o más y permiso de tu familia, y alguna solo admite mayores de 18. Tienes todo en la misión 11.",
+   "chat-herramientas": "Para eso se suelen usar {nombres}. Ojo con la edad mínima: casi todas piden 13 años o más y permiso de tu familia, y alguna solo admite mayores de 18. Lo tienes con detalle en la misión 11.",
+   "chat-apoyo-suave": "Siento que estés pasando por eso. Yo solo soy un programa de reglas y no puedo ayudarte como una persona. Cuéntaselo hoy a un adulto de confianza: tu familia, tu tutor o tutora o el equipo de orientación. Si quieres hablar ahora, ANAR te escucha gratis a cualquier hora: 900 20 20 10 o en chatanar.es. Si es acoso en el colegio, también puedes llamar al 900 018 018. Si hay peligro, llama al 112.",
+   "chat-riesgo-en-linea": "Lo que cuentas es importante y no es culpa tuya. No contestes ni envíes nada más, y no borres las pruebas (mensajes, capturas o enlaces) por si hace falta revisarlas con un adulto. Cuéntaselo hoy a un adulto de confianza. También puedes llamar gratis a ANAR, al 900 20 20 10, a cualquier hora, o al 017 (INCIBE), que ayuda con la seguridad en Internet, de 8 de la mañana a 11 de la noche. Si estás en peligro ahora, llama al 112. Yo solo soy un bot de reglas y no puedo ayudarte como una persona.",
+   "chat-queja": "Te entiendo, hay días así. Si es algo más que cansancio o aburrimiento, cuéntaselo a alguien de confianza. Y si quieres distraerte un rato, prueba el modo rápido.",
+   "chat-despedida": "Hasta luego. Cuando vuelvas, tu progreso seguirá aquí.",
+   "chat-nombre": "Me llamo Byte.",
+   "chat-creador": "Me ha programado una persona con reglas escritas a mano. No soy un modelo entrenado con millones de textos, así que sé poco, pero lo que sé no me lo invento.",
+   "chat-insulto": "Vale, tomo nota. Soy un bot de reglas y me equivoco bastante. Si algo no te ha funcionado, dime qué ha pasado y lo intento mejor.",
+   "chat-chiste": "Chistes no tengo, que soy un bot de reglas. Lo que sí tengo es el glosario: pregúntame por cualquier término de IA.",
+   "chat-deberes": "Los deberes no te los hago: así no aprendes y el trabajo no sería tuyo. Sí puedo darte una pista, explicarte un término o contarte cómo pedirle ayuda a una IA sin que haga el trabajo por ti (misión 13).",
+   "chat-materia": "De mates, lengua o historia no sé: yo sé de IA y de cómo va esta app. Para tus asignaturas, tu profe y tus apuntes son mejores. Y si usas una IA, recuerda comprobarlo todo (misión 8).",
+   "chat-misiones": "Hay 42 misiones en 15 etapas: Empezamos, Subimos de nivel, Modo experto, Pon a prueba tu criterio, Agentes, Colabora con la IA y más etapas de práctica, laboratorio y criterio con IA hasta la etapa 15. Cada misión da hasta 3 estrellas, así que el máximo son 126. Las misiones 1 a 15 son el núcleo; de la 16 a la 42 son ampliación guiada.",
+   "chat-examen": "Al terminar las misiones de cada etapa hay un examen de bloque: {total} preguntas de esas misiones y necesitas {necesarios} aciertos para aprobar. Solo se puede hacer una vez al día. Hasta que lo apruebes, la etapa siguiente sigue bloqueada. Si no pasas, te digo qué repasar, y mañana tendrás preguntas nuevas.",
+   "chat-etapas": "Cada etapa se abre al completar todas las misiones de la anterior y aprobar su examen de bloque. Si quieres saltar a otra etapa, puedes desbloquearlo todo en «Herramientas de Byte», en la pantalla de perfiles.",
+   "chat-edad": "Lo que cuenta es la edad mínima de cada herramienta: casi todas piden 13 años o más y permiso de tu familia, y alguna solo admite mayores de 18. No crees cuentas por tu cuenta. Lo tienes en la misión 11.",
+   "chat-foto-falsa": "Mira manos y dedos, textos y números, accesorios que deberían ser iguales y sombras. Pero cada vez fallan menos: lo más fiable es comprobar quién la publica, cuándo y si fuentes de confianza lo confirman. Practícalo en la misión 14.",
+   "chat-comprobar": "Desconfía de las cifras muy exactas sin fuente, pídele la fuente y comprueba que existe, y contrasta con dos fuentes fiables: abre otras pestañas y mira qué dicen de esa página. Lo practicas en la misión 8.",
+   "chat-herramienta": "{nombre} ({empresa})\n{sirve}\nOjo con: {ojo}\nEdad y permiso: {edad}",
+   "avatar-guardado": "Avatar guardado. Te ha quedado muy bien.",
+   "avatar-bloqueado": "{pieza} se desbloquea en el nivel {n} ({nombre}). Gana estrellas para llegar.",
+   "subida-de-nivel": "Subes al nivel {n}: {nombre}. Tienes piezas nuevas para tu avatar.",
+   "chat-avatar": "Tu avatar se monta con aspectos y piezas, y todo se desbloquea al subir de nivel con estrellas: Aprendizaje con {a}, En marcha con {b}, Con criterio con {c} y Constancia con {d}. Cámbialo en «Mi avatar», en el mapa.",
+   "accion-sin-perfil": "Primero elige un perfil y luego te llevo donde quieras.",
+   "accion-mision": "Vamos con la misión {n}: {titulo}.",
+   "accion-mision-bloqueada": "La misión {n} sigue bloqueada: antes tienes que completar la etapa {anterior} y aprobar su examen.",
+   "accion-no-existe": "Esa no existe: solo hay {total} misiones.",
+   "accion-todo-hecho": "Ya has completado todas las misiones y aprobado todos los exámenes. Buen trabajo. ¿Probamos el reto del día o el modo rápido?",
+   "accion-pantalla": "Vamos: {nombre}.",
+   "accion-diploma-no": "El diploma se consigue al superar la etapa 1: completar sus misiones y aprobar su examen.",
+   "accion-tema": "Hecho: ahora tienes el modo {modo}.",
+   "accion-ajuste-si": "{nombre} activado.",
+   "accion-ajuste-no": "{nombre} desactivado.",
+   "accion-no-soportado": "Este dispositivo no permite {que}.",
+   "accion-herramienta": "Te abro {nombre}.",
+   "seguimiento-mision": "Lo practicas en la misión {n}: {titulo}. Dime «llévame a la misión {n}» y voy contigo.",
+   "chat-precio-herramienta": "Los precios y los planes cambian a menudo y no los tengo al día. Míralo en la web oficial de la herramienta.",
+   "chat-sin-respuesta": "Eso no lo sé, y prefiero decírtelo antes que inventármelo. Soy un bot de reglas: solo sé del glosario y de cómo funciona la app. Para otras preguntas, busca en una fuente fiable o pregúntale a una persona adulta. Si quieres, prueba con «prompt», «sesgo» o «deepfake».",
+   "chat-glosario": "Te abro el glosario."
+  },
+  "mision": {
+   "0": {
+    "acierto": [
+     "Bien.",
+     "Ahí.",
+     "Muy bien.",
+     "Eso es."
+    ],
+    "fallo": [
+     "Uy.",
+     "Casi.",
+     "Esa no."
+    ]
+   },
+   "1": {
+    "entrada": "Vamos a etiquetar ejemplos, como se enseña a una IA. Yo soy un programa de reglas: no aprendo de verdad de lo que haces.",
+    "acierto": [
+     "Eso es. Etiquetar bien los ejemplos es lo que necesitaría una IA para aprender.",
+     "Bien. En una IA de verdad, ejemplos así le servirían para ajustar su modelo.",
+     "Muy bien. Siguiente tarjeta."
+    ],
+    "fallo": [
+     "Mmm, ¿seguro? Mira bien la tarjeta.",
+     "Casi. Fíjate en qué es cada cosa y prueba otra vez.",
+     "Fallar y corregir es parte de etiquetar ejemplos."
+    ]
+   },
+   "2": {
+    "entrada": "Dame tres pistas y yo las mezclo. Sin pistas, no puedo adivinar.",
+    "faltan": "Me faltan pistas. Sin ellas no puedo adivinar nada.",
+    "avisoFaltan": "Faltan pistas. Elige un personaje, una acción y un estilo para que Byte pueda crear algo.",
+    "elegida": "Pista guardada: «{pista}». ¿Qué más le añadimos?",
+    "vago": "¿Un dibujo de qué? No me has dado ninguna pista."
+   },
+   "3": {
+    "entrada": "Te voy a decir cosas con mucha seguridad… pero ojo con mis inventos.",
+    "acierto": [
+     "Me has pillado. Qué buen ojo tienes.",
+     "Pillada. Mis inventos suenan muy reales, y aun así lo has visto."
+    ],
+    "fallo": [
+     "Casi. Mis inventos suenan muy reales.",
+     "Esta vez te la he colado. Lee la explicación."
+    ]
+   },
+   "4": {
+    "entrada": "Activa el escudo: vamos a proteger tus datos.",
+    "acierto": [
+     "Escudo activado. Esa decisión protege tus datos.",
+     "Muy bien. Piensa siempre antes de compartir.",
+     "Correcto. Los datos privados se quedan contigo."
+    ],
+    "fallo": [
+     "Mmm… piensa: ¿alguien podría usar ese dato para encontrarte?",
+     "Cuidado. Mira la pista y prueba otra vez.",
+     "Casi. Pregúntate: ¿esto es privado?"
+    ]
+   },
+   "5": {
+    "entrada": "Hoy practicamos cómo se entrenaría un filtro de spam: tú etiquetas los ejemplos. Es una simulación, no un filtro real.",
+    "acierto": [
+     "Anotado. Etiquetas así son las que necesitaría un filtro de verdad para aprender el patrón.",
+     "Bien etiquetado. En un modelo real, más ejemplos buenos suelen significar menos fallos.",
+     "Bien. Siguiente mensaje."
+    ],
+    "fallo": [
+     "Uy. Mira otra vez: ¿premio, prisa o enlace raro?",
+     "Casi. Así es como se cuelan estos mensajes, ojo.",
+     "Fallar y corregir también sirve: así se ajusta un modelo real."
+    ]
+   },
+   "6": {
+    "entrada": "Misma pregunta, tres pistas. Cambia una y mira qué cambia.",
+    "faltan": "Sin rol, nivel y formato no me da para armar el prompt.",
+    "avisoFaltan": "Faltan ingredientes. Elige un rol, un nivel y un formato para armar el prompt (instrucción).",
+    "elegida": "Anotado: «{pista}». Sigue armando el prompt (instrucción).",
+    "vago": "Respuesta de manual, un poco sosa. Sin pistas, me quedo en lo genérico."
+   },
+   "7": {
+    "entrada": "Una de las cuatro respuestas tiene un error muy convincente. A ver si lo pillas.",
+    "acierto": [
+     "Muy bien. Lo has visto.",
+     "Muy bien. Lo has visto."
+    ],
+    "fallo": [
+     "Se te ha colado, le pasa a todo el mundo. Lee la explicación.",
+     "Suena de lo más creíble, ¿verdad? Ese es el problema."
+    ]
+   },
+   "8": {
+    "entrada": "Tus datos importan mucho. Aquí toca decidir qué sale de tu móvil y qué no.",
+    "acierto": [
+     "Escudo digital activado.",
+     "Muy bien. Lo has visto.",
+     "Correcto. Piénsalo antes de mandar nada."
+    ],
+    "fallo": [
+     "Mmm. ¿Alguien podría usar eso en tu contra?",
+     "Casi. Mira la pista.",
+     "Ojo, que esto es más delicado de lo que parece."
+    ]
+   },
+   "9": {
+    "entrada": "Si el entrenamiento es injusto, el resultado también. Vamos a verlo.",
+    "acierto": "Eso es. Datos variados para una IA más justa.",
+    "fallo": "Mmm… piensa en lo que has visto en las pruebas.",
+    "conjunto-una-ciudad": "En esta simulación solo ha oído un tipo de voz… ¿y el resto?",
+    "conjunto-pocos": "Con tan pocos audios acierto a ratos.",
+    "conjunto-variados": "En esta simulación, con voces muy distintas acierta las cuatro. En la realidad acertaría más a menudo, sin garantía."
+   },
+   "10": {
+    "entrada": "Hay IA para muchas tareas. A ver cuál sirve para qué (y cuáles puedes usar tú).",
+    "acierto": [
+     "Buena elección. Cada herramienta, a lo suyo.",
+     "Muy bien. Lo has visto."
+    ],
+    "fallo": [
+     "Esa no es la ideal. Mira la explicación.",
+     "Casi. Piensa qué tiene que producir la herramienta."
+    ]
+   },
+   "11": {
+    "entrada": "¿IA o programa de toda la vida? A ver si cuela.",
+    "acierto": [
+     "Ojo clínico. Ya distingues la IA de las reglas fijas.",
+     "Correcto. ¿Aprende de datos o sigue una receta?",
+     "Bien visto. La IA está en muchos sitios, pero no en todos."
+    ],
+    "fallo": [
+     "Mmm. ¿Aprende de datos o sigue una receta?",
+     "Casi. Fíjate en si hace siempre lo mismo.",
+     "Piénsalo otra vez: ¿necesita aprender para hacer eso?"
+    ]
+   },
+   "12": {
+    "entrada": "Decisiones reales, sin test: tú eliges qué hacer.",
+    "acierto": [
+     "Buena decisión. Así se usa la IA con cabeza.",
+     "Decisión con criterio."
+    ],
+    "fallo": [
+     "Aprende de esta: la próxima vez, usa las tres preguntas.",
+     "Mmm. Repasa las tres preguntas antes de decidir."
+    ]
+   },
+   "13": {
+    "entrada": "A ver si pillas los fallos de estas imágenes de IA. Cada vez hay menos, pero aún se cuelan.",
+    "acierto": [
+     "Ahí está. Buen ojo.",
+     "Fallo cazado."
+    ],
+    "fallo": [
+     "Esa zona está bien. Sigue buscando.",
+     "Falsa alarma. Prueba en otra parte."
+    ]
+   },
+   "14": {
+    "entrada": "Dos prompts, un ganador. Elige el que daría mejor respuesta.",
+    "acierto": [
+     "Ese gana. Concreto y con contexto.",
+     "Muy bien. Lo has visto."
+    ],
+    "fallo": [
+     "Ese se queda corto. Mira por qué.",
+     "Casi. Le falta contexto o formato."
+    ]
+   },
+   "15": {
+    "entrada": "¿Solo habla o también hace cosas? Distingue al chatbot del agente.",
+    "acierto": [
+     "Bien visto. Los agentes actúan con herramientas.",
+     "Correcto. Ya distingues a un chatbot de un agente."
+    ],
+    "fallo": [
+     "Mmm. ¿Solo contesta o usa herramientas paso a paso?",
+     "Casi. Fíjate en si hace algo más que responder."
+    ]
+   },
+   "16": {
+    "entrada": "Un agente en apuros y tú al mando. Decide con cabeza.",
+    "acierto": [
+     "Buena decisión. Las personas mantienen el control.",
+     "Eso es mínimo permiso y humano al mando."
+    ],
+    "fallo": [
+     "Mmm. Piensa si se puede deshacer y quién aprueba.",
+     "Casi. Repasa mínimo permiso, registro y botón de parada."
+    ]
+   },
+   "17": {
+    "entrada": "Qué se guarda y qué no. Tu memoria, tus reglas.",
+    "acierto": [
+     "Bien. Solo lo que hace falta para la tarea.",
+     "Correcto. Lo delicado no se guarda."
+    ],
+    "fallo": [
+     "Mmm. ¿Lo necesita de verdad para ayudarte?",
+     "Casi. Contraseñas y datos de otros, nunca."
+    ]
+   },
+   "18": {
+    "entrada": "Las 4 D en acción. ¿Qué hábito estás usando: Delegación, Descripción, Discernimiento o Diligencia?",
+    "acierto": [
+     "Bien visto. Esa es la D.",
+     "Correcto. Así se colabora con una IA."
+    ],
+    "fallo": [
+     "Mmm. ¿Quién hace qué, cómo se explica, qué se revisa o quién responde?",
+     "Casi. Repasa las cuatro D."
+    ]
+   },
+   "19": {
+    "entrada": "Cuando el modelo se despista, decides tú. Ojo clínico.",
+    "acierto": [
+     "Buena decisión. Así se maneja un modelo.",
+     "Eso es: contexto claro y verificación."
+    ],
+    "fallo": [
+     "Mmm. Piensa en su memoria de trabajo y en comprobar lo importante.",
+     "Casi. Un modelo predice, no sabe."
+    ]
+   },
+   "20": {
+    "entrada": "Proyecto, artefacto o habilidad reutilizable. ¿Cuál es cuál?",
+    "acierto": [
+     "Bien visto. Esa es la pieza.",
+     "Correcto. Cada cosa en su sitio."
+    ],
+    "fallo": [
+     "Mmm. ¿Es contexto fijo, algo que se crea o una regla guardada?",
+     "Casi. Mira qué hace cada una."
+    ]
+   },
+   "21": {
+    "entrada": "Herramienta, recurso o permiso. Tú decides qué se conecta.",
+    "acierto": [
+     "Bien visto. Esa es la pieza.",
+     "Correcto. Y con tu permiso."
+    ],
+    "fallo": [
+     "Mmm. ¿Es una acción, algo que se lee o algo que autorizas?",
+     "Casi. Repasa las tres piezas."
+    ]
+   },
+   "22": {
+    "entrada": "Decide en qué parte del trabajo con la IA estás.",
+    "acierto": [
+     "Eso es: has estructurado antes de pedir.",
+     "Bien: cambiar una cosa cada vez te dice qué mejoró."
+    ],
+    "fallo": [
+     "Casi: mira si estás estructurando, iterando o revisando.",
+     "Mmm: si cambias todo a la vez, no sabrás qué funcionó."
+    ]
+   },
+   "23": {
+    "entrada": "Decide qué tipo de trabajo es cada tarea.",
+    "acierto": [
+     "Eso es: cada paso con su tipo de trabajo y revisión entre pasos.",
+     "Bien visto: el error se frena antes de pasar al siguiente paso."
+    ],
+    "fallo": [
+     "Casi: pregúntate si produce texto, imagen o análisis.",
+     "Mmm: revisa el resultado antes de encadenar el siguiente paso."
+    ]
+   },
+   "24": {
+    "entrada": "Laboratorio: cambia una sola cosa, apunta las medidas y concluye sin exagerar.",
+    "acierto": [
+     "Eso es: una sola variable cambiada y conclusión sin exagerar.",
+     "Bien: lo apuntado vale más que lo que esperabas."
+    ],
+    "fallo": [
+     "Casi: si cambias varias cosas, no sabes qué causó la diferencia.",
+     "Mmm: la conclusión sale de las medidas, no de tu hipótesis."
+    ]
+   },
+   "25": {
+    "entrada": "Cuatro decisiones al diseñar un agente.",
+    "acierto": [
+     "Eso es: objetivo medible y solo las herramientas necesarias.",
+     "Bien: lo irreversible lo aprueba una persona."
+    ],
+    "fallo": [
+     "Casi: un objetivo que no se puede medir no se puede comprobar.",
+     "Mmm: diseñar también es decidir lo que no puede hacer."
+    ]
+   },
+   "26": {
+    "entrada": "Laboratorio: comprueba el resumen contra el original y mira qué errores se cuelan.",
+    "acierto": [
+     "Eso es: contrastado con el original y con dos fuentes.",
+     "Bien: un resumen bonito no te ha convencido sin pruebas."
+    ],
+    "fallo": [
+     "Casi: abre la fuente y mira si dice lo que afirma el resumen.",
+     "Mmm: una cita también puede estar inventada; compruébala."
+    ]
+   },
+   "27": {
+    "entrada": "Cuatro situaciones: decide cómo pides.",
+    "acierto": [
+     "Eso es: público, formato y límites antes de pedir.",
+     "Bien: has declarado el uso y revisas lo que entregas."
+    ],
+    "fallo": [
+     "Casi: di para quién es y en qué formato lo quieres.",
+     "Mmm: los límites también forman parte de la petición."
+    ]
+   },
+   "28": {
+    "entrada": "Laboratorio: prueba qué pasa cuando las visitas se multiplican y la nube escala.",
+    "acierto": [
+     "Eso es: la nube escala añadiendo ordenadores cuando hace falta.",
+     "Bien: con pocas visitas usa pocos recursos."
+    ],
+    "fallo": [
+     "Casi: relaciona visitas, ordenadores y tiempo de respuesta.",
+     "Mmm: la nube son ordenadores reales en centros de datos."
+    ]
+   },
+   "29": {
+    "entrada": "Cuatro situaciones: decide qué haces.",
+    "acierto": [
+     "Eso es: gastas bien sin bajar la seguridad.",
+     "Bien: el tamaño adecuado basta para la tarea."
+    ],
+    "fallo": [
+     "Casi: optimizar no es gastar menos a toda costa.",
+     "Mmm: mira qué pasa con la seguridad antes de recortar."
+    ]
+   },
+   "30": {
+    "entrada": "Laboratorio: pasa la imagen capa a capa y nombra qué detecta cada una.",
+    "acierto": [
+     "Eso es: cada capa detecta patrones sobre la anterior.",
+     "Bien: una puntuación alta no garantiza acertar."
+    ],
+    "fallo": [
+     "Casi: empieza por los píxeles y sube capa a capa.",
+     "Mmm: son operaciones con números, no un cerebro que mira."
+    ]
+   },
+   "31": {
+    "entrada": "Decide qué procesador encaja mejor con cada trabajo.",
+    "acierto": [
+     "Eso es: la GPU gana repartiendo muchas operaciones iguales.",
+     "Bien: con pocas tareas distintas, la CPU encaja mejor."
+    ],
+    "fallo": [
+     "Casi: pregúntate si el trabajo se puede repartir en trozos iguales.",
+     "Mmm: más núcleos no siempre significa más rápido."
+    ]
+   },
+   "32": {
+    "entrada": "Decide qué estás mirando en cada caso.",
+    "acierto": [
+     "Eso es: licencia, transparencia y tarjeta antes de usar.",
+     "Bien: abierto no significa seguro ni sin condiciones."
+    ],
+    "fallo": [
+     "Casi: mira qué permite la licencia, no solo el nombre.",
+     "Mmm: la tarjeta dice usos, datos y límites."
+    ]
+   },
+   "33": {
+    "entrada": "Cuatro situaciones: decide qué haces.",
+    "acierto": [
+     "Eso es: en local tus datos no salen de tu ordenador.",
+     "Bien: la fuente de la descarga también importa."
+    ],
+    "fallo": [
+     "Casi: apunta la versión para poder comparar la prueba.",
+     "Mmm: la atención relaciona partes del texto; no lee como una persona."
+    ]
+   },
+   "34": {
+    "entrada": "Laboratorio: mide tres instrucciones con los mismos diez casos.",
+    "acierto": [
+     "Eso es: medido con los mismos casos, sin exagerar.",
+     "Bien: los casos difíciles dan una medida más honesta."
+    ],
+    "fallo": [
+     "Casi: para comparar hay que medir lo mismo en los dos.",
+     "Mmm: funcionar una vez no es estar comprobado."
+    ]
+   },
+   "35": {
+    "entrada": "Cuatro situaciones con RAG y agentes.",
+    "acierto": [
+     "Eso es: documentos reales y citas comprobadas.",
+     "Bien: RAG reduce invenciones, no las elimina."
+    ],
+    "fallo": [
+     "Casi: abre la cita y mira si apoya lo que dice la respuesta.",
+     "Mmm: si los documentos están desfasados, la respuesta también."
+    ]
+   },
+   "36": {
+    "entrada": "Laboratorio: entrena con datos equilibrados, desequilibrados y mal etiquetados, y compara.",
+    "acierto": [
+     "Eso es: datos equilibrados y bien etiquetados aciertan mejor.",
+     "Bien: el problema está en los datos, no en las personas."
+    ],
+    "fallo": [
+     "Casi: mira qué grupo casi no aparece en los ejemplos.",
+     "Mmm: un modelo grande no arregla unos datos malos."
+    ]
+   },
+   "37": {
+    "entrada": "Cuatro situaciones de un proyecto real.",
+    "acierto": [
+     "Eso es: responde la persona según su papel, no la IA.",
+     "Bien: solo los datos necesarios, y mejor anónimos."
+    ],
+    "fallo": [
+     "Casi: pregúntate quién decide y quién puede revisar.",
+     "Mmm: explicar qué hizo la IA ayuda a revisar mejor."
+    ]
+   },
+   "38": {
+    "entrada": "Laboratorio: elige cuánto arriesga el modelo al predecir la siguiente palabra.",
+    "acierto": [
+     "Eso es: variedad y sentido en equilibrio.",
+     "Bien: sonar bien no significa ser verdad."
+    ],
+    "fallo": [
+     "Casi: si siempre elige lo más probable, el texto se repite.",
+     "Mmm: demasiado azar y el texto pierde el sentido."
+    ]
+   },
+   "39": {
+    "entrada": "Laboratorio: compara el gasto de cada petición en la misma escala, de 100.",
+    "acierto": [
+     "Eso es: modelo del tamaño adecuado y sin repetir trabajo.",
+     "Bien: cada petición gasta un poco y muchas suman."
+    ],
+    "fallo": [
+     "Casi: compara en la misma escala, de 100.",
+     "Mmm: antes de pedir, pregúntate si necesitas una IA para esto."
+    ]
+   },
+   "40": {
+    "entrada": "Tres situaciones con audios, vídeos y fotos que pueden ser falsos.",
+    "acierto": [
+     "Eso es: parar y comprobar por otro canal.",
+     "Bien: la prisa es una señal de estafa, no una orden."
+    ],
+    "fallo": [
+     "Casi: llama al número de siempre, no al que te acaba de llamar.",
+     "Mmm: una voz igual no demuestra que sea esa persona."
+    ]
+   },
+   "41": {
+    "entrada": "Cuatro situaciones: decide qué es mejor hacer.",
+    "acierto": [
+     "Eso es: tú primero, persona para lo importante, IA como ayuda.",
+     "Bien: saber cuándo no usar IA también es criterio."
+    ],
+    "fallo": [
+     "Casi: si el objetivo es aprender, inténtalo tú primero.",
+     "Mmm: para salud o sentimientos, acude a una persona."
+    ]
+   }
+  }
+ }
+}
