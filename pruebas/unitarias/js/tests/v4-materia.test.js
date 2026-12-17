@@ -80,6 +80,11 @@ describe('v4 materia de primera clase (MM-03/UX3-07)', () => {
     aplicacion.progresoMateria.fechaDiploma = '';
     aplicacion.mostrarVistaMateria(aplicacion.vistaMapaMateria());
     aplicacion.datosMateria.glosario = glosario;
+    const diploma = aplicacion.datosMateria.diploma;
+    delete aplicacion.datosMateria.diploma;
+    aplicacion.mostrarVistaMateria(aplicacion.vistaMapaMateria());
+    expect(document.body.textContent).toContain('Diploma');
+    aplicacion.datosMateria.diploma = diploma;
     const voz = window.speechSynthesis;
     delete window.speechSynthesis;
     aplicacion.mostrarVistaMateria(

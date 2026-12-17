@@ -4,6 +4,8 @@ import { cargarArchivos, contenidoReal, esperar } from '../ayuda/cargar.js';
 
 beforeAll(async () => {
   history.replaceState(null, '', '/?idioma=ca');
+  window.BYTE_IA_CA_DATOS = contenidoReal('ca/traducciones');
+  document.documentElement.style.visibility = 'hidden';
   await cargarArchivos(
     ['js_contenido.js', 'js_traducciones_ca.js', 'js_idioma.js'],
     {
@@ -27,6 +29,10 @@ beforeAll(async () => {
           <p id="sin-traduccion">Esto no esta en el diccionario seguro</p>
           <a id="enlace-materia" href="materia-x.html" data-no-traducir
              data-nombre-es="Materia Inventada" data-nombre-ca="Matèria Inventada">Materia Inventada</a>
+          <a id="enlace-sin-ca" href="materia-y.html" data-no-traducir
+             data-nombre-es="Solo Castellano">Texto previo</a>
+          <a id="enlace-sin-nombre" href="materia-z.html" data-no-traducir
+             data-nombre-es="">Texto intacto</a>
           <p id="vacio">   </p>
           <input id="campo" placeholder="Saltar al contenido" title="Saltar al contenido"
                  aria-label="Saltar al contenido">
@@ -68,6 +74,13 @@ describe('js_idioma en catala', () => {
     const enlace = document.getElementById('enlace-materia');
     expect(enlace.textContent).toBe('Matèria Inventada');
     expect(enlace.getAttribute('href')).toBe('materia-x.html');
+  });
+
+  it('nombre de materia sin catalán cae al castellano y sin nombre no se toca', () => {
+    expect(document.getElementById('enlace-sin-ca').textContent).toBe('Solo Castellano');
+    expect(document.getElementById('enlace-sin-nombre').textContent).toBe('Texto intacto');
+    // Diccionario ya presente al arrancar: la página no queda oculta (caso 16).
+    expect(document.documentElement.style.visibility).toBe('');
   });
 
   it('sin entrada en el diccionario se queda en castellano (fallback)', () => {

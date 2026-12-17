@@ -46,6 +46,24 @@ describe('migración 41 → 42', () => {
     expect(aplicacion.migrarPerfil41a42(perfil41(), 4).estrellasPorMision).toHaveLength(41);
   });
 
+  it('ramas defensivas: datos ausentes, listas parciales y actividad fuera de rango', () => {
+    expect(aplicacion.migrarPerfil41a42(null, 3)).toBeNull();
+    expect(aplicacion.migrarPerfil41a42('Ana', 3)).toBe('Ana');
+    const parcial = perfil41();
+    parcial.completadas = 'no es una lista';
+    delete parcial.actividadEnCurso;
+    const migradoParcial = aplicacion.migrarPerfil41a42(parcial, 3);
+    expect(migradoParcial.estrellasPorMision).toHaveLength(42);
+    expect(migradoParcial.completadas).toEqual(new Array(42).fill(false));
+    const fuera = perfil41();
+    fuera.actividadEnCurso = { mision: 42, indice: 0 };
+    expect(aplicacion.migrarPerfil41a42(fuera, 3).actividadEnCurso.mision).toBe(42);
+    const actividadInvalida = perfil41();
+    actividadInvalida.actividadEnCurso = 'a medias';
+    expect(aplicacion.migrarPerfil41a42(actividadInvalida, 3).actividadEnCurso)
+      .toBe('a medias');
+  });
+
   it('el almacén nuevo es versión 4 y hay 42 reiniciadores', () => {
     expect(aplicacion.almacen.version).toBe(4);
     expect(Object.keys(aplicacion.reiniciadoresMision)).toHaveLength(42);

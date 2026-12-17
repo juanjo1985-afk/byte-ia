@@ -221,7 +221,7 @@ function vistaMapaMateria() {
     document.body.classList.toggle('texto-grande-materia');
   }));
   if (progresoMateria.examenAprobado) {
-    vista.appendChild(nodoMateria('h2', '', textoMateria((datosMateria.diploma || {}).titulo) || interfazMateria('diploma')));
+    vista.appendChild(nodoMateria('h2', '', textoMateria((datosMateria.diploma || {}).titulo || {}) || interfazMateria('diploma')));
     vista.appendChild(nodoMateria('p', '', interfazMateria('diplomaTexto')));
     if (progresoMateria.nombreDiploma) {
       vista.appendChild(nodoMateria('p', 'nombre-diploma-materia', progresoMateria.nombreDiploma));

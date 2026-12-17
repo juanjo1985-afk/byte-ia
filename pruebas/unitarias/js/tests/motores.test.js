@@ -382,6 +382,39 @@ describe('js_motores: vistas y reconstruccion', () => {
     expect(propia.textContent).toContain('Empieza aqui');
   });
 
+  it('imagen docente que falla oculta su figura; sin figura no rompe', () => {
+    const zona = porId('zona-vistas-mision');
+    const imagen = zona.querySelector('img[data-imagen-docente]');
+    const figura = imagen.closest('figure');
+    figura.hidden = false;
+    imagen.dispatchEvent(new Event('error'));
+    expect(figura.hidden).toBe(true);
+    const suelta = zona.querySelectorAll('img[data-imagen-docente]')[1];
+    suelta.closest('figure').replaceWith(suelta);
+    expect(() => suelta.dispatchEvent(new Event('error'))).not.toThrow();
+  });
+
+  it('imagen docente ya fallada al construir las vistas oculta su figura', () => {
+    const zona = porId('zona-vistas-mision');
+    const antes = zona.children.length;
+    const prototipo = HTMLImageElement.prototype;
+    const descriptorComplete = Object.getOwnPropertyDescriptor(prototipo, 'complete');
+    const descriptorNatural = Object.getOwnPropertyDescriptor(prototipo, 'naturalWidth');
+    Object.defineProperty(prototipo, 'complete', { configurable: true, get: () => true });
+    Object.defineProperty(prototipo, 'naturalWidth', { configurable: true, get: () => 0 });
+    try {
+      aplicacion.construirVistasDeMision();
+    } finally {
+      if (descriptorComplete) { Object.defineProperty(prototipo, 'complete', descriptorComplete); }
+      if (descriptorNatural) { Object.defineProperty(prototipo, 'naturalWidth', descriptorNatural); }
+    }
+    const nuevas = [...zona.children].slice(antes);
+    const figuras = nuevas.flatMap((vista) => [...vista.querySelectorAll('figure')]);
+    expect(figuras.length).toBeGreaterThan(0);
+    expect(figuras.every((figura) => figura.hidden)).toBe(true);
+    nuevas.forEach((vista) => vista.remove());
+  });
+
   it('reconstruir actividades deja las 41 vistas y reiniciadores', () => {
     activar();
     aplicacion.reconstruirActividades();
