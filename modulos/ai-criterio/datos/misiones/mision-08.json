@@ -1,0 +1,29 @@
+{
+  "numero": 8,
+  "etapa": 2,
+  "titulo": "Bulo o dato real: mitos y datos inventados",
+  "tipoActividad": "elecciones",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Caza de bulos",
+  "resumen": "Distingue datos reales de errores muy convincentes.",
+  "tituloActividad": "Pilla el error",
+  "introduccionActividad": "Cuatro respuestas de una IA. Una tiene un error muy convincente. ¿Cuál?",
+  "teoria": {
+    "textoPlano": "Por qué la IA se inventa cosas con tanta seguridad\n\nUn modelo de lenguaje no consulta una lista de verdades: adivina qué palabras suelen ir después de otras. Si no sabe algo, puede completar con lo que suena creíble: eso es una alucinación. También puede repetir mitos y bulos, porque salen muchas veces en los textos con los que aprendió. En los dos casos suena seguro, pero puede ser falso.\nPara escribir, no lee palabras enteras: divide el texto en tokens, trozos que pueden ser una palabra, parte de una palabra o un signo.\nCómo pillar una alucinación\n\n- Pídele la fuente y comprueba que existe: autor, fecha y enlace.\n- Contrasta con dos fuentes fiables.\nQuiero saber más\n\n- Desconfía de las cifras muy exactas que no dicen de dónde salen.\n- Truco: sal de la página y busca qué dicen otros sobre ella. Eso se llama lectura lateral.\n- Sospecha cuando te da la razón justo en lo que querías oír.\nSi una IA te ayuda con un trabajo, dilo y cuenta para qué la usaste. Lo que entregas es tuyo, así que revísalo bien.\n¿La IA siempre responde solo con lo que aprendió? No siempre. Un modelo genera respuestas a partir de los patrones que aprendió y del contexto que recibe. Pero algunas herramientas también pueden consultar páginas web, documentos o bases de datos mediante herramientas externas. Eso no garantiza que la respuesta sea correcta: hay que comprobar las fuentes y ver si de verdad apoyan lo que dice.",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "imagen": {
+    "ruta": "imagenes/mision8-tokens.png",
+    "textoAlternativo": "La frase «El gato durmió en el» dividida en fichas de colores, que son los tokens, y tres posibles tokens siguientes con su probabilidad: sofá, suelo y jardín.",
+    "leyenda": "Un modelo de lenguaje trabaja con tokens, trozos de texto, y va prediciendo cuál es el siguiente, uno detrás de otro."
+  },
+  "actividad": {
+    "tipo": "elecciones",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[8]"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# Cobertura de las herramientas Python: 100% de líneas y ramas o fallo.
+# Se usa desde la raíz del repo:
+#   python -m pytest pruebas/unitarias/python --cov=herramientas \
+#       --cov-config=pruebas/unitarias/python/.coveragerc
+[run]
+branch = True
+source = herramientas
+
+[report]
+fail_under = 100
+show_missing = True
+skip_covered = False

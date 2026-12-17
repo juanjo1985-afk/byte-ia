@@ -1,0 +1,24 @@
+{
+  "numero": 41,
+  "etapa": 15,
+  "titulo": "Voces e imágenes falsas",
+  "tipoActividad": "elecciones",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Falsificaciones detectadas",
+  "resumen": "Aprende a dudar de audios, fotos y vídeos y a comprobar antes de actuar.",
+  "tituloActividad": "¿Qué haces?",
+  "introduccionActividad": "Tres situaciones con audios, vídeos y fotos que pueden ser falsos.",
+  "teoria": {
+    "textoPlano": "Una voz o una imagen ya no prueban nada por sí solas\n\nHoy se pueden crear voces, fotos y vídeos falsos que parecen reales (los llamados deepfakes). Por eso hay que comprobarlo: no basta con que «suene» o «se vea» auténtico.\n- Voz: con unos segundos de audio se puede imitar una voz; hay estafas con la voz de un familiar.\n- Imagen y vídeo: pueden estar creados o retocados con IA, y los detalles raros no siempre se notan.\n- Urgencia: las estafas meten prisa para que no pienses.\n- Comprobar: llama a un número que ya conozcas y habla con una persona adulta.\nSi algo te mete prisa o te pide dinero o datos, para y comprueba por otro camino.\nQuiero saber más\n\nNo uses el número ni el enlace que venga en el mensaje sospechoso. Para comprobar una noticia, busca también en fuentes fiables qué se dice de ella.\nUna voz también se puede imitar con IA. Algunas herramientas pueden generar una voz parecida a la de una persona a partir de muestras de audio. La cantidad de audio necesaria y la calidad del resultado dependen de la herramienta y de cómo se grabó. Nunca uses la voz de otra persona sin permiso. Si te llega una llamada o un audio que pide dinero, contraseñas o información privada, comprueba la petición por otro canal.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "elecciones",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[41]"
+    }
+  }
+}

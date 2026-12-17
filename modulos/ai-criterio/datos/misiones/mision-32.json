@@ -1,0 +1,24 @@
+{
+  "numero": 32,
+  "etapa": 11,
+  "titulo": "Computación acelerada y GPUs",
+  "tipoActividad": "laboratorio",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "GPU en marcha",
+  "resumen": "Por qué el cálculo en paralelo mueve los modelos actuales.",
+  "tituloActividad": "La carrera CPU contra GPU",
+  "introduccionActividad": "Lanza varios trabajos con cada procesador y descubre cuándo compensa una GPU.",
+  "teoria": {
+    "textoPlano": "Por qué las GPUs mueven los modelos\n\nEntrenar y usar modelos de IA requiere hacer millones de operaciones parecidas. Una CPU hace pocas tareas muy variadas; una GPU hace muchísimas operaciones sencillas a la vez, en paralelo.\n- CPU: pocas tareas complejas, una tras otra.\n- GPU: muchísimas tareas sencillas a la vez.\n- Paralelo: repartir un cálculo grande en trozos que se hacen a la vez.\n- Coste: más cálculo significa más electricidad.\nAcelerar el cálculo ha hecho posibles los modelos actuales, y también gasta energía.\nQuiero saber más\n\nLas CPU son procesadores flexibles para tareas variadas y de control. Las GPU destacan cuando muchas operaciones pueden ejecutarse en paralelo, como ocurre en numerosos cálculos de IA. Su rendimiento depende del programa, los datos y el hardware; no es una regla absoluta.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "laboratorio",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[32]"
+    }
+  }
+}

@@ -1,0 +1,408 @@
+{
+  "modulo": "ai-criterio",
+  "total": 53,
+  "nota": "Definiciones completas aún en js_datos.js (listaGlosario).",
+  "entradas": [
+    {
+      "termino": "IA (inteligencia artificial)",
+      "alias": [
+        "ia",
+        "inteligencia artificial",
+        "ai"
+      ]
+    },
+    {
+      "termino": "Algoritmo",
+      "alias": [
+        "algoritmo",
+        "algoritmos"
+      ]
+    },
+    {
+      "termino": "Machine learning (aprendizaje automático)",
+      "alias": [
+        "machine learning",
+        "aprendizaje automatico",
+        "ml"
+      ]
+    },
+    {
+      "termino": "Dataset (conjunto de ejemplos)",
+      "alias": [
+        "dataset",
+        "conjunto de ejemplos",
+        "datos de entrenamiento"
+      ]
+    },
+    {
+      "termino": "Modelo",
+      "alias": [
+        "modelo",
+        "modelos"
+      ]
+    },
+    {
+      "termino": "Entrenamiento",
+      "alias": [
+        "entrenamiento",
+        "entrenar",
+        "entrenado"
+      ]
+    },
+    {
+      "termino": "Parámetro",
+      "alias": [
+        "parametro",
+        "parametros"
+      ]
+    },
+    {
+      "termino": "Feature (característica)",
+      "alias": [
+        "feature",
+        "features",
+        "caracteristica",
+        "caracteristicas"
+      ]
+    },
+    {
+      "termino": "Predicción",
+      "alias": [
+        "prediccion",
+        "predicciones",
+        "predecir"
+      ]
+    },
+    {
+      "termino": "Prompt (instrucción)",
+      "alias": [
+        "prompt",
+        "prompts",
+        "instruccion",
+        "instrucciones"
+      ]
+    },
+    {
+      "termino": "IA generativa",
+      "alias": [
+        "ia generativa",
+        "generativa",
+        "ia generativas"
+      ]
+    },
+    {
+      "termino": "LLM (modelo de lenguaje de gran tamaño)",
+      "alias": [
+        "llm",
+        "llms",
+        "modelo de lenguaje"
+      ]
+    },
+    {
+      "termino": "Chatbot (robot de conversación)",
+      "alias": [
+        "chatbot",
+        "chatbots",
+        "robot de conversacion",
+        "chat bot"
+      ]
+    },
+    {
+      "termino": "Alucinación",
+      "alias": [
+        "alucinacion",
+        "alucinaciones",
+        "alucinar"
+      ]
+    },
+    {
+      "termino": "Sesgo",
+      "alias": [
+        "sesgo",
+        "sesgos",
+        "bias"
+      ]
+    },
+    {
+      "termino": "Deepfake (imagen, vídeo o audio falso creado con IA)",
+      "alias": [
+        "deepfake",
+        "deepfakes",
+        "deep fake"
+      ]
+    },
+    {
+      "termino": "Phishing",
+      "alias": [
+        "phishing",
+        "suplantacion"
+      ]
+    },
+    {
+      "termino": "Spam",
+      "alias": [
+        "spam",
+        "correo basura"
+      ]
+    },
+    {
+      "termino": "Falso positivo",
+      "alias": [
+        "falso positivo",
+        "falsos positivos"
+      ]
+    },
+    {
+      "termino": "Datos personales",
+      "alias": [
+        "datos personales",
+        "datos privados",
+        "dato personal"
+      ]
+    },
+    {
+      "termino": "Huella digital",
+      "alias": [
+        "huella digital",
+        "huella"
+      ]
+    },
+    {
+      "termino": "Bulo",
+      "alias": [
+        "bulo",
+        "bulos",
+        "fake news",
+        "noticia falsa"
+      ]
+    },
+    {
+      "termino": "Lectura lateral",
+      "alias": [
+        "lectura lateral"
+      ]
+    },
+    {
+      "termino": "Filtro burbuja",
+      "alias": [
+        "filtro burbuja",
+        "burbuja de filtros",
+        "burbuja"
+      ]
+    },
+    {
+      "termino": "Sistema de recomendación",
+      "alias": [
+        "recomendacion",
+        "recomendaciones",
+        "recomendador",
+        "sistema de recomendacion"
+      ]
+    },
+    {
+      "termino": "Red neuronal",
+      "alias": [
+        "red neuronal",
+        "redes neuronales"
+      ]
+    },
+    {
+      "termino": "Token (fragmento de texto)",
+      "alias": [
+        "token",
+        "tokens"
+      ]
+    },
+    {
+      "termino": "Reconocimiento de voz",
+      "alias": [
+        "reconocimiento de voz",
+        "asistente de voz"
+      ]
+    },
+    {
+      "termino": "Agente de IA",
+      "alias": [
+        "agente",
+        "agentes",
+        "agente de ia",
+        "agentes de ia"
+      ]
+    },
+    {
+      "termino": "Herramienta de un agente",
+      "alias": [
+        "herramienta de un agente",
+        "herramientas de un agente",
+        "herramienta de agente",
+        "tool use"
+      ]
+    },
+    {
+      "termino": "Inyección de instrucciones",
+      "alias": [
+        "inyeccion de instrucciones",
+        "inyeccion de prompts",
+        "prompt injection"
+      ]
+    },
+    {
+      "termino": "Humano al mando",
+      "alias": [
+        "humano al mando",
+        "supervision humana",
+        "aprobacion humana",
+        "human in the loop"
+      ]
+    },
+    {
+      "termino": "Memoria de un agente",
+      "alias": [
+        "memoria de un agente",
+        "memoria del agente"
+      ]
+    },
+    {
+      "termino": "Método 4D",
+      "alias": [
+        "metodo 4d",
+        "las 4 d",
+        "4d"
+      ]
+    },
+    {
+      "termino": "Ventana de contexto",
+      "alias": [
+        "ventana de contexto",
+        "memoria de trabajo"
+      ]
+    },
+    {
+      "termino": "Skill (habilidad reutilizable)",
+      "alias": [
+        "skill",
+        "skills",
+        "habilidad reutilizable"
+      ]
+    },
+    {
+      "termino": "MCP (Model Context Protocol)",
+      "alias": [
+        "mcp",
+        "model context protocol"
+      ]
+    },
+    {
+      "termino": "Subagente",
+      "alias": [
+        "subagente",
+        "subagentes"
+      ]
+    },
+    {
+      "termino": "Aprendizaje profundo (deep learning)",
+      "alias": [
+        "aprendizaje profundo",
+        "deep learning"
+      ]
+    },
+    {
+      "termino": "GPU",
+      "alias": [
+        "gpu",
+        "gpus"
+      ]
+    },
+    {
+      "termino": "CPU",
+      "alias": [
+        "cpu",
+        "cpus"
+      ]
+    },
+    {
+      "termino": "Computación en la nube",
+      "alias": [
+        "nube",
+        "la nube",
+        "computacion en la nube"
+      ]
+    },
+    {
+      "termino": "Escalabilidad",
+      "alias": [
+        "escalable",
+        "escalabilidad"
+      ]
+    },
+    {
+      "termino": "Cálculo en paralelo",
+      "alias": [
+        "en paralelo",
+        "calculo en paralelo"
+      ]
+    },
+    {
+      "termino": "Transformer",
+      "alias": [
+        "transformer",
+        "transformers"
+      ]
+    },
+    {
+      "termino": "RAG (generación con recuperación)",
+      "alias": [
+        "rag"
+      ]
+    },
+    {
+      "termino": "Tarjeta de modelo",
+      "alias": [
+        "tarjeta de modelo",
+        "tarjetas de modelo"
+      ]
+    },
+    {
+      "termino": "Modelo abierto",
+      "alias": [
+        "modelo abierto",
+        "modelos abiertos"
+      ]
+    },
+    {
+      "termino": "Gobernanza de datos",
+      "alias": [
+        "gobernanza de datos",
+        "gobernanza"
+      ]
+    },
+    {
+      "termino": "Caso de prueba",
+      "alias": [
+        "caso de prueba",
+        "casos de prueba"
+      ]
+    },
+    {
+      "termino": "Licencia de un modelo",
+      "alias": [
+        "licencia",
+        "licencias"
+      ]
+    },
+    {
+      "termino": "Centro de datos",
+      "alias": [
+        "centro de datos",
+        "centros de datos"
+      ]
+    },
+    {
+      "termino": "NPC",
+      "alias": [
+        "npc",
+        "personaje no jugador"
+      ]
+    }
+  ]
+}

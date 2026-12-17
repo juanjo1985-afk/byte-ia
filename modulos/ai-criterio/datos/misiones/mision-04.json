@@ -1,0 +1,28 @@
+{
+  "numero": 4,
+  "etapa": 1,
+  "titulo": "Escudo de seguridad y uso responsable",
+  "tipoActividad": "tarjetas",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "resumen": "Protege tus datos y usa la IA con cabeza.",
+  "tituloActividad": "El semáforo de la privacidad",
+  "introduccionActividad": "Lee cada tarjeta y decide con el semáforo: ¿es seguro compartirlo con una IA, depende de lo que se vea, es privado y peligroso o es de otra persona?",
+  "teoria": {
+    "textoPlano": "Tres reglas de oro\n\n- Protege tus datos personales Tu dirección, contraseña, centro de estudios o fotos no se comparten con una IA. Lo que escribes puede guardarse.\n- Usa la IA para aprender, no para copiar Pídele ideas o ayuda para entender, pero haz tú el trabajo y aprende de verdad.\n- Cuidado con lo que generas No crees ni compartas imágenes o vídeos falsos de otras personas sin su permiso. Puede hacer daño.\nSi una IA te dice algo que te incomoda o te asusta, para y cuéntaselo a un adulto de confianza.\nQuiero saber más\n\nTus datos y los de otras personas importan.\nAntes de subir una foto, un vídeo o un documento, mira si aparecen otras personas o sus datos. No compartas imágenes, audios ni información de otras personas sin permiso. Si tienes dudas, no lo subas y pregunta a un adulto de confianza.",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "imagen": {
+    "ruta": "imagenes/mision4-ultrafalso.png",
+    "textoAlternativo": "Dos retratos. A la izquierda, uno real. A la derecha, uno falso hecho con IA, con fallos señalados: seis dedos en la mano, pendientes distintos y letras raras en la camiseta.",
+    "leyenda": "A la izquierda, una imagen real; a la derecha, una falsa creada con IA, con fallos en los dedos, los pendientes y las letras."
+  },
+  "actividad": {
+    "tipo": "tarjetas",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[4]"
+    }
+  }
+}

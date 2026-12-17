@@ -1,0 +1,24 @@
+{
+  "numero": 12,
+  "etapa": 3,
+  "titulo": "La IA en tu día a día",
+  "tipoActividad": "tarjetas",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Ojo para detectar IA",
+  "resumen": "Distingue qué usa IA y qué sigue reglas fijas.",
+  "tituloActividad": "Detecta la IA",
+  "introduccionActividad": "Lee cada situación y decide si usa IA, si solo sigue reglas fijas, si mezcla las dos cosas o si lo hace una persona.",
+  "teoria": {
+    "textoPlano": "¿IA o reglas fijas?\nUsas IA muchas veces sin darte cuenta. Pero no todo lo que hay en un móvil es IA. Tres pistas para distinguirlo:\n- ¿Usa un modelo entrenado, reglas programadas o ambas cosas?\n- ¿Responde ante casos nuevos que nadie le programó paso a paso?\n- ¿Fue entrenado con muchos ejemplos, en vez de seguir solo reglas escritas paso a paso? (Al usarlo, normalmente no sigue aprendiendo de ti.)\n\nLos sistemas de recomendación te enseñan lo que es probable que te guste, y eso puede encerrarte en un filtro burbuja: ves cada vez más de lo mismo.\nQuiero saber más\n\nEsa «receta» es un algoritmo: una lista de pasos ordenados para resolver un problema. En un programa con reglas fijas, una persona escribe todos los pasos; en una IA, el sistema aprende parte de ellos a partir de datos.\nNo toda aplicación automática utiliza aprendizaje automático. Algunas siguen reglas programadas; otras usan modelos entrenados con datos y muchas combinan ambos métodos. Para distinguirlas, pregunta cómo producen sus resultados, no solo si parecen inteligentes.\n¿Todo lo que parece inteligente usa IA? No. Una aplicación puede ordenar información, aplicar reglas o mostrar resultados ya preparados sin usar IA. Para saberlo no basta con mirar lo que hace: hay que investigar cómo está construida. Un menú que recomienda siempre el mismo plato por una regla fija no es lo mismo que uno que usa un sistema de recomendación con datos.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "tarjetas",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[12]"
+    }
+  }
+}

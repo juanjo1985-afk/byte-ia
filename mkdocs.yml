@@ -1,0 +1,132 @@
+# Documentación de Byte IA Academy con MkDocs Material.
+#
+# Uso local (desde la raíz del repositorio):
+#   pip install -r requisitos-dev.txt
+#   mkdocs serve            # vista previa en http://127.0.0.1:8000
+#   mkdocs build --strict   # genera site/ (ignorado por Git, no se entrega)
+#
+# docs_dir es docs/ (valor por defecto): solo entra en el sitio lo que vive
+# ahí. README.md y DOCUMENTACION_TECNICA.md quedan en la raíz del repo y no
+# se duplican aquí; docs/index.md los resume y remite a ellos por su ruta.
+# Publicar esta documentación en GitHub Pages NO está activado: ver
+# docs/guia/publicacion-y-puerta-legal.md (puerta legal y convivencia con la
+# web, que ya usa Pages).
+
+site_name: Byte IA Academy — Documentación
+site_description: >-
+  Arquitectura JSON, ensamblado, pruebas, publicación y pendientes humanos
+  de Byte IA Academy.
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: es
+  # Sin tipografías de Google: la documentación funciona sin red externa,
+  # igual que la web publicada.
+  font: false
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Cambiar a modo oscuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Cambiar a modo claro
+
+plugins:
+  - search:
+      lang: es
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+
+# Enlaces rotos o páginas fuera de la navegación = aviso, y con
+# `mkdocs build --strict` el aviso hace fallar la construcción.
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    absolute_links: warn
+    unrecognized_links: warn
+    anchors: warn
+
+nav:
+  - Inicio: index.md
+  - Léeme (sin tecnicismos): leeme.md
+  - Usar:
+      - La terminal y Python, paso a paso: guia/terminal-y-python.md
+      - Manual de administración por tareas: guia/manual-administracion.md
+      - Privacidad para centros: guia/privacidad-centros.md
+      - Metadatos docentes (borrador): guia/metadatos-docentes.md
+      - Cobertura del examen: guia/cobertura-examen.md
+  - Cambiar contenido:
+      - Arquitectura JSON: guia/arquitectura-json.md
+      - Cómo ensamblar: guia/como-ensamblar.md
+      - Nombres en castellano y excepciones: guia/nombres-en-castellano.md
+  - Añadir misión o materia:
+      - Añadir una materia nueva: guia/materias.md
+      - Guía para añadir temario nuevo: GUIA_NUEVO_TEMARIO.md
+  - Publicar:
+      - Publicación y puerta legal: guia/publicacion-y-puerta-legal.md
+      - Licencias y activos: guia/licencias-activos.md
+      - Lista de comprobación de publicación: CHECKLIST_PUBLICACION.md
+      - Registro de revisión legal: REGISTRO_REVISION_LEGAL.md
+      - Ejemplo de cabeceras HTTP: ejemplos/cabeceras-http.md
+      - Despliegue de ensayo (preparado, sin desplegar): guia/despliegue-ensayo.md
+      - Volver a una versión anterior sin Git: VOLVER_ATRAS.md
+  - Revisión humana (firmas pendientes):
+      - Paquete de firma y revisión humana: revision-humana/README.md
+      - Legal y atribución de la misión 18: revision-humana/01-legal-y-atribucion-mision-18.md
+      - Firma del catalán: revision-humana/02-firma-catalan.md
+      - Revisión clínica del chat: revision-humana/03-revision-clinica-chat.md
+      - Lector de pantalla y dispositivos: revision-humana/04-lector-pantalla-y-dispositivos.md
+      - Resto de pendientes humanos: revision-humana/05-pendientes-humanos.md
+  - Problemas y pruebas:
+      - Pruebas: guia/pruebas.md
+      - Evidencia QA 17 dic 2026: EVIDENCIA_QA_2026-12-17.md
+      - Índice de casos de auditoría: INDICE_CASOS.md
+      - Pendientes humanos: guia/pendientes-humanos.md
+      - Resultados multidispositivo (matriz 336): RESULTADOS_MULTIDISPOSITIVO.md
+      - QA automatizado dirigido por los JSON: QA_AUTOMATIZADO.md
+      - Inventario de actividades: INVENTARIO_ACTIVIDADES.md
+      - Revisión editorial de las 42 misiones: REVISION_42_MISIONES.md
+      - Revisión de innerHTML: REVISION_INNERHTML.md
+      - Activador de fuente de teoría: ACTIVADOR_FUENTE_TEORIA.md
+      - Referencia AI Fluency (misión 18): REFERENCIA_AI_FLUENCY.md
+      - Estado y pendientes V4: ESTADO_Y_PENDIENTES_V4.md
+      - Decisiones registradas en la ronda v4: DECISIONES_V4.md
+  - Histórico (migración y refactorización):
+      - Migración misión 1 a JSON: INFORME_MIGRACION_MISION1.md
+      - Esquema JSON del módulo: INFORME_ESQUEMA_JSON_MODULO.md
+      - Migración JSON de las 42 misiones: INFORME_MIGRACION_41_MISIONES.md
+      - Refactorización bloque 1: INFORME_REFACTOR_BLOQUE1.md
+      - Refactorización bloque 2: INFORME_REFACTOR_BLOQUE2.md
+      - Refactorización bloque 3: INFORME_REFACTOR_BLOQUE3.md
+      - Refactorización bloque 4 (interfaz común): INFORME_REFACTOR_BLOQUE4_UI_COMUN.md
+      - Unificación del examen: INFORME_REFACTOR_EXAMEN.md
+      - Extracción de motores: INFORME_REFACTOR_MOTORES.md
+      - Extracción de motores de juegos: INFORME_REFACTOR_MOTORES_JUEGOS.md

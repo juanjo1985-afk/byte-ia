@@ -1,0 +1,24 @@
+{
+  "numero": 23,
+  "etapa": 7,
+  "titulo": "Instrucciones que mejoran paso a paso",
+  "tipoActividad": "tarjetas",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Instrucciones afinadas",
+  "resumen": "Refina un borrador en rondas sin perder el control.",
+  "tituloActividad": "Estructurar, iterar o revisar",
+  "introduccionActividad": "Decide en qué parte del trabajo con la IA estás.",
+  "teoria": {
+    "textoPlano": "El primer borrador casi nunca es el final\n\nCon una IA se trabaja en rondas: pides, revisas y vuelves a pedir mejor. Así refinas un borrador sin perder el control. Eso es iterar: repetir en rondas mejorando una cosa cada vez.\n- Estructura la tarea: objetivo, para quién es, formato y límites.\n- Cambia una cosa cada vez: así sabes qué mejoró el resultado.\n- Pide correcciones concretas: «más corto», «con un ejemplo», «sin tecnicismos».\n- Guarda la versión que te gusta: antes de seguir probando.\nTú decides cuándo está listo. La IA propone y tú revisas.\nQuiero saber más\n\nReto opcional (no da estrellas)\n\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "tarjetas",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[23]"
+    }
+  }
+}

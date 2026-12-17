@@ -1,0 +1,343 @@
+{
+  "modulo": "ai-criterio",
+  "total": 42,
+  "nota": "Las 42 misiones tienen JSON con metadatos y teoría en texto plano cuando existía HTML. El runtime de actividades sigue en js_datos.js + js_motores.js.",
+  "misiones": [
+    {
+      "numero": 1,
+      "etapa": 1,
+      "titulo": "¿Qué es realmente la Inteligencia Artificial?",
+      "archivo": "misiones/mision-01.json",
+      "tipoActividad": "tarjetas",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 2,
+      "etapa": 1,
+      "titulo": "El taller de prompts (instrucciones)",
+      "archivo": "misiones/mision-02.json",
+      "tipoActividad": "taller",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 3,
+      "etapa": 1,
+      "titulo": "Detector de inventos y alucinaciones",
+      "archivo": "misiones/mision-03.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 4,
+      "etapa": 1,
+      "titulo": "Escudo de seguridad y uso responsable",
+      "archivo": "misiones/mision-04.json",
+      "tipoActividad": "tarjetas",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 5,
+      "etapa": 2,
+      "titulo": "Reglas frente a datos: cómo aprende una IA",
+      "archivo": "misiones/mision-05.json",
+      "tipoActividad": "tarjetas",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 6,
+      "etapa": 2,
+      "titulo": "Dentro del modelo: red neuronal y errores",
+      "archivo": "misiones/mision-06.json",
+      "tipoActividad": "tarjetas",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 7,
+      "etapa": 2,
+      "titulo": "Instrucciones con rol, nivel y formato",
+      "archivo": "misiones/mision-07.json",
+      "tipoActividad": "taller",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 8,
+      "etapa": 2,
+      "titulo": "Bulo o dato real: mitos y datos inventados",
+      "archivo": "misiones/mision-08.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 9,
+      "etapa": 2,
+      "titulo": "Datos, huella digital y deepfakes",
+      "archivo": "misiones/mision-09.json",
+      "tipoActividad": "tarjetas",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 10,
+      "etapa": 3,
+      "titulo": "Sesgos: cuando los datos no representan a todos",
+      "archivo": "misiones/mision-10.json",
+      "tipoActividad": "custom-mision-10",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 11,
+      "etapa": 3,
+      "titulo": "Mapa de las IA: qué herramienta para qué",
+      "archivo": "misiones/mision-11.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 12,
+      "etapa": 3,
+      "titulo": "La IA en tu día a día",
+      "archivo": "misiones/mision-12.json",
+      "tipoActividad": "tarjetas",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 13,
+      "etapa": 3,
+      "titulo": "Yo decido: uso responsable de la IA",
+      "archivo": "misiones/mision-13.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 14,
+      "etapa": 4,
+      "titulo": "Atrapa el deepfake",
+      "archivo": "misiones/mision-14.json",
+      "tipoActividad": "caza",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 15,
+      "etapa": 4,
+      "titulo": "Duelo de prompts",
+      "archivo": "misiones/mision-15.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 16,
+      "etapa": 5,
+      "titulo": "De chatbot a agente",
+      "archivo": "misiones/mision-16.json",
+      "tipoActividad": "tarjetas",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 17,
+      "etapa": 5,
+      "titulo": "Permisos y límites: tú mandas",
+      "archivo": "misiones/mision-17.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 18,
+      "etapa": 5,
+      "titulo": "Memoria y equipos de agentes",
+      "archivo": "misiones/mision-18.json",
+      "tipoActividad": "tarjetas",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 19,
+      "etapa": 6,
+      "titulo": "El método 4D para colaborar con la IA",
+      "archivo": "misiones/mision-19.json",
+      "tipoActividad": "tarjetas",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 20,
+      "etapa": 6,
+      "titulo": "Cómo genera texto un modelo y dónde falla",
+      "archivo": "misiones/mision-20.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 21,
+      "etapa": 6,
+      "titulo": "Proyectos, artefactos y habilidades reutilizables",
+      "archivo": "misiones/mision-21.json",
+      "tipoActividad": "tarjetas",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 22,
+      "etapa": 6,
+      "titulo": "Conectar la IA con permisos: MCP y subagentes",
+      "archivo": "misiones/mision-22.json",
+      "tipoActividad": "tarjetas",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 23,
+      "etapa": 7,
+      "titulo": "Instrucciones que mejoran paso a paso",
+      "archivo": "misiones/mision-23.json",
+      "tipoActividad": "tarjetas",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 24,
+      "etapa": 7,
+      "titulo": "Flujos con texto, imagen y análisis",
+      "archivo": "misiones/mision-24.json",
+      "tipoActividad": "tarjetas",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 25,
+      "etapa": 8,
+      "titulo": "Laboratorios guiados de IA generativa",
+      "archivo": "misiones/mision-25.json",
+      "tipoActividad": "laboratorio",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 26,
+      "etapa": 8,
+      "titulo": "Diseñar agentes: objetivos, herramientas y permisos",
+      "archivo": "misiones/mision-26.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 27,
+      "etapa": 9,
+      "titulo": "Buscar, sintetizar y organizar con criterio",
+      "archivo": "misiones/mision-27.json",
+      "tipoActividad": "laboratorio",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 28,
+      "etapa": 9,
+      "titulo": "Rutas prácticas: público, formato y límites",
+      "archivo": "misiones/mision-28.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 29,
+      "etapa": 10,
+      "titulo": "La nube detrás de la inteligencia artificial",
+      "archivo": "misiones/mision-29.json",
+      "tipoActividad": "laboratorio",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 30,
+      "etapa": 10,
+      "titulo": "Rendimiento, seguridad y costes en la nube",
+      "archivo": "misiones/mision-30.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 31,
+      "etapa": 11,
+      "titulo": "Redes neuronales y aprendizaje profundo",
+      "archivo": "misiones/mision-31.json",
+      "tipoActividad": "laboratorio",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 32,
+      "etapa": 11,
+      "titulo": "Computación acelerada y GPUs",
+      "archivo": "misiones/mision-32.json",
+      "tipoActividad": "laboratorio",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 33,
+      "etapa": 12,
+      "titulo": "Modelos abiertos frente a modelos cerrados",
+      "archivo": "misiones/mision-33.json",
+      "tipoActividad": "tarjetas",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 34,
+      "etapa": 12,
+      "titulo": "Transformers y ecosistemas abiertos",
+      "archivo": "misiones/mision-34.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 35,
+      "etapa": 13,
+      "titulo": "Instrucciones estructuradas y evaluación",
+      "archivo": "misiones/mision-35.json",
+      "tipoActividad": "laboratorio",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 36,
+      "etapa": 13,
+      "titulo": "RAG y sistemas con agentes",
+      "archivo": "misiones/mision-36.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 37,
+      "etapa": 14,
+      "titulo": "Calidad de datos, sesgos y gobernanza",
+      "archivo": "misiones/mision-37.json",
+      "tipoActividad": "laboratorio",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 38,
+      "etapa": 14,
+      "titulo": "Habilidades tecnológicas y criterio humano",
+      "archivo": "misiones/mision-38.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 39,
+      "etapa": 15,
+      "titulo": "Cómo genera texto una IA: predice el siguiente token",
+      "archivo": "misiones/mision-39.json",
+      "tipoActividad": "laboratorio",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 40,
+      "etapa": 15,
+      "titulo": "El gasto de la IA",
+      "archivo": "misiones/mision-40.json",
+      "tipoActividad": "laboratorio",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 41,
+      "etapa": 15,
+      "titulo": "Voces e imágenes falsas",
+      "archivo": "misiones/mision-41.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    },
+    {
+      "numero": 42,
+      "etapa": 15,
+      "titulo": "Cuándo no usar IA",
+      "archivo": "misiones/mision-42.json",
+      "tipoActividad": "elecciones",
+      "estadoMigracion": "contenido-estructurado"
+    }
+  ]
+}

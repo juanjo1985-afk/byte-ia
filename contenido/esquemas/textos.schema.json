@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byte-ia.local/contenido/esquemas/textos.schema.json",
+  "title": "Textos en castellano (clave -> texto)",
+  "description": "contenido/es/textos.json. Forma canónica plana: {\"clave-del-texto\": \"Texto en castellano\", ...}. También se acepta envuelto en su global JS, como el resto de archivos de datos: {\"textos\": {\"clave\": \"Texto\"}} (un único global cuyo valor es el diccionario clave->texto). Las claves son identificadores estables (letras, dígitos, guion, guion bajo, punto y dos puntos); los valores son cadenas (pueden ser vacías solo si el texto lo es de verdad; el validador avisa de cuántas hay). Se admite el diccionario vacío {} mientras no haya textos extraídos a este archivo; el validador avisa de que está vacío y de que la cobertura ca queda vacua.",
+  "type": "object",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/diccionarioTextos"
+    },
+    {
+      "additionalProperties": {
+        "$ref": "#/$defs/diccionarioTextos"
+      },
+      "maxProperties": 1,
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
+      },
+      "type": "object"
+    }
+  ],
+  "$defs": {
+    "diccionarioTextos": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+      },
+      "type": "object"
+    }
+  }
+}

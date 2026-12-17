@@ -30,15 +30,15 @@
 
       const pista = document.createElement('p');
       pista.className = 'editor-pista';
-      pista.textContent = 'Eres nivel ' + nivel + ' (' + nombreDeNivel(nivel) + '). Gana estrellas para subir de nivel y desbloquear más skins y piezas.';
+      pista.textContent = textoContenido('eres-nivel') + nivel + ' (' + nombreDeNivel(nivel) + textoContenido('gana-estrellas-para-subir-de-nivel-y');
       const aviso = document.createElement('p');
-      aviso.className = 'retroalimentacion editor-aviso';
+      aviso.className = textoContenido('retroalimentacion-editor-aviso');
       aviso.setAttribute('role', 'status');
       aviso.setAttribute('aria-live', 'polite');
 
       // Muestra, bajo el editor, el aviso de que una pieza o un aspecto se desbloquea en cierto nivel.
       function avisarBloqueo(nombreCorto, nivelNecesario) {
-        aviso.className = 'retroalimentacion retroalimentacion-mal editor-aviso';
+        aviso.className = textoContenido('retroalimentacion-retroalimentacion-mal-editor-aviso');
         aviso.textContent = frase('avatar-bloqueado', { pieza: nombreCorto, n: nivelNecesario, nombre: nombreDeNivel(nivelNecesario) });
       }
 
@@ -60,13 +60,15 @@
       }
 
       // Añade un botón de opción al editor: con candado y aviso si el nivel no llega y, si llega, con su estado «elegido» según estaElegida().
-      function anadirOpcion(fila, clase, relleno, nombreCorto, etiquetaAccesible, nivelNecesario, estaElegida, alElegir) {
+      function anadirOpcion(fila, clase, relleno, nombreCorto, nivelNecesario, estaElegida, alElegir) {
         const boton = document.createElement('button');
         const bloqueada = nivelNecesario > nivel;
         boton.type = 'button';
         boton.className = clase;
-        boton.innerHTML = relleno + (bloqueada ? '<span class="candado">🔒 Nivel ' + nivelNecesario + '</span>' : '');
-        boton.setAttribute('aria-label', etiquetaAccesible + (bloqueada ? '. Bloqueado: se desbloquea en el nivel ' + nivelNecesario + ' (' + nombreDeNivel(nivelNecesario) + ')' : ''));
+        boton.innerHTML = relleno + (bloqueada ? textoContenido('nivel-2') + nivelNecesario + '</span>' : '');
+        // Sin aria-label (WCAG 2.5.3, ACC4-01): el texto visible ya nombra
+        // la opción («Fénix rara 🔒 Nivel 2») y es su nombre accesible; el
+        // grupo da el contexto y el aviso explica el bloqueo al pulsarla.
         if (bloqueada) {
           boton.classList.add('opcion-bloqueada');
           boton.setAttribute('aria-disabled', 'true');
@@ -84,14 +86,14 @@
         vista.innerHTML = avatarSvg(actual);
         const aspecto = aspectosAvatar.find(function (candidata) { return candidata.avatar === actual; });
         nombre.textContent = aspecto ? aspecto.nombre : 'Personalizado';
-        detalle.textContent = aspecto ? 'Skin ' + aspecto.rareza : 'Tu propia mezcla';
+        detalle.textContent = aspecto ? 'Skin ' + aspecto.rareza : textoContenido('tu-propia-mezcla');
         opciones.forEach(function (opcion) { opcion.boton.setAttribute('aria-pressed', opcion.estaElegida() ? 'true' : 'false'); });
       }
 
       // Cambia el avatar en edición, limpia el aviso, refresca la vista y avisa a quien usa el editor con alCambiar().
       function aplicar(nuevo) {
         actual = nuevo;
-        aviso.className = 'retroalimentacion editor-aviso';
+        aviso.className = textoContenido('retroalimentacion-editor-aviso');
         aviso.textContent = '';
         refrescar();
         alCambiar(actual);
@@ -102,8 +104,8 @@
       aspectosAvatar.forEach(function (aspecto) {
         anadirOpcion(
           grupoAspectos.fila, 'aspecto-opcion',
-          '<span class="aspecto-dibujo">' + avatarSvg(aspecto.avatar) + '</span><span class="aspecto-nombre">' + aspecto.nombre + '</span><span class="aspecto-rareza">' + aspecto.rareza + '</span>',
-          aspecto.nombre, 'Skin ' + aspecto.nombre + ', ' + aspecto.rareza, nivelNecesarioDeAvatar(aspecto.avatar),
+          textoContenido('trozo-span-class-aspecto-dibujo') + avatarSvg(aspecto.avatar) + textoContenido('trozo-span-span-class-aspecto-nombre') + aspecto.nombre + textoContenido('trozo-span-span-class-aspecto-rareza') + aspecto.rareza + '</span>',
+          aspecto.nombre, nivelNecesarioDeAvatar(aspecto.avatar),
           function () { return actual === aspecto.avatar; },
           function () { aplicar(aspecto.avatar); }
         );
@@ -114,16 +116,16 @@
       detalles.className = 'editor-piezas-detalle';
       if (abrirPiezas) { detalles.open = true; }
       const resumen = document.createElement('summary');
-      resumen.textContent = 'Personalizar piezas';
+      resumen.textContent = textoContenido('personalizar-piezas');
       detalles.appendChild(resumen);
       [['cabeza', 'Cabeza', cabezasAvatar], ['cara', 'Cara', carasAvatar], ['color', 'Color', coloresAvatar], ['efecto', 'Efecto', efectosAvatar]].forEach(function (definicion) {
         const tipo = definicion[0];
         const grupo = crearGrupo(definicion[1], 'editor-fila');
         definicion[2].forEach(function (pieza) {
-          const muestra = tipo === 'color' ? '<span class="muestra-color" style="background:' + pieza.valor + '"></span>' : '';
+          const muestra = tipo === 'color' ? textoContenido('span-class-muestra-color-style-background') + pieza.valor + '"></span>' : '';
           anadirOpcion(
             grupo.fila, 'pieza-opcion', muestra + '<span>' + pieza.nombre + '</span>',
-            pieza.nombre, definicion[1] + ' ' + pieza.nombre, pieza.nivel,
+            pieza.nombre, pieza.nivel,
             function () { return actual.split('.')[posiciones[tipo]] === pieza.id; },
             function () {
               const trozos = actual.split('.');

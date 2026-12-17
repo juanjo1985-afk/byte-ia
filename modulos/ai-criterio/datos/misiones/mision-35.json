@@ -1,0 +1,24 @@
+{
+  "numero": 35,
+  "etapa": 13,
+  "titulo": "Instrucciones estructuradas y evaluación",
+  "tipoActividad": "laboratorio",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Evaluación de flujos",
+  "resumen": "Mide con ejemplos antes de confiar.",
+  "tituloActividad": "Mide tu prompt",
+  "introduccionActividad": "Evalúa tres prompts con los mismos diez casos de prueba y decide cuál funciona mejor.",
+  "teoria": {
+    "textoPlano": "Mide antes de confiar\n\nUn prompt que funciona una vez puede fallar la siguiente. Para fiarte de un flujo, pruébalo con ejemplos.\n- Casos de prueba. Lista de ejemplos con la respuesta que esperas.\n- Criterios. Qué es una buena respuesta: correcta, clara, con el formato pedido.\n- Medir. Cuántos casos supera el flujo.\n- Mejorar. Cambia el prompt y vuelve a medir con los mismos casos.\nSi no lo has medido, solo tienes una impresión.\nQuiero saber más\n\nUna instrucción estructurada puede incluir tarea, contexto, restricciones y formato. Para compararla con otras, utiliza los mismos casos de prueba y una rúbrica explícita. Los resultados ficticios no sustituyen una evaluación real con ejemplos visibles.\nNo pruebes un sistema solo con los ejemplos que usaste para crearlo. Separa los ejemplos con los que lo desarrollas de los casos con los que compruebas si funciona. Incluye situaciones normales, casos difíciles y ejemplos que puedan revelar errores. Si solo funciona con lo que ya conoce, aún no has demostrado que resuelva situaciones nuevas.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "laboratorio",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[35]"
+    }
+  }
+}

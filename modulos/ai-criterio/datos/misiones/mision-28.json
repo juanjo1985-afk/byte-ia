@@ -1,0 +1,24 @@
+{
+  "numero": 28,
+  "etapa": 9,
+  "titulo": "Rutas prácticas: público, formato y límites",
+  "tipoActividad": "elecciones",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Uso planificado",
+  "resumen": "Define para quién, cómo y hasta dónde antes de pedir.",
+  "tituloActividad": "Pide con límites",
+  "introduccionActividad": "Cuatro situaciones: decide cómo pides.",
+  "teoria": {
+    "textoPlano": "Antes de pedir, define para quién y para qué\n\nAntes de pedir algo a una IA, las mejores peticiones definen tres cosas: para quién es, en qué formato lo quieres y qué límites debe respetar.\n- Público. Para quién es: tu clase, tu familia, tu profesor.\n- Formato. Lista, esquema, tabla, código comentado…\n\n- Límites. Qué no quieres, qué no se comparte y cuándo no usar IA.\n- Uso. Decir que has usado IA y para qué.\nLos límites de uso también forman parte de la petición.\nHonestidad al usar IA\n\nSi una IA te ayuda con un trabajo, dilo y cuenta para qué la usaste. Lo que entregas es tuyo, así que revísalo bien.\nQuiero saber más\n\nReto opcional (no da estrellas)\n\nUn buen flujo de trabajo necesita revisión. Antes de usar un resultado hecho con IA, comprueba si responde a la tarea, si los datos son correctos, si respeta la privacidad, si usa fuentes fiables cuando hacen falta y si necesita que lo revise una persona. Un flujo automático puede ser rápido y seguir cometiendo errores.",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "elecciones",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[28]"
+    }
+  }
+}

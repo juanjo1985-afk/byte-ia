@@ -1,0 +1,24 @@
+{
+  "numero": 31,
+  "etapa": 11,
+  "titulo": "Redes neuronales y aprendizaje profundo",
+  "tipoActividad": "laboratorio",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Capas observadas",
+  "resumen": "Capas que detectan patrones cada vez más complejos.",
+  "tituloActividad": "Capa a capa",
+  "introduccionActividad": "Deja pasar una imagen por cada capa de una red neuronal y mira qué se detecta en cada una.",
+  "teoria": {
+    "textoPlano": "Capas que detectan patrones\n\nUna red neuronal está hecha de capas de «neuronas» artificiales: operaciones sencillas conectadas. Al entrenarla, aprende a detectar patrones cada vez más complejos.\n- Capa de entrada: recibe los datos, como los píxeles de una imagen.\n- Capas ocultas: cada una detecta patrones: en este ejemplo simplificado, las primeras captan bordes y las siguientes combinan formas; no es un recorrido que la red haga «mirando» como una persona.\n- Capa de salida: da la respuesta, por ejemplo «perro».\n- Aprendizaje profundo: redes con muchas capas.\nUna red neuronal artificial no piensa ni siente como un cerebro humano: es un modelo matemático formado por unidades conectadas que hacen operaciones con números y ajustan sus parámetros a partir de ejemplos.\nQuiero saber más\n\nUna red neuronal artificial combina operaciones matemáticas organizadas en capas y ajusta parámetros durante el entrenamiento. Su puntuación para una categoría no equivale necesariamente a la probabilidad real de acertar; aquí los porcentajes son ilustrativos.\n¿Una red neuronal funciona como un cerebro? Se inspira en ideas muy generales sobre las neuronas, pero no es una copia de un cerebro humano. Es un sistema matemático de unidades conectadas que transforman información y ajustan parámetros al entrenarse. Su parecido con el cerebro es una inspiración histórica, no una equivalencia.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "laboratorio",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[31]"
+    }
+  }
+}

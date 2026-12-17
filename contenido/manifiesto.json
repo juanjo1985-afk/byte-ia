@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "descripcion": "Fuente única de contenido de Byte IA Academy. El JS de fuente/js/ es motor (lógica, selectores, patrones de seguridad del chat); todo el contenido educativo y de interfaz vive aquí, en castellano (es/) y catalán (ca/). El ensamblador incrusta estos JSON en index.html y examen.html como bloques application/json.",
+ "idiomas": [
+  "es",
+  "ca"
+ ],
+ "archivos": {
+  "es/datos.json": "Misiones, etapas, glosario, actividades, avatar, niveles, recursos y configuración (incluye LICENCIA_PUBLICADA, puerta legal).",
+  "es/examenes-bloque.json": "Banco de exámenes de bloque con explicaciones.",
+  "es/examen.json": "Examen final del alumnado, sin respuestas correctas (las claves docentes nunca van en contenido/).",
+  "es/frases.json": "Frases de Byte y consejos por misión, incluidas respuestas de seguridad del chat.",
+  "es/chat.json": "Enlaces de ayuda y pantallas/ajustes/herramientas que Byte puede abrir.",
+  "es/herramientas.json": "Pestañas, ejemplos y datos de las herramientas (datos personales, instrucciones, bulos, duelos).",
+  "es/modulo-ai-herramientas.json": "Familias de herramientas de IA y cinco preguntas.",
+  "es/motores.json": "Textos de los motores de actividad.",
+  "es/imagenes-video.json": "Colores de ilustraciones de respaldo.",
+  "es/textos.json": "Textos de interfaz y cadenas de la lógica, por clave; las plantillas los piden con {{texto:clave}} y el JS con textoContenido(clave).",
+  "ca/traducciones.json": "Diccionario castellano->català de todo el texto visible; lo aplica js_idioma.js. Revisión humana pendiente (V-07)."
+ },
+ "esquemas": "contenido/esquemas/",
+ "frontera_codigo": "Patrones de seguridad del chat (raíces y regex en js_byte_cerebro.js), detectores de reglas, selectores, claves de almacenamiento y nombres de eventos son código, no contenido, y quedan en fuente/js/."
+}

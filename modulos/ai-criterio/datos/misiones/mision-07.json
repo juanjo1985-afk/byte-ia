@@ -1,0 +1,24 @@
+{
+  "numero": 7,
+  "etapa": 2,
+  "titulo": "Instrucciones con rol, nivel y formato",
+  "tipoActividad": "taller",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Instrucciones con cabeza",
+  "resumen": "Cambia una pista y compara las respuestas.",
+  "tituloActividad": "Laboratorio de instrucciones: arma tu instrucción",
+  "teoria": {
+    "textoPlano": "Un buen prompt (instrucción) tiene ingredientes\n\nUn LLM (modelo de lenguaje de gran tamaño) no lee la mente: genera texto a partir de lo que le escribes y del contexto que tenga. Lo que no le des puede completarlo mal, inventándolo.\n- Rol: quién quieres que sea (profe, periodista…).\n- Contexto o nivel: para quién es la respuesta.\n- Tarea: qué quieres exactamente.\n- Formato: cómo lo quieres (lista, esquema, 3 frases…).\nAquí la respuesta se monta con piezas preparadas: es una simulación. Un modelo real genera cada respuesta en el momento, condicionado por tu instrucción y el contexto; por eso puede cambiar o equivocarse.\nQuiero saber más\n\nRol, contexto, tarea y formato ayudan a orientar la respuesta, pero no garantizan que sea correcta: revísala siempre.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "taller",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[7]"
+    }
+  },
+  "introduccionActividad": "Cambia el rol, el nivel o el formato de la instrucción. Habrás conseguido la actividad cuando compares dos respuestas y digas qué pista causó la diferencia."
+}

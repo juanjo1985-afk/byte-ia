@@ -1,0 +1,24 @@
+{
+  "numero": 29,
+  "etapa": 10,
+  "titulo": "La nube detrás de la inteligencia artificial",
+  "tipoActividad": "laboratorio",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Exploración de la nube",
+  "resumen": "Cálculo bajo demanda, escalable y gestionado.",
+  "tituloActividad": "La web en época de exámenes",
+  "introduccionActividad": "Monta el servicio de dos maneras (ordenadores fijos o nube) y mira qué pasa con poca y con muchísima gente. Hay cuatro combinaciones: prueba al menos tres.",
+  "teoria": {
+    "textoPlano": "¿Dónde viven los modelos?\nMuchos modelos de IA no funcionan en tu móvil, sino en centros de datos: la «nube». Alquilar ese cálculo tiene tres ventajas.\n- Bajo demanda: usas capacidad cuando la necesitas y dejas de usarla al acabar.\n- Escalable: si llega muchísima gente, se añaden más ordenadores.\n- Servicios gestionados: otra empresa se encarga de mantener los equipos.\nLa nube no es una nube: son ordenadores de verdad en edificios reales, con consumo de energía.\nQuiero saber más\n\nLos servicios de IA pueden ejecutarse en centros de datos que proporcionan cálculo, memoria y conexiones de red. Los valores de esta actividad son ficticios y solo sirven para comparar escenarios; no representan el rendimiento de un servicio real.\n¿Dónde funciona una IA en la nube? La nube no es un lugar mágico: son servicios que funcionan en ordenadores conectados a internet. Un centro de datos es un lugar físico con muchos servidores. Un modelo de IA es el sistema entrenado que hace una tarea. La aplicación, el modelo y los servidores pueden estar en lugares y sistemas distintos.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "laboratorio",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[29]"
+    }
+  }
+}

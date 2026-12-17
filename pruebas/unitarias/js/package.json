@@ -1,0 +1,17 @@
+{
+  "name": "byte-ia-pruebas-unitarias-js",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Tests unitarios del motor JavaScript de Byte IA Academy (scripts clasicos de fuente/js). No forma parte de la web publicada.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "vitest run",
+    "test:cobertura": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "31.3.0",
+    "vitest": "5.1.2"
+  }
+}

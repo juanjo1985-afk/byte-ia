@@ -48,6 +48,7 @@
       else if (accion === 'cerrar-video') { cerrarVentanaVideo(); }
       else if (accion === 'borrar-progreso') { borrarProgreso(); }
       else if (accion === 'imprimir-diploma') { window.print(); }
+      else if (accion === 'imprimir-progreso') { window.print(); }
       else if (accion === 'exportar-perfiles') { exportarPerfiles(); }
       else if (accion === 'borrar-todos-perfiles') { borrarTodosLosPerfiles(); }
     });
@@ -61,6 +62,9 @@
       campo.value = '';
     });
     document.getElementById('campo-glosario').addEventListener('input', function (evento) { pintarGlosario(evento.target.value); });
+    document.getElementById('campo-glosario').addEventListener('keydown', function (evento) {
+      if (evento.key === 'Escape') { evento.preventDefault(); cerrarDialogo('ventana-glosario'); }
+    });
     document.addEventListener('keydown', function (evento) {
       if (evento.key === 'Escape' && chatAbierto && !document.querySelector('dialog[open]')) { cerrarChat(true); }
     });
@@ -75,6 +79,10 @@
       });
     });
     document.getElementById('boton-crear-perfil').addEventListener('click', crearPerfilNuevo);
+    document.getElementById('campo-nuevo-nombre').addEventListener('input', function (evento) {
+      evento.target.removeAttribute('aria-invalid');
+      limpiarAviso('aviso-perfiles');
+    });
     document.getElementById('campo-nuevo-nombre').addEventListener('keydown', function (evento) {
       if (evento.key === 'Enter') {
         evento.preventDefault();
@@ -89,14 +97,16 @@
       almacen.ajustes.desbloquearTodo = evento.target.checked;
       guardarProgreso();
       mostrarAviso('aviso-herramientas', evento.target.checked
-        ? 'Todas las etapas quedan desbloqueadas en este dispositivo.'
-        : 'Las etapas vuelven a desbloquearse una a una.', true);
+        ? textoContenido('todas-las-etapas-quedan-desbloqueadas-en-este')
+        : textoContenido('las-etapas-vuelven-a-desbloquearse-una-a'), true);
     });
 
     // El nombre del diploma se guarda en el perfil que está jugando
     document.getElementById('campo-nombre').addEventListener('input', function (evento) {
       if (!estadoJuego) { return; }
-      estadoJuego.nombreDiploma = evento.target.value.slice(0, 30);
+      const avisoNombre = document.getElementById('aviso-nombre-diploma');
+      if (avisoNombre) { avisoNombre.hidden = evento.target.value.trim().split(/\s+/).filter(Boolean).length <= 2; }
+      estadoJuego.nombreDiploma = limpiarNombreDiploma(evento.target.value);
       guardarProgreso();
       actualizarNombreDiploma();
     });
@@ -117,6 +127,13 @@
 
     // Al salir de la página o recargarla, la voz se calla (algunos navegadores la dejarían sonando)
     window.addEventListener('pagehide', function () { pararEscucha(); });
+
+    // Si otra pestaña guarda perfiles, se avisa para recargar y no pisarse (TEC-08).
+    window.addEventListener('storage', function (evento) {
+      if (evento.key !== CLAVE_ALMACEN) { return; }
+      const anuncio = document.getElementById('anuncio-guia');
+      if (anuncio) { anuncio.textContent = textoContenido('aviso-otra-pestana'); }
+    });
 
     /* =====================================================================
        19. ARRANQUE DE LA APLICACIÓN
@@ -140,9 +157,13 @@
 
       // Se crean las pantallas de las misiones y se preparan sus actividades
       reconstruirActividades();
+      if (typeof ByteCargadorModulo !== 'undefined' && ByteCargadorModulo.intentarAplicarIndiceDelModulo) {
+        ByteCargadorModulo.intentarAplicarIndiceDelModulo();
+      }
 
-      // Siempre se empieza eligiendo perfil (así varias personas pueden compartir el dispositivo)
-      irAPerfiles();
+      // Se empieza eligiendo perfil, salvo al volver de un cambio de
+      // idioma: entonces se retoma el perfil y la vista (UX3-01).
+      if (!restaurarVistaTrasIdioma()) { irAPerfiles(); }
     }
 
     iniciarAplicacion();

@@ -1,0 +1,271 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://byte-ia.local/contenido/esquemas/examen.schema.json",
+ "title": "Examen del alumnado (sin respuestas correctas)",
+ "description": "contenido/es/examen.json, según fuente/js/examen_preguntas.js: objeto de globales con DATOS_DEL_EXAMEN, BLOQUES_DEL_EXAMEN y PREGUNTAS_DEL_EXAMEN (y opcionalmente MAXIMO_TEXTO). Aquí NO están las respuestas correctas: viven solo en las claves del docente, fuera de contenido/. Por eso cada pregunta es un objeto cerrado (additionalProperties: false): cualquier campo extra como correcta, criterios o modelo hace fallar la validación. Tipos de pregunta: test (con opciones), vf (verdadero o falso, sin opciones ni campos) y escrita (con campos de texto). numero es el identificador estable de la pregunta; bloque, el bloque al que pertenece.",
+ "type": "object",
+ "required": [
+  "DATOS_DEL_EXAMEN",
+  "BLOQUES_DEL_EXAMEN",
+  "PREGUNTAS_DEL_EXAMEN"
+ ],
+ "propertyNames": {
+  "allOf": [
+   {
+    "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
+   },
+   {
+    "not": {
+     "enum": [
+      "CLAVES_DEL_EXAMEN",
+      "clavesDelExamen",
+      "examen_claves",
+      "RESPUESTAS_DEL_EXAMEN",
+      "respuestasDelExamen"
+     ]
+    }
+   }
+  ]
+ },
+ "properties": {
+  "BLOQUES_DEL_EXAMEN": {
+   "items": {
+    "$ref": "#/$defs/bloque"
+   },
+   "minItems": 1,
+   "type": "array"
+  },
+  "DATOS_DEL_EXAMEN": {
+   "$ref": "#/$defs/datosDelExamen"
+  },
+  "MAXIMO_TEXTO": {
+   "description": "Número máximo de caracteres de cada respuesta escrita.",
+   "minimum": 1,
+   "type": "integer"
+  },
+  "PREGUNTAS_DEL_EXAMEN": {
+   "items": {
+    "$ref": "#/$defs/pregunta"
+   },
+   "minItems": 1,
+   "type": "array"
+  }
+ },
+ "additionalProperties": true,
+ "$defs": {
+  "bloque": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "minimum": 1,
+     "type": "integer"
+    },
+    "misiones": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "titulo": {
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "titulo",
+    "misiones"
+   ],
+   "type": "object"
+  },
+  "campo": {
+   "additionalProperties": false,
+   "properties": {
+    "etiqueta": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "id": {
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "etiqueta"
+   ],
+   "type": "object"
+  },
+  "datosDelExamen": {
+   "additionalProperties": true,
+   "properties": {
+    "formato": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "minutos": {
+     "exclusiveMinimum": 0,
+     "type": "number"
+    },
+    "puntos": {
+     "exclusiveMinimum": 0,
+     "type": "number"
+    },
+    "titulo": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "version": {
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "titulo",
+    "minutos",
+    "puntos",
+    "formato",
+    "version"
+   ],
+   "type": "object"
+  },
+  "pregunta": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/preguntaTest"
+    },
+    {
+     "$ref": "#/$defs/preguntaVf"
+    },
+    {
+     "$ref": "#/$defs/preguntaEscrita"
+    }
+   ]
+  },
+  "preguntaBase": {
+   "properties": {
+    "bloque": {
+     "minimum": 1,
+     "type": "integer"
+    },
+    "enunciado": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "numero": {
+     "minimum": 1,
+     "type": "integer"
+    },
+    "puntos": {
+     "exclusiveMinimum": 0,
+     "type": "number"
+    },
+    "mision": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 41,
+     "description": "Misión que evalúa (cobertura técnica, no respuesta)."
+    }
+   },
+   "required": [
+    "numero",
+    "bloque",
+    "tipo",
+    "puntos",
+    "enunciado"
+   ],
+   "type": "object"
+  },
+  "preguntaEscrita": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "$ref": "#/$defs/preguntaBase"
+    }
+   ],
+   "properties": {
+    "bloque": true,
+    "campos": {
+     "items": {
+      "$ref": "#/$defs/campo"
+     },
+     "minItems": 1,
+     "type": "array"
+    },
+    "enunciado": true,
+    "numero": true,
+    "puntos": true,
+    "tipo": {
+     "const": "escrita"
+    },
+    "mision": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 41,
+     "description": "Misión que evalúa (cobertura técnica, no respuesta)."
+    }
+   },
+   "required": [
+    "campos"
+   ],
+   "type": "object"
+  },
+  "preguntaTest": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "$ref": "#/$defs/preguntaBase"
+    }
+   ],
+   "properties": {
+    "bloque": true,
+    "enunciado": true,
+    "numero": true,
+    "opciones": {
+     "items": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "minItems": 2,
+     "type": "array"
+    },
+    "puntos": true,
+    "tipo": {
+     "const": "test"
+    },
+    "mision": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 41,
+     "description": "Misión que evalúa (cobertura técnica, no respuesta)."
+    }
+   },
+   "required": [
+    "opciones"
+   ],
+   "type": "object"
+  },
+  "preguntaVf": {
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "$ref": "#/$defs/preguntaBase"
+    }
+   ],
+   "properties": {
+    "bloque": true,
+    "enunciado": true,
+    "numero": true,
+    "puntos": true,
+    "tipo": {
+     "const": "vf"
+    },
+    "mision": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 41,
+     "description": "Misión que evalúa (cobertura técnica, no respuesta)."
+    }
+   },
+   "type": "object"
+  }
+ }
+}

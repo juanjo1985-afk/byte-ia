@@ -1,0 +1,24 @@
+{
+  "numero": 37,
+  "etapa": 14,
+  "titulo": "Calidad de datos, sesgos y gobernanza",
+  "tipoActividad": "laboratorio",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Datos bajo control",
+  "resumen": "Por qué unos malos datos arruinan cualquier modelo.",
+  "tituloActividad": "Datos buenos, datos malos",
+  "introduccionActividad": "Entrena con tres conjuntos de datos distintos y mira a quién acierta el modelo.",
+  "teoria": {
+    "textoPlano": "Malos datos, mal modelo\n\nUn modelo aprende de los datos. Si faltan ejemplos, hay errores o están desequilibrados, el modelo aprende mal, por muy sofisticado que sea.\n- Calidad: datos correctos, completos y actuales.\n- Sesgo: grupos poco representados o decisiones injustas en los datos.\n- Gobernanza (quién manda sobre los datos): reglas sobre quién decide qué datos se usan, cómo se guardan y quién responde.\n- Registro: apuntar de dónde vienen los datos y qué se ha hecho con ellos.\nUn modelo no arregla unos datos malos: los repite con mucha seguridad.\nQuiero saber más\n\nLa calidad de los datos depende de su precisión, representatividad, actualidad y adecuación a la tarea. Para estudiar sesgos se comparan resultados entre grupos con muestras y criterios claros. Los porcentajes de esta simulación son ficticios.\nLos datos también tienen reglas. Antes de usar datos en un proyecto de IA, comprueba de dónde proceden, si son correctos y representativos, si se pueden usar, si contienen datos personales, si hay permiso o una base legal adecuada, cuánto tiempo se conservarán y quién puede acceder a ellos. Un conjunto grande de datos no es necesariamente un conjunto bueno.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "laboratorio",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[37]"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "numero": 9,
+  "etapa": 2,
+  "titulo": "Datos, huella digital y deepfakes",
+  "tipoActividad": "tarjetas",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Escudo digital",
+  "resumen": "Decide qué datos se comparten, cuáles dependen y cuáles no se comparten nunca.",
+  "tituloActividad": "El semáforo de los datos",
+  "introduccionActividad": "Verde, ámbar o rojo: decide qué haces con cada dato.",
+  "teoria": {
+    "textoPlano": "Tus datos valen (mucho)\n\n- Datos personales Nombre, ubicación, contraseñas, fotos y documentos. Lo que escribes en un chatbot (robot de conversación) puede guardarse.\n- Phishing Mensajes que se hacen pasar por otro para robarte datos, con prisa o amenazas. No pinches: pregunta a un adulto.\n- Huella digital Lo que subes puede copiarse y quedarse años. Piensa si te daría igual que lo viera cualquiera.\n- Los datos de los demás también cuentan No subas fotos ni audios de otros sin permiso. Un deepfake (vídeo o audio falso creado con IA) hace mucho daño.\nDato útil: en España, la ley de protección de datos fija los 14 años como edad general para que puedas consentir tú mismo el tratamiento de tus datos personales; antes de esa edad, suele requerirse el consentimiento de quienes ejerzan tu patria potestad o tutela. Además, cada app fija sus propias normas de edad.\nQuiero saber más\n\nDatos personales. Nombre completo, ubicación, contraseñas, fotos y documentos. Lo que escribes en un chatbot puede guardarse y, según el servicio, usarse para entrenarlo.\nPhishing. Suele traer prisa o amenazas y un enlace raro. No pinches: pregunta a un adulto y entra tú por la web oficial.\nHuella digital. Antes de publicar, piensa si te daría igual que lo viera cualquiera, incluso dentro de un tiempo.\nLos datos de los demás. Crear o difundir un deepfake de alguien puede tener consecuencias legales.\n¿Qué significa tener 14 años? En España, a partir de los 14 años puedes dar tu consentimiento para algunos servicios, pero cada plataforma pone sus condiciones: revísalas con tu familia o tu docente antes de crear una cuenta.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "imagen": {
+    "ruta": "imagenes/mision9-phishing.png",
+    "textoAlternativo": "Un mensaje de móvil que dice «¡URGENTE! Tu cuenta se bloquea hoy» y pide la contraseña en un enlace raro, con tres señales marcadas: prisa, enlace raro y petición de datos.",
+    "leyenda": "Un mensaje de phishing: prisa, un enlace raro y una petición de tus datos. Si ves estas señales, no pinches."
+  },
+  "actividad": {
+    "tipo": "tarjetas",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[9]"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "numero": 1,
+  "etapa": 1,
+  "titulo": "¿Qué es realmente la Inteligencia Artificial?",
+  "tipoActividad": "tarjetas",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "resumen": "Descubre cómo aprende una máquina y entrena a Byte.",
+  "tituloActividad": "Entrena a Byte",
+  "introduccionActividad": "Toca el botón correcto para cada tarjeta: animal, residuo, planta o juguete. Es una simulación para descubrir cómo se usan ejemplos al enseñar a una IA; la barra de Byte es solo parte del juego.",
+  "teoria": {
+    "textoPlano": "Dos formas de enseñar a una máquina\n\nPrograma tradicional\n\nSigue una receta de reglas fijas (un algoritmo: pasos ordenados que escribió una persona). Solo hace lo que alguien escribió. Si aparece algo nuevo que no estaba en la receta, puede no saber qué hacer.\nMachine learning (aprendizaje automático)\n\nNadie le escribe todas las reglas: aprende mirando muchos ejemplos y descubre las pistas que se repiten.\nEse montón de ejemplos es el dataset (conjunto de ejemplos). Con buenos ejemplos la IA aprende bien; con ejemplos sesgados o incompletos, aprende mal.\n¿Qué puede y qué no puede hacer la IA?\nSí puede\n\n- Encontrar patrones en muchísimos datos\n\n- Traducir, reconocer imágenes y trabajar con la voz (convertirla en texto, sin entenderla como una persona)\n\n- Ayudar a crear textos, dibujos y música\n\n- Repetir una tarea muchas veces sin variar por cansancio (aunque puede fallar igual)\n\nNo puede\n\n- Sentir ni vivir experiencias como una persona\n\n- Estar siempre segura de lo que es verdad\n\n- Aprender bien con ejemplos malos o poco variados\n\n- Funcionar sin personas que la creen, la revisen y decidan cuándo usarla\n\nNo toda la IA aprende de la misma manera. Hay sistemas de reglas, sistemas que aprenden de ejemplos y sistemas que combinan ambos. Un programa de reglas bien hecho puede ser muy útil sin aprender de ningún ejemplo.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "imagen": {
+    "ruta": "imagenes/mision1-comparacion.png",
+    "textoAlternativo": "Dos paneles. A la izquierda, un programa tradicional: una receta con tres pasos fijos. A la derecha, machine learning: un robot que aprende mirando fotos de ejemplo de gatos y perros.",
+    "leyenda": "A la izquierda, un programa tradicional: una receta con pasos fijos. A la derecha, machine learning: un robot que aprende mirando muchos ejemplos."
+  },
+  "actividad": {
+    "tipo": "tarjetas",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[1]"
+    }
+  }
+}

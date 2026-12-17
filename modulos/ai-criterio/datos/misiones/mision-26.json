@@ -1,0 +1,24 @@
+{
+  "numero": 26,
+  "etapa": 8,
+  "titulo": "Diseñar agentes: objetivos, herramientas y permisos",
+  "tipoActividad": "elecciones",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Diseño de agentes",
+  "resumen": "Encadena objetivo, herramientas y permisos en un agente.",
+  "tituloActividad": "Diseña con cabeza",
+  "introduccionActividad": "Cuatro decisiones al diseñar un agente. Son casos simulados: en servicios reales, consulta los permisos con un adulto.",
+  "teoria": {
+    "textoPlano": "Encadenar objetivos, herramientas y permisos\n\nPara diseñar un agente conviene empezar en papel: qué objetivo tiene, qué herramientas necesita y qué permisos le das. Si el trabajo tiene varios pasos, cada paso tiene su herramienta y su permiso.\n- Objetivo. Una frase clara y medible.\n- Herramientas. Solo las necesarias para ese objetivo.\n- Permisos. Lo mínimo; lo que puede ser difícil de deshacer lo aprueba una persona.\n- Registro. Qué hizo y por qué.\nDiseñar un agente es decidir también lo que no puede hacer.\nQuiero saber más\n\nDiseñar un agente significa definir qué objetivo persigue, qué herramientas puede usar, qué datos necesita y cuándo debe pedir aprobación. En esta actividad solo se toman decisiones simuladas; no se conceden permisos reales.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "elecciones",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[26]"
+    }
+  }
+}

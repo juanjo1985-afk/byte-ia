@@ -1,0 +1,24 @@
+{
+  "numero": 36,
+  "etapa": 13,
+  "titulo": "RAG y sistemas con agentes",
+  "tipoActividad": "elecciones",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Pruebas documentadas",
+  "resumen": "Recupera documentos reales antes de responder.",
+  "tituloActividad": "Apoyarse en documentos",
+  "introduccionActividad": "Cuatro situaciones con RAG y agentes.",
+  "teoria": {
+    "textoPlano": "Primero busca, luego responde\n\nRAG significa generar con recuperación: antes de responder, el sistema busca documentos reales y se apoya en ellos. Así se reducen las invenciones, pero no desaparecen. Citar documentos no garantiza que sean fiables: comprueba que cada cita respalda la respuesta.\n- Recuperar: buscar los documentos relevantes en una colección.\n- Aumentar: darle esos documentos al modelo como contexto.\n- Generar: escribir la respuesta apoyándose en ellos.\n- Citar: indicar de qué documento sale cada dato, para poder comprobarlo.\nUn sistema RAG es tan bueno como sus documentos: si son malos o viejos, la respuesta también.\nQuiero saber más\n\nRAG significa generación aumentada con recuperación: el sistema busca documentos y los utiliza como contexto para responder. Puede citar fuentes irrelevantes o erróneas, así que hay que comprobar que cada referencia existe y respalda lo afirmado.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "elecciones",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[36]"
+    }
+  }
+}

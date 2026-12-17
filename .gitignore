@@ -1,10 +1,17 @@
-__pycache__/
-*.pyc
-pruebas/salida/
-.DS_Store
-# Material del docente: contiene las respuestas del examen, NO debe subirse nunca (ni la carpeta ni sus archivos sueltos)
+# Material privado del docente: nunca se versiona ni se publica
 docente/
 corregir.html
 examen_claves.js
-# Se genera con herramientas/construir_dist.py
+# Generado: no se entrega ni se versiona (TEC-11)
 dist-publico/
+site/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+pruebas/salida/
+pruebas/unitarias/js/node_modules/
+pruebas/unitarias/js/coverage/
+node_modules/
+coverage/
+*.zip

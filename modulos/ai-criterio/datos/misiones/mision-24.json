@@ -1,0 +1,24 @@
+{
+  "numero": 24,
+  "etapa": 7,
+  "titulo": "Flujos con texto, imagen y análisis",
+  "tipoActividad": "tarjetas",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Combinación de herramientas",
+  "resumen": "Combina herramientas y revisa entre paso y paso.",
+  "tituloActividad": "¿Texto, imagen o análisis?",
+  "introduccionActividad": "Decide qué tipo de trabajo es cada tarea.",
+  "teoria": {
+    "textoPlano": "Combinar herramientas sin perder el criterio\n\nAlgunas herramientas de IA trabajan con texto, imágenes y datos. Pueden ahorrarte tiempo si encadenas los pasos y revisas cada uno.\n- Texto: ideas, resúmenes y borradores.\n- Imagen: crear o describir imágenes; ojo con los fallos y con las caras de otras personas.\n- Análisis: ordenar datos y buscar patrones; hay que comprobar los cálculos.\n- Revisión: entre un paso y el siguiente, una persona mira el resultado.\nUn flujo (una cadena de pasos enlazados) es tan fiable como su paso más débil. Revisa entre paso y paso.\nQuiero saber más\n\nCada etapa transforma o interpreta información, y los errores pueden propagarse. Revisa las entradas y los resultados intermedios antes de confiar en la conclusión.\nReto opcional (no da estrellas)\n\nAntes de subir una imagen o un documento, mira qué información aparece en él. Una foto puede mostrar caras, matrículas, direcciones o el nombre del colegio. Un documento puede tener datos personales aunque no salgan en el título. No subas información de otras personas sin permiso y usa solo herramientas permitidas para tu edad y tu actividad.",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "tarjetas",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[24]"
+    }
+  }
+}

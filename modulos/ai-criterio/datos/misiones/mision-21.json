@@ -1,0 +1,24 @@
+{
+  "numero": 21,
+  "etapa": 6,
+  "titulo": "Proyectos, artefactos y habilidades reutilizables",
+  "tipoActividad": "tarjetas",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Organización con IA",
+  "resumen": "Pasa de chats sueltos a un espacio ordenado con tus reglas.",
+  "tituloActividad": "¿Proyecto, artefacto o habilidad reutilizable?",
+  "introduccionActividad": "Decide qué es cada cosa: un espacio con contexto fijo, algo que la IA crea o una regla guardada.",
+  "teoria": {
+    "textoPlano": "De chats sueltos a un espacio ordenado\n\nMuchas herramientas de IA permiten organizar mejor el trabajo. Tres ideas útiles:\n- Proyecto: un espacio con documentos y contexto fijo para una asignatura o un trabajo.\n- Artefacto: algo que la IA crea y que puedes usar o editar: un esquema, una ficha o una mini app.\n- Skill (habilidad reutilizable): instrucciones que se guardan una vez para reutilizarlas. El nombre y la función cambian según la aplicación.\nUna habilidad reutilizable (skill) es un conjunto de instrucciones que se guardan para usarlas siempre igual. A veces llevan también archivos de ayuda. Y sigues siendo tú quien revisa el resultado.\nQuiero saber más\n\nUn ejemplo de skill: «explícamelo con ejemplos de deporte, hazme 3 preguntas al final y no me des la solución directa».\nCada herramienta llama a estas piezas a su manera (carpetas, lienzos, instrucciones guardadas…). Lo que importa es la idea, no el nombre.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "tarjetas",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[21]"
+    }
+  }
+}

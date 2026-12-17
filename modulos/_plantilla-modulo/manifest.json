@@ -1,0 +1,15 @@
+{
+  "id": "ejemplo-materia",
+  "familia": "OTRA",
+  "nombre": "Nombre del temario",
+  "descripcion": "Copia esta carpeta y cambia id/familia. NO uses prefijo ai- si no es inteligencia artificial.",
+  "version": "0.1.0",
+  "totalMisiones": 0,
+  "estrellasPorMision": 3,
+  "claveAlmacen": "byte-ejemplo-perfiles-v1",
+  "prefijoClaves": "ejemplo-",
+  "archivos": {
+    "datos": "modulos/ejemplo-materia/datos.js",
+    "examenes": "modulos/ejemplo-materia/examenes.js"
+  }
+}

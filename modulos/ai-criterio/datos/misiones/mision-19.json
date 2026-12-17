@@ -1,0 +1,24 @@
+{
+  "numero": 19,
+  "etapa": 6,
+  "titulo": "El método 4D para colaborar con la IA",
+  "tipoActividad": "tarjetas",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Las 4 D en acción",
+  "resumen": "Cuatro hábitos para trabajar con una IA sin dejar de pensar.",
+  "tituloActividad": "¿Qué D es?",
+  "introduccionActividad": "Cada tarjeta es algo que haces al trabajar con una IA. Decide qué hábito de las 4 D estás usando.",
+  "teoria": {
+    "textoPlano": "Pedirle cosas a una IA no basta\n\nEl método 4D propone cuatro hábitos para trabajar con una IA. Es una guía de colaboración, no una garantía de resultados correctos:\n- Delegación. Decide qué parte haces tú y cuál le encargas.\n- Descripción. Explica qué quieres, para qué y con qué límites.\n- Discernimiento. Revisa con ojo crítico lo que responde.\n- Diligencia. Tú eres responsable del resultado final. Revisa todo lo entregado y sé honesto sobre cómo usaste la IA.\nLas 4 D se basan en el marco AI Fluency de Rick Dakan y Joseph Feller, publicado por Anthropic en Claude Academy con licencia CC BY-NC-SA 4.0. En Byte están reescritas con otras palabras y adaptadas a 1.º de ESO. Byte IA Academy es un proyecto educativo independiente: no está creado, financiado ni certificado por Anthropic, y Claude Academy no es un título ni un examen de esta web.\nQuiero saber más\n\n- Delegación. Decide qué parte haces tú y qué parte le encargas. El trabajo y lo que aprendes siguen siendo tuyos.\n- Descripción. Explica qué quieres, para qué es, en qué formato y qué límites hay.\n- Discernimiento. Revisa con ojo crítico lo que responde: ¿sirve?, ¿tiene errores?, ¿se ha inventado algo?\n- Diligencia. Tú respondes de lo que entregas: comprueba lo importante, cuida tus datos y di si has usado IA.\nEstas ideas se basan en el marco AI Fluency de Rick Dakan y Joseph Feller (Anthropic, Claude Academy, CC BY-NC-SA 4.0), reescritas aquí con otras palabras. El detalle completo está en la guía docente.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "tarjetas",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[19]"
+    }
+  }
+}
