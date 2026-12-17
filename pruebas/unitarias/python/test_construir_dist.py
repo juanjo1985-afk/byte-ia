@@ -286,6 +286,21 @@ def test_construir_enlace_simbolico_origen_aborta(raiz):
         construir_dist.construir()
 
 
+def test_archivos_exactos_incluye_solo_imagenes_validas(raiz):
+    # Las imágenes del docente entran en la lista exacta solo si son
+    # archivos con extensión de imagen; el resto de imagenes/ no se publica.
+    escribir(raiz / 'imagenes' / 'foto.PNG', 'binario')
+    escribir(raiz / 'imagenes' / 'dibujo.svg', '<svg/>')
+    escribir(raiz / 'imagenes' / 'notas.txt', 'no es imagen')
+    (raiz / 'imagenes' / 'subcarpeta').mkdir()
+    exactos = construir_dist.archivos_exactos()
+    assert 'imagenes/foto.PNG' in exactos
+    assert 'imagenes/dibujo.svg' in exactos
+    assert 'imagenes/notas.txt' not in exactos
+    assert not any(ruta.startswith('imagenes/subcarpeta')
+                   for ruta in exactos)
+
+
 def test_archivos_exactos_excluye_modulo_nombre_prohibido(raiz):
     escribir(raiz / 'modulos' / 'ai' / 'claves.json', '{}')
     escribir(raiz / 'modulos' / 'ai' / 'datos.json', '{}')

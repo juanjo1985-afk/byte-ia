@@ -51,3 +51,72 @@ def test_servidor_local_cabeceras_y_es_ca(tmp_path):
     assert "traducciones-ca" in resultados["/index.html?idioma=ca"]["cuerpo"] \
         or "idioma" in resultados["/index.html?idioma=ca"]["cuerpo"]
     assert len(resultados["/traducciones-ca.js"]["cuerpo"]) > 100000
+
+
+def _dist_sintetico(tmp_path, monkeypatch):
+    """Sustituye construir_dist por un dist mínimo en temporal.
+
+    Aquí se prueba preparar_carpeta/main, no el constructor real (eso ya
+    lo cubren las pruebas de arriba con el paquete verdadero).
+    """
+    destino = tmp_path / "dist-publico"
+    destino.mkdir()
+    for nombre in ("index.html", "examen.html", "traducciones-ca.js"):
+        (destino / nombre).write_text("Byte " + nombre, encoding="utf-8")
+    monkeypatch.setattr(ensayo.construir_dist, "DESTINO", destino)
+    monkeypatch.setattr(ensayo.construir_dist, "construir", lambda: None)
+    return destino
+
+
+def test_preparar_carpeta_borra_destino_anterior(tmp_path, monkeypatch):
+    """Si el destino ya existe, se borra antes de copiar el paquete."""
+    _dist_sintetico(tmp_path, monkeypatch)
+    carpeta = tmp_path / "paquete"
+    carpeta.mkdir()
+    (carpeta / "viejo.txt").write_text("viejo", encoding="utf-8")
+    ensayo.preparar_carpeta(carpeta)
+    assert not (carpeta / "viejo.txt").exists()
+    assert (carpeta / "index.html").is_file()
+    assert (carpeta / "_headers").is_file()
+
+
+def test_main_sin_probar_local(tmp_path, monkeypatch, capsys):
+    """main genera el zip, informa y no despliega nada."""
+    _dist_sintetico(tmp_path, monkeypatch)
+    salida = tmp_path / "ensayo.zip"
+    assert ensayo.main(["--salida", str(salida)]) == 0
+    texto = capsys.readouterr().out
+    assert "Paquete de ensayo:" in texto
+    assert "SHA-256:" in texto
+    assert "Nada desplegado" in texto
+    with zipfile.ZipFile(salida) as z:
+        assert "index.html" in z.namelist()
+
+
+def test_main_con_probar_local(tmp_path, monkeypatch, capsys):
+    """main --probar-local sirve el paquete y confirma las cabeceras."""
+    _dist_sintetico(tmp_path, monkeypatch)
+    salida = tmp_path / "ensayo.zip"
+    assert ensayo.main(["--salida", str(salida), "--probar-local"]) == 0
+    texto = capsys.readouterr().out
+    assert "/index.html -> 200, cabeceras OK" in texto
+    assert "/traducciones-ca.js -> 200, cabeceras OK" in texto
+    assert "cabeceras FALTAN" not in texto
+
+
+def test_como_programa(tmp_path, monkeypatch, capsys):
+    """Ejecutado como programa, sale con 0 y genera el zip pedido."""
+    import pytest
+
+    from ayudas import ejecutar_como_principal
+
+    _dist_sintetico(tmp_path, monkeypatch)
+    salida = tmp_path / "ensayo.zip"
+    with pytest.raises(SystemExit) as salida_codigo:
+        ejecutar_como_principal(
+            "preparar_despliegue_ensayo", tmp_path,
+            ["preparar_despliegue_ensayo.py", "--salida", str(salida)],
+            monkeypatch)
+    assert salida_codigo.value.code == 0
+    assert salida.is_file()
+    assert "Nada desplegado" in capsys.readouterr().out

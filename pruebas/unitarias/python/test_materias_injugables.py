@@ -42,6 +42,41 @@ def _revisar(manifiesto, datos, identificador='x'):
          'resumen': {'es': 'R', 'ca': 'R'}, 'misiones': []}), 'etapa está vacía'),
     (lambda m, d: d['etapas'][0].update(misiones=[1]), 'no está en ninguna etapa'),
     (lambda m, d: d['examen'].update(umbralAprobado=0), 'umbralAprobado'),
+    # Resto de defectos semánticos de una materia nueva: cada uno debe
+    # fallar con su mensaje, nunca pasar en silencio.
+    (lambda m, d: m.update(version=0), 'manifiesto.version'),
+    (lambda m, d: m.update(archivoDatos='otro.json'),
+     'manifiesto.archivoDatos declara'),
+    (lambda m, d: d['etapas'][0].update(numero=2),
+     'las etapas deben numerarse'),
+    (lambda m, d: d['etapas'].append('no-es-un-objeto'),
+     'cada etapa debe ser un objeto'),
+    (lambda m, d: d['etapas'][0].update(nombre={}),
+     'nombre debe ser {es, ca} completo'),
+    (lambda m, d: d['etapas'][0].update(misiones=[1, 1, 2]),
+     'ya está en la etapa'),
+    (lambda m, d: d['misiones'][0].update(actividad='tarjetas'),
+     'actividad debe ser un objeto'),
+    (lambda m, d: d['misiones'][0]['actividad'].update(opciones='a'),
+     'tarjetas necesita 2+ opciones'),
+    (lambda m, d: d['misiones'][1]['actividad']['rondas'][0].update(
+        opciones='sí'), 'exactamente una correcta'),
+    (lambda m, d: d['misiones'][1]['actividad']['rondas'][0]['opciones'][0]
+     .update(correcta='sí'), 'opcion.correcta debe ser true o false'),
+    (lambda m, d: d['misiones'][1]['actividad']['rondas'][0]['opciones'][1]
+     .update(texto=d['misiones'][1]['actividad']['rondas'][0]
+             ['opciones'][0]['texto']),
+     'opciones repetidas en una ronda'),
+    (lambda m, d: d.pop('examen'), 'falta datos.examen'),
+    (lambda m, d: d['examen']['preguntas'][0].update(opciones='sí'),
+     'cada pregunta de examen necesita'),
+    (lambda m, d: d['examen']['preguntas'][0]['opciones'][0].update(
+        correcta='sí'), 'opcion.correcta del examen debe ser'),
+    (lambda m, d: d['examen']['preguntas'][0]['opciones'][1].update(
+        texto=d['examen']['preguntas'][0]['opciones'][0]['texto']),
+     'opciones repetidas en una pregunta de examen'),
+    (lambda m, d: d['glosario'].append(dict(d['glosario'][0])),
+     'términos repetidos en el glosario'),
 ])
 def test_materia_injugable_falla_con_mensaje_claro(mutacion, fragmento, capsys):
     """Cada mutación injugable es fallo duro y sin «OK» de la materia."""
