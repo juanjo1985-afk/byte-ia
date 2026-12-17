@@ -240,3 +240,4 @@ El informe sale en pantalla (PASA, AVISO, FALLA o NO VERIFICABLE), con botones p
 3. Pulsa «Copiar el informe» y pásalo.
 
 Con `?auto=1` empieza solo y con `?misiones=muestra` hace solo una muestra. El script de Python lo lanza en los perfiles emulados con la opción `--jugado`.
+
