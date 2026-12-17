@@ -1,42 +1,218 @@
-# Publicación controlada en GitHub Pages: publica SOLO el contenido de dist-publico/ (la lista de permitidos), nunca la raíz del repositorio.
+# Publicación controlada en GitHub Pages: solo se publica el contenido de dist-publico/ (lista de permitidos), nunca la raíz del repositorio.
+# - En ramas de prueba (prueba-publicacion) y en pull requests: construye y ejecuta las pruebas, sin desplegar.
+# - En main: además exige la aprobación legal registrada (docs/REGISTRO_REVISION_LEGAL.md; en 2026-12-17 la firmó el responsable, sin revisión jurídica externa) y despliega.
+# Antes de las pruebas QA corren los unitarios Python (pytest, cobertura de
+# herramientas/ al 100 %) y JavaScript (Vitest, cobertura de fuente/js al
+# 100 %), los comprobadores de documentación del código y la construcción
+# de la documentación MkDocs (--strict). Al final, pase lo que pase, se
+# genera el informe HTML de estado de las pruebas
+# (herramientas/informe_pruebas.py): resumen en la página de la ejecución
+# ($GITHUB_STEP_SUMMARY) y artefacto descargable «informe-pruebas».
 # Requiere: Ajustes del repositorio → Pages → «Source: GitHub Actions».
 name: Publicar la web
 on:
   push:
-    branches: [main]
+    branches: [main, prueba-publicacion]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   construir:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
-      - name: Instalar la pieza que importa la comprobación (no abre ningún navegador)
-        run: python -m pip install playwright
-      - name: Comprobar que nada privado está versionado ni en el historial
-        run: python3 pruebas/prueba_publicacion.py
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: pruebas/unitarias/js/package-lock.json
+      - name: Instalar dependencias (Playwright, unitarios, MkDocs y Vitest)
+        run: |
+          python -m pip install -r requisitos.txt -r requisitos-dev.txt
+          python -m playwright install --with-deps chromium
+          npm ci --prefix pruebas/unitarias/js
+      - name: Unitarios Python (pytest, cobertura de herramientas al 100 %)
+        id: unitarios_python
+        env:
+          COVERAGE_FILE: pruebas/salida/.coverage
+        run: |
+          mkdir -p pruebas/salida
+          python -m pytest pruebas/unitarias/python \
+            --cov=herramientas \
+            --cov-config=pruebas/unitarias/python/.coveragerc \
+            --cov-report=term \
+            --cov-report=xml:pruebas/salida/cobertura-python.xml \
+            --junitxml=pruebas/salida/junit-python.xml
+      - name: Unitarios JavaScript (Vitest, cobertura de fuente/js al 100 %)
+        id: unitarios_js
+        run: |
+          mkdir -p pruebas/salida
+          cd pruebas/unitarias/js
+          npm run test:cobertura -- --reporter=default --reporter=junit \
+            --outputFile.junit=../../salida/junit-js.xml
+      - name: Documentación del código (docstrings y JSDoc)
+        id: documentacion
+        run: |
+          python3 pruebas/comprobar_documentacion_codigo.py
+          node pruebas/unitarias/js/comprobar-documentacion.mjs
+      - name: Construir la documentación (MkDocs, modo estricto)
+        id: mkdocs
+        run: mkdocs build --strict
+      - name: Comprobar la política CSP de index.html y examen.html
+        id: csp
+        run: |
+          python3 herramientas/ensamblar.py --publico
+          python3 pruebas/prueba_csp.py
+      - name: Contenido JSON fuente única (esquemas y sin contenido en JS)
+        id: contenido
+        run: |
+          python3 herramientas/validar_contenido.py
+          python3 pruebas/prueba_contenido_json.py
+          python3 pruebas/prueba_sin_contenido_js.py
+      - name: Revisión de innerHTML, JSON de teoría e inventario de actividades
+        id: innerhtml
+        run: |
+          python3 pruebas/prueba_innerhtml.py
+          python3 herramientas/generar_texto_plano.py
+          python3 pruebas/prueba_modulo_json_misiones.py
+          python3 pruebas/prueba_activador_teoria.py
+          node herramientas/inventario_actividades.js --comprobar
+      - name: Seguridad del chat y sin deriva del HTML/JSON generado
+        id: seguridad
+        run: |
+          python3 pruebas/prueba_seguridad_chat.py
+          python3 pruebas/prueba_idioma.py
+          python3 pruebas/prueba_misiones_ca.py
+          deriva=$(git status --porcelain -- index.html examen.html ':(glob)materia-*.html' modulos/ai-criterio/datos/misiones docs/REVISION_42_MISIONES.md)
+          if [ -n "$deriva" ]; then
+            echo "Deriva en páginas generadas: no coinciden con su contenido."
+            echo "Vuelve a ensamblar (python3 herramientas/ensamblar.py --publico) y confirma los cambios:"
+            echo "$deriva"
+            exit 1
+          fi
+      - name: Prueba en navegador dirigida por los JSON (42 misiones) con capturas
+        id: navegador
+        run: python3 pruebas/prueba_json_navegador.py
+      - name: Accesibilidad y UX móvil automatizables (QA-08)
+        id: accesibilidad
+        run: python3 pruebas/prueba_accesibilidad.py
+      - name: Auditoría de dependencias de desarrollo (SEG-06)
+        id: auditoria
+        run: |
+          python -m pip install pip-audit==2.7.3
+          pip-audit -r requisitos.txt -r requisitos-dev.txt
+          npm audit --prefix pruebas/unitarias/js --audit-level=high
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: capturas-qa
+          path: pruebas/salida/
+          retention-days: 14
+      - name: Comprobar el paquete público (lista de permitidos, nada privado, estado legal)
+        id: publicacion
+        run: python3 pruebas/prueba_publicacion.py ${{ github.ref == 'refs/heads/main' && '--exigir-revision-legal' || '' }}
       - name: Construir la carpeta pública
+        id: dist
         run: python3 herramientas/construir_dist.py
-      - uses: actions/upload-pages-artifact@v3
+      # El informe sale siempre, también si algo ha fallado: las suites sin
+      # resultado se marcan «No ejecutado», nunca se inventan cifras. El
+      # resumen QA recoge el resultado (success/failure/skipped) de los
+      # pasos sin JUnit; los unitarios aportan su JUnit y su cobertura.
+      - name: Generar el informe HTML de estado de las pruebas
+        if: always()
+        env:
+          SALIDA_DOCUMENTACION: ${{ steps.documentacion.outcome }}
+          SALIDA_MKDOCS: ${{ steps.mkdocs.outcome }}
+          SALIDA_CSP: ${{ steps.csp.outcome }}
+          SALIDA_CONTENIDO: ${{ steps.contenido.outcome }}
+          SALIDA_INNERHTML: ${{ steps.innerhtml.outcome }}
+          SALIDA_SEGURIDAD: ${{ steps.seguridad.outcome }}
+          SALIDA_NAVEGADOR: ${{ steps.navegador.outcome }}
+          SALIDA_ACCESIBILIDAD: ${{ steps.accesibilidad.outcome }}
+          SALIDA_AUDITORIA: ${{ steps.auditoria.outcome }}
+          SALIDA_PUBLICACION: ${{ steps.publicacion.outcome }}
+          SALIDA_DIST: ${{ steps.dist.outcome }}
+        run: |
+          mkdir -p pruebas/salida
+          python3 - <<'PY'
+          import json, os
+          pasos = [
+              ('Documentación del código', 'SALIDA_DOCUMENTACION'),
+              ('Documentación MkDocs (--strict)', 'SALIDA_MKDOCS'),
+              ('Política CSP', 'SALIDA_CSP'),
+              ('Contenido JSON fuente única', 'SALIDA_CONTENIDO'),
+              ('innerHTML, JSON de teoría e inventario', 'SALIDA_INNERHTML'),
+              ('Seguridad del chat, idioma y sin deriva', 'SALIDA_SEGURIDAD'),
+              ('Navegador dirigido por los JSON (42 misiones)', 'SALIDA_NAVEGADOR'),
+              ('Accesibilidad y UX móvil (QA-08)', 'SALIDA_ACCESIBILIDAD'),
+              ('Auditoría de dependencias (SEG-06)', 'SALIDA_AUDITORIA'),
+              ('Paquete público y puerta legal', 'SALIDA_PUBLICACION'),
+              ('Construir dist-publico/', 'SALIDA_DIST'),
+          ]
+          suites = []
+          for nombre, variable in pasos:
+              resultado = os.environ.get(variable, '')
+              suite = {'nombre': nombre, 'pasados': 0, 'fallados': 0,
+                       'omitidos': 0, 'detalle': ''}
+              if resultado == 'success':
+                  suite['pasados'] = 1
+              elif resultado == 'failure':
+                  suite['fallados'] = 1
+                  suite['detalle'] = ('El paso falló en la integración '
+                                      'continua; ver el registro de la '
+                                      'ejecución.')
+              else:
+                  suite['omitidos'] = 1
+                  suite['detalle'] = 'No ejecutado en esta ejecución.'
+              suites.append(suite)
+          with open('pruebas/salida/resumen-qa.json', 'w', encoding='utf-8') as f:
+              json.dump({'suites': suites}, f, ensure_ascii=False, indent=2)
+          PY
+          python3 herramientas/informe_pruebas.py \
+            --salida pruebas/salida/informe-pruebas.html \
+            --junit "Unitarios Python=pruebas/salida/junit-python.xml" \
+            --junit "Unitarios JavaScript=pruebas/salida/junit-js.xml" \
+            --cobertura "Unitarios Python=pruebas/salida/cobertura-python.xml" \
+            --cobertura "Unitarios JavaScript=pruebas/unitarias/js/coverage/coverage-summary.json" \
+            --resumen-qa pruebas/salida/resumen-qa.json \
+            --resumen-markdown "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: informe-pruebas
+          path: |
+            pruebas/salida/informe-pruebas.html
+            pruebas/salida/junit-python.xml
+            pruebas/salida/junit-js.xml
+            pruebas/salida/cobertura-python.xml
+            pruebas/salida/resumen-qa.json
+            pruebas/unitarias/js/coverage/coverage-summary.json
+          if-no-files-found: warn
+          retention-days: 30
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        if: github.ref == 'refs/heads/main'
         with:
           path: dist-publico
   publicar:
     needs: construir
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - id: despliegue
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
