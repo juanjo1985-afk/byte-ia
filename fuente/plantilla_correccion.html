@@ -1,82 +1,123 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
-  <title>Corrección del examen de Byte IA (docente)</title>
-  <meta name="description" content="Página del docente para corregir el examen de Byte IA: carga las entregas del alumnado y corrige con rúbrica. No envía nada a ningún sitio.">
-  <meta name="robots" content="noindex">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9D%3C/text%3E%3C/svg%3E">
-  <style>
-{{examen_estilos.css}}  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="{{texto:width-device-width-initial-scale-1}}">
+  <meta name="color-scheme" content="{{texto:dark}}">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>{{texto:correccion-del-examen-byte-ia-academy}}</title>
+  <!-- Idioma inicial: el de la dirección (?idioma=ca), el guardado o castellano. -->
+  <script>
+    (function () {
+      var idioma = 'es';
+      try {
+        var pedido = /[?&]idioma=(es|ca)(?:&|$)/.exec(window.location.search);
+        var guardado = localStorage.getItem('byte-ia-idioma');
+        if (pedido) { idioma = pedido[1]; }
+        else if (guardado === 'es' || guardado === 'ca') { idioma = guardado; }
+      } catch (error) { /* sin almacenamiento: castellano */ }
+      document.documentElement.setAttribute('lang', idioma);
+      document.documentElement.setAttribute('data-idioma', idioma);
+      // En catalán la página nace oculta: se muestra cuando el diccionario
+      // ya está aplicado (caso 16), para no pintar en castellano y saltar.
+      if (idioma === 'ca') { document.documentElement.style.visibility = 'hidden'; }
+    })();
+  </script>
+  <style>{{examen_estilos.css}}</style>
 </head>
 <body>
-  <header class="cabecera no-imprimir">
-    <div class="cabecera-interior">
-      <h1>Corrección del examen (docente)</h1>
-      <p class="aviso" role="note"><strong>Este archivo contiene las respuestas correctas:</strong> no lo publiques ni lo compartas con el alumnado. Su única protección es no publicarlo (no lleva contraseña ni cifrado).</p>
-      <p class="subtitulo">Byte IA · Inteligencia artificial con criterio</p>
+  <main>
+    <div class="barra-examen">
+      <div class="selector-idioma" role="group" aria-label="{{texto:idioma}}">
+        <button type="button" class="boton-idioma" data-idioma-opcion="es" lang="es" aria-pressed="true" aria-label="{{texto:castellano-es}}">ES</button>
+        <span class="selector-idioma-separador" aria-hidden="true">|</span>
+        <button type="button" class="boton-idioma" data-idioma-opcion="ca" lang="ca" aria-pressed="false" aria-label="{{texto:catalan-ca}}">CA</button>
+      </div>
     </div>
-  </header>
-
-  <main id="contenido">
-    <!-- Pantalla 1: cargar las entregas y ver al alumnado -->
+    <!-- Corrección docente: esta plantilla NO lleva claves; las aporta
+         docente/claves/examen_claves.js solo al ensamblar en local. La página
+         generada (docente/corregir.html) es privada y no se publica. -->
     <section id="pantalla-lista" aria-labelledby="titulo-lista">
-      <h2 id="titulo-lista" tabindex="-1">Corregir el examen</h2>
-      <div class="tarjeta">
-        <ol>
-          <li>Pide al alumnado el archivo de entrega (<code>.json</code>) que descarga al terminar el examen.</li>
-          <li>Cárgalos aquí. El test y el verdadero o falso se corrigen solos.</li>
-          <li>En las respuestas escritas, la página te <strong>sugiere</strong> una puntuación buscando palabras clave. Una sugerencia <strong>no cuenta hasta que la confirmes</strong>, porque buscar palabras no es entender la respuesta: tú decides.</li>
-          <li>Descarga el resumen de la clase o imprime el informe de cada alumno.</li>
-        </ol>
-        <p class="nota">Todo ocurre en este navegador: las entregas no se envían a ningún sitio. Se guardan aquí para que no pierdas la corrección; si el ordenador es compartido, pulsa «Borrar todo» al terminar.</p>
-        <p class="nota">Esta página contiene las respuestas correctas. Si la publicas en una web, cualquiera podría verlas: para un examen formal, úsala desde tu ordenador sin subirla.</p>
+      <h1 id="titulo-lista" tabindex="-1">{{texto:correccion-del-examen-docente}}</h1>
+      <p class="aviso">{{texto:pagina-privada-del-docente-contiene-las-respuestas}}</p>
+      <div class="campo">
+        <label for="campo-archivos">{{texto:cargar-entregas-del-alumnado-archivos-de-entrega}}</label>
+        <input type="file" id="campo-archivos" multiple accept=".json,application/json,text/plain">
       </div>
-      <div class="tarjeta">
-        <h3>1. Carga las entregas</h3>
-        <div class="campo">
-          <label for="campo-archivos">Archivos de entrega (.json)</label>
-          <input id="campo-archivos" type="file" accept=".json,application/json" multiple>
-        </div>
-        <details>
-          <summary>O pega el contenido de una entrega</summary>
-          <textarea id="campo-pegado" aria-label="Contenido de una entrega"></textarea>
-          <div class="fila"><button id="boton-cargar-pegado" type="button">Cargar lo pegado</button></div>
-        </details>
-        <div id="mensajes-carga" role="status"></div>
+      <div class="campo">
+        <label for="campo-pegado">{{texto:o-pega-aqui-el-contenido-de-una}}</label>
+        <textarea id="campo-pegado" rows="6"></textarea>
       </div>
-      <div class="tarjeta">
-        <h3>2. Alumnado</h3>
-        <p id="sin-alumnos" class="nota">Todavía no hay entregas cargadas.</p>
-        <div class="tabla-contenedor">
-          <table id="tabla-alumnos" hidden>
-            <thead><tr><th>Nombre</th><th>Curso</th><th class="numero">Test y V/F (de 6)</th><th class="numero">Escritas confirmadas (de 4)</th><th class="numero">Nota</th><th>Estado</th><th><span class="no-imprimir">Acción</span></th></tr></thead>
-            <tbody id="cuerpo-alumnos"></tbody>
-          </table>
-        </div>
-        <div class="fila">
-          <button id="boton-csv" type="button" disabled>Descargar el resumen de la clase (CSV)</button>
-          <button id="boton-borrar-todo" type="button" disabled>Borrar todo de este navegador</button>
-        </div>
+      <div class="pie-examen">
+        <button type="button" class="boton boton-primario" id="boton-cargar-pegado">{{texto:cargar-la-entrega-pegada}}</button>
+        <button type="button" class="boton boton-claro" id="boton-csv">{{texto:descargar-el-resumen-de-la-clase-csv}}</button>
+        <button type="button" class="boton boton-claro" id="boton-borrar-todo">{{texto:borrar-todas-las-entregas}}</button>
       </div>
+      <div id="mensajes-carga" role="status"></div>
+      <p id="sin-alumnos">{{texto:todavia-no-hay-entregas-cargadas}}</p>
+      <table id="tabla-alumnos" aria-label="{{texto:alumnado}}">
+        <tbody id="cuerpo-alumnos"></tbody>
+      </table>
     </section>
-
-    <!-- Pantalla 2: corrección de un alumno (la rellena el programa) -->
-    <section id="pantalla-correccion" hidden aria-label="Corrección de un alumno"></section>
+    <section id="pantalla-correccion" hidden></section>
   </main>
 
   <dialog id="dialogo-borrar" aria-labelledby="titulo-dialogo-borrar">
-    <h2 id="titulo-dialogo-borrar">¿Borrar todo?</h2>
-    <p>Se borrarán de este navegador todas las entregas y todas las correcciones. Esto no se puede deshacer. Descarga antes el resumen si lo necesitas.</p>
-    <div class="fila">
-      <button id="boton-no-borrar" type="button">No, volver</button>
-      <button id="boton-si-borrar" class="principal" type="button">Sí, borrar todo</button>
+    <h2 id="titulo-dialogo-borrar">{{texto:borrar-todas-las-entregas}}</h2>
+    <p>{{texto:seguro-que-quieres-borrar-todas-las-entregas}}</p>
+    <div class="pie-examen">
+      <button type="button" class="boton boton-claro" id="boton-no-borrar">{{texto:no-conservar}}</button>
+      <button type="button" class="boton boton-primario" id="boton-si-borrar">{{texto:si-borrar-todo}}</button>
     </div>
   </dialog>
 
+{{contenido:es/examen}}
+{{contenido:es/textos}}
   <script>
-{{examen_preguntas.js}}{{examen_claves.js}}{{examen_logica.js}}{{examen_docente.js}}  </script>
+  (function () {
+    var idioma = 'es';
+    try {
+      var pedido = /[?&]idioma=(es|ca)(?:&|$)/.exec(window.location.search);
+      var guardado = localStorage.getItem('byte-ia-idioma');
+      if (pedido) { idioma = pedido[1]; }
+      else if (guardado === 'es' || guardado === 'ca') { idioma = guardado; }
+    } catch (error) { /* sin almacenamiento: castellano */ }
+    if (idioma === 'ca') {
+      // Carga ordenada sin document.write (caso 16): async=false mantiene
+      // el orden frente a otros guiones dinámicos y la CSP script-src
+      // 'self' lo permite igual que antes. La página sigue oculta hasta
+      // aplicar el diccionario, así el primer pintado visible ya es en
+      // catalán; si el archivo falta o tarda demasiado, se muestra en
+      // castellano en vez de dejar la página en blanco.
+      var mostrar = function () { document.documentElement.style.visibility = ''; };
+      var guion = document.createElement('script');
+      guion.src = '../traducciones-ca.js';
+      guion.async = false;
+      guion.onload = function () {
+        if (window.BYTE_IA_CA_DATOS) { window.BYTE_IA_CA = window.BYTE_IA_CA_DATOS; }
+        if (window.BYTE_IA_APLICAR_TRADUCCIONES) {
+          window.BYTE_IA_APLICAR_TRADUCCIONES();
+          mostrar();
+        }
+        // Si el diccionario llega antes que el bloque principal,
+        // js_idioma.js muestra la página tras su pasada inicial.
+      };
+      guion.onerror = mostrar;
+      window.setTimeout(mostrar, 10000);
+      document.head.appendChild(guion);
+    }
+  })();
+  </script>
+  <script>
+  'use strict';
+  {{js_contenido.js}}
+  {{js_ui_comun.js}}
+  {{examen_preguntas.js}}
+  {{examen_logica.js}}
+  {{examen_claves.js}}
+  {{examen_docente.js}}
+  {{js_traducciones_ca.js}}
+  {{js_idioma.js}}
+  </script>
 </body>
 </html>

@@ -1,0 +1,426 @@
+{
+ "textos": {
+  "volver": {
+   "es": "Volver a Byte IA Academy",
+   "ca": "Tornar a Byte IA Academy"
+  },
+  "misiones": {
+   "es": "Misiones",
+   "ca": "Missions"
+  },
+  "empezar": {
+   "es": "Empezar",
+   "ca": "Començar"
+  },
+  "repetir": {
+   "es": "Repetir",
+   "ca": "Repetir"
+  },
+  "bloqueada": {
+   "es": "Bloqueada: completa la misión anterior.",
+   "ca": "Bloquejada: completa la missió anterior."
+  },
+  "acierto": {
+   "es": "¡Correcto!",
+   "ca": "Correcte!"
+  },
+  "fallo": {
+   "es": "Esa no es. Prueba otra vez.",
+   "ca": "Aquesta no és. Prova-ho una altra vegada."
+  },
+  "siguiente": {
+   "es": "Siguiente",
+   "ca": "Següent"
+  },
+  "terminar": {
+   "es": "Terminar misión",
+   "ca": "Acabar la missió"
+  },
+  "completada": {
+   "es": "Misión completada. Estrellas: {n} de 3.",
+   "ca": "Missió completada. Estrelles: {n} de 3."
+  },
+  "volverMapa": {
+   "es": "Volver a las misiones",
+   "ca": "Tornar a les missions"
+  },
+  "examen": {
+   "es": "Examen de la materia",
+   "ca": "Examen de la matèria"
+  },
+  "examenBloqueado": {
+   "es": "Completa las dos misiones para abrir el examen.",
+   "ca": "Completa les dues missions per obrir l’examen."
+  },
+  "entregar": {
+   "es": "Entregar examen",
+   "ca": "Entregar l’examen"
+  },
+  "resultadoExamen": {
+   "es": "Aciertos: {n} de {total}.",
+   "ca": "Encerts: {n} de {total}."
+  },
+  "diploma": {
+   "es": "Diploma de la materia de prueba",
+   "ca": "Diploma de la matèria de prova"
+  },
+  "diplomaTexto": {
+   "es": "Has completado las dos misiones de la materia de prueba.",
+   "ca": "Has completat les dues missions de la matèria de prova."
+  },
+  "imprimir": {
+   "es": "Imprimir diploma",
+   "ca": "Imprimir el diploma"
+  },
+  "progreso": {
+   "es": "Estrellas: {n} de {total}",
+   "ca": "Estrelles: {n} de {total}"
+  },
+  "idioma": {
+   "es": "Idioma",
+   "ca": "Idioma"
+  },
+  "glosario": {
+   "es": "Glosario",
+   "ca": "Glossari"
+  },
+  "escuchar": {
+   "es": "Escuchar la teoría",
+   "ca": "Escoltar la teoria"
+  },
+  "textoGrande": {
+   "es": "Texto grande",
+   "ca": "Text gran"
+  },
+  "sinResponder": {
+   "es": "Te quedan preguntas sin responder: {n}. Respóndelas antes de entregar.",
+   "ca": "Et queden preguntes sense respondre: {n}. Respon-les abans d’entregar."
+  },
+  "examenAprobado": {
+   "es": "Examen aprobado.",
+   "ca": "Examen aprovat."
+  },
+  "examenNoAprobado": {
+   "es": "Todavía no: repasa las misiones y vuelve a intentarlo.",
+   "ca": "Encara no: repassa les missions i torna-ho a provar."
+  },
+  "tuNombre": {
+   "es": "Tu nombre para el diploma",
+   "ca": "El teu nom per al diploma"
+  },
+  "diplomaFecha": {
+   "es": "Fecha: {n}",
+   "ca": "Data: {n}"
+  },
+  "progresoRecuperado": {
+   "es": "El progreso guardado no se podía leer entero: se ha conservado todo lo que era válido.",
+   "ca": "El progrés desat no es podia llegir sencer: s’ha conservat tot el que era vàlid."
+  }
+ },
+ "etapas": [
+  {
+   "numero": 1,
+   "nombre": {
+    "es": "Etapa única de prueba",
+    "ca": "Etapa única de prova"
+   },
+   "resumen": {
+    "es": "Dos misiones cortas con los dos tipos de actividad genéricos.",
+    "ca": "Dues missions curtes amb els dos tipus d’activitat genèrics."
+   },
+   "misiones": [
+    1,
+    2
+   ]
+  }
+ ],
+ "misiones": [
+  {
+   "numero": 1,
+   "etapa": 1,
+   "titulo": {
+    "es": "Clasifica los números",
+    "ca": "Classifica els números"
+   },
+   "resumen": {
+    "es": "Di si cada número es par o impar.",
+    "ca": "Digues si cada número és parell o senar."
+   },
+   "teoria": [
+    {
+     "es": "Un número par se puede repartir en dos grupos iguales sin que sobre nada: 2, 4, 6 y 8 son pares.",
+     "ca": "Un número parell es pot repartir en dos grups iguals sense que en sobri cap: 2, 4, 6 i 8 són parells."
+    },
+    {
+     "es": "Un número impar deja uno suelto al repartirlo en dos grupos: 1, 3, 5 y 7 son impares.",
+     "ca": "Un número senar en deixa un de solt en repartir-lo en dos grups: 1, 3, 5 i 7 són senars."
+    },
+    {
+     "tipo": "lista",
+     "texto": {
+      "es": "Pares: 2, 4, 6, 8. Impares: 1, 3, 5, 7.",
+      "ca": "Parells: 2, 4, 6, 8. Senars: 1, 3, 5, 7."
+     }
+    }
+   ],
+   "actividad": {
+    "tipo": "tarjetas",
+    "instruccion": {
+     "es": "Clasifica cada número.",
+     "ca": "Classifica cada número."
+    },
+    "opciones": [
+     {
+      "valor": "par",
+      "texto": {
+       "es": "Par",
+       "ca": "Parell"
+      }
+     },
+     {
+      "valor": "impar",
+      "texto": {
+       "es": "Impar",
+       "ca": "Senar"
+      }
+     }
+    ],
+    "tarjetas": [
+     {
+      "nombre": {
+       "es": "El número 4",
+       "ca": "El número 4"
+      },
+      "categoria": "par",
+      "explicacion": {
+       "es": "4 se reparte en 2 y 2.",
+       "ca": "4 es reparteix en 2 i 2."
+      }
+     },
+     {
+      "nombre": {
+       "es": "El número 7",
+       "ca": "El número 7"
+      },
+      "categoria": "impar",
+      "explicacion": {
+       "es": "7 se reparte en 3 y 3, y sobra 1.",
+       "ca": "7 es reparteix en 3 i 3, i en sobra 1."
+      }
+     },
+     {
+      "nombre": {
+       "es": "El número 10",
+       "ca": "El número 10"
+      },
+      "categoria": "par",
+      "explicacion": {
+       "es": "10 se reparte en 5 y 5.",
+       "ca": "10 es reparteix en 5 i 5."
+      }
+     }
+    ]
+   }
+  },
+  {
+   "numero": 2,
+   "etapa": 1,
+   "titulo": {
+    "es": "Elige la respuesta",
+    "ca": "Tria la resposta"
+   },
+   "resumen": {
+    "es": "Dos preguntas cortas de sumas.",
+    "ca": "Dues preguntes curtes de sumes."
+   },
+   "teoria": [
+    {
+     "es": "Sumar es juntar cantidades. Si tienes 3 manzanas y te dan 2 más, tienes 5.",
+     "ca": "Sumar és ajuntar quantitats. Si tens 3 pomes i te’n donen 2 més, en tens 5."
+    }
+   ],
+   "actividad": {
+    "tipo": "elecciones",
+    "instruccion": {
+     "es": "Elige la respuesta correcta.",
+     "ca": "Tria la resposta correcta."
+    },
+    "rondas": [
+     {
+      "pregunta": {
+       "es": "¿Cuánto es 3 + 2?",
+       "ca": "Quant és 3 + 2?"
+      },
+      "opciones": [
+       {
+        "texto": {
+         "es": "4",
+         "ca": "4"
+        },
+        "correcta": false,
+        "comentario": {
+         "es": "Cuenta otra vez: 3, 4, 5.",
+         "ca": "Compta una altra vegada: 3, 4, 5."
+        }
+       },
+       {
+        "texto": {
+         "es": "5",
+         "ca": "5"
+        },
+        "correcta": true,
+        "comentario": {
+         "es": "3 + 2 = 5.",
+         "ca": "3 + 2 = 5."
+        }
+       },
+       {
+        "texto": {
+         "es": "6",
+         "ca": "6"
+        },
+        "correcta": false,
+        "comentario": {
+         "es": "Te has pasado de largo.",
+         "ca": "T’has passat de llarg."
+        }
+       }
+      ]
+     },
+     {
+      "pregunta": {
+       "es": "¿Cuánto es 4 + 4?",
+       "ca": "Quant és 4 + 4?"
+      },
+      "opciones": [
+       {
+        "texto": {
+         "es": "7",
+         "ca": "7"
+        },
+        "correcta": false,
+        "comentario": {
+         "es": "4 + 4 es el doble de 4.",
+         "ca": "4 + 4 és el doble de 4."
+        }
+       },
+       {
+        "texto": {
+         "es": "8",
+         "ca": "8"
+        },
+        "correcta": true,
+        "comentario": {
+         "es": "4 + 4 = 8.",
+         "ca": "4 + 4 = 8."
+        }
+       },
+       {
+        "texto": {
+         "es": "9",
+         "ca": "9"
+        },
+        "correcta": false,
+        "comentario": {
+         "es": "Cuenta otra vez con los dedos.",
+         "ca": "Compta una altra vegada amb els dits."
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "examen": {
+  "preguntas": [
+   {
+    "pregunta": {
+     "es": "¿Cuál de estos números es par?",
+     "ca": "Quin d’aquests números és parell?"
+    },
+    "opciones": [
+     {
+      "texto": {
+       "es": "5",
+       "ca": "5"
+      },
+      "correcta": false
+     },
+     {
+      "texto": {
+       "es": "6",
+       "ca": "6"
+      },
+      "correcta": true
+     },
+     {
+      "texto": {
+       "es": "9",
+       "ca": "9"
+      },
+      "correcta": false
+     }
+    ]
+   },
+   {
+    "pregunta": {
+     "es": "¿Cuánto es 2 + 3?",
+     "ca": "Quant és 2 + 3?"
+    },
+    "opciones": [
+     {
+      "texto": {
+       "es": "5",
+       "ca": "5"
+      },
+      "correcta": true
+     },
+     {
+      "texto": {
+       "es": "4",
+       "ca": "4"
+      },
+      "correcta": false
+     },
+     {
+      "texto": {
+       "es": "6",
+       "ca": "6"
+      },
+      "correcta": false
+     }
+    ]
+   }
+  ],
+  "umbralAprobado": 0.5
+ },
+ "diploma": {
+  "titulo": {
+   "es": "Diploma de la materia de prueba",
+   "ca": "Diploma de la matèria de prova"
+  }
+ },
+ "glosario": [
+  {
+   "termino": {
+    "es": "Número par",
+    "ca": "Número parell"
+   },
+   "definicion": {
+    "es": "Número que se reparte en dos grupos iguales sin que sobre nada.",
+    "ca": "Número que es reparteix en dos grups iguals sense que en sobri cap."
+   }
+  },
+  {
+   "termino": {
+    "es": "Número impar",
+    "ca": "Número senar"
+   },
+   "definicion": {
+    "es": "Número que deja uno suelto al repartirlo en dos grupos.",
+    "ca": "Número que en deixa un de solt en repartir-lo en dos grups."
+   }
+  }
+ ]
+}

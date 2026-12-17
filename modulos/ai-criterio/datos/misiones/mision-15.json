@@ -1,0 +1,24 @@
+{
+  "numero": 15,
+  "etapa": 4,
+  "titulo": "Duelo de prompts",
+  "tipoActividad": "elecciones",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Victoria en el duelo",
+  "resumen": "Cuatro instrucciones, una gana. ¿Sabes cuál?",
+  "tituloActividad": "¿Qué prompt gana?",
+  "introduccionActividad": "Para cada tarea hay cuatro instrucciones. Elige la que daría mejor resultado.",
+  "teoria": {
+    "textoPlano": "Un buen prompt (instrucción) es concreto\n\nDos instrucciones pueden pedir lo mismo y dar resultados muy distintos. Las mejores suelen tener:\n- Contexto: para qué y para quién es.\n- Tarea clara: qué quieres exactamente.\n- Formato: lista, esquema, número de frases…\n\n- Límites: qué no quieres, o que te lo explique en vez de hacerlo todo.\nQuiero saber más\n\nUn buen prompt no es el más largo. Una buena instrucción explica lo necesario: qué necesitas, para quién es, qué formato quieres y qué límites debe respetar. Añadir información útil puede mejorar el resultado; repetir palabras o escribir mucho sin aclarar lo que quieres, no.\nAl comparar instrucciones, mira la claridad, el contexto que importa, el formato, los límites y si podrás comprobar el resultado, no cuántas palabras tiene.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "elecciones",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[15]"
+    }
+  }
+}

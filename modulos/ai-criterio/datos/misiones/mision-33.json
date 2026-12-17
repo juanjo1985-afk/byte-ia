@@ -1,0 +1,24 @@
+{
+  "numero": 33,
+  "etapa": 12,
+  "titulo": "Modelos abiertos frente a modelos cerrados",
+  "tipoActividad": "tarjetas",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Licencias leídas",
+  "resumen": "Licencias, transparencia y tarjetas de modelo.",
+  "tituloActividad": "Licencia, transparencia o tarjeta",
+  "introduccionActividad": "Decide qué estás mirando en cada caso.",
+  "teoria": {
+    "textoPlano": "Abierto no siempre significa libre\n\nUn modelo abierto comparte ciertos componentes técnicos —como pesos, código o información sobre sus datos, según el caso— para poder estudiarse o usarse bajo su licencia. Un modelo cerrado suele restringir el acceso a sus componentes internos y se usa normalmente a través de un servicio; revisa siempre sus condiciones. Antes de usar uno, fíjate en tres cosas:\n- Licencia: qué puedes hacer con él (usarlo, cambiarlo, venderlo) y qué no.\n- Transparencia (qué se cuenta de su creación): qué se sabe de cómo se creó y con qué datos.\n- Tarjeta de modelo: ficha con para qué sirve, con qué datos se entrenó, sus límites y sus riesgos.\nQue un modelo sea abierto no lo hace seguro ni correcto: revisa su tarjeta y usa solo lo que entiendas, con una persona adulta.\nQuiero saber más\n\nLos modelos abiertos y cerrados se diferencian en qué componentes y permisos ofrece su licencia: pesos, código, datos, uso y modificaciones. Un modelo puede compartir algunos elementos y restringir otros. «Abierto» no significa automáticamente seguro o gratuito.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "tarjetas",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[33]"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "numero": 2,
+  "etapa": 1,
+  "titulo": "El taller de prompts (instrucciones)",
+  "tipoActividad": "taller",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "resumen": "Mezcla pistas y descubre cómo genera una respuesta la IA.",
+  "tituloActividad": "Construye tu prompt (instrucción)",
+  "teoria": {
+    "textoPlano": "La IA no lee la mente\n\nUna IA responde a partir de tu instrucción y del contexto que tenga (la conversación, los archivos o las herramientas que le des). Cada pista del prompt (instrucción) le dice qué buscar: un personaje, una acción, un estilo…\n\nCuantas más pistas claras le des, más se parecerá el resultado a lo que tienes en la cabeza.\nOjo: aquí Byte lo hace de forma sencilla, combinando imágenes ya preparadas. Una IA de verdad genera una imagen nueva a partir de patrones que aprendió de muchísimas imágenes; no pega piezas ya preparadas.\nUn buen prompt ayuda, pero no lo controla todo. Indica el objetivo, el contexto, el formato y para quién es. Aunque la instrucción sea clara, la IA puede equivocarse: revisa siempre el resultado.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "imagen": {
+    "ruta": "imagenes/mision2-ejemplo-instruccion.png",
+    "textoAlternativo": "Una instrucción escrita, «un dragón cocinero bailando», y la imagen que crea la IA a partir de ella: un dragón verde con gorro de cocinero que baila junto a una olla.",
+    "leyenda": "Tú escribes una instrucción (prompt) y la IA crea una imagen a partir de ella."
+  },
+  "actividad": {
+    "tipo": "taller",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[2]"
+    }
+  },
+  "introduccionActividad": "Elige un personaje, una acción y un estilo. Habrás conseguido la actividad cuando veas cómo cambia el resultado al cambiar una pista."
+}

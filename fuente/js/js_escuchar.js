@@ -26,7 +26,7 @@
 
     // ¿Puede este navegador leer en voz alta?
     function escuchaDisponible() {
-      return ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+      return Boolean(window.speechSynthesis) && Boolean(window.SpeechSynthesisUtterance);
     }
 
     // Lee la velocidad guardada en este dispositivo; si no hay ninguna válida, devuelve «normal»
@@ -82,7 +82,7 @@
       if (!contenido) { return []; }
       const copia = contenido.cloneNode(true);
       // Se quitan las partes que no son temario: la figura, el botón del glosario y los enlaces a otras webs
-      copia.querySelectorAll('figure, .enlace-glosario, .recursos-externos').forEach(function (nodo) { nodo.remove(); });
+      copia.querySelectorAll(textoContenido('figure-enlace-glosario-recursos-externos')).forEach(function (nodo) { nodo.remove(); });
       // Un salto de línea se convierte en una pausa: textContent lo ignoraría y las palabras quedarían pegadas
       copia.querySelectorAll('br').forEach(function (salto) { salto.replaceWith(' . '); });
       const bloques = [normalizarParaVoz('Misión ' + numero + ': ' + listaMisiones[numero - 1].titulo)];
@@ -129,7 +129,7 @@
             actual = actual ? actual + ' ' + parte : parte;
           });
         });
-        if (actual) { trozos.push(actual); }
+        trozos.push(actual);
       });
       return trozos.filter(function (trozo) { return /[\p{L}\p{N}]/u.test(trozo); });
     }
@@ -163,10 +163,11 @@
       return /^google/i.test(voz.name);
     }
 
-    // Puntuación de una voz para la elección automática: 10 si es de Google, 8 si parece natural, 2 si es de España y 1 si funciona en el propio dispositivo.
-    // Así «Google español» (de España) gana a todas las demás; sin ella, las voces naturales; y sin ellas, la mejor voz del propio dispositivo.
+    // Puntuación de una voz: funcionar en el propio dispositivo vale 100, más que todo lo demás junto
+    // (10 si es de Google, 8 si parece natural y 2 si es de España). Así la elección automática nunca
+    // prefiere una voz por internet: esa solo se usa si la persona la elige expresamente en el selector.
     function puntosDeVoz(voz) {
-      return (esVozDeGoogle(voz) ? 10 : 0) + (pareceVozNatural(voz) ? 8 : 0) + (/^es[-_]ES$/i.test(voz.lang) ? 2 : 0) + (voz.localService ? 1 : 0);
+      return (voz.localService ? 100 : 0) + (esVozDeGoogle(voz) ? 10 : 0) + (pareceVozNatural(voz) ? 8 : 0) + (/^es[-_]ES$/i.test(voz.lang) ? 2 : 0);
     }
 
     // La mejor voz en español del propio dispositivo, para seguir leyendo si falla una voz por internet (por ejemplo, sin conexión); null si no hay ninguna
@@ -175,13 +176,16 @@
       return locales.length > 0 ? locales.slice().sort(function (a, b) { return puntosDeVoz(b) - puntosDeVoz(a); })[0] : null;
     }
 
-    // Elige la voz: la que haya elegido la persona, si sigue existiendo, y si no la mejor según puntosDeVoz (primero las naturales, luego las de España y luego las del dispositivo)
+    // Elige la voz: la que haya elegido expresamente la persona, si sigue existiendo (aunque sea por
+    // internet, porque esa elección es suya y el selector lo indica); si no, la mejor voz DEL PROPIO
+    // DISPOSITIVO. Sin voz local ni elección expresa devuelve null y no se lee nada: nunca se manda
+    // el texto a un servicio de voz por internet por defecto (privacidad del alumnado).
     function elegirVozEnEspanol() {
       const voces = vocesEnEspanol();
-      if (voces.length === 0) { return null; }
       const elegida = voces.find(function (voz) { return claveDeVoz(voz) === escucha.claveVoz; });
       if (elegida) { return elegida; }
-      return voces.slice().sort(function (a, b) { return puntosDeVoz(b) - puntosDeVoz(a); })[0];
+      const locales = voces.filter(function (voz) { return voz.localService; });
+      return locales.length > 0 ? locales.slice().sort(function (a, b) { return puntosDeVoz(b) - puntosDeVoz(a); })[0] : null;
     }
 
     // Lee la voz elegida y guardada en este dispositivo; vacía significa «automática»
@@ -204,11 +208,11 @@
         if (!principal) { return; }
         const numero = Number(barra.getAttribute('data-escucha'));
         const esta = escucha.mision === numero && escucha.estado !== 'parada';
-        principal.textContent = esta ? (escucha.estado === 'pausada' ? '▶ Seguir' : '⏸ Pausar') : '🔊 Escuchar la teoría';
+        principal.textContent = esta ? (escucha.estado === 'pausada' ? '▶ Seguir' : '⏸ Pausar') : textoContenido('escuchar-la-teoria');
         barra.querySelector('.escucha-parar').disabled = !esta;
         barra.querySelector('.escucha-progreso').textContent = esta ? (escucha.indice + 1) + ' de ' + escucha.trozos.length : '';
         let mensaje = '';
-        if (esta) { mensaje = escucha.estado === 'pausada' ? 'En pausa.' : 'Leyendo…' + (escucha.usandoRespaldo ? ' con una voz de este dispositivo.' : ''); }
+        if (esta) { mensaje = escucha.estado === 'pausada' ? textoContenido('en-pausa') : textoContenido('leyendo') + (escucha.usandoRespaldo ? textoContenido('trozo-con-una-voz-de-este-dispositivo') : ''); }
         else if (escucha.aviso && escucha.aviso.mision === numero) { mensaje = escucha.aviso.texto; }
         barra.querySelector('.escucha-estado').textContent = mensaje;
         barra.querySelector('.escucha-velocidad').value = escucha.velocidad;
@@ -224,11 +228,11 @@
         const numero = Number(barra.getAttribute('data-escucha'));
         barra.innerHTML = '';
         if (!escuchaDisponible()) {
-          barra.appendChild(crearNodo('p', 'nota-escucha', 'Tu navegador no puede leer en voz alta. Prueba con otro navegador para escuchar la teoría.'));
+          barra.appendChild(crearNodo('p', 'nota-escucha', textoContenido('tu-navegador-no-puede-leer-en-voz')));
           return;
         }
-        barra.appendChild(crearBoton('🔊 Escuchar la teoría', 'boton-primario escucha-principal', function () { alPulsarEscuchar(numero); }));
-        barra.appendChild(crearBoton('⏹ Parar', 'boton-claro escucha-parar', pararEscucha));
+        barra.appendChild(crearBoton(textoContenido('escuchar-la-teoria'), textoContenido('boton-primario-escucha-principal'), function () { alPulsarEscuchar(numero); }));
+        barra.appendChild(crearBoton('⏹ Parar', textoContenido('boton-claro-escucha-parar'), pararEscucha));
 
         // La etiqueta y el selector de velocidad van juntos para que no se separen en pantallas estrechas
         const grupo = crearNodo('div', 'escucha-grupo-velocidad');
@@ -248,7 +252,7 @@
         grupo.appendChild(selector);
         barra.appendChild(grupo);
 
-        // La voz: «Automática» elige la más natural; la persona puede elegir otra de la lista (se rellena en rellenarSelectoresDeVoz)
+        // La voz: «Automática» elige solo voces del propio dispositivo; la persona puede elegir otra de la lista (se rellena en rellenarSelectoresDeVoz)
         const grupoVoz = crearNodo('div', 'escucha-grupo-voz');
         const etiquetaVoz = crearNodo('label', 'escucha-etiqueta', 'Voz');
         etiquetaVoz.setAttribute('for', 'escucha-voz-' + numero);
@@ -294,11 +298,18 @@
       // Se despliega la teoría para poder seguir el texto con los ojos mientras se escucha
       const desplegable = document.querySelector('#vista-mision-' + numero + ' details.teoria');
       if (desplegable) { desplegable.open = true; }
+      escucha.voz = elegirVozEnEspanol();
+      if (!escucha.voz) {
+        // Sin voz del dispositivo ni elección expresa de una por internet no se lee:
+        // se avisa en la barra para que un adulto decida si elige una voz por internet.
+        escucha.aviso = { mision: numero, texto: textoContenido('no-hay-una-voz-de-este-dispositivo') };
+        actualizarBarrasDeEscucha();
+        return;
+      }
       escucha.mision = numero;
       escucha.trozos = trozos;
       escucha.indice = 0;
       escucha.estado = 'leyendo';
-      escucha.voz = elegirVozEnEspanol();
       escucha.usandoRespaldo = false;
       escucha.aviso = null;
       leerTrozoActual();
@@ -307,10 +318,19 @@
     // Lee el trozo en el que se está; al acabar, pasa al siguiente y, tras el último, termina
     function leerTrozoActual() {
       if (escucha.indice >= escucha.trozos.length) { terminarEscucha(); return; }
+      if (!escucha.voz) {
+        // Sin voz del dispositivo ni elección expresa no se lee con la voz por
+        // defecto del navegador (podría ser por internet): se para y se avisa.
+        const mision = escucha.mision;
+        pararEscucha(false);
+        escucha.aviso = { mision: mision, texto: textoContenido('no-hay-una-voz-de-este-dispositivo') };
+        actualizarBarrasDeEscucha();
+        return;
+      }
       const ficha = escucha.ficha;
       const locucion = new SpeechSynthesisUtterance(escucha.trozos[escucha.indice]);
-      locucion.lang = escucha.voz ? escucha.voz.lang : 'es-ES';
-      if (escucha.voz) { locucion.voice = escucha.voz; }
+      locucion.lang = escucha.voz.lang;
+      locucion.voice = escucha.voz;
       locucion.rate = ritmoDeEscucha();
       // Los avisos de una locución antigua (de otra ficha) se ignoran
       locucion.onend = function () {
@@ -337,7 +357,7 @@
         }
         pararEscucha(false);
         if (!interrumpida) {
-          escucha.aviso = { mision: mision, texto: 'No se ha podido leer en voz alta en este dispositivo.' };
+          escucha.aviso = { mision: mision, texto: textoContenido('no-se-ha-podido-leer-en-voz') };
           actualizarBarrasDeEscucha();
         }
       };
@@ -383,7 +403,7 @@
     function terminarEscucha() {
       const mision = escucha.mision;
       pararEscucha(false);
-      escucha.aviso = { mision: mision, texto: 'Lectura terminada.' };
+      escucha.aviso = { mision: mision, texto: textoContenido('lectura-terminada') };
       actualizarBarrasDeEscucha();
     }
 
@@ -409,12 +429,12 @@
         selector.innerHTML = '';
         const automatica = document.createElement('option');
         automatica.value = '';
-        automatica.textContent = 'Automática (la más natural)';
+        automatica.textContent = textoContenido('automatica-solo-voz-del-dispositivo');
         selector.appendChild(automatica);
         voces.forEach(function (voz) {
           const opcion = document.createElement('option');
           opcion.value = claveDeVoz(voz);
-          opcion.textContent = voz.name + (voz.localService ? '' : ' · por internet');
+          opcion.textContent = voz.name + (voz.localService ? '' : textoContenido('trozo-por-internet'));
           selector.appendChild(opcion);
         });
         selector.value = escucha.claveVoz;

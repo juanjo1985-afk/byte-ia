@@ -1,0 +1,24 @@
+{
+  "numero": 25,
+  "etapa": 8,
+  "titulo": "Laboratorios guiados de IA generativa",
+  "tipoActividad": "laboratorio",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Pruebas con método",
+  "resumen": "Experimenta paso a paso y apunta lo que aprendes.",
+  "tituloActividad": "Tu primer experimento",
+  "introduccionActividad": "Prueba varias instrucciones, mira qué resultado da cada una y saca una conclusión.",
+  "teoria": {
+    "textoPlano": "Experimentar paso a paso\n\nUna buena forma de aprender IA generativa es hacer experimentos pequeños y guiados: cambias una cosa, observas qué pasa y apuntas lo que has aprendido.\n- Pregunta. Qué quieres averiguar.\n- Hipótesis. Qué crees que va a pasar.\n- Prueba. Cambias una sola cosa y lo repites con el mismo tema.\n- Conclusión. Lo que ha pasado de verdad, no lo que esperabas.\nSi el resultado te sorprende, apúntalo: ahí se aprende más.\nQuiero saber más\n\nEste laboratorio es una simulación con respuestas y puntuaciones preparadas. No se está ejecutando un modelo real. Sirve para practicar cómo definir un objetivo y evaluar claridad, límites y utilidad, no para medir el rendimiento de una IA concreta.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "laboratorio",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[25]"
+    }
+  }
+}

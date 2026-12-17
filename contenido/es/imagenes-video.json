@@ -1,0 +1,15 @@
+{
+ "COLORES_DE_ILUSTRACION": {
+  "fondo": "#1B2257",
+  "panel": "#232C6B",
+  "texto": "#E8EDFF",
+  "lima": "#B8FF3C",
+  "cian": "#35E0FF",
+  "magenta": "#FF3D81",
+  "amarillo": "#FFD23F",
+  "rojo": "#FF5468",
+  "verde": "#5FE39A",
+  "papel": "#FFF6D6",
+  "tinta": "#2A2A44"
+ }
+}

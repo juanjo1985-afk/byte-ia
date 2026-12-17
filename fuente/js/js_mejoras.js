@@ -41,7 +41,41 @@
     }
 
     // Ficha para familias y docentes; el apartado «Contacto» solo sale si CONTACTO_DE_LA_FICHA tiene texto.
+    // Pinta progresión curricular y rúbrica docente desde el JSON (C-08/C-11).
+    function pintarGuiaDocente() {
+      const zonaProgresion = document.getElementById('progresion-curricular');
+      const zonaRubrica = document.getElementById('rubrica-docente');
+      if (!zonaProgresion || zonaProgresion.childElementCount > 0) { return; }
+      const notaP = document.createElement('p');
+      notaP.textContent = PROGRESION_CURRICULAR.nota;
+      zonaProgresion.appendChild(notaP);
+      const listaHilos = document.createElement('ul');
+      PROGRESION_CURRICULAR.hilos.forEach(function (hilo) {
+        const elemento = document.createElement('li');
+        elemento.textContent = hilo.hilo + ': ' + hilo.vueltas;
+        listaHilos.appendChild(elemento);
+      });
+      zonaProgresion.appendChild(listaHilos);
+      const notaR = document.createElement('p');
+      notaR.textContent = RUBRICA_DOCENTE_EXAMEN_FINAL.nota;
+      zonaRubrica.appendChild(notaR);
+      const listaNiveles = document.createElement('ul');
+      RUBRICA_DOCENTE_EXAMEN_FINAL.niveles.forEach(function (nivel) {
+        const elemento = document.createElement('li');
+        elemento.textContent = nivel.nivel + ': ' + nivel.criterio;
+        listaNiveles.appendChild(elemento);
+      });
+      RUBRICA_DOCENTE_EXAMEN_FINAL.porPregunta.forEach(function (entrada) {
+        const elemento = document.createElement('li');
+        elemento.textContent = entrada.pregunta + ': ' + entrada.criterio;
+        listaNiveles.appendChild(elemento);
+      });
+      zonaRubrica.appendChild(listaNiveles);
+    }
+
+    // Abre la ficha para familias y docentes, pintando antes la guía docente.
     function abrirFamilias() {
+      pintarGuiaDocente();
       const contacto = (typeof CONTACTO_DE_LA_FICHA === 'string') ? CONTACTO_DE_LA_FICHA.trim() : '';
       document.getElementById('apartado-contacto-ficha').hidden = !contacto;
       document.getElementById('texto-contacto-ficha').textContent = contacto;
@@ -52,16 +86,16 @@
 
     let enlacePendiente = '';
 
-    // Muestra el aviso de salida antes de abrir un enlace a otra web; solo admite direcciones http o https.
+    // Muestra el aviso de salida antes de abrir un enlace a otra web; solo admite direcciones https.
     function pedirSalida(direccion, aviso) {
       let sitio = '';
       try {
         const url = new URL(direccion);
-        if (url.protocol !== 'https:' && url.protocol !== 'http:') { return; }
+        if (url.protocol !== 'https:') { return; }
         sitio = url.hostname;
       } catch (error) { return; }
       enlacePendiente = direccion;
-      document.getElementById('texto-salida').textContent = 'Este enlace te lleva a ' + sitio + '.';
+      document.getElementById('texto-salida').textContent = textoContenido('este-enlace-te-lleva-a') + sitio + '.';
       const extra = document.getElementById('aviso-salida-extra');
       extra.textContent = aviso || '';
       extra.hidden = !aviso;
@@ -96,14 +130,17 @@
 
 // Alternativa para navegadores antiguos sin :has(): marca con clases la opción elegida y la que tiene el foco del teclado (el CSS usa :has() cuando existe)
 (function () {
-  function etiquetaDe(entrada) { return entrada.closest ? entrada.closest('label.examen-opcion, label.opcion, label.nivel') : null; }
+  // Devuelve la etiqueta que envuelve a una entrada de opción (radio o casilla), o null si no está dentro de ninguna.
+  function etiquetaDe(entrada) { return entrada.closest(textoContenido('label-examen-opcion-label-opcion-label-nivel')); }
+  // Marca con la clase «marcada» la etiqueta de cada opción elegida y desmarca las demás.
   function refrescarTodo() {
-    document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(function (entrada) {
+    document.querySelectorAll(textoContenido('input-type-radio-input-type-checkbox')).forEach(function (entrada) {
       const etiqueta = etiquetaDe(entrada);
       if (etiqueta) { etiqueta.classList.toggle('marcada', entrada.checked); }
     });
   }
   let pendiente = false;
+  // Pide un refresco de marcas en el siguiente fotograma; si ya hay uno pendiente, no encola otro.
   function pedirRefresco() { if (pendiente) { return; } pendiente = true; requestAnimationFrame(function () { pendiente = false; refrescarTodo(); }); }
   document.addEventListener('change', function (evento) { if (evento.target && evento.target.tagName === 'INPUT') { refrescarTodo(); } });
   document.addEventListener('focusin', function (evento) {

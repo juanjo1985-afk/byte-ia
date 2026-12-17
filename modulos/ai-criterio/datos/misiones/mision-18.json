@@ -1,0 +1,24 @@
+{
+  "numero": 18,
+  "etapa": 5,
+  "titulo": "Memoria y equipos de agentes",
+  "tipoActividad": "tarjetas",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Equipo en orden",
+  "resumen": "Qué puede recordar un agente y cómo trabajan varios juntos.",
+  "tituloActividad": "¿Lo guarda o no?",
+  "introduccionActividad": "Decide qué puede recordar un agente de estudio, qué datos no necesita, cuáles requieren permiso y protección, qué es de otras personas y cuándo hay que preguntar antes a un adulto.",
+  "teoria": {
+    "textoPlano": "Qué recuerda un agente (y qué no debería)\n\nUn agente puede guardar información para no empezar de cero. Eso es la memoria de un agente. Es útil, pero lo que guarda puede acabar donde no esperas.\n- Sí, mientras dure la tarea: el tema, el formato que prefieres, los pasos ya hechos.\n- No: contraseñas, direcciones, teléfonos, fotos tuyas y conversaciones privadas de otras personas.\nVarios agentes, un equipo\n\nSe reparte el trabajo: uno investiga, otro organiza y otro revisa. Los errores también pasan de uno a otro, así que una persona debe supervisar el resultado final.\nMás agentes no significan menos supervisión.\nQuiero saber más\n\nUn agente puede guardar información para no empezar de cero: tus preferencias, el tema que estudias, lo que ya ha hecho.\nA veces se reparte el trabajo: un agente investiga, otro organiza y otro revisa el resultado. Cada uno se especializa, pero los errores también pasan de uno a otro.\nLa memoria de una aplicación puede guardar preferencias o datos para utilizarlos más adelante. Cuanto más se guarda, mayor puede ser el riesgo de exposición. Guarda solo lo necesario, revisa los permisos y evita incluir datos personales de otras personas.\n¿La IA recuerda como una persona? No exactamente. La ventana de contexto es la información que un modelo puede tener en cuenta mientras responde. La memoria persistente es otra cosa: algunos servicios guardan datos para usarlos en conversaciones posteriores. No todos los sistemas la tienen: no des por hecho que una IA recuerda u olvida algo sin comprobarlo.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "tarjetas",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[18]"
+    }
+  }
+}

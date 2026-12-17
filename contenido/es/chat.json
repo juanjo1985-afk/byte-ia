@@ -1,0 +1,241 @@
+{
+ "ENLACES_DE_AYUDA_EN": [
+  "peligro",
+  "apoyo",
+  "riesgo-en-linea"
+ ],
+ "ENLACES_DE_AYUDA": [
+  {
+   "texto": "Chat de ANAR",
+   "url": "https://chatanar.es/"
+  },
+  {
+   "texto": "Web de ANAR (anar.org)",
+   "url": "https://www.anar.org/"
+  }
+ ],
+ "PANTALLAS_DE_BYTE": [
+  {
+   "id": "reto",
+   "objetos": [
+    "reto del dia",
+    "reto diario",
+    "el reto"
+   ],
+   "nombre": "el reto del día",
+   "perfil": true
+  },
+  {
+   "id": "rapido",
+   "objetos": [
+    "modo rapido",
+    "30 segundos"
+   ],
+   "nombre": "el modo rápido",
+   "perfil": true
+  },
+  {
+   "id": "diploma",
+   "objetos": [
+    "diploma"
+   ],
+   "nombre": "el diploma",
+   "perfil": true
+  },
+  {
+   "id": "mapa",
+   "objetos": [
+    "mapa",
+    "pantalla principal",
+    "menu principal"
+   ],
+   "nombre": "el mapa",
+   "perfil": true
+  },
+  {
+   "id": "glosario",
+   "objetos": [
+    "glosario",
+    "diccionario"
+   ],
+   "nombre": "el glosario",
+   "perfil": false
+  },
+  {
+   "id": "ajustes",
+   "objetos": [
+    "ajustes",
+    "configuracion"
+   ],
+   "nombre": "los ajustes",
+   "perfil": true
+  },
+  {
+   "id": "compartir",
+   "objetos": [
+    "compartir",
+    "mi tarjeta"
+   ],
+   "nombre": "la tarjeta para compartir",
+   "perfil": true
+  },
+  {
+   "id": "avatar",
+   "objetos": [
+    "mi avatar",
+    "avatar",
+    "mis skins",
+    "skins",
+    "mi personaje",
+    "mis aspectos",
+    "aspectos"
+   ],
+   "nombre": "tu avatar",
+   "perfil": true
+  },
+  {
+   "id": "perfiles",
+   "objetos": [
+    "cambiar de usuario",
+    "cambiar de perfil",
+    "cambiar usuario",
+    "otro perfil",
+    "cerrar sesion"
+   ],
+   "nombre": "los perfiles",
+   "perfil": false
+  },
+  {
+   "id": "privacidad",
+   "objetos": [
+    "politica de privacidad",
+    "aviso de privacidad",
+    "la privacidad",
+    "privacidad"
+   ],
+   "nombre": "la página de privacidad",
+   "perfil": false
+  },
+  {
+   "id": "herramientas",
+   "objetos": [
+    "herramientas",
+    "tus herramientas"
+   ],
+   "nombre": "mis herramientas",
+   "perfil": false
+  }
+ ],
+ "AJUSTES_DE_BYTE": [
+  {
+   "id": "tema",
+   "nombre": "Tema",
+   "objetos": [
+    "modo oscuro",
+    "modo claro",
+    "tema oscuro",
+    "tema claro",
+    "modo noche",
+    "modo dia",
+    "el tema",
+    "tema"
+   ]
+  },
+  {
+   "id": "sonido",
+   "nombre": "Sonido",
+   "objetos": [
+    "sonido",
+    "sonidos",
+    "efectos de sonido"
+   ]
+  },
+  {
+   "id": "vibracion",
+   "nombre": "Vibración",
+   "objetos": [
+    "vibracion",
+    "vibrar"
+   ]
+  },
+  {
+   "id": "voz",
+   "nombre": "Voz",
+   "objetos": [
+    "voz alta",
+    "que me leas",
+    "leas en voz alta",
+    "lectura en voz alta"
+   ]
+  },
+  {
+   "id": "texto",
+   "nombre": "Texto cómodo",
+   "objetos": [
+    "texto comodo",
+    "letra comoda",
+    "modo comodo",
+    "dislexia"
+   ]
+  },
+  {
+   "id": "movimiento",
+   "nombre": "Menos movimiento",
+   "objetos": [
+    "menos movimiento",
+    "animaciones",
+    "movimiento",
+    "confeti"
+   ]
+  }
+ ],
+ "HERRAMIENTAS_DE_BYTE": [
+  {
+   "id": "datos",
+   "nombre": "el detector de datos personales",
+   "objetos": [
+    "detector de datos",
+    "datos personales",
+    "revisar datos",
+    "mis datos",
+    "mi texto",
+    "este texto",
+    "es seguro"
+   ]
+  },
+  {
+   "id": "prompts",
+   "nombre": "el mejorador de prompts",
+   "objetos": [
+    "mi prompt",
+    "mi instruccion",
+    "un prompt",
+    "prompt",
+    "instruccion"
+   ]
+  },
+  {
+   "id": "bulos",
+   "nombre": "el comprobador de bulos",
+   "objetos": [
+    "bulo",
+    "noticia",
+    "cadena",
+    "whatsapp",
+    "mensaje que me han pasado"
+   ]
+  },
+  {
+   "id": "repaso",
+   "nombre": "el repaso",
+   "objetos": [
+    "repaso",
+    "repasar",
+    "repasame",
+    "quiz",
+    "preguntame",
+    "ponme a prueba"
+   ]
+  }
+ ]
+}

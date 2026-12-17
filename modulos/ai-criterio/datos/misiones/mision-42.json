@@ -1,0 +1,24 @@
+{
+  "numero": 42,
+  "etapa": 15,
+  "titulo": "Cuándo no usar IA",
+  "tipoActividad": "elecciones",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Decidir con cabeza",
+  "resumen": "Piensa cuándo conviene usar la IA y cuándo es mejor hacerlo tú o hablar con una persona.",
+  "tituloActividad": "¿La uso o no la uso?",
+  "introduccionActividad": "Cuatro situaciones: decide qué es mejor hacer.",
+  "teoria": {
+    "textoPlano": "Saber cuándo no usarla también es una habilidad\n\nLa IA ayuda, pero no para todo.\n- Aprender: hazlo tú primero; si la IA lo hace todo, no entrenas.\n- Importante: salud, dinero o seguridad: pregunta a una persona de confianza.\n- Sentimientos: si te sientes mal, habla con una persona de confianza. Si estás en peligro o crees que puedes hacerte daño, busca ayuda adulta inmediata.\n- Privacidad: si te piden datos tuyos o de otros, mejor no darlos.\nHay apps con «amigos» o «parejas» de IA. Pueden parecer que te entienden, pero no sienten ni te conocen de verdad, y quien las hace puede guardar lo que le cuentas. Para hablar de lo que sientes, mejor una persona de confianza.\nQuiero saber más\n\nLa IA puede ayudarte, pero no es la mejor opción para todo. A veces conviene hacerlo tú, y otras veces hablar con una persona.\nCosas importantes: salud, dinero, seguridad o decisiones graves: pregunta a una persona de confianza o a un profesional.\nSentimientos: una IA no sustituye a alguien que te conoce.\nLa IA es una herramienta. Tú decides cuándo usarla y cuándo no.\nHay momentos en los que es mejor no usar IA. No la uses para sustituir a un médico, un psicólogo o un profesional que deba ayudarte; para decidir algo importante sin comprobarlo; para compartir secretos, contraseñas o datos privados; para hacer daño, engañar o suplantar a otras personas; ni para evitar pedir ayuda cuando algo te preocupa. La decisión final y la responsabilidad siguen siendo humanas.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "elecciones",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[42]"
+    }
+  }
+}

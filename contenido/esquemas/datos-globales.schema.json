@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byte-ia.local/contenido/esquemas/datos-globales.schema.json",
+  "title": "Archivo de datos de contenido (objeto de globales JS)",
+  "description": "Esquema genérico para contenido/es/*.json de datos (datos.json, examenes-bloque.json, frases.json, chat.json, herramientas.json, modulo-ai-herramientas.json, imagenes-video.json, motores.json): un objeto cuyas claves son los nombres de los globales JS actuales (p. ej. listaMisiones) y cuyos valores son el contenido JSON de cada global. El ensamblador incrusta el JSON y el cargador define esos globales, así que cada clave debe ser un identificador JS válido. No se tipa el interior de cada global (eso lo cubren las pruebas de estructura mínima y las del navegador); sí se prohíben los globales docentes del examen.",
+  "type": "object",
+  "minProperties": 1,
+  "propertyNames": {
+    "allOf": [
+      {
+        "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
+      },
+      {
+        "not": {
+          "enum": [
+            "CLAVES_DEL_EXAMEN",
+            "clavesDelExamen",
+            "examen_claves",
+            "RESPUESTAS_DEL_EXAMEN",
+            "respuestasDelExamen"
+          ]
+        }
+      }
+    ]
+  },
+  "additionalProperties": true
+}

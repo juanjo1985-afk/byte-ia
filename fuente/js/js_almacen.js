@@ -1,9 +1,34 @@
     /* =====================================================================
        2. ESTADO, PERFILES GUARDADOS Y TEMA
+       --------------------------------------------------------------------
+       Persistencia solo en localStorage del navegador (sin cookies ni servidor).
+
+       Claves (definidas en js_datos.js / módulo activo):
+         CLAVE_ALMACEN      → perfiles v3 actuales (p. ej. chispa-ia-perfiles-v3)
+         CLAVE_ALMACEN_V2   → migración desde 7 misiones
+         CLAVE_ALMACEN_V1   → migración desde un solo usuario
+         CLAVE_TEMA         → tema claro/oscuro
+
+       Forma de «almacen» en JSON:
+         { version: 4, ajustes: { desbloquearTodo: boolean }, perfiles: Perfil[] }
+
+       Forma de un Perfil (campos principales):
+         id, nombre, avatar, nivelAvatarVisto, repaso, nombreDiploma,
+         sonido, vibracion, voz, racha { ultimoDia, descanso, dias, mejor },
+         recordRapido, estrellasPorMision[], completadas[],
+         examenes, examenEnCurso, actividadEnCurso
+
+       En «repaso», por término del glosario se guarda { a, f, u }:
+         a = aciertos seguidos, f = fallos, u = último día (AAAA-MM-DD).
+         Esas letras cortas se mantienen por compatibilidad con datos ya guardados;
+         no renombrar sin migrar a todos los dispositivos del alumnado.
+
+       No cambiar CLAVE_ALMACEN ni el significado de los campos sin un plan de migración:
+       se perdería el progreso de quien ya usa la web.
        ===================================================================== */
 
     // Todos los perfiles y ajustes guardados en este dispositivo
-    let almacen = { version: 3, ajustes: { desbloquearTodo: false }, perfiles: [] };
+    let almacen = { version: 4, ajustes: { desbloquearTodo: false }, perfiles: [] };
 
     // Perfil que está jugando ahora (null si todavía no se ha elegido ninguno)
     let estadoJuego = null;
@@ -169,7 +194,7 @@
         avatar: resolverIdentificadorAvatar(datos.avatar),
         nivelAvatarVisto: Math.max(1, acotarEntero(datos.nivelAvatarVisto, 1, 5)),
         repaso: normalizarRepaso(datos.repaso),
-        nombreDiploma: typeof datos.nombreDiploma === 'string' ? datos.nombreDiploma.slice(0, 30) : '',
+        nombreDiploma: limpiarNombreDiploma(datos.nombreDiploma),
         sonido: Boolean(datos.sonido),
         vibracion: Boolean(datos.vibracion),
         voz: Boolean(datos.voz),
@@ -197,6 +222,42 @@
       return perfil;
     }
 
+
+    // Migración 41 → 42 misiones (17 dic 2026): la antigua misión 5 se partió en dos
+    // (nuevas 5 y 6) y las antiguas 6–41 pasan a 7–42. Un perfil guardado con la
+    // versión 3 (o sin versión) y arrays de 41 posiciones se reubica sin perder
+    // progreso: quien completó la antigua 5 ya hizo la teoría y la actividad de
+    // ambas mitades, así que completada y estrellas se duplican en 5 y 6. La
+    // actividad a medias de la antigua 5 (clasificar mensajes) pasa a la 6.
+    function migrarPerfil41a42(datos, versionAlmacen) {
+      if (!datos || typeof datos !== 'object') { return datos; }
+      const longitud = Math.max(
+        Array.isArray(datos.estrellasPorMision) ? datos.estrellasPorMision.length : 0,
+        Array.isArray(datos.completadas) ? datos.completadas.length : 0);
+      if (Number(versionAlmacen) >= 4 || longitud !== 41) { return datos; }
+      const reubicar = function (lista, relleno) {
+        const nueva = new Array(TOTAL_MISIONES).fill(relleno);
+        for (let posicion = 0; posicion < 41; posicion++) {
+          const valor = Array.isArray(lista) ? lista[posicion] : relleno;
+          if (posicion < 4) { nueva[posicion] = valor; }
+          else if (posicion === 4) { nueva[4] = valor; nueva[5] = valor; }
+          else { nueva[posicion + 1] = valor; }
+        }
+        return nueva;
+      };
+      const migrado = Object.assign({}, datos, {
+        estrellasPorMision: reubicar(datos.estrellasPorMision, 0),
+        completadas: reubicar(datos.completadas, false)
+      });
+      if (datos.actividadEnCurso && typeof datos.actividadEnCurso === 'object') {
+        const mision = Math.round(Number(datos.actividadEnCurso.mision));
+        if (mision >= 5 && mision <= 41) {
+          migrado.actividadEnCurso = Object.assign({}, datos.actividadEnCurso, { mision: mision + 1 });
+        }
+      }
+      return migrado;
+    }
+
     // Pasa un perfil de una versión antigua a la actual. «correspondencia» dice dónde va cada misión antigua
     function convertirPerfilAntiguo(datos, correspondencia) {
       if (!datos || typeof datos !== 'object') { return null; }
@@ -214,24 +275,32 @@
 
     // Lee los perfiles guardados (si el navegador no lo permite, se juega igualmente sin guardar)
     function cargarProgreso() {
+      borrarCopiasCorruptasCaducadas();
       try {
         const textoActual = localStorage.getItem(CLAVE_ALMACEN);
         if (textoActual) {
-          const datos = JSON.parse(textoActual);
-          if (datos && Array.isArray(datos.perfiles)) {
-            almacen.perfiles = datos.perfiles.map(normalizarPerfil).filter(Boolean).slice(0, MAXIMO_PERFILES);
+          let datos = null;
+          try {
+            datos = JSON.parse(textoActual);
+          } catch (errorCorrupto) {
+            apartarCopiaCorrupta(CLAVE_ALMACEN, textoActual);
           }
-          almacen.ajustes.desbloquearTodo = Boolean(datos && datos.ajustes && datos.ajustes.desbloquearTodo);
-          return;
+          if (datos) {
+            if (Array.isArray(datos.perfiles)) {
+              almacen.perfiles = datos.perfiles.map(function (perfil) { return normalizarPerfil(migrarPerfil41a42(perfil, datos.version)); }).filter(Boolean).slice(0, MAXIMO_PERFILES);
+            }
+            almacen.ajustes.desbloquearTodo = Boolean(datos.ajustes && datos.ajustes.desbloquearTodo);
+            return;
+          }
         }
 
-        // Migración desde la versión de 7 misiones (sesgos, vida diaria y decisiones pasan a las misiones 9, 11 y 12)
+        // Migración desde la versión de 7 misiones (sesgos, vida diaria y decisiones pasan a las misiones 10, 11 y 12)
         const textoV2 = localStorage.getItem(CLAVE_ALMACEN_V2);
         if (textoV2) {
           const datosV2 = JSON.parse(textoV2);
           if (datosV2 && Array.isArray(datosV2.perfiles)) {
             almacen.perfiles = datosV2.perfiles
-              .map(function (perfil) { return convertirPerfilAntiguo(perfil, [0, 1, 2, 3, 8, 10, 11]); })
+              .map(function (perfil) { return convertirPerfilAntiguo(perfil, [0, 1, 2, 3, 9, 11, 12]); })
               .filter(Boolean).slice(0, MAXIMO_PERFILES);
             guardarProgreso();
           }
@@ -247,10 +316,8 @@
             nombre: nombreAntiguo, nombreDiploma: nombreAntiguo,
             estrellasPorMision: datosV1.estrellasPorMision, completadas: datosV1.completadas
           }, [0, 1, 2, 3]);
-          if (perfilMigrado) {
-            almacen.perfiles.push(perfilMigrado);
-            guardarProgreso();
-          }
+          almacen.perfiles.push(perfilMigrado);
+          guardarProgreso();
         }
       } catch (error) {
         /* Sin almacenamiento disponible: el juego funciona igualmente */
@@ -260,11 +327,22 @@
     // Escudo de privacidad: devuelve el motivo por el que un nombre de perfil no vale (apellidos, números largos, correos o símbolos raros) o '' si vale.
     // Lo usan la creación de perfiles y la importación de archivos, para que ningún camino se salte las mismas reglas.
     function motivoDeNombreNoValido(nombre) {
-      if (nombre.split(' ').length >= 3) { return 'Escudo de privacidad: escribe solo tu nombre de pila o un apodo, sin apellidos.'; }
-      if (/\d{3,}|@/.test(nombre)) { return 'No escribas números largos ni correos. Usa solo tu nombre o un apodo.'; }
+      if (nombre.split(' ').length >= 3) { return textoContenido('escudo-de-privacidad-escribe-solo-tu-nombre-2'); }
+      // Correos, teléfonos (también con espacios o guiones: «6 1 2 3 4 5 6 7 8») y números largos
+      if (/\d{3,}|@/.test(nombre) || (nombre.match(/\d/g) || []).length >= 5) { return textoContenido('no-escribas-numeros-largos-telefonos-ni-correos'); }
       // Solo letras de cualquier idioma, números, emoticonos, espacios, punto, guion bajo, apóstrofo y guion.
-      if (!/^[\p{L}\p{N}\p{Extended_Pictographic} ._'-]+$/u.test(nombre)) { return 'Usa solo letras, números y espacios en el nombre.'; }
+      if (!/^[\p{L}\p{N}\p{Extended_Pictographic} ._'-]+$/u.test(nombre)) { return textoContenido('usa-solo-letras-numeros-y-espacios-en'); }
       return '';
+    }
+
+    // Nombre del diploma: dos palabras como máximo y sin correos, teléfonos ni números largos.
+    // Si no pasa el escudo, se sustituye por vacío y el diploma usa el nombre del perfil (PRIV-05).
+    function limpiarNombreDiploma(nombre) {
+      const limpio = String(nombre || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+      if (!limpio) { return ''; }
+      const motivo = motivoDeNombreNoValido(limpio);
+      // motivoDeNombreNoValido rechaza 3+ palabras; para el diploma se admiten 2 (nombre y un apellido corto no: 2 palabras)
+      return motivo === '' ? limpio : '';
     }
 
     // Nombre que llega de un archivo importado: si no cumple las reglas del escudo de privacidad, se sustituye por «Jugador».
@@ -273,13 +351,69 @@
       return (limpio !== '' && motivoDeNombreNoValido(limpio) === '') ? limpio : 'Jugador';
     }
 
-    // Guarda todo el estado (perfiles y ajustes) en localStorage; si el navegador no lo permite, el juego sigue funcionando sin guardar.
+    let avisoAlmacenamientoMostrado = false;
+
+    // Guarda todo el estado (perfiles y ajustes) en localStorage y devuelve si lo ha conseguido.
+    // Si el navegador no lo permite (cuota, modo privado), avisa una sola vez sin bloquear (TEC-08).
     function guardarProgreso() {
       try {
         localStorage.setItem(CLAVE_ALMACEN, JSON.stringify(almacen));
+        return true;
       } catch (error) {
-        /* Sin almacenamiento disponible: no pasa nada */
+        if (!avisoAlmacenamientoMostrado) {
+          avisoAlmacenamientoMostrado = true;
+          const anuncio = document.getElementById('anuncio-guia');
+          if (anuncio) { anuncio.textContent = textoContenido('aviso-sin-guardar'); }
+        }
+        return false;
       }
+    }
+
+    // Días que se conserva una copia corrupta apartada para diagnóstico; después caduca sola (caso 22).
+    const DIAS_CADUCIDAD_COPIA_CORRUPTA = 30;
+
+    // Claves de las copias corruptas apartadas de los perfiles (versión actual y anteriores).
+    function clavesCopiasCorruptas() {
+      const prefijos = [CLAVE_ALMACEN, CLAVE_ALMACEN_V2, CLAVE_ALMACEN_V1].map(function (clave) { return clave + '-corrupto-'; });
+      const claves = [];
+      try {
+        for (let indice = 0; indice < localStorage.length; indice++) {
+          const clave = localStorage.key(indice);
+          if (clave && prefijos.some(function (prefijo) { return clave.startsWith(prefijo); })) { claves.push(clave); }
+        }
+      } catch (error) { /* sin almacenamiento: no hay copias que borrar */ }
+      return claves;
+    }
+
+    // Una copia caduca a los 30 días de su fecha; sin fecha válida también se retira.
+    function copiaCorruptaCaducada(clave) {
+      const fecha = clave.slice(clave.lastIndexOf('-corrupto-') + '-corrupto-'.length);
+      const instante = Date.parse(fecha + 'T00:00:00Z');
+      return !/^\d{4}-\d{2}-\d{2}$/.test(fecha) || Number.isNaN(instante) ||
+        Date.now() - instante > DIAS_CADUCIDAD_COPIA_CORRUPTA * 24 * 60 * 60 * 1000;
+    }
+
+    // Borra las copias corruptas caducadas; se llama al cargar el progreso.
+    function borrarCopiasCorruptasCaducadas() {
+      clavesCopiasCorruptas().filter(copiaCorruptaCaducada).forEach(function (clave) {
+        try { localStorage.removeItem(clave); } catch (error) { /* sin almacenamiento */ }
+      });
+    }
+
+    // Borra todas las copias corruptas de perfiles: al borrar perfiles no debe quedar ninguna (caso 22).
+    function borrarCopiasCorruptas() {
+      clavesCopiasCorruptas().forEach(function (clave) {
+        try { localStorage.removeItem(clave); } catch (error) { /* sin almacenamiento */ }
+      });
+    }
+
+    // Aparta una copia corrupta con fecha para poder diagnosticarla (TEC-08); caduca a los 30 días.
+    function apartarCopiaCorrupta(clave, texto) {
+      borrarCopiasCorruptasCaducadas();
+      try {
+        localStorage.setItem(clave + '-corrupto-' + fechaLocalIso(), texto);
+        localStorage.removeItem(clave);
+      } catch (error) { /* sin almacenamiento: no se puede apartar */ }
     }
 
     // ---------- Tema claro u oscuro ----------
@@ -296,7 +430,7 @@
       const etiquetaColorTema = document.querySelector('meta[name="theme-color"]');
       if (etiquetaColorTema) { etiquetaColorTema.setAttribute('content', tema === 'claro' ? '#F4F4FA' : '#07070D'); }
       const boton = document.getElementById('boton-tema');
-      if (boton) { boton.setAttribute('aria-label', tema === 'claro' ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro'); }
+      if (boton) { boton.setAttribute('aria-label', tema === 'claro' ? textoContenido('cambiar-a-tema-oscuro') : textoContenido('cambiar-a-tema-claro')); }
       if (guardar) {
         try { localStorage.setItem(CLAVE_TEMA, tema); } catch (error) { /* no pasa nada */ }
       }
@@ -369,12 +503,14 @@
         semilla: avance.semilla, fallosSeguidos: avance.fallosSeguidos, dia: fechaLocalIso() });
       guardarProgreso();
     }
+    // Devuelve el avance guardado si es de hoy y de esa misión; si es de un día anterior lo borra y devuelve null.
     function leerActividadEnCurso(numeroMision) {
       const avance = estadoJuego ? estadoJuego.actividadEnCurso : null;
       if (!avance) { return null; }
       if (avance.dia < fechaLocalIso()) { estadoJuego.actividadEnCurso = null; guardarProgreso(); return null; }
       return avance.mision === numeroMision ? avance : null;
     }
+    // Borra el avance de actividad guardado, si lo hay, y guarda el progreso.
     function borrarActividadEnCurso() {
       if (estadoJuego && estadoJuego.actividadEnCurso) { estadoJuego.actividadEnCurso = null; guardarProgreso(); }
     }
@@ -394,7 +530,7 @@
 
     // El examen de una etapa se puede hacer cuando se han completado todas sus misiones
     function examenDisponible(numeroEtapa) {
-      return etapaCompletada(numeroEtapa);
+      return etapaCompletada(numeroEtapa) || almacen.ajustes.desbloquearTodo;
     }
 
     // Una etapa está superada cuando se han completado sus misiones y se ha aprobado su examen. Con el ajuste de desbloquear todo (para docentes), el examen no se exige.
@@ -437,17 +573,19 @@
       return { indice: indice, actual: actual, siguiente: siguiente, progreso: progreso };
     }
 
-    // Ruta recomendada (sin cambiar los números de las misiones ni los perfiles guardados): las etapas 1 a 4 en su orden (con la misión 11
-    // antes que la 10); después, cómo escribe un modelo (38), dónde falla (19) y las de seguridad (40 y 41); luego agentes (etapa 5), práctica
+    // Ruta recomendada: las etapas 1 a 4 en su orden (con la misión 13
+    // antes que la 11); después, cómo escribe un modelo (39), dónde falla (20) y las de seguridad (41 y 42); luego agentes (etapa 5), práctica
     // (etapas 6 a 9), evaluar (13 y 14) y, al final, la ampliación técnica (10 a 12). Lo que no esté en la lista se añade al final.
     function rutaRecomendada() {
       const ruta = [];
+      // Añade una misión a la ruta si aún no está y existe.
       function anadir(numero) { if (ruta.indexOf(numero) < 0 && listaMisiones[numero - 1]) { ruta.push(numero); } }
+      // Añade a la ruta todas las misiones de una etapa, en su orden.
       function anadirEtapa(numeroEtapa) { listaEtapas[numeroEtapa - 1].misiones.forEach(anadir); }
       [1, 2].forEach(anadirEtapa);
-      [9, 11, 10, 12].forEach(anadir);
+      [10, 12, 11, 13].forEach(anadir);
       anadirEtapa(4);
-      [38, 19, 40, 41].forEach(anadir);
+      [39, 20, 41, 42].forEach(anadir);
       [5, 6, 7, 8, 9, 13, 14, 10, 11, 12, 15].forEach(anadirEtapa);
       listaMisiones.forEach(function (mision) { anadir(mision.numero); });
       return ruta;
@@ -511,6 +649,7 @@
       document.getElementById('texto-progreso').textContent =
         'Misiones: ' + completadas + ' de ' + TOTAL_MISIONES;
       document.getElementById('contador-estrellas').textContent = totalEstrellasGanadas() + ' / ' + TOTAL_ESTRELLAS;
+      document.getElementById('contador-estrellas-texto').textContent = textoContenido('estrellas-ganadas') + ' ' + totalEstrellasGanadas() + ' / ' + TOTAL_ESTRELLAS;
     }
 
     // Guarda el resultado de una misión (nunca se pierden estrellas al repetir)

@@ -1,0 +1,37 @@
+Byte IA Academy — avisos de derechos
+====================================
+
+Versión 2026-12-17 · Estado: APROBADA por Juan Jose Gonzalez Gasalla, responsable del
+proyecto, el 2026-12-17. No consta revisión jurídica externa (ver
+docs/REGISTRO_REVISION_LEGAL.md). La web muestra la licencia como publicada
+(LICENCIA_PUBLICADA = true). La atribución de la misión 19 fue aprobada por el responsable el 17 de diciembre de 2026, sin verificación externa ni legal.
+
+1) CODIGO (fuente/, herramientas/, pruebas/, index.html, examen.html)
+   Licencia MIT. Copyright (c) 2026 Juanjo GG. Ver LICENSE.
+
+2) CONTENIDOS EDUCATIVOS del modulo ai-criterio
+   Copyright (c) 2026 Juanjo GG
+   CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+3) Mision 19 (metodo 4D / AI Fluency; antigua 18, renumerada el 2026-12-17)
+   Adapta «The AI Fluency Framework» de Rick Dakan y Joseph Feller (curso
+   «AI Fluency: Framework & Foundations», Claude Academy, consultado el
+   2026-12-14). Copyright 2025 Rick Dakan, Joseph Feller y Anthropic;
+   CC BY-NC-SA 4.0. Textos reescritos y adaptados para 11-13 anos: los cambios
+   son de Byte IA Academy. Es un proyecto independiente: no esta creado,
+   financiado ni respaldado por Anthropic y no es un curso ni un certificado.
+
+4) TIPOGRAFIAS — del sistema, como diseno (decision de Juanjo, 2026-12-17,
+   caso 13). No se distribuye ningun archivo de tipografia de terceros;
+   ver tipografias/LICENCIAS.txt
+
+5) MATERIAL DOCENTE (docente/) — privado, no se publica
+
+6) LIMITACION DE RESPONSABILIDAD
+   Material «tal cual». No sustituye supervision docente/familiar.
+   El chat de Byte es un programa de reglas, no un modelo generativo.
+   Los autores no seran responsables de danos derivados del uso, en la
+   medida maxima permitida por la ley.
+
+7) Otros modulos de conocimiento deben declarar su propia licencia de
+   contenidos y una claveAlmacen distinta.

@@ -1,0 +1,24 @@
+{
+  "numero": 14,
+  "etapa": 4,
+  "titulo": "Atrapa el deepfake",
+  "tipoActividad": "caza",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Ojo de halcón",
+  "resumen": "Encuentra los fallos típicos de las imágenes creadas con IA.",
+  "tituloActividad": "Caza de errores",
+  "introduccionActividad": "Toca las zonas que te parezcan sospechosas. Encuentra todos los errores de cada escena.",
+  "teoria": {
+    "textoPlano": "Los detalles delatan… a veces\n\nA veces las imágenes falsas tienen detalles raros, como manos, letras o sombras. Pero las buenas imágenes pueden no tener ninguno, así que lo más fiable es mirar de dónde viene la imagen.\nFíjate en…\n\n- Manos y dedos: ¿cuántos hay?\n- Texto y números: ¿se pueden leer o son garabatos?\n- Objetos que deberían ser iguales o simétricos: pendientes, gafas…\n\n- Sombras y reflejos: ¿todos apuntan hacia el mismo lado?\nLo más fiable no es la imagen, sino su origen: quién la publica, cuándo y si fuentes fiables lo confirman.\nQuiero saber más\n\nSi aparece una persona conocida diciendo algo sorprendente, no lo compartas sin comprobarlo. Fíjate en las señales, pero no te fíes solo de tus ojos ni de tus oídos: comprueba quién lo ha publicado, cuándo apareció y si otros medios fiables lo confirman.\n¿Qué método seguirías? (no da estrellas)",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde el HTML de js_datos.js. Pendiente de revisión editorial humana (docs/REVISION_41_MISIONES.md); teoria=html sigue siendo la fuente por defecto."
+  },
+  "actividad": {
+    "tipo": "caza",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[14]"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "numero": 16,
+  "etapa": 5,
+  "titulo": "De chatbot a agente",
+  "tipoActividad": "tarjetas",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Detección de agentes",
+  "resumen": "A veces la IA solo contesta; otras puede planificar pasos y usar herramientas. Aprende a distinguir cuándo actúa y quién debe vigilarla.",
+  "tituloActividad": "Chatbot o agente",
+  "introduccionActividad": "Lee cada caso y decide si es un chatbot que solo responde, un agente que actúa con herramientas, un programa de reglas fijas o una persona.",
+  "teoria": {
+    "textoPlano": "Un chatbot habla. Un agente actúa\n\nPalabras de esta misión, antes de empezar: un chatbot es un programa de conversación que solo responde. Un agente además planifica pasos y usa herramientas (buscar, abrir un archivo). El permiso es lo que tú autorizas, y supervisar es vigilar lo que hace y poder pararlo.\nUn chatbot (programa de conversación) responde a lo que le escribes. Un agente de IA va más allá cuando está configurado para ello: puede recibir un objetivo, planificar pasos, usar herramientas y revisar resultados para decidir el siguiente paso. No todos los chats son agentes, y un agente solo puede hacer lo que sus permisos permiten. Fíjate siempre en qué hace en cada caso y quién lo supervisa.\nCómo trabaja un agente\n\n- Objetivo: una persona le dice qué quiere conseguir.\n- Plan: divide el trabajo en pasos.\n- Acción: usa una herramienta (buscar, abrir un archivo…).\n- Resultado: mira qué pasó y decide el siguiente paso.\nPista rápida: un chatbot solo contesta. Un agente, además, hace un plan y usa herramientas para hacer cosas por ti. Hoy muchas apps hacen las dos cosas, así que fíjate en lo que hacen, no en su nombre.\nQuiero saber más\n\nAlgunos ejemplos\n\n- Agente de estudio: prepara preguntas y, si está configurado para ello, ajusta las pistas según tus respuestas; no es una persona profesora.\n- Agente organizador: divide un objetivo en pasos y prepara un plan.\n- Agente investigador: busca, compara fuentes y señala qué datos hay que verificar.\n- Agente de tareas: clasifica tareas, fija prioridades y propone un calendario.\n- Agente programador: propone código, lo prueba en un entorno seguro y corrige errores.\n- Equipo de agentes: uno investiga, otro organiza y otro revisa el resultado.\nLos agentes son útiles, pero se equivocan igual que cualquier IA. Y como actúan, un error puede tener consecuencias. Por eso importa saber cuándo una IA solo responde y cuándo hace cosas por su cuenta.\nUn chatbot mantiene una conversación. Un agente de IA puede además utilizar herramientas para ejecutar pasos de una tarea, según sus permisos y configuración. Algunas aplicaciones combinan ambas funciones; la etiqueta por sí sola no garantiza autonomía ni seguridad.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "tarjetas",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[16]"
+    }
+  }
+}

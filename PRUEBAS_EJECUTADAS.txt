@@ -1,3 +1,5 @@
+HISTÓRICO (7 de diciembre de 2026): suite anterior ya retirada; no describe las pruebas actuales. Ver docs/guia/pruebas.md.
+
 PRUEBAS INTERNAS EJECUTADAS (por Claude, en su entorno, con Chromium; NO verificadas por una persona ni en otros navegadores)
 Fecha: 7 de diciembre de 2026. Cada prueba se ejecutó UNA A UNA (la suite no admite ejecución en paralelo) tras reensamblar con herramientas/ensamblar.py.
 Las 32 pruebas de la suite pasaron en ejecuciones por lotes, también tras el rediseño de las 6 actividades de clasificación , tras condensar la teoría de 12 misiones, tras añadir la prueba rápida de las lecciones y tras mover el glosario a la primera aparición (mision, regresion, juego, completa, laboratorios y opciones se adaptaron a los nuevos datos). Tras el último cambio de código (mapa: «Más caminos» plegado) se repitieron completa,
@@ -103,3 +105,13 @@ PREGUNTA 11 (9-12-2026): pasan lote5 (32), lote8 (22, tras aceptar el texto «Pe
 PREGUNTA 12 (9-12-2026): con los cinco textos nuevos fallaban prueba_lote8 (límite de palabras y la frase de MCP), prueba_mision (aparece el término «Modelo» en la misión 30) y se ajustaron las comprobaciones con topes propios por misión. Pasan por tandas lote8, mision, textos, opciones, completa, regresion, byte, lecciones, juego, comparar, transparencia, lote1, lote3 a lote7, comodidad, pantallas, contraste, publicacion, estatica, agentes, criterio, academias, colabora, escuchar, probador, avatares, reanudar, laboratorios, examenes_bloque, herramientas, robustez, seguridad_chat, auditoria y csp; maquetacion con 0 desbordes y QA del navegador con 84 PASA y 0 FALLA. El QA de Python no se repitió.
 
 PREGUNTA 13 (9-12-2026): pasan mision, lote8, textos, opciones, transparencia, completa, lecciones, byte, regresion, lote1, lote3, lote4, lote5, lote7, juego, comodidad, pantallas, contraste, publicacion, estatica y examenes_bloque. La maquetación y el QA del navegador no se repitieron: cambia una viñeta de la misión 18 (115 palabras visibles, dentro del límite).
+
+QA CONTRA LA WEB PUBLICADA (10-12-2026): ver el apartado «Puesta en marcha en GitHub» de CAMBIOS_Y_PENDIENTES.md. Tope de la misión 21 subido a 140 en prueba_lote8, prueba_opciones y qa_chrome_debug (P-13 pasa en local con el cambio).
+
+GLOBO DE BYTE EN PERFILES (10-12-2026): pasan lote5 (34), byte, seguridad_chat, escuchar, lote1, lote3, lote4, lote6, lote7, lote8, completa, regresion, juego, comodidad, pantallas, contraste, transparencia y opciones; QA del navegador con el resultado indicado en la ejecución. La maquetación completa no se repitió: el cambio solo quita un globo en una pantalla.
+
+WCAG 2.2 ORIENTATIVA (10-12-2026): tras quitar la escala de la animación del globo pasan lote5 (35), comodidad, contraste, pantallas, lote4, byte, juego, completa, regresion, lote1, lote3, lote6, lote7, lote8, publicacion, transparencia y escuchar. Con la escala antigua la comprobación nueva falla (42,2 px).
+
+IPHONE REAL Y SELECTORES (10-12-2026): informe de qa-completo.html en un iPhone real recogido en CAMBIOS_Y_PENDIENTES.md. Tras corregir los selectores de la lectura en voz alta pasan lote5 (36), escuchar, contraste, comodidad, pantallas, lote4, completa, regresion, byte, juego, lote1, lote3, lote6, lote7, lote8, transparencia, publicacion y examenes_bloque; maquetacion con 0 desbordes.
+
+AVISO Y BOTÓN CREAR PERFIL (10-12-2026): pasan lote5 (37), avatares, probador, lote4, comodidad, pantallas, contraste, completa, regresion, juego, byte, lote1, lote3, lote6, lote7, lote8, publicacion y transparencia; maquetacion con 0 desbordes. Sin el margen la comprobación nueva falla (0 px).

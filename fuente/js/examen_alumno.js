@@ -9,6 +9,9 @@ const CLAVE_ENTREGA = 'byte-ia-examen-entrega';
 // Segundos que quedan cuando se avisa de que el tiempo se acaba
 const SEGUNDOS_DE_AVISO = 300;
 
+// Borrador y entrega caducan a los 30 días en este dispositivo (PRIV-02)
+const MILISEGUNDOS_CADUCIDAD = 30 * 24 * 60 * 60 * 1000;
+
 // Estado del examen. «respuestas» guarda, por número de pregunta, la letra (test), V o F (verdadero/falso) o un objeto con los textos (escritas).
 const estado = { nombre: '', curso: '', inicio: 0, cronometro: true, respuestas: {}, temporizador: null, guardado: null, avisado5: false, avisado0: false, entrega: null };
 
@@ -48,7 +51,7 @@ function preguntasSinContestar() {
   return PREGUNTAS_DEL_EXAMEN.filter(function (pregunta) { return !estaContestada(pregunta); }).map(function (pregunta) { return pregunta.numero; });
 }
 
-// Actualiza el texto «Contestadas: X de 20» de la barra
+// Actualiza el texto «Contestadas: X de 22» de la barra
 function actualizarProgreso() {
   const total = PREGUNTAS_DEL_EXAMEN.length;
   porId('progreso').textContent = 'Contestadas: ' + (total - preguntasSinContestar().length) + ' de ' + total;
@@ -56,7 +59,8 @@ function actualizarProgreso() {
 
 // Guarda en este navegador el examen empezado, para poder continuar si se cierra la página
 function guardarBorrador() {
-  guardarAlmacenado(CLAVE_BORRADOR, { nombre: estado.nombre, curso: estado.curso, inicio: estado.inicio, cronometro: estado.cronometro, respuestas: estado.respuestas });
+  const guardado = guardarAlmacenado(CLAVE_BORRADOR, { nombre: estado.nombre, curso: estado.curso, inicio: estado.inicio, guardadoEn: Date.now(), cronometro: estado.cronometro, respuestas: estado.respuestas });
+  if (!guardado) { porId('aviso-tiempo').textContent = textoContenido('aviso-sin-guardar-examen'); porId('aviso-tiempo').hidden = false; }
 }
 
 // Guarda el borrador medio segundo después de la última respuesta, para no guardar con cada letra que se escribe
@@ -81,7 +85,7 @@ function crearTituloDePregunta(pregunta) {
 function crearPreguntaTest(pregunta) {
   const conjunto = crearNodo('fieldset', 'pregunta');
   conjunto.appendChild(crearNodo('legend', '', crearTituloDePregunta(pregunta)));
-  conjunto.appendChild(crearNodo('p', 'nota', 'Elige la única respuesta correcta.'));
+  conjunto.appendChild(crearNodo('p', 'nota', textoContenido('elige-la-unica-respuesta-correcta')));
   conjunto.appendChild(crearNodo('p', 'enunciado', pregunta.enunciado));
   const opciones = crearNodo('div', 'opciones');
   pregunta.opciones.forEach(function (texto, indice) {
@@ -105,9 +109,9 @@ function crearPreguntaTest(pregunta) {
 function crearPreguntaVerdaderoFalso(pregunta) {
   const conjunto = crearNodo('fieldset', 'pregunta');
   conjunto.appendChild(crearNodo('legend', '', crearTituloDePregunta(pregunta)));
-  conjunto.appendChild(crearNodo('p', 'nota', 'Marca si la afirmación es verdadera o falsa.'));
+  conjunto.appendChild(crearNodo('p', 'nota', textoContenido('marca-si-la-afirmacion-es-verdadera-o')));
   conjunto.appendChild(crearNodo('p', 'enunciado', pregunta.enunciado));
-  const opciones = crearNodo('div', 'opciones opciones-vf');
+  const opciones = crearNodo('div', textoContenido('opciones-opciones-vf'));
   [['V', 'Verdadero'], ['F', 'Falso']].forEach(function (par) {
     const etiqueta = crearNodo('label', 'opcion');
     const boton = document.createElement('input');
@@ -128,7 +132,7 @@ function crearPreguntaVerdaderoFalso(pregunta) {
 function crearPreguntaEscrita(pregunta) {
   const conjunto = crearNodo('fieldset', 'pregunta');
   conjunto.appendChild(crearNodo('legend', '', crearTituloDePregunta(pregunta)));
-  conjunto.appendChild(crearNodo('p', 'nota', 'Responde con frases completas.'));
+  conjunto.appendChild(crearNodo('p', 'nota', textoContenido('responde-con-frases-completas')));
   conjunto.appendChild(crearNodo('p', 'enunciado', pregunta.enunciado));
   pregunta.campos.forEach(function (campo) {
     const zona = crearNodo('div', 'campo-escrito');
@@ -172,11 +176,11 @@ function actualizarCronometro() {
   const aviso = porId('aviso-tiempo');
   if (restantes <= 0 && !estado.avisado0) {
     estado.avisado0 = true;
-    aviso.textContent = 'Se ha acabado el tiempo. Termina la pregunta en la que estés y entrega el examen.';
+    aviso.textContent = textoContenido('se-ha-acabado-el-tiempo-termina-la');
     aviso.hidden = false;
   } else if (restantes <= SEGUNDOS_DE_AVISO && restantes > 0 && !estado.avisado5) {
     estado.avisado5 = true;
-    aviso.textContent = 'Quedan 5 minutos.';
+    aviso.textContent = textoContenido('quedan-5-minutos');
     aviso.hidden = false;
   }
 }
@@ -213,14 +217,22 @@ function empezarExamen(evento) {
   const nombre = limpiarTexto(porId('campo-nombre').value, 60).replace(/\n/g, ' ');
   const error = porId('error-inicio');
   if (nombre === '') {
-    error.textContent = 'Escribe tu nombre o el apodo que te haya indicado tu docente para empezar.';
+    error.textContent = textoContenido('escribe-tu-nombre-o-el-apodo-que');
+    error.hidden = false;
+    porId('campo-nombre').focus();
+    return;
+  }
+  const curso = limpiarTexto(porId('campo-curso').value, 30).replace(/\n/g, ' ');
+  const motivo = motivoDeDatosPersonales(nombre, true) || motivoDeDatosPersonales(curso, false);
+  if (motivo !== '') {
+    error.textContent = motivo;
     error.hidden = false;
     porId('campo-nombre').focus();
     return;
   }
   error.hidden = true;
   estado.nombre = nombre;
-  estado.curso = limpiarTexto(porId('campo-curso').value, 30).replace(/\n/g, ' ');
+  estado.curso = curso;
   estado.cronometro = porId('casilla-cronometro').checked;
   estado.inicio = Date.now();
   estado.respuestas = {};
@@ -231,6 +243,7 @@ function empezarExamen(evento) {
 // Comprueba que un borrador guardado tiene la forma esperada (por si alguien tocó el almacenamiento) y devuelve sus datos limpios o null
 function leerBorradorValido() {
   const borrador = leerAlmacenado(CLAVE_BORRADOR);
+  if (borrador && Number.isFinite(borrador.guardadoEn) && Date.now() - borrador.guardadoEn > MILISEGUNDOS_CADUCIDAD) { borrarAlmacenado(CLAVE_BORRADOR); return null; }
   if (!borrador || typeof borrador.nombre !== 'string' || borrador.nombre.trim() === '' || !Number.isFinite(borrador.inicio) || typeof borrador.respuestas !== 'object' || borrador.respuestas === null) { return null; }
   const respuestas = {};
   PREGUNTAS_DEL_EXAMEN.forEach(function (pregunta) {
@@ -271,8 +284,8 @@ function pedirEntrega() {
   // Se avisa con los números que se ven en pantalla (los del orden de los bloques), de menor a mayor
   const faltan = preguntasSinContestar().map(function (numero) { return numeroVisible(buscarPregunta(numero)); }).sort(function (a, b) { return a - b; });
   porId('texto-dialogo-entrega').textContent = faltan.length === 0
-    ? 'Has contestado todas las preguntas. Cuando entregues no podrás cambiar las respuestas.'
-    : 'Te quedan ' + faltan.length + (faltan.length === 1 ? ' pregunta' : ' preguntas') + ' sin contestar (' + faltan.join(', ') + '). Cuando entregues no podrás cambiar las respuestas.';
+    ? textoContenido('has-contestado-todas-las-preguntas-cuando-entregues')
+    : textoContenido('te-quedan') + faltan.length + (faltan.length === 1 ? ' pregunta' : ' preguntas') + textoContenido('trozo-sin-contestar') + faltan.join(', ') + textoContenido('cuando-entregues-no-podras-cambiar-las-respuestas');
   abrirDialogo('dialogo-entrega');
 }
 
@@ -295,7 +308,7 @@ function pintarPantallaFinal() {
     const valor = entrega.respuestas[pregunta.numero];
     return typeof valor === 'string' ? valor !== '' : Object.keys(valor).some(function (campo) { return String(valor[campo]).trim() !== ''; });
   }).length;
-  porId('resumen-final').textContent = entrega.alumno.nombre + ', has contestado ' + contestadas + ' de ' + total + ' preguntas en ' + formatearTiempo(entrega.segundos) + ' minutos.';
+  porId('resumen-final').textContent = entrega.alumno.nombre + textoContenido('has-contestado') + contestadas + ' de ' + total + textoContenido('trozo-preguntas-en') + formatearTiempo(entrega.segundos) + ' minutos.';
   porId('contenido-entrega').value = JSON.stringify(entrega, null, 2);
   porId('contenido-entrega').hidden = true;
   porId('estado-copia').textContent = '';
@@ -314,7 +327,7 @@ function descargarEntrega() {
 // Copia el contenido del archivo de entrega y avisa de si ha podido
 function copiarEntrega() {
   copiarAlPortapapeles(porId('contenido-entrega').value, porId('contenido-entrega')).then(function (copiado) {
-    porId('estado-copia').textContent = copiado ? 'Copiado.' : 'No he podido copiarlo solo: está seleccionado, cópialo con Ctrl+C (o mantén pulsado en el móvil).';
+    porId('estado-copia').textContent = copiado ? 'Copiado.' : textoContenido('no-he-podido-copiarlo-solo-esta-seleccionado');
   });
 }
 
@@ -339,8 +352,18 @@ function empezarOtroExamen() {
   mostrarPantalla('pantalla-inicio');
 }
 
+// Borra la entrega guardada en este dispositivo y vuelve al inicio (PRIV-02).
+function borrarEntregaGuardada() {
+  borrarAlmacenado(CLAVE_ENTREGA);
+  borrarAlmacenado(CLAVE_BORRADOR);
+  estado.entrega = null;
+  estado.respuestas = {};
+  mostrarPantalla('pantalla-inicio');
+}
+
 // Prepara la página: engancha los botones y muestra la pantalla que toque (examen entregado, examen empezado o inicio)
 function iniciar() {
+  porId('nota-orden-examen').textContent = DATOS_DEL_EXAMEN.notaOrden;
   porId('formulario-inicio').addEventListener('submit', empezarExamen);
   porId('boton-continuar').addEventListener('click', continuarExamen);
   porId('boton-descartar').addEventListener('click', descartarBorrador);
@@ -352,9 +375,12 @@ function iniciar() {
   porId('boton-otro').addEventListener('click', function () { if (puedeEmpezarOtroExamen()) { abrirDialogo('dialogo-reiniciar'); } });
   porId('boton-no-reiniciar').addEventListener('click', function () { cerrarDialogo('dialogo-reiniciar'); });
   porId('boton-si-reiniciar').addEventListener('click', empezarOtroExamen);
+  porId('boton-borrar-entrega').addEventListener('click', borrarEntregaGuardada);
   // Si el navegador se cierra sin querer, lo último que se ha escrito se guarda igualmente
   window.addEventListener('pagehide', function () { if (estado.temporizador !== null) { guardarBorrador(); } });
 
+  const entregaGuardada = leerAlmacenado(CLAVE_ENTREGA);
+  if (entregaGuardada && Number.isFinite(entregaGuardada.fin) && Date.now() - entregaGuardada.fin > MILISEGUNDOS_CADUCIDAD) { borrarAlmacenado(CLAVE_ENTREGA); }
   const entrega = validarEntrega(leerAlmacenado(CLAVE_ENTREGA));
   if (entrega.entrega) {
     // Ya hay un examen entregado en este navegador: se vuelve a ofrecer su archivo
@@ -364,7 +390,7 @@ function iniciar() {
   }
   const borrador = leerBorradorValido();
   if (borrador) {
-    porId('texto-borrador').textContent = 'Hay un examen empezado a nombre de ' + borrador.nombre + '. ¿Quieres continuarlo?';
+    porId('texto-borrador').textContent = textoContenido('hay-un-examen-empezado-a-nombre-de') + borrador.nombre + textoContenido('quieres-continuarlo');
     porId('aviso-borrador').hidden = false;
   }
 }
@@ -373,14 +399,17 @@ iniciar();
 
 // Alternativa para navegadores antiguos sin :has(): marca con clases la opción elegida y la que tiene el foco del teclado (el CSS usa :has() cuando existe)
 (function () {
-  function etiquetaDe(entrada) { return entrada.closest ? entrada.closest('label.examen-opcion, label.opcion, label.nivel') : null; }
+  // Devuelve la etiqueta que envuelve a una entrada de opción (radio o casilla), o null si no está dentro de ninguna.
+  function etiquetaDe(entrada) { return entrada.closest(textoContenido('label-examen-opcion-label-opcion-label-nivel')); }
+  // Marca con la clase «marcada» la etiqueta de cada opción elegida y desmarca las demás.
   function refrescarTodo() {
-    document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(function (entrada) {
+    document.querySelectorAll(textoContenido('input-type-radio-input-type-checkbox')).forEach(function (entrada) {
       const etiqueta = etiquetaDe(entrada);
       if (etiqueta) { etiqueta.classList.toggle('marcada', entrada.checked); }
     });
   }
   let pendiente = false;
+  // Pide un refresco de marcas en el siguiente fotograma; si ya hay uno pendiente, no encola otro.
   function pedirRefresco() { if (pendiente) { return; } pendiente = true; requestAnimationFrame(function () { pendiente = false; refrescarTodo(); }); }
   document.addEventListener('change', function (evento) { if (evento.target && evento.target.tagName === 'INPUT') { refrescarTodo(); } });
   document.addEventListener('focusin', function (evento) {

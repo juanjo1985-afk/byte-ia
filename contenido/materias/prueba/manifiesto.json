@@ -1,0 +1,10 @@
+{
+ "id": "prueba",
+ "version": 1,
+ "nombre": {"es": "Materia de prueba", "ca": "Matèria de prova"},
+ "descripcion": {"es": "Materia de ejemplo con dos misiones para demostrar que una materia nueva se añade solo con JSON y manifiesto, sin tocar el motor.", "ca": "Matèria d’exemple amb dues missions per demostrar que una matèria nova s’afegeix només amb JSON i manifest, sense tocar el motor."},
+ "claveAlmacen": "byte-materia-prueba-progreso",
+ "estrellasPorMision": 3,
+ "idiomas": ["es", "ca"],
+ "archivoDatos": "datos.json"
+}

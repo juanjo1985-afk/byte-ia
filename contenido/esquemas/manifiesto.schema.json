@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byte-ia.local/contenido/esquemas/manifiesto.schema.json",
+  "title": "Manifiesto de contenido JSON de Byte IA",
+  "description": "contenido/manifiesto.json: índice de los JSON de contenido que incrusta el ensamblador. Forma canónica: {\"version\": 1, \"idiomaBase\": \"es\", \"idiomas\": [\"es\", \"ca\"], \"archivos\": [{\"ruta\": \"es/datos.json\", \"idioma\": \"es\", \"tipo\": \"datos\", \"globales\": [\"listaMisiones\"]}]}. Se aceptan variantes razonables (archivos como lista de rutas o como objeto ruta->metadatos; claves ficheros/contenido) para no bloquear la migración, pero el validador avisa si no reconoce ninguna lista de archivos. Las rutas son relativas a contenido/ y no pueden salir de ella (lo comprueba herramientas/validar_contenido.py).",
+  "type": "object",
+  "minProperties": 1,
+  "properties": {
+    "archivos": {
+      "$ref": "#/$defs/listaArchivos"
+    },
+    "contenido": {
+      "$ref": "#/$defs/listaArchivos"
+    },
+    "descripcion": {
+      "type": "string"
+    },
+    "ficheros": {
+      "$ref": "#/$defs/listaArchivos"
+    },
+    "generado": {
+      "type": "string"
+    },
+    "idioma": {
+      "$ref": "#/$defs/idioma"
+    },
+    "idiomaBase": {
+      "$ref": "#/$defs/idioma"
+    },
+    "idiomas": {
+      "items": {
+        "$ref": "#/$defs/idioma"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "version": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "minLength": 1,
+          "type": "string"
+        }
+      ],
+      "description": "Versión del formato del manifiesto."
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "entradaArchivo": {
+      "additionalProperties": true,
+      "properties": {
+        "descripcion": {
+          "type": "string"
+        },
+        "esquema": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "globales": {
+          "items": {
+            "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$",
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "idioma": {
+          "$ref": "#/$defs/idioma"
+        },
+        "ruta": {
+          "$ref": "#/$defs/rutaJson"
+        },
+        "tipo": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "ruta"
+      ],
+      "type": "object"
+    },
+    "idioma": {
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)?$",
+      "type": "string"
+    },
+    "listaArchivos": {
+      "anyOf": [
+        {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rutaJson"
+              },
+              {
+                "$ref": "#/$defs/entradaArchivo"
+              }
+            ]
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/rutaJson"
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "rutaJson": {
+      "minLength": 6,
+      "not": {
+        "pattern": "(^|/)\\.\\.(/|$)"
+      },
+      "pattern": "^[^\\\\]+\\.json$",
+      "type": "string"
+    }
+  }
+}

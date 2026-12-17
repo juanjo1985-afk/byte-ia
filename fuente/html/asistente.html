@@ -5,27 +5,27 @@
     <div class="asistente-globo" id="asistente-globo" hidden>
       <span class="puntos-escribiendo" aria-hidden="true"><i></i><i></i><i></i></span>
       <p class="asistente-texto" id="asistente-texto"></p>
-      <button type="button" class="globo-cerrar" data-accion="cerrar-globo" aria-label="Cerrar el mensaje">✕</button>
+      <button type="button" class="globo-cerrar" data-accion="cerrar-globo" aria-label="{{texto:cerrar-el-mensaje}}">✕</button>
     </div>
 
     <section class="chat-panel" id="chat-panel" role="dialog" aria-labelledby="chat-titulo" hidden>
       <header class="chat-cabecera">
         <div>
-          <h2 class="chat-nombre" id="chat-titulo"><span id="chat-nombre-byte">Byte</span></h2>
-          <p class="chat-subtitulo">Bot de reglas, no una IA generativa. Lo que escribes no sale de tu dispositivo.</p>
+          <h2 class="chat-nombre" id="chat-titulo"><span id="chat-nombre-byte">{{texto:byte}}</span></h2>
+          <p class="chat-subtitulo">{{texto:bot-de-reglas-no-una-ia-generativa}}</p>
         </div>
-        <button type="button" class="boton-icono" id="chat-cerrar" aria-label="Cerrar el chat">✕</button>
+        <button type="button" class="boton-icono" id="chat-cerrar" aria-label="{{texto:cerrar-el-chat}}">✕</button>
       </header>
-      <ul class="chat-mensajes" id="chat-mensajes" role="log" aria-live="polite"></ul>
+      <div class="chat-mensajes" id="chat-mensajes" role="log" aria-live="polite" aria-label="{{texto:registro-conversacion-byte}}"></div>
       <div class="chat-sugerencias" id="chat-sugerencias"></div>
       <form class="chat-formulario" id="chat-formulario" autocomplete="off">
-        <label class="oculto-visualmente" for="chat-campo">Escribe tu pregunta</label>
-        <input type="text" id="chat-campo" maxlength="120" placeholder="Pregúntame algo…">
-        <button type="submit" class="boton boton-primario" id="chat-enviar">Enviar</button>
+        <label class="oculto-visualmente" for="chat-campo">{{texto:escribe-tu-pregunta}}</label>
+        <input type="text" id="chat-campo" maxlength="120" placeholder="{{texto:preguntame-algo}}">
+        <button type="submit" class="boton boton-primario" id="chat-enviar">{{texto:enviar}}</button>
       </form>
     </section>
 
-    <button type="button" class="asistente-orbe" id="asistente-orbe" aria-expanded="false" aria-controls="chat-panel" aria-label="Byte, tu guía. Pulsa para hablar con ella.">
+    <button type="button" class="asistente-orbe" id="asistente-orbe" aria-expanded="false" aria-controls="chat-panel" aria-label="{{texto:byte-tu-guia-pulsa-para-hablar-con}}">
       <span class="orbe-halo" aria-hidden="true"></span>
       <span class="orbe-giro" aria-hidden="true"></span>
       <span class="orbe-vidrio" aria-hidden="true"></span>

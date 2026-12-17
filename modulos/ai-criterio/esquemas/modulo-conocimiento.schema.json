@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byte-ia.local/esquemas/modulo-conocimiento.json",
+  "title": "Módulo de conocimiento Byte",
+  "type": "object",
+  "required": [
+    "id",
+    "familia",
+    "nombre",
+    "version",
+    "totalMisiones",
+    "etapas",
+    "misiones"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "familia": {
+      "type": "string"
+    },
+    "nombre": {
+      "type": "string"
+    },
+    "descripcion": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "idioma": {
+      "type": "string"
+    },
+    "publico": {
+      "type": "string"
+    },
+    "claveAlmacen": {
+      "type": "string"
+    },
+    "claveTema": {
+      "type": "string"
+    },
+    "estrellasPorMision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "totalMisiones": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "licenciaContenidos": {
+      "type": "string"
+    },
+    "etapas": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/etapa"
+      }
+    },
+    "misiones": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/misionResumen"
+      }
+    },
+    "glosario": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entradaGlosario"
+      }
+    },
+    "meta": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "etapa": {
+      "type": "object",
+      "required": [
+        "numero",
+        "nombre"
+      ],
+      "properties": {
+        "numero": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "nombre": {
+          "type": "string"
+        }
+      }
+    },
+    "misionResumen": {
+      "type": "object",
+      "required": [
+        "numero",
+        "etapa",
+        "titulo"
+      ],
+      "properties": {
+        "numero": {
+          "type": "integer"
+        },
+        "etapa": {
+          "type": "integer"
+        },
+        "titulo": {
+          "type": "string"
+        },
+        "insignia": {
+          "type": "string"
+        },
+        "archivo": {
+          "type": "string"
+        },
+        "tipoActividad": {
+          "type": "string",
+          "description": "Identificador de fábrica: tarjetas, elecciones, taller, caza, laboratorio, custom-mision-N"
+        }
+      }
+    },
+    "entradaGlosario": {
+      "type": "object",
+      "required": [
+        "termino",
+        "definicion"
+      ],
+      "properties": {
+        "termino": {
+          "type": "string"
+        },
+        "alias": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "definicion": {
+          "type": "string"
+        },
+        "ejemplo": {
+          "type": "string"
+        },
+        "mision": {
+          "type": "integer"
+        }
+      }
+    },
+    "misionDetalle": {
+      "type": "object",
+      "required": [
+        "numero",
+        "etapa",
+        "titulo",
+        "tipoActividad"
+      ],
+      "properties": {
+        "numero": {
+          "type": "integer"
+        },
+        "etapa": {
+          "type": "integer"
+        },
+        "titulo": {
+          "type": "string"
+        },
+        "insignia": {
+          "type": "string"
+        },
+        "tipoActividad": {
+          "type": "string"
+        },
+        "teoria": {
+          "type": "string",
+          "description": "Texto breve de la lección"
+        },
+        "actividad": {
+          "type": "object",
+          "description": "Configuración específica según tipoActividad"
+        },
+        "retoAplicado": {
+          "type": "object"
+        },
+        "meta": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

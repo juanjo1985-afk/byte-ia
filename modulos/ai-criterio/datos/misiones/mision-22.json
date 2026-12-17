@@ -1,0 +1,24 @@
+{
+  "numero": 22,
+  "etapa": 6,
+  "titulo": "Conectar la IA con permisos: MCP y subagentes",
+  "tipoActividad": "tarjetas",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Conexión segura",
+  "resumen": "Herramientas, recursos y permisos. Y un problema repartido entre especialistas.",
+  "tituloActividad": "Herramienta, recurso o permiso",
+  "introduccionActividad": "Antes de conectar una IA: herramientas, datos y permisos. Clasifica cada pieza de la conexión.",
+  "teoria": {
+    "textoPlano": "Una IA sola solo sabe lo que aprendió\n\nPalabras de esta misión, antes de empezar: MCP es un conector común para unir una IA con herramientas y datos. Una herramienta es algo que la IA puede hacer; un recurso, información que puede leer; el permiso, lo que tú autorizas. Un subagente es un ayudante especializado al que el agente reparte una parte del trabajo.\nPara conectarse a un calendario, un archivo o una web, una aplicación de IA puede usar estándares como el MCP (Model Context Protocol), que actúa como un conector común, como un enchufe estándar para conectar la IA con herramientas y datos. En esta actividad simplificamos el concepto con tres piezas didácticas (no son una especificación oficial de MCP):\n- Herramienta. Algo que la IA puede hacer: buscar, crear un evento, enviar un correo.\n- Recurso. Información que puede leer: un documento, un calendario, una carpeta.\n- Permiso. Lo que tú autorizas. Revisa los permisos antes de permitir conexiones o acciones.\nSubagentes: un problema, varios especialistas\n\nUn agente puede repartir un problema entre subagentes: uno investiga, otro redacta y otro revisa. Un error puede pasar al siguiente: supervisa.\nMás conexiones la hacen más útil y más delicada: da solo los permisos necesarios.\nQuiero saber más\n\nEn MCP las primitivas/piezas habituales incluyen herramientas, recursos y plantillas/prompts (según la versión y la implementación). Aquí usamos una simplificación didáctica y destacamos el permiso, porque autorizar o limitar el acceso es una decisión humana.\nLos nombres cambian de una herramienta a otra: lo que aquí llamamos «herramienta», «recurso» o «subagente» puede aparecer con otro nombre.\nCada subagente trabaja con su parte y devuelve un resumen. Ayuda a ordenar el trabajo, pero sigue haciendo falta que una persona supervise.\nMCP es un protocolo para conectar determinadas aplicaciones de IA con herramientas o fuentes de información. Los subagentes pueden encargarse de partes de una tarea. Estas conexiones necesitan configuración, controles y permisos: no hay que suponer que siempre pedirán autorización antes de actuar.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "tarjetas",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[22]"
+    }
+  }
+}

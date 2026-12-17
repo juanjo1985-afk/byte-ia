@@ -1,0 +1,25 @@
+{
+  "numero": 5,
+  "etapa": 2,
+  "titulo": "Reglas frente a datos: cómo aprende una IA",
+  "tipoActividad": "tarjetas",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Datos que enseñan",
+  "resumen": "Reglas escritas frente a ejemplos etiquetados: dataset, modelo y predicción.",
+  "tituloActividad": "¿Regla, ejemplos o predicción?",
+  "introduccionActividad": "Clasifica cada tarjeta: ¿es una regla escrita por una persona, ejemplos etiquetados para entrenar o una predicción con un caso nuevo?",
+  "teoria": {
+    "textoPlano": "De las reglas a los datos\n\nPalabras de esta misión, antes de empezar: un ejemplo etiquetado es un caso que ya trae su respuesta («esto es spam»). El dataset es el conjunto de ejemplos. El modelo es lo que sale del entrenamiento. Una predicción es lo que el modelo dice ante un caso nuevo.\nUn programa tradicional sigue reglas que escribe una persona: «si el mensaje dice gratis, es spam». Funciona… hasta que aparece algo que no estaba en las reglas.\nEl aprendizaje automático va al revés: le das miles de ejemplos ya clasificados y el sistema descubre solo qué características se repiten en cada grupo. No memoriza cada ejemplo: aprende las pistas.\nEjemplo resuelto: con miles de mensajes etiquetados, el modelo descubre que «premio», prisa y un enlace raro suelen venir juntos en el spam. Ante un mensaje nuevo hace una predicción: «parece spam». Puede acertar o fallar.\nDatos malos, modelo malo: si los ejemplos son pocos o están sesgados, el modelo falla, por muy potente que sea.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "tarjetas",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[5]"
+    }
+  },
+  "imagen": null
+}

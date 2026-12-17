@@ -1,0 +1,27 @@
+{
+  "id": "ai-herramientas",
+  "familia": "AI",
+  "nombre": "Conoce las herramientas de inteligencia artificial",
+  "descripcion": "Cuatro familias (asistente, buscador, generador de imágenes, agente), 5 preguntas, laboratorio detectives y desafío. Integrado en Herramientas de Byte.",
+  "version": "2026.12",
+  "integracion": {
+    "tipo": "pestana-herramientas",
+    "pestanaId": "familias",
+    "archivoUi": "fuente/js/js_modulo_ai_herramientas.js",
+    "enlaceDesde": ["Herramientas de Byte", "misión 10 (conceptos + fichas Explora)"]
+  },
+  "partes": {
+    "aprende": ["4 familias", "mensajes educativos", "riesgos", "qué practicar"],
+    "explora": "Fichas de marcas en js_datos.js / misión 10 (con fecha de revisión)",
+    "laboratorio": "Detectives de la IA (4 estaciones con defectos plantados)",
+    "criterio": "Las 5 preguntas antes de confiar",
+    "desafio": "Elegir familia según situación"
+  },
+  "principios": [
+    "Sin rankings ni promoción de marcas",
+    "Sin cuentas externas obligatorias",
+    "Conceptos estables vs fichas caducables",
+    "Simulación local"
+  ],
+  "licenciaContenidos": "CC BY-NC-SA 4.0"
+}

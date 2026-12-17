@@ -1,0 +1,29 @@
+{
+  "numero": 6,
+  "etapa": 2,
+  "titulo": "Dentro del modelo: red neuronal y errores",
+  "tipoActividad": "tarjetas",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Entrenamiento de modelos",
+  "resumen": "Red neuronal, parámetros, falso positivo y dos formas de aprender: con etiquetas y sin etiquetas.",
+  "tituloActividad": "Entrena el filtro de mensajes de Byte",
+  "introduccionActividad": "Clasifica cada mensaje: normal, spam, phishing o publicidad. Es una simulación: tus aciertos no cambian la precisión de ningún modelo real, sirven para ver qué pistas delatan un spam.",
+  "teoria": {
+    "textoPlano": "Dentro del modelo: red neuronal y parámetros\n\nEn la misión anterior viste que un modelo aprende de ejemplos. Ahora miramos dentro: suele haber una red neuronal, muchas capas de «neuronas» artificiales, que son operaciones matemáticas sencillas conectadas entre sí.\nAl entrenarla, el sistema ajusta sus parámetros, los números internos del modelo, una y otra vez hasta acertar más. Los modelos grandes tienen miles de millones de parámetros.\nNingún modelo es perfecto. Un filtro de spam puede fallar de dos maneras: dejar pasar un spam o marcar como spam un mensaje bueno, como el de tu profe. Esto último se llama falso positivo.\nDos formas de aprender: con etiquetas y sin etiquetas\n\nAprendizaje supervisado (con ejemplos ya etiquetados): enseñas a la IA con ejemplos que ya traen la respuesta correcta, como «esto es spam» o «esto no lo es». Así aprende a reconocerlos sola.\nAprendizaje no supervisado (sin etiquetas): los ejemplos no traen respuesta y la IA los agrupa sola por parecido, como poner juntas fotos que se parecen.\nSpam o phishing: si te pide entrar, pulsar o dar datos haciéndose pasar por alguien, es phishing. Si solo te bombardea con anuncios o promesas, es spam.\nPara saber si un clasificador funciona bien se prueba con mensajes distintos de los usados para entrenarlo. En este juego clasificas ejemplos: tus aciertos no modifican la precisión de un modelo real.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "imagen": {
+    "ruta": "imagenes/mision6-red-neuronal.png",
+    "textoAlternativo": "Una red neuronal dibujada como capas de círculos unidos por líneas. A la izquierda entran tres pistas de un mensaje (enlace, «gratis» y prisa) y a la derecha sale la respuesta: spam, con un 92 %. Cada línea lleva un número, un parámetro.",
+    "leyenda": "Una red neuronal: capas de «neuronas» unidas por líneas. Cada línea lleva un número, un parámetro, que se va ajustando al entrenar."
+  },
+  "actividad": {
+    "tipo": "tarjetas",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[6]"
+    }
+  }
+}

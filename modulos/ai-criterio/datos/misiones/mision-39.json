@@ -1,0 +1,24 @@
+{
+  "numero": 39,
+  "etapa": 15,
+  "titulo": "Cómo genera texto una IA: predice el siguiente token",
+  "tipoActividad": "laboratorio",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Palabras predichas",
+  "resumen": "Descubre cómo un modelo de lenguaje elige cada palabra.",
+  "tituloActividad": "Elige cuánto arriesga el modelo",
+  "introduccionActividad": "Cambia cuánto arriesga el modelo y mira cómo cambia la frase.",
+  "teoria": {
+    "textoPlano": "Una IA genera texto prediciendo el siguiente token\n\nUn modelo de lenguaje escribe token a token (un token es una palabra, parte de ella o un signo): mira lo que ya hay y calcula cuál encaja mejor. Lo repite hasta formar un texto.\n- Predicción: calcula qué token suele venir después, no porque «sepa» la respuesta.\n- Probabilidades: cada token posible tiene más o menos opciones de salir.\n- Azar controlado: si siempre elige el más probable, el texto se repite; si arriesga, varía pero puede perder sentido.\n- Consecuencia: por eso puede sonar seguro y aun así inventar un dato.\nUna IA que escribe predice texto que suena bien. Que suene bien no significa que sea verdad.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "laboratorio",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[39]"
+    }
+  }
+}

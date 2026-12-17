@@ -1,0 +1,61 @@
+{
+ "MODULO_AI_HERRAMIENTAS": {
+  "id": "ai-herramientas",
+  "familia": "AI",
+  "nombre": "Laboratorio de herramientas de IA",
+  "ideaCentral": "No todas las inteligencias artificiales sirven para lo mismo. Aprende a elegirlas y comprobar lo que hacen.",
+  "avisoSimulacion": "Esto es una simulación de Byte para practicar. No hay una IA real conectada: las respuestas están escritas a mano y siguen reglas; no aprenden de ti ni se envían tus textos a ningún servicio externo."
+ },
+ "FAMILIAS_AI": [
+  {
+   "id": "asistente",
+   "nombre": "Asistente",
+   "hace": "Dialoga, explica y propone ideas.",
+   "preguntaClave": "¿Es correcta y comprensible?",
+   "mensaje": "Puede ayudarte a pensar; no debe pensar por ti."
+  },
+  {
+   "id": "buscador",
+   "nombre": "Buscador con IA",
+   "hace": "Busca y resume con enlaces.",
+   "preguntaClave": "¿Puedo comprobar fuentes?",
+   "mensaje": "Que haya enlaces no implica que sea verdad."
+  },
+  {
+   "id": "imagen",
+   "nombre": "Generador de imágenes",
+   "hace": "Crea imágenes a partir de instrucciones.",
+   "preguntaClave": "¿Es fiable lo que muestra?",
+   "mensaje": "Puede parecer real y ser inventada."
+  },
+  {
+   "id": "agente",
+   "nombre": "Agente de IA",
+   "hace": "Persigue objetivos con pasos y permisos.",
+   "preguntaClave": "¿Quién autoriza las acciones?",
+   "mensaje": "Antes de autorizar, sabes qué puede hacer."
+  }
+ ],
+ "CINCO_PREGUNTAS_IA": [
+  {
+   "titulo": "¿Es verdad?",
+   "texto": "¿Puedo comprobarlo en otras fuentes?"
+  },
+  {
+   "titulo": "¿Es seguro?",
+   "texto": "¿Comparto datos personales o fotos?"
+  },
+  {
+   "titulo": "¿Es justo?",
+   "texto": "¿Hay prejuicios o exclusiones?"
+  },
+  {
+   "titulo": "¿Quién controla?",
+   "texto": "¿Solo propone o también actúa?"
+  },
+  {
+   "titulo": "¿Está revisado?",
+   "texto": "¿He comprobado el resultado?"
+  }
+ ]
+}

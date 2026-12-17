@@ -1,0 +1,22 @@
+/* Estilos de las materias genéricas (UX-08): legibles, objetivos de 44 px. */
+:root { color-scheme: light dark; --fondo: #f4f4fa; --tinta: #0b0b14; --superficie: #fff; --borde: #6e6e96; --primario: #b8ff3c; }
+@media (prefers-color-scheme: dark) { :root { --fondo: #07070d; --tinta: #f5f5fb; --superficie: #12121c; --borde: #7c7cb4; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--tinta); line-height: 1.55; }
+main { max-width: 52rem; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
+.barra-materia { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
+a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0.55rem 1rem; margin: 0.25rem 0.25rem 0.25rem 0; border: 2px solid var(--borde); border-radius: 12px; background: var(--superficie); color: var(--tinta); font: inherit; font-weight: 700; cursor: pointer; }
+.boton-primario { background: var(--primario); color: #0b0b14; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+h1:focus:not(:focus-visible), h2:focus:not(:focus-visible) { outline: none; }
+.lista-misiones-materia { display: grid; gap: 1rem; }
+.tarjeta-mision-materia, .pregunta-materia-examen { background: var(--superficie); border: 2px solid var(--borde); border-radius: 16px; padding: 1rem; }
+.opcion-examen-materia { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; }
+input[type="radio"] { width: 24px; height: 24px; flex: none; }
+.selector-idioma { display: inline-flex; gap: 0.25rem; }
+.boton-idioma { min-width: 44px; min-height: 44px; font: inherit; font-weight: 800; cursor: pointer; }
+@media print { .barra-materia, .boton { display: none; } }
+.texto-grande-materia { font-size: 1.25rem; }
+.glosario-materia dt { font-weight: 800; margin-top: 0.6rem; }
+.nombre-diploma-materia { font-size: 1.4rem; font-weight: 800; }

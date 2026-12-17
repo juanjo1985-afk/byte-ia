@@ -1,0 +1,28 @@
+{
+  "numero": 3,
+  "etapa": 1,
+  "titulo": "Detector de inventos y alucinaciones",
+  "tipoActividad": "elecciones",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "resumen": "Aprende a pillar cuando la IA se inventa datos.",
+  "tituloActividad": "Pillar al inventor",
+  "introduccionActividad": "Byte te dice cuatro cosas. Tres son verdad y una es un invento muy convincente. Toca la inventada.",
+  "teoria": {
+    "textoPlano": "Cuando la IA se inventa cosas\n\nA veces la IA no sabe algo… ¡pero responde con mucha seguridad! Se inventa datos que suenan muy bien. A eso se le llama alucinación.\nLo peligroso es que usa el mismo tono tranquilo cuando acierta y cuando se equivoca.\nCómo pillar una alucinación\n\n- Comprueba el origen y la fecha.\n- Contrasta en fuentes fiables.\n- Pregunta: «¿de dónde sale este dato?».\nUna alucinación es un error, no una mentira con intención. Aun así, hay que verificar lo importante antes de usarlo.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "imagen": {
+    "ruta": "imagenes/mision3-alucinacion.png",
+    "textoAlternativo": "Un robot con gafas de sol responde con mucha seguridad que un gato tiene exactamente 412 huesos. Un sello rojo dice «dato inventado».",
+    "leyenda": "La IA contesta con mucha seguridad, pero el dato es inventado. Por eso hay que comprobarlo en otra fuente."
+  },
+  "actividad": {
+    "tipo": "elecciones",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[3]"
+    }
+  }
+}

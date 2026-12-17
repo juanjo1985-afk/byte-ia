@@ -1,0 +1,24 @@
+{
+  "numero": 27,
+  "etapa": 9,
+  "titulo": "Buscar, sintetizar y organizar con criterio",
+  "tipoActividad": "laboratorio",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Investigación crítica",
+  "resumen": "Apóyate en la IA sin dejar de contrastar fuentes.",
+  "tituloActividad": "Contrasta antes de creer",
+  "introduccionActividad": "Mira qué errores se cuelan según cómo compruebes el resumen de una IA.",
+  "teoria": {
+    "textoPlano": "La IA ayuda a buscar y resumir; tú contrastas\n\nResumir muchas fuentes es una buena tarea para una IA, pero el resumen solo vale si lo que resume es fiable.\n- Buscar: pide fuentes y ábrelas.\n- Sintetizar (resumir juntando lo importante de varias fuentes): pide un resumen y compáralo con el texto original.\n- Organizar: pide un esquema o una tabla y revisa que no falte nada.\n- Contrastar: busca al menos dos fuentes fiables para lo importante.\nUn resumen bonito no es una prueba.\nQuiero saber más\n\nUn resumen de IA puede omitir matices o introducir errores. Para revisarlo, identifica afirmaciones comprobables, busca fuentes fiables y compara fechas, cifras y citas. Una referencia inventada o que no respalda la frase no es evidencia.\nUna cita no demuestra que la información sea verdadera. Una IA puede inventar un título, un autor, una página o un enlace. Cuando investigues: 1) abre la fuente original, 2) comprueba que existe, 3) busca el dato concreto, 4) comprueba que la fuente dice de verdad lo que afirma la IA y 5) contrasta lo importante con otra fuente fiable. No te fíes de una referencia solo porque esté bien presentada.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "laboratorio",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[27]"
+    }
+  }
+}

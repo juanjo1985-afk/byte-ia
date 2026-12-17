@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Materia</title>
+  <style>{{materia_estilos.css}}</style>
+</head>
+<body>
+  <main>
+    <div class="barra-materia">
+      <a href="index.html" id="volver-academia">Volver</a>
+      <div class="selector-idioma" role="group" aria-label="Idioma">
+        <button type="button" class="boton-idioma" data-idioma-opcion="es" lang="es" aria-pressed="true">ES</button>
+        <span aria-hidden="true">|</span>
+        <button type="button" class="boton-idioma" data-idioma-opcion="ca" lang="ca" aria-pressed="false">CA</button>
+      </div>
+    </div>
+    <div id="zona-materia"></div>
+  </main>
+{{contenido:materias/__ID__/manifiesto}}
+{{contenido:materias/__ID__/datos}}
+  <script>
+{{js_materia_generica.js}}  </script>
+</body>
+</html>

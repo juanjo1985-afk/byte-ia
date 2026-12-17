@@ -1,0 +1,17 @@
+# Actualizaciones de dependencias (SEG-06): avisos semanales de pip, npm y
+# acciones de GitHub. Las acciones van fijadas por SHA completo verificado
+# en el repo oficial (17 dic 2026); Dependabot propone subirlas.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /pruebas/unitarias/js
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

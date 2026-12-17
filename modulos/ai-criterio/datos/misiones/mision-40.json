@@ -1,0 +1,24 @@
+{
+  "numero": 40,
+  "etapa": 15,
+  "titulo": "El gasto de la IA",
+  "tipoActividad": "laboratorio",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Consumo consciente",
+  "resumen": "Compara cuánto gasta pedir cosas a una IA y cuándo compensa.",
+  "tituloActividad": "¿Cuánto gasta cada petición?",
+  "introduccionActividad": "Compara qué peticiones gastan más o menos y qué las hace gastar.",
+  "teoria": {
+    "textoPlano": "Usar IA también gasta recursos\n\nEntrenar y ejecutar modelos grandes se hace en centros de datos, con equipos que consumen electricidad y generan calor que hay que disipar o refrigerar (en algunos centros se utiliza agua en sus sistemas de refrigeración, según el diseño y el clima). El consumo real varía mucho según el modelo, el hardware y cómo se opere el centro de datos.\n- Entrenar: puede consumir muchos recursos; usar el modelo muchas veces también suma un consumo considerable.\n- Usarlo: cada petición gasta un poco, y muchas peticiones suman.\n- Tamaño: una tarea sencilla no necesita el modelo más grande.\n- Criterio: no se trata de no usarla nunca, sino de usarla cuando aporta algo.\nAntes de pedir, pregúntate: «¿necesito una IA para esto?».\nQuiero saber más\n\nEntrenar modelos grandes puede requerir mucha energía y equipos especializados. Utilizarlos repetidamente también consume recursos, y el total puede ser importante cuando hay millones de consultas. No hay una fase que siempre consuma más en todos los casos.\nEl consumo depende del modelo, del equipo, del número de consultas, del tamaño de las respuestas y de cómo se gestione el centro de datos. No todas las consultas consumen lo mismo y no hay una cifra única que valga para todas las herramientas.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "laboratorio",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[40]"
+    }
+  }
+}

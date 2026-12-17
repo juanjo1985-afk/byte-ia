@@ -22,13 +22,13 @@
 
     // Lo que hay que conseguir para aprobar, dicho en una frase: «acertar las 8 preguntas» o, si se exigiera menos, «aprobar con 6 de 8 aciertos»
     function textoParaAprobar() {
-      return ACIERTOS_PARA_APROBAR >= PREGUNTAS_POR_EXAMEN ? 'acertar las ' + PREGUNTAS_POR_EXAMEN + ' preguntas' : 'aprobar con ' + ACIERTOS_PARA_APROBAR + ' de ' + PREGUNTAS_POR_EXAMEN + ' aciertos';
+      return ACIERTOS_PARA_APROBAR >= PREGUNTAS_POR_EXAMEN ? textoContenido('acertar-las') + PREGUNTAS_POR_EXAMEN + ' preguntas' : textoContenido('aprobar-con') + ACIERTOS_PARA_APROBAR + ' de ' + PREGUNTAS_POR_EXAMEN + ' aciertos';
     }
 
     // Descripción para lectores de pantalla de la imagen de una pregunta: la de la misión que usa esa imagen
     function descripcionDeImagenDeExamen(ruta) {
       const mision = listaMisiones.find(function (candidata) { return candidata.imagen && candidata.imagen.ruta === ruta; });
-      return mision ? mision.imagen.texto : 'Ilustración de la pregunta';
+      return mision ? mision.imagen.texto : textoContenido('ilustracion-de-la-pregunta');
     }
 
     // Prepara las preguntas de un intento: de cada misión de la etapa se eligen al azar las preguntas que le tocan (hasta sumar PREGUNTAS_POR_EXAMEN) y las
@@ -45,23 +45,24 @@
       });
       return elegidas.slice(0, PREGUNTAS_POR_EXAMEN).map(function (pregunta) {
         const opciones = pregunta.tipo === 'test'
-          ? mezclarConSemilla(pregunta.opciones.map(function (texto, posicion) { return { texto: texto, original: posicion }; }), aleatorio)
-          : [{ texto: 'Verdadero', original: true }, { texto: 'Falso', original: false }];
+          ? mezclarConSemilla(pregunta.opciones.map(function (texto) { return { texto: texto }; }), aleatorio)
+          : [{ texto: 'Verdadero' }, { texto: 'Falso' }];
         return { pregunta: pregunta, opciones: opciones, elegida: -1 };
       });
     }
 
-    // Indica si la respuesta elegida en una pregunta del intento es la correcta
-    function respuestaDeExamenCorrecta(item) {
-      return item.elegida >= 0 && item.opciones[item.elegida].original === item.pregunta.correcta;
+    // Indica si la respuesta elegida en una pregunta del intento es la correcta (por huella: el banco no lleva la clave en claro, ver js_datos_examenes.js)
+    function respuestaDeExamenCorrecta(preguntaDelIntento) {
+      return preguntaDelIntento.elegida >= 0
+        && esLaRespuestaCorrecta(preguntaDelIntento.pregunta, preguntaDelIntento.opciones[preguntaDelIntento.elegida].texto);
     }
 
     // Vuelve a montar el examen que se ha empezado (con la misma semilla salen las mismas preguntas y las mismas opciones) y le pone las respuestas ya elegidas
     function reconstruirExamenEnCurso(datos) {
       const preguntas = prepararIntentoDeExamen(datos.etapa, datos.semilla);
-      preguntas.forEach(function (item, posicion) {
+      preguntas.forEach(function (preguntaDelIntento, posicion) {
         const elegida = datos.elegidas[posicion];
-        item.elegida = (elegida >= 0 && elegida < item.opciones.length) ? elegida : -1;
+        preguntaDelIntento.elegida = (elegida >= 0 && elegida < preguntaDelIntento.opciones.length) ? elegida : -1;
       });
       return { etapa: datos.etapa, semilla: datos.semilla, preguntas: preguntas, indice: Math.min(datos.indice, preguntas.length - 1), terminado: false, resultado: null };
     }
@@ -69,9 +70,17 @@
     // Guarda en el perfil cómo va el examen (respuestas elegidas y pregunta actual) para poder retomarlo si se sale o se recarga la página
     function guardarExamenEnCurso() {
       if (!examenActual || examenActual.terminado || !estadoJuego || !estadoJuego.examenEnCurso) { return; }
-      estadoJuego.examenEnCurso.elegidas = examenActual.preguntas.map(function (item) { return item.elegida; });
+      estadoJuego.examenEnCurso.elegidas = examenActual.preguntas.map(function (preguntaDelIntento) { return preguntaDelIntento.elegida; });
       estadoJuego.examenEnCurso.indice = examenActual.indice;
       guardarProgreso();
+    }
+
+    // Aviso antes de cambiar de idioma en mitad del examen (caso 21, decisión de Juanjo: avisar, no restaurar la vista).
+    // Solo molesta si hay respuestas marcadas y el intento no ha terminado; cancelar conserva idioma e intento tal cual.
+    function confirmarCambioDeIdioma() {
+      if (!examenActual || examenActual.terminado || !examenActual.preguntas.some(function (preguntaDelIntento) { return preguntaDelIntento.elegida >= 0; })) { return true; }
+      const texto = textoContenido('si-cambias-de-idioma-ahora-saldras-del-examen');
+      return window.confirm(window.BYTE_IA_TRADUCIR ? window.BYTE_IA_TRADUCIR(texto) : texto);
     }
 
     // Abre el examen de una etapa. Solo se puede si se han completado sus misiones y solo se puede hacer una vez al día: si hoy ya se ha empezado y se
@@ -119,7 +128,7 @@
       const contenedor = document.getElementById('contenido-examen-bloque');
       contenedor.innerHTML = '';
       const etapa = listaEtapas[examenActual.etapa - 1];
-      document.getElementById('titulo-examen-bloque').textContent = 'Examen del bloque ' + etapa.numero + ': ' + (etapa.nombre.split(': ')[1] || etapa.nombre);
+      document.getElementById('titulo-examen-bloque').textContent = textoContenido('examen-del-bloque') + etapa.numero + ': ' + (etapa.nombre.split(': ')[1] || etapa.nombre);
       if (examenActual.terminado) { pintarResultadoDeExamen(contenedor); } else { pintarPreguntaDeExamen(contenedor); }
     }
 
@@ -127,13 +136,13 @@
     function pintarPreguntaDeExamen(contenedor) {
       const total = examenActual.preguntas.length;
       const posicion = examenActual.indice;
-      const item = examenActual.preguntas[posicion];
-      const pregunta = item.pregunta;
+      const preguntaDelIntento = examenActual.preguntas[posicion];
+      const pregunta = preguntaDelIntento.pregunta;
 
       contenedor.appendChild(nodoDeExamen('p', 'examen-progreso', 'Pregunta ' + (posicion + 1) + ' de ' + total + ' · Misión ' + pregunta.mision + ': ' + listaMisiones[pregunta.mision - 1].titulo));
       const barra = nodoDeExamen('div', 'examen-barra');
       barra.setAttribute('role', 'progressbar');
-      barra.setAttribute('aria-label', 'Progreso del examen');
+      barra.setAttribute('aria-label', textoContenido('progreso-del-examen'));
       barra.setAttribute('aria-valuemin', '0');
       barra.setAttribute('aria-valuemax', String(total));
       barra.setAttribute('aria-valuenow', String(posicion));
@@ -154,13 +163,13 @@
         conjunto.appendChild(figura);
       }
       const opciones = nodoDeExamen('div', 'examen-opciones');
-      item.opciones.forEach(function (opcion, posicionOpcion) {
+      preguntaDelIntento.opciones.forEach(function (opcion, posicionOpcion) {
         const etiqueta = nodoDeExamen('label', 'examen-opcion');
         const boton = document.createElement('input');
         boton.type = 'radio';
         boton.name = 'respuesta-examen';
         boton.value = String(posicionOpcion);
-        boton.checked = (item.elegida === posicionOpcion);
+        boton.checked = (preguntaDelIntento.elegida === posicionOpcion);
         boton.addEventListener('change', function () { elegirRespuestaDeExamen(posicionOpcion); });
         etiqueta.appendChild(boton);
         etiqueta.appendChild(nodoDeExamen('span', '', opcion.texto));
@@ -172,12 +181,12 @@
       const fila = nodoDeExamen('div', 'fila-botones');
       const anterior = botonDeExamen('Anterior', 'boton-claro', 'examen-anterior');
       anterior.disabled = (posicion === 0);
-      const siguiente = botonDeExamen(posicion === total - 1 ? 'Terminar el examen' : 'Siguiente', 'boton-primario', 'examen-siguiente');
+      const siguiente = botonDeExamen(posicion === total - 1 ? textoContenido('terminar-el-examen') : 'Siguiente', 'boton-primario', 'examen-siguiente');
       siguiente.id = 'boton-examen-siguiente';
-      siguiente.disabled = (item.elegida < 0);
+      siguiente.disabled = (preguntaDelIntento.elegida < 0);
       fila.appendChild(anterior);
       fila.appendChild(siguiente);
-      fila.appendChild(botonDeExamen('Salir del examen', 'boton-claro', 'examen-salir'));
+      fila.appendChild(botonDeExamen(textoContenido('salir-del-examen'), 'boton-claro', 'examen-salir'));
       contenedor.appendChild(fila);
     }
 
@@ -186,8 +195,7 @@
       if (!examenActual || examenActual.terminado) { return; }
       examenActual.preguntas[examenActual.indice].elegida = posicionOpcion;
       guardarExamenEnCurso();
-      const siguiente = document.getElementById('boton-examen-siguiente');
-      if (siguiente) { siguiente.disabled = false; }
+      document.getElementById('boton-examen-siguiente').disabled = false;
     }
 
     // Pasa a la pregunta anterior (-1) o a la siguiente (1) y lleva el foco al enunciado
@@ -196,8 +204,7 @@
       examenActual.indice = Math.max(0, Math.min(examenActual.preguntas.length - 1, examenActual.indice + paso));
       guardarExamenEnCurso();
       pintarExamenDeBloque();
-      const enunciado = document.getElementById('enunciado-examen');
-      if (enunciado) { enunciado.focus({ preventScroll: true }); }
+      document.getElementById('enunciado-examen').focus({ preventScroll: true });
     }
 
     // «Siguiente»: pasa a la pregunta siguiente o, si era la última y están todas contestadas, termina el examen
@@ -206,7 +213,7 @@
       const actual = examenActual.preguntas[examenActual.indice];
       if (actual.elegida < 0) { return; }
       if (examenActual.indice < examenActual.preguntas.length - 1) { moverEnExamen(1); return; }
-      if (examenActual.preguntas.every(function (item) { return item.elegida >= 0; })) { terminarExamenDeBloque(); }
+      if (examenActual.preguntas.every(function (preguntaDelIntento) { return preguntaDelIntento.elegida >= 0; })) { terminarExamenDeBloque(); }
     }
 
     // Guarda el resultado del intento en el perfil: se queda el mejor resultado, se anota el último y, si se llega al mínimo, el examen queda aprobado.
@@ -251,9 +258,9 @@
       }
     }
 
-    // Texto de la respuesta correcta de una pregunta del intento
-    function textoDeLaRespuestaCorrecta(item) {
-      const correcta = item.opciones.find(function (opcion) { return opcion.original === item.pregunta.correcta; });
+    // Texto de la respuesta correcta de una pregunta del intento (la opción cuya huella coincide; se enseña solo en el resultado, como repaso)
+    function textoDeLaRespuestaCorrecta(preguntaDelIntento) {
+      const correcta = preguntaDelIntento.opciones.find(function (opcion) { return esLaRespuestaCorrecta(preguntaDelIntento.pregunta, opcion.texto); });
       return correcta ? correcta.texto : '';
     }
 
@@ -266,42 +273,42 @@
 
       const tarjeta = nodoDeExamen('div', 'examen-resultado ' + (resultado.aprobado ? 'examen-aprobado' : 'examen-no-aprobado'));
       tarjeta.appendChild(nodoDeExamen('p', 'examen-nota', resultado.aciertos + ' de ' + total));
-      tarjeta.appendChild(nodoDeExamen('h3', '', resultado.aprobado ? 'Examen aprobado' : 'Todavía no'));
+      tarjeta.appendChild(nodoDeExamen('h3', '', resultado.aprobado ? textoContenido('examen-aprobado') : textoContenido('todavia-no')));
       let mensaje;
       if (resultado.primeraVez) {
-        mensaje = ultima ? 'Has superado el último bloque: ¡has completado el curso!' : 'Has superado el bloque ' + numeroEtapa + '. Se ha desbloqueado la etapa ' + (numeroEtapa + 1) + '.';
+        mensaje = ultima ? textoContenido('has-superado-el-ultimo-bloque-has-completado') : textoContenido('has-superado-el-bloque') + numeroEtapa + textoContenido('se-ha-desbloqueado-la-etapa') + (numeroEtapa + 1) + '.';
       } else if (resultado.aprobado) {
-        mensaje = 'Este bloque ya lo tenías superado, así que esto es un buen repaso.';
+        mensaje = textoContenido('este-bloque-ya-lo-tenias-superado-asi');
       } else {
-        mensaje = 'Para aprobar tienes que ' + textoParaAprobar() + '. Repasa lo que has fallado y vuelve mañana: el examen solo se puede hacer una vez al día y las preguntas cambian.';
+        mensaje = textoContenido('para-aprobar-tienes-que') + textoParaAprobar() + textoContenido('repasa-lo-que-has-fallado-y-vuelve');
       }
       tarjeta.appendChild(nodoDeExamen('p', '', mensaje));
       contenedor.appendChild(tarjeta);
 
-      const fallos = examenActual.preguntas.filter(function (item) { return !respuestaDeExamenCorrecta(item); });
-      contenedor.appendChild(nodoDeExamen('h3', 'examen-subtitulo', fallos.length === 0 ? 'Lo has contestado todo bien' : (fallos.length === 1 ? 'Qué repasar: 1 pregunta fallada' : 'Qué repasar: ' + fallos.length + ' preguntas falladas')));
-      fallos.forEach(function (item) {
+      const fallos = examenActual.preguntas.filter(function (preguntaDelIntento) { return !respuestaDeExamenCorrecta(preguntaDelIntento); });
+      contenedor.appendChild(nodoDeExamen('h3', 'examen-subtitulo', fallos.length === 0 ? textoContenido('lo-has-contestado-todo-bien') : (fallos.length === 1 ? textoContenido('que-repasar-1-pregunta-fallada') : textoContenido('que-repasar') + fallos.length + textoContenido('trozo-preguntas-falladas'))));
+      fallos.forEach(function (preguntaDelIntento) {
         const bloque = nodoDeExamen('article', 'examen-fallo');
-        bloque.appendChild(nodoDeExamen('p', 'examen-fallo-enunciado', item.pregunta.enunciado));
+        bloque.appendChild(nodoDeExamen('p', 'examen-fallo-enunciado', preguntaDelIntento.pregunta.enunciado));
         // Si la pregunta se apoyaba en un dibujo, se vuelve a enseñar para que el repaso tenga sentido
-        if (item.pregunta.imagen) {
+        if (preguntaDelIntento.pregunta.imagen) {
           const figura = nodoDeExamen('figure', 'examen-figura');
-          figura.appendChild(crearImagenDeIlustracion(item.pregunta.imagen, descripcionDeImagenDeExamen(item.pregunta.imagen)));
+          figura.appendChild(crearImagenDeIlustracion(preguntaDelIntento.pregunta.imagen, descripcionDeImagenDeExamen(preguntaDelIntento.pregunta.imagen)));
           bloque.appendChild(figura);
         }
-        bloque.appendChild(nodoDeExamen('p', '', 'Tu respuesta: ' + item.opciones[item.elegida].texto));
-        bloque.appendChild(nodoDeExamen('p', 'examen-correcta', 'Respuesta correcta: ' + textoDeLaRespuestaCorrecta(item)));
-        bloque.appendChild(nodoDeExamen('p', 'examen-explicacion', item.pregunta.explicacion));
+        bloque.appendChild(nodoDeExamen('p', '', textoContenido('tu-respuesta') + preguntaDelIntento.opciones[preguntaDelIntento.elegida].texto));
+        bloque.appendChild(nodoDeExamen('p', 'examen-correcta', textoContenido('respuesta-correcta') + textoDeLaRespuestaCorrecta(preguntaDelIntento)));
+        bloque.appendChild(nodoDeExamen('p', 'examen-explicacion', preguntaDelIntento.pregunta.explicacion));
         const fila = nodoDeExamen('div', 'fila-botones');
-        fila.appendChild(botonDeExamen('Repasar la misión ' + item.pregunta.mision, 'boton-claro', 'ir-mision', { numero: item.pregunta.mision }));
-        fila.appendChild(botonDeExamen('Glosario de la misión ' + item.pregunta.mision, 'boton-claro', 'abrir-glosario', { mision: item.pregunta.mision }));
+        fila.appendChild(botonDeExamen(textoContenido('repasar-la-mision') + preguntaDelIntento.pregunta.mision, 'boton-claro', 'ir-mision', { numero: preguntaDelIntento.pregunta.mision }));
+        fila.appendChild(botonDeExamen(textoContenido('glosario-de-la-mision') + preguntaDelIntento.pregunta.mision, 'boton-claro', 'abrir-glosario', { mision: preguntaDelIntento.pregunta.mision }));
         bloque.appendChild(fila);
         contenedor.appendChild(bloque);
       });
 
       const acciones = nodoDeExamen('div', 'fila-botones');
-      if (resultado.aprobado && numeroEtapa === 1 && diplomaDisponible()) { acciones.appendChild(botonDeExamen('Ver mi diploma', 'boton-acento', 'ir-diploma')); }
-      acciones.appendChild(botonDeExamen('Volver al mapa', resultado.aprobado ? 'boton-primario' : 'boton-claro', 'ir-mapa'));
+      if (resultado.aprobado && numeroEtapa === 1 && diplomaDisponible()) { acciones.appendChild(botonDeExamen(textoContenido('ver-mi-diploma'), 'boton-acento', 'ir-diploma')); }
+      acciones.appendChild(botonDeExamen(textoContenido('volver-al-mapa'), resultado.aprobado ? 'boton-primario' : 'boton-claro', 'ir-mapa'));
       contenedor.appendChild(acciones);
     }
 
@@ -319,45 +326,45 @@
       const registro = registroDeExamen(numero);
       const completa = etapaCompletada(numero);
       const hechas = etapa.misiones.filter(function (numeroMision) { return estadoJuego.completadas[numeroMision - 1]; }).length;
-      const destino = (numero === listaEtapas.length) ? 'cerrar el curso' : 'abrir la etapa ' + (numero + 1);
+      const destino = (numero === listaEtapas.length) ? textoContenido('cerrar-el-curso') : textoContenido('abrir-la-etapa') + (numero + 1);
       const aMedias = examenEnCursoDeHoy();
       const estaAMedias = Boolean(aMedias) && aMedias.etapa === numero;
       const hechoHoy = examenHechoHoy(numero) && !estaAMedias;
 
       const tarjeta = nodoDeExamen('div', 'zona-examen-bloque' + (registro.aprobado ? ' examen-bloque-aprobado' : ''));
       tarjeta.setAttribute('data-examen-etapa', String(numero));
-      tarjeta.appendChild(nodoDeExamen('h3', '', '📝 Examen del bloque ' + numero));
+      tarjeta.appendChild(nodoDeExamen('h3', '', textoContenido('examen-del-bloque-2') + numero));
       let texto;
       let boton;
       if (estaAMedias) {
-        texto = 'Tienes el examen empezado: continúalo hoy. Solo hay un intento al día y, si no lo terminas hoy, cuenta como intento.';
-        boton = botonDeExamen('Continuar el examen', 'boton-primario', 'ir-examen', { etapa: numero });
-      } else if (!completa) {
-        texto = 'Se abre al completar las ' + etapa.misiones.length + ' misiones (' + hechas + ' de ' + etapa.misiones.length + ' hechas). Para ' + destino + ' tendrás que ' + textoParaAprobar() + '. Solo se puede hacer una vez al día.';
-        boton = botonDeExamen('Hacer el examen', 'boton-claro', 'ir-examen', { etapa: numero });
+        texto = textoContenido('tienes-el-examen-empezado-continualo-hoy-solo');
+        boton = botonDeExamen(textoContenido('continuar-el-examen'), 'boton-primario', 'ir-examen', { etapa: numero });
+      } else if (!completa && !almacen.ajustes.desbloquearTodo) {
+        texto = textoContenido('se-abre-al-completar-las') + etapa.misiones.length + ' misiones (' + hechas + ' de ' + etapa.misiones.length + textoContenido('trozo-hechas-para') + destino + textoContenido('trozo-tendras-que') + textoParaAprobar() + textoContenido('solo-se-puede-hacer-una-vez-al');
+        boton = botonDeExamen(textoContenido('hacer-el-examen'), 'boton-claro', 'ir-examen', { etapa: numero });
         boton.disabled = true;
       } else if (hechoHoy && examenCerradoPorReloj(numero)) {
-        texto = 'La fecha de este dispositivo va por detrás del último examen (fue el ' + fechaLegible(registro.ultimoDia) + '): hasta esa fecha no se puede repetir. Si la fecha del dispositivo está mal, díselo a tu docente.';
-        boton = botonDeExamen('No disponible', 'boton-claro', 'ir-examen', { etapa: numero });
+        texto = textoContenido('la-fecha-de-este-dispositivo-va-por') + fechaLegible(registro.ultimoDia) + textoContenido('hasta-esa-fecha-no-se-puede-repetir');
+        boton = botonDeExamen(textoContenido('no-disponible'), 'boton-claro', 'ir-examen', { etapa: numero });
         boton.disabled = true;
       } else if (hechoHoy) {
-        texto = (registro.aprobado ? '✓ Aprobado con ' + registro.mejor + ' de ' + PREGUNTAS_POR_EXAMEN + ' (tu mejor resultado). ' : 'Hoy ya lo has hecho: sacaste ' + registro.ultimo + ' de ' + PREGUNTAS_POR_EXAMEN + '. ')
-          + 'Solo se puede hacer una vez al día: ' + (registro.aprobado ? 'podrás repetirlo mañana.' : 'vuelve mañana y, mientras tanto, repasa las misiones.');
-        boton = botonDeExamen('Disponible mañana', 'boton-claro', 'ir-examen', { etapa: numero });
+        texto = (registro.aprobado ? textoContenido('aprobado-con') + registro.mejor + ' de ' + PREGUNTAS_POR_EXAMEN + textoContenido('trozo-tu-mejor-resultado') : textoContenido('hoy-ya-lo-has-hecho-sacaste') + registro.ultimo + ' de ' + PREGUNTAS_POR_EXAMEN + '. ')
+          + textoContenido('solo-se-puede-hacer-una-vez-al-2') + (registro.aprobado ? textoContenido('podras-repetirlo-manana') : textoContenido('vuelve-manana-y-mientras-tanto-repasa-las'));
+        boton = botonDeExamen(textoContenido('disponible-manana'), 'boton-claro', 'ir-examen', { etapa: numero });
         boton.disabled = true;
       } else if (registro.aprobado) {
         texto = registro.heredado
-          ? '✓ Etapa superada antes de que existieran los exámenes. Puedes hacer el examen para practicar (una vez al día).'
-          : '✓ Aprobado con ' + registro.mejor + ' de ' + PREGUNTAS_POR_EXAMEN + ' (tu mejor resultado). Puedes repetirlo para practicar, una vez al día.';
-        boton = botonDeExamen('Repetir el examen', 'boton-claro', 'ir-examen', { etapa: numero });
+          ? textoContenido('etapa-superada-antes-de-que-existieran-los')
+          : textoContenido('aprobado-con') + registro.mejor + ' de ' + PREGUNTAS_POR_EXAMEN + textoContenido('trozo-tu-mejor-resultado-puedes-repetirlo-para-practic');
+        boton = botonDeExamen(textoContenido('repetir-el-examen'), 'boton-claro', 'ir-examen', { etapa: numero });
       } else if (registro.intentos === 0) {
-        texto = 'Son ' + PREGUNTAS_POR_EXAMEN + ' preguntas de las misiones ' + etapa.misiones[0] + ' a ' + etapa.misiones[etapa.misiones.length - 1] + '. Para ' + destino + ' tienes que ' + textoParaAprobar() + '. Solo se puede hacer una vez al día.';
-        boton = botonDeExamen('Hacer el examen', 'boton-primario', 'ir-examen', { etapa: numero });
+        texto = 'Son ' + PREGUNTAS_POR_EXAMEN + textoContenido('trozo-preguntas-de-las-misiones') + etapa.misiones[0] + ' a ' + etapa.misiones[etapa.misiones.length - 1] + '. Para ' + destino + textoContenido('trozo-tienes-que') + textoParaAprobar() + textoContenido('solo-se-puede-hacer-una-vez-al');
+        boton = botonDeExamen(textoContenido('hacer-el-examen'), 'boton-primario', 'ir-examen', { etapa: numero });
       } else {
-        texto = 'Tu mejor resultado es ' + registro.mejor + ' de ' + PREGUNTAS_POR_EXAMEN + ' (' + registro.intentos + (registro.intentos === 1 ? ' intento' : ' intentos') + '). Todavía no lo has aprobado: para ' + destino + ' tienes que ' + textoParaAprobar() + '. Hoy puedes hacerlo otra vez, con preguntas nuevas.';
-        boton = botonDeExamen('Intentarlo de nuevo', 'boton-primario', 'ir-examen', { etapa: numero });
+        texto = textoContenido('tu-mejor-resultado-es') + registro.mejor + ' de ' + PREGUNTAS_POR_EXAMEN + ' (' + registro.intentos + (registro.intentos === 1 ? ' intento' : ' intentos') + textoContenido('todavia-no-lo-has-aprobado-para') + destino + textoContenido('trozo-tienes-que') + textoParaAprobar() + textoContenido('hoy-puedes-hacerlo-otra-vez-con-preguntas');
+        boton = botonDeExamen(textoContenido('intentarlo-de-nuevo'), 'boton-primario', 'ir-examen', { etapa: numero });
       }
-      if (almacen.ajustes.desbloquearTodo && !registro.aprobado) { texto += ' (Con «desbloquear todo» activado, no es obligatorio.)'; }
+      if (almacen.ajustes.desbloquearTodo && !registro.aprobado) { texto += textoContenido('trozo-con-desbloquear-todo-activado-no-es-obligatorio'); }
       tarjeta.appendChild(nodoDeExamen('p', '', texto));
       tarjeta.appendChild(boton);
       return tarjeta;

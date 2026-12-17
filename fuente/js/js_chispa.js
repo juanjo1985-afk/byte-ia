@@ -12,7 +12,7 @@
     // Indica si hay que evitar el movimiento: lo pide el ajuste «Menos movimiento» o el sistema operativo (prefers-reduced-motion).
     function prefiereMenosMovimiento() {
       if (document.documentElement.getAttribute('data-movimiento') === 'reducido') { return true; }
-      return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      return Boolean(window.matchMedia && window.matchMedia(textoContenido('prefers-reduced-motion-reduce')).matches);
     }
 
     // El estado del orbe (contento, pensando, sorprendido, triste o celebrando) cambia su animación
@@ -34,8 +34,10 @@
       temporizadorOcultarGuia = window.setTimeout(ocultarGloboGuia, MILISEGUNDOS_GLOBO_VISIBLE);
     }
 
-    // La guía dice algo: cambia el estado del orbe, lo apunta en el chat y, si el chat está cerrado, enseña un globo
-    function decirGuia(texto, nombreEstado) {
+    // La guía dice algo: cambia el estado del orbe, lo apunta en el chat y, si el chat está cerrado, enseña un globo.
+    // Con opciones.sinGlobo no se enseña el globo (sigue en el chat, en el anuncio para lectores de pantalla y en la voz):
+    // se usa en la pantalla de perfiles, donde el globo taparía el aviso de privacidad en móviles estrechos.
+    function decirGuia(texto, nombreEstado, opciones) {
       const asistente = document.getElementById('asistente');
       const globo = document.getElementById('asistente-globo');
       const zonaTexto = document.getElementById('asistente-texto');
@@ -46,7 +48,7 @@
       hablarGuia(texto);
 
       window.clearTimeout(temporizadorEscribiendoGuia);
-      if (chatAbierto) {
+      if (chatAbierto || (opciones && opciones.sinGlobo)) {
         globo.hidden = true;
       } else {
         globo.hidden = false;
@@ -208,14 +210,17 @@
     // Lectura en voz alta de los mensajes (opcional)
     function hablarGuia(texto) {
       if (!estadoJuego || !estadoJuego.voz) { return; }
-      if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) { return; }
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { return; }
       try {
         window.speechSynthesis.cancel();
         const locucion = new SpeechSynthesisUtterance(texto);
-        // La misma voz que usa «Escuchar el temario» (la elegida o, si no, la más natural en español)
+        // La misma voz que usa «Escuchar el temario»: la elegida expresamente o una del
+        // propio dispositivo. Sin ninguna de las dos no se habla: la voz por defecto del
+        // navegador podría ser por internet y enviaría el texto (con el apodo) fuera.
         const voz = elegirVozEnEspanol();
-        locucion.lang = voz ? voz.lang : 'es-ES';
-        if (voz) { locucion.voice = voz; }
+        if (!voz) { return; }
+        locucion.lang = voz.lang;
+        locucion.voice = voz;
         // Ritmo natural de la voz (1): acelerarla o frenarla la hace sonar menos humana
         locucion.rate = 1;
         window.speechSynthesis.speak(locucion);

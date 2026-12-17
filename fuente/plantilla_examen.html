@@ -1,116 +1,177 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
-  <title>Examen: Inteligencia artificial con criterio (Byte IA)</title>
-  <meta name="description" content="Examen de 20 preguntas sobre inteligencia artificial, de 6.º de primaria a 1.º de ESO. Se hace en el navegador y no envía nada a ningún sitio.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9D%3C/text%3E%3C/svg%3E">
-  <style>
-{{examen_estilos.css}}  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="{{texto:width-device-width-initial-scale-1}}">
+  <meta name="color-scheme" content="{{texto:dark}}">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>{{texto:examen-byte-ia-academy}}</title>
+  <meta name="description" content="{{texto:examen-opcional-de-byte-ia-academy-se}}">
+  <!-- Idioma inicial: el de la dirección (?idioma=ca), el guardado o castellano. Se fija antes de pintar para que lang y data-idioma ya sean los buenos; js_idioma.js hace el resto al final. -->
+  <script>
+    (function () {
+      var idioma = 'es';
+      try {
+        var pedido = /[?&]idioma=(es|ca)(?:&|$)/.exec(window.location.search);
+        var guardado = localStorage.getItem('byte-ia-idioma');
+        if (pedido) { idioma = pedido[1]; }
+        else if (guardado === 'es' || guardado === 'ca') { idioma = guardado; }
+      } catch (error) { /* sin almacenamiento: castellano */ }
+      document.documentElement.setAttribute('lang', idioma);
+      document.documentElement.setAttribute('data-idioma', idioma);
+      // En catalán la página nace oculta: se muestra cuando el diccionario
+      // ya está aplicado (caso 16), para no pintar en castellano y saltar.
+      if (idioma === 'ca') { document.documentElement.style.visibility = 'hidden'; }
+    })();
+  </script>
+  <style>{{examen_estilos.css}}</style>
 </head>
 <body>
-  <header class="cabecera">
-    <div class="cabecera-interior">
-      <h1>Examen: Inteligencia artificial con criterio</h1>
-      <p class="subtitulo">Byte IA · 20 preguntas · 45 minutos · 10 puntos</p>
+  <main>
+    <div class="barra-examen">
+      <div class="selector-idioma" role="group" aria-label="{{texto:idioma}}">
+        <button type="button" class="boton-idioma" data-idioma-opcion="es" lang="es" aria-pressed="true" aria-label="{{texto:castellano-es}}">ES</button>
+        <span class="selector-idioma-separador" aria-hidden="true">|</span>
+        <button type="button" class="boton-idioma" data-idioma-opcion="ca" lang="ca" aria-pressed="false" aria-label="{{texto:catalan-ca}}">CA</button>
+      </div>
     </div>
-  </header>
-
-  <main id="contenido">
-    <!-- Pantalla 1: datos del alumno y normas -->
+    <!-- Inicio -->
     <section id="pantalla-inicio" aria-labelledby="titulo-inicio">
-      <h2 id="titulo-inicio">Antes de empezar</h2>
-      <div class="tarjeta">
-        <ul>
-          <li>Tienes <strong>45 minutos</strong>. Hay 20 preguntas: test, verdadero o falso, respuesta corta y dos casos prácticos.</li>
-          <li>Las preguntas son de las <strong>misiones 1 a 14</strong> (las cuatro primeras etapas de la web) y están agrupadas en 4 bloques: Primaria (misiones 1 a 4), Subimos de nivel (5 a 8), Modo experto (9 a 12) y Laboratorio (13 y 14).</li>
-          <li>Solo se puede hacer <strong>un examen al día</strong>.</li>
-          <li>Las respuestas incorrectas no restan puntos.</li>
-          <li>Tus respuestas se guardan <strong>solo en este navegador</strong> y no se envían a ningún sitio. Si se cierra la página, podrás continuar donde lo dejaste.</li>
-          <li>Al terminar descargarás un archivo que tienes que <strong>entregar a tu docente</strong>. La nota la pone tu docente.</li>
-        </ul>
-      </div>
-      <div id="aviso-borrador" class="aviso" hidden>
-        <p id="texto-borrador"></p>
-        <div class="fila">
-          <button id="boton-continuar" class="principal" type="button">Continuar el examen</button>
-          <button id="boton-descartar" type="button">Empezar otro desde cero</button>
-        </div>
-      </div>
-      <form id="formulario-inicio" class="tarjeta" novalidate>
+      <h1 id="titulo-inicio">{{texto:examen-de-byte-ia-misiones-1-a}}</h1>
+      <p>{{texto:examen-opcional-sobre-las-misiones-principales-tus}} <strong>{{texto:solo-en-este-navegador}}</strong> {{texto:en-este-dispositivo-y-no-se-envian}}</p>
+      <p>{{texto:el-archivo-de-entrega-contiene-tu-nombre}} <strong>{{texto:no-lo-envia-a-nadie}}</strong>{{texto:mientras-tanto-quien-use-este-mismo-navegador}}</p>
+      <p class="aviso" id="aviso-borrador" hidden>
+        <span id="texto-borrador"></span>
+        <span class="pie-examen">
+          <button type="button" class="boton boton-primario" id="boton-continuar">{{texto:continuar}}</button>
+          <button type="button" class="boton boton-claro" id="boton-descartar">{{texto:empezar-de-nuevo}}</button>
+        </span>
+      </p>
+      <form id="formulario-inicio">
         <div class="campo">
-          <label for="campo-nombre">Nombre o apodo (el que te haya indicado tu docente)</label>
-          <input id="campo-nombre" type="text" maxlength="60" autocomplete="off">
+          <label for="campo-nombre">{{texto:nombre-o-apodo-sin-apellidos}}</label>
+          <input type="text" id="campo-nombre" name="nombre" maxlength="60" autocomplete="nickname" required>
         </div>
         <div class="campo">
-          <label for="campo-curso">Curso (opcional)</label>
-          <input id="campo-curso" type="text" maxlength="30" autocomplete="off">
+          <label for="campo-curso">{{texto:curso-opcional}}</label>
+          <input type="text" id="campo-curso" name="curso" maxlength="30" autocomplete="off">
         </div>
-        <div class="fila">
-          <label for="casilla-cronometro"><input type="checkbox" id="casilla-cronometro" checked> Mostrar el cronómetro</label>
+        <div class="campo">
+          <label>
+            <input type="checkbox" id="casilla-cronometro" checked>
+            {{texto:mostrar-cronometro}}
+          </label>
         </div>
         <p id="error-inicio" class="error" role="alert" hidden></p>
-        <button type="submit" class="principal">Empezar el examen</button>
+        <button type="submit" class="boton boton-primario">{{texto:empezar-examen}}</button>
       </form>
+      <p id="nota-orden-examen"></p>
+      <p class="aviso">{{texto:privacidad-examen}}</p>
+      <p><a href="index.html">{{texto:volver-a-byte-ia-academy}}</a></p>
     </section>
 
-    <!-- Pantalla 2: el examen -->
-    <section id="pantalla-examen" aria-labelledby="titulo-examen" hidden>
-      <h2 id="titulo-examen" tabindex="-1">Examen</h2>
-      <div class="barra-examen">
-        <span id="nombre-alumno"></span>
-        <span id="zona-cronometro"><span>Tiempo restante: </span><strong id="cronometro" role="timer" aria-live="off">45:00</strong></span>
-        <span id="progreso">Contestadas: 0 de 20</span>
-      </div>
-      <p id="aviso-tiempo" class="aviso" role="status" hidden></p>
-      <form id="formulario-examen" novalidate></form>
-      <div class="fila">
-        <button id="boton-entregar" class="principal" type="button">Terminar y entregar</button>
-      </div>
-    </section>
-
-    <!-- Pantalla 3: examen entregado -->
-    <section id="pantalla-final" aria-labelledby="titulo-final" hidden>
-      <h2 id="titulo-final" tabindex="-1">Examen entregado</h2>
-      <div class="tarjeta">
-        <p id="resumen-final"></p>
-        <p><strong>Último paso:</strong> descarga el archivo y entrégaselo a tu docente. Si no puedes descargarlo, copia su contenido y pégalo donde te indique.</p>
-        <div class="fila">
-          <button id="boton-descargar" class="principal" type="button">Descargar mi archivo de entrega</button>
-          <button id="boton-copiar" type="button">Copiar el contenido</button>
+    <!-- Examen -->
+    <section id="pantalla-examen" hidden aria-labelledby="titulo-examen">
+      <div class="cabecera-examen">
+        <h1 id="titulo-examen">{{texto:examen-en-curso}}</h1>
+        <div>
+          <span id="nombre-alumno"></span>
+          <span id="zona-cronometro"> · <span id="cronometro" class="cronometro">—</span></span>
         </div>
-        <p>Tu nota cuenta los aciertos de este examen. Para saber cuánto has comprendido, tu docente lo hablará contigo.</p>
-        <p id="estado-copia" role="status"></p>
-        <textarea id="contenido-entrega" readonly hidden aria-label="Contenido del archivo de entrega"></textarea>
       </div>
-      <div class="fila">
-        <button id="boton-otro" type="button">Empezar otro examen</button>
+      <p id="aviso-tiempo" class="aviso" hidden role="status"></p>
+      <p id="progreso" class="progreso" aria-live="polite"></p>
+      <form id="formulario-examen"></form>
+      <div class="pie-examen">
+        <button type="button" class="boton boton-primario" id="boton-entregar">{{texto:entregar}}</button>
       </div>
-      <p id="nota-otro-examen" class="nota" role="status" hidden>Solo se puede hacer un examen al día: podrás empezar otro mañana.</p>
+    </section>
+
+    <!-- Final -->
+    <section id="pantalla-final" hidden aria-labelledby="titulo-final">
+      <h1 id="titulo-final">{{texto:examen-entregado}}</h1>
+      <p id="resumen-final"></p>
+      <p>{{texto:descarga-el-archivo-o-copialo-y-enviaselo}}</p>
+      <div class="pie-examen">
+        <button type="button" class="boton boton-primario" id="boton-descargar">{{texto:descargar-entrega}}</button>
+        <button type="button" class="boton boton-claro" id="boton-copiar">{{texto:copiar-texto}}</button>
+        <button type="button" class="boton boton-claro" id="boton-otro">{{texto:hacer-otro-examen}}</button>
+        <button type="button" class="boton boton-claro" id="boton-borrar-entrega">{{texto:boton-borrar-entrega}}</button>
+      </div>
+      <p id="nota-otro-examen" class="aviso" hidden>{{texto:en-este-navegador-ya-hay-una-entrega}}</p>
+      <p class="aviso">{{texto:aviso-exportar-entrega}}</p>
+      <p id="estado-copia" role="status"></p>
+      <textarea id="contenido-entrega" readonly aria-label="{{texto:contenido-de-la-entrega}}" hidden></textarea>
+      <p id="nota-orden-examen"></p>
+      <p class="aviso">{{texto:privacidad-examen}}</p>
+      <p><a href="index.html">{{texto:volver-a-byte-ia-academy}}</a></p>
     </section>
   </main>
 
   <dialog id="dialogo-entrega" aria-labelledby="titulo-dialogo-entrega">
-    <h2 id="titulo-dialogo-entrega">¿Entregar el examen?</h2>
+    <h2 id="titulo-dialogo-entrega">{{texto:entregar-el-examen}}</h2>
     <p id="texto-dialogo-entrega"></p>
-    <div class="fila">
-      <button id="boton-seguir" type="button">Seguir revisando</button>
-      <button id="boton-confirmar-entrega" class="principal" type="button">Entregar ahora</button>
+    <div class="pie-examen">
+      <button type="button" class="boton boton-claro" id="boton-seguir">{{texto:seguir-contestando}}</button>
+      <button type="button" class="boton boton-primario" id="boton-confirmar-entrega">{{texto:entregar}}</button>
     </div>
   </dialog>
 
   <dialog id="dialogo-reiniciar" aria-labelledby="titulo-dialogo-reiniciar">
-    <h2 id="titulo-dialogo-reiniciar">¿Empezar otro examen?</h2>
-    <p>Se borrarán de este navegador las respuestas de este examen. Asegúrate de haber descargado antes tu archivo de entrega.</p>
-    <div class="fila">
-      <button id="boton-no-reiniciar" type="button">No, volver</button>
-      <button id="boton-si-reiniciar" class="principal" type="button">Sí, empezar otro</button>
+    <h2 id="titulo-dialogo-reiniciar">{{texto:empezar-otro-examen}}</h2>
+    <p>{{texto:se-borrara-la-entrega-guardada-en-este}}</p>
+    <div class="pie-examen">
+      <button type="button" class="boton boton-claro" id="boton-no-reiniciar">{{texto:cancelar}}</button>
+      <button type="button" class="boton boton-primario" id="boton-si-reiniciar">{{texto:empezar-otro}}</button>
     </div>
   </dialog>
 
+{{contenido:es/examen}}
+{{contenido:es/textos}}
   <script>
-{{examen_preguntas.js}}{{examen_logica.js}}{{examen_alumno.js}}  </script>
+  (function () {
+    var idioma = 'es';
+    try {
+      var pedido = /[?&]idioma=(es|ca)(?:&|$)/.exec(window.location.search);
+      var guardado = localStorage.getItem('byte-ia-idioma');
+      if (pedido) { idioma = pedido[1]; }
+      else if (guardado === 'es' || guardado === 'ca') { idioma = guardado; }
+    } catch (error) { /* sin almacenamiento: castellano */ }
+    if (idioma === 'ca') {
+      // Carga ordenada sin document.write (caso 16): async=false mantiene
+      // el orden frente a otros guiones dinámicos y la CSP script-src
+      // 'self' lo permite igual que antes. La página sigue oculta hasta
+      // aplicar el diccionario, así el primer pintado visible ya es en
+      // catalán; si el archivo falta o tarda demasiado, se muestra en
+      // castellano en vez de dejar la página en blanco.
+      var mostrar = function () { document.documentElement.style.visibility = ''; };
+      var guion = document.createElement('script');
+      guion.src = 'traducciones-ca.js';
+      guion.async = false;
+      guion.onload = function () {
+        if (window.BYTE_IA_CA_DATOS) { window.BYTE_IA_CA = window.BYTE_IA_CA_DATOS; }
+        if (window.BYTE_IA_APLICAR_TRADUCCIONES) {
+          window.BYTE_IA_APLICAR_TRADUCCIONES();
+          mostrar();
+        }
+        // Si el diccionario llega antes que el bloque principal,
+        // js_idioma.js muestra la página tras su pasada inicial.
+      };
+      guion.onerror = mostrar;
+      window.setTimeout(mostrar, 10000);
+      document.head.appendChild(guion);
+    }
+  })();
+  </script>
+  <script>
+  'use strict';
+  {{js_contenido.js}}
+  {{js_ui_comun.js}}
+  {{examen_preguntas.js}}
+  {{examen_logica.js}}
+  {{examen_alumno.js}}
+  {{js_traducciones_ca.js}}
+  {{js_idioma.js}}
+  </script>
 </body>
 </html>

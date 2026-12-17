@@ -1,0 +1,24 @@
+{
+  "numero": 20,
+  "etapa": 6,
+  "titulo": "Cómo genera texto un modelo y dónde falla",
+  "tipoActividad": "elecciones",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Mente de modelo",
+  "resumen": "Predice texto, tiene memoria limitada y necesita que lo compruebes.",
+  "tituloActividad": "Cuando el modelo se despista",
+  "introduccionActividad": "Cinco situaciones en las que un modelo falla. Decide qué haces.",
+  "teoria": {
+    "textoPlano": "Cómo genera respuestas un modelo de lenguaje y por qué puede equivocarse\n\nUn modelo de lenguaje (LLM) genera texto prediciendo, paso a paso, qué fragmento de texto (token) es más probable que venga después. Como no «sabe» si algo es verdad, sino qué suena más natural, puede escribir textos muy fluidos con datos inventados.\n- Lo que sabe: lo que aprendió al entrenarse; puede estar desfasado.\n- Su memoria de trabajo: solo ve lo que cabe en la conversación.\n- Su dirección: si tus instrucciones son vagas o se contradicen, se confunde.\n- Su exactitud: fechas, cifras y citas hay que verificarlas fuera.\nUn modelo no es una enciclopedia: predice texto que suena bien. Que suene seguro no demuestra que sea cierto.\nQuiero saber más\n\nUn modelo de lenguaje aprende relaciones estadísticas a partir de grandes conjuntos de datos y genera texto mediante predicciones sucesivas. Puede producir respuestas útiles sin verificar por sí mismo cada afirmación; por eso hay que contrastar los hechos importantes.\nUna conversación demasiado larga puede dejar parte de la información fuera de la ventana de contexto. Eso no es igual que la memoria de una persona, ni todos los modelos funcionan de la misma manera.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "elecciones",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[20]"
+    }
+  }
+}

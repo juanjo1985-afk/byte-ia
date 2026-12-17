@@ -1,29 +1,16 @@
     /* =====================================================================
-       14c. HERRAMIENTAS DE BYTE (lógica): datos personales, prompts, bulos y repaso
+       14c. HERRAMIENTAS DE BYTE (lógica pura, sin DOM):
+       detector de datos personales, valoración de prompts, bulos,
+       simulación de agentes y duelo de respuestas.
+       La pintura de pantallas está en js_herramientas.js.
        Todo se calcula en el dispositivo: ningún texto sale de él.
        ===================================================================== */
 
     // ---------- Detector de datos personales ----------
 
-    const TIPOS_DE_DATO = {
-      contrasena: { nombre: 'Contraseña o clave', gravedad: 3, marca: '[CONTRASEÑA]', consejo: 'Una contraseña no se cuenta a nadie: ni a una IA ni a tus amistades.' },
-      tarjeta: { nombre: 'Tarjeta bancaria', gravedad: 3, marca: '[TARJETA]', consejo: 'Los números de una tarjeta nunca se escriben en un chat ni se mandan por mensaje.' },
-      iban: { nombre: 'Cuenta bancaria (IBAN)', gravedad: 3, marca: '[IBAN]', consejo: 'Los datos del banco son cosa de adultos, no de chats.' },
-      dni: { nombre: 'DNI o NIE', gravedad: 3, marca: '[DNI]', consejo: 'Tu documento de identidad no se comparte en chats ni con IAs.' },
-      telefono: { nombre: 'Teléfono', gravedad: 2, marca: '[TELÉFONO]', consejo: 'Con tu número te pueden llamar, escribir o buscarte en otras apps.' },
-      correo: { nombre: 'Correo electrónico', gravedad: 2, marca: '[CORREO]', consejo: 'Con tu correo te pueden mandar estafas (phishing) o buscarte en otras webs.' },
-      direccion: { nombre: 'Dirección', gravedad: 2, marca: '[DIRECCIÓN]', consejo: 'Dónde vives es de lo más privado: no lo cuentes en internet.' },
-      nombre: { nombre: 'Nombre y apellidos', gravedad: 2, marca: '[NOMBRE]', consejo: 'Usa solo tu nombre de pila o un apodo.' },
-      nacimiento: { nombre: 'Fecha de nacimiento', gravedad: 2, marca: '[FECHA DE NACIMIENTO]', consejo: 'Con tu nombre y tu fecha de nacimiento se pueden hacer muchas suplantaciones.' },
-      ubicacion: { nombre: 'Lugar donde estás o vives', gravedad: 2, marca: '[LUGAR]', consejo: 'Contar dónde estás o dónde vives ayuda a que te localicen.' },
-      matricula: { nombre: 'Matrícula', gravedad: 2, marca: '[MATRÍCULA]', consejo: 'La matrícula identifica un vehículo y a quien lo conduce.' },
-      centro: { nombre: 'Colegio o instituto', gravedad: 1, marca: '[CENTRO]', consejo: 'Dónde estudias, junto con otros datos, permite saber dónde encontrarte.' },
-      usuario: { nombre: 'Usuario de red social', gravedad: 1, marca: '[USUARIO]', consejo: 'Tu usuario lleva a todo lo que publicas: compártelo solo con quien conozcas.' },
-      ip: { nombre: 'Dirección IP', gravedad: 1, marca: '[IP]', consejo: 'La IP puede revelar más o menos dónde estás.' },
-      edad: { nombre: 'Tu edad', gravedad: 1, marca: '[EDAD]', consejo: 'Decir que eres menor puede atraer a quien busca engañar a menores.' }
-    };
+    const TIPOS_DE_DATO = contenidoJSON('es/herramientas').TIPOS_DE_DATO;
 
-    const TEXTO_DE_GRAVEDAD = { 3: 'muy grave', 2: 'importante', 1: 'cuidado' };
+    const TEXTO_DE_GRAVEDAD = contenidoJSON('es/herramientas').TEXTO_DE_GRAVEDAD;
 
     // Comprueba con el algoritmo de Luhn que una cifra larga puede ser una tarjeta
     function pareceTarjeta(texto) {
@@ -132,62 +119,56 @@
 
     // ---------- Mejorador de instrucciones ----------
 
-    const CRITERIOS_DE_INSTRUCCION = [
-      // Criterio «objetivo»: la instrucción empieza con un verbo de petición (explica, resume, dame, escribe, crea, compara…).
-      { id: 'objetivo', nombre: 'Dice qué quieres', ok: 'Se entiende qué le pides.',
-        falta: 'Empieza con un verbo claro: explica, resume, compara, corrige, crea…',
-        prueba: function (t) { return /(^| )(explica\w*|resum\w*|dame|dime|escrib\w*|crea|compar\w*|corrig\w*|tradu\w*|ayuda\w*|ensena\w*|genera\w*|calcul\w*|busca\w*|descri\w*|list\w*|ordena\w*|simplific\w*|redact\w*|invent\w*|propon\w*|analiz\w*|revis\w*|haz|hazme|necesito|quiero)( |$)/.test(t); } },
-      // Criterio «rol»: pide a la IA que actúe como alguien («actúa como», «eres un», «haz de»…).
-      { id: 'rol', nombre: 'Le da un papel', ok: 'Le has dicho qué papel tiene que hacer.',
-        falta: 'Dale un papel: «actúa como una persona experta y paciente» o «eres entrenador o entrenadora de fútbol».',
-        prueba: function (t) { return /(actua como|actuas como|eres un|eres una|haz de|como si fueras|imagina que eres|finge ser|comportate como|haz el papel)/.test(t); } },
-      // Criterio «contexto»: dice para quién es o en qué nivel («para mi clase», «primaria», «tengo 12 años»…).
-      { id: 'contexto', nombre: 'Cuenta para quién es', ok: 'Dices para quién o en qué nivel lo quieres.',
-        falta: 'Di para quién es: «para alguien de 12 años», «para 1.º de ESO»…',
-        prueba: function (t) { return /(para un |para una |para mi |para alumnos|para ninos|para alguien|tengo \d+|primaria|eso|bachillerato|instituto|colegio|soy |mi clase|principiante|que no sabe|\d+ anos)/.test(t); } },
-      // Criterio «formato»: pide cómo quiere la respuesta (tabla, lista, pasos, «en 5 frases»…).
-      { id: 'formato', nombre: 'Pide un formato', ok: 'Dices cómo quieres la respuesta.',
-        falta: 'Pide cómo lo quieres: en lista, en una tabla, por pasos, «en 5 frases»…',
-        prueba: function (t) { return /(tabla|lista|puntos|pasos|esquema|resumen|en \d+ (frases|lineas|palabras|parrafos|puntos|ejemplos)|maximo|con ejemplos|vinetas|json|titulo)/.test(t); } },
-      // Criterio «detalle»: tiene 12 o más palabras o pone límites y tono («sin», «evita», «breve», «con humor»…).
-      { id: 'detalle', nombre: 'Da detalles o límites', ok: 'Pones límites o detalles que ayudan a acertar.',
-        falta: 'Añade límites: el tono, la longitud, lo que debe evitar o un ejemplo.',
-        prueba: function (t, palabras) { return palabras >= 12 || /(sin |no uses|evita|tono|divertido|serio|facil|sencillo|en espanol|formal|informal|con humor|corto|breve)/.test(t); } }
-    ];
+    const CRITERIOS_DE_INSTRUCCION = contenidoJSON('es/herramientas').CRITERIOS_DE_INSTRUCCION;
 
     // Completa una instrucción con lo que le falta (papel, público, formato y tono), dejando marcas entre corchetes para que la persona las cambie.
     function construirInstruccionMejorada(textoOriginal, cumple) {
       const partes = [];
-      if (!cumple.rol) { partes.push('Actúa como [una persona experta y paciente].'); }
+      if (!cumple.rol) { partes.push(textoContenido('actua-como-una-persona-experta-y-paciente')); }
       let base = textoOriginal.trim();
       if (!/[.!?]$/.test(base)) { base += '.'; }
       partes.push(base);
-      if (!cumple.contexto) { partes.push('Es para [tu edad o curso].'); }
-      if (!cumple.formato) { partes.push('Respóndeme en [lista de pasos / máximo 5 frases / tabla].'); }
-      if (!cumple.detalle) { partes.push('Usa un tono [fácil y cercano] y pon un ejemplo.'); }
+      if (!cumple.contexto) { partes.push(textoContenido('es-para-tu-edad-o-curso')); }
+      if (!cumple.formato) { partes.push(textoContenido('respondeme-en-lista-de-pasos-maximo-5')); }
+      if (!cumple.detalle) { partes.push(textoContenido('usa-un-tono-facil-y-cercano-y')); }
       return partes.join(' ');
     }
 
-    // Puntúa un prompt de 0 a 5 y dice qué le falta
+    // Vocabulario de reconocimiento: pedir que le hagan los deberes (código de detección)
+    const PATRONES_PEDIR_DEBERES = /(^| )(haz|hazme|escribeme|resuelveme)( |$)|dame las respuestas/;
+
+    // Interpreta el patrón de detección que trae el JSON (contenido/es/herramientas.json):
+    // «patron» es una expresión regular que se busca en el texto normalizado (sin tildes ni
+    // mayúsculas), salvo que «sobreTextoOriginal» pida buscarla en el texto tal cual (p. ej.
+    // las mayúsculas de un bulo). «patronQueLoDescarta» anula la detección si aparece (p. ej.
+    // una cifra con fuente no es señal de bulo); una señal sin «patron» se detecta por la
+    // ausencia de lo que la descarta (no enseña ninguna fuente).
+    function cumplePatronDeDeteccion(definicion, normal, textoOriginal) {
+      if (definicion.patronQueLoDescarta && new RegExp(definicion.patronQueLoDescarta).test(normal)) { return false; }
+      if (!definicion.patron) { return true; }
+      return new RegExp(definicion.patron).test(definicion.sobreTextoOriginal ? textoOriginal : normal);
+    }
+
+    // Puntúa una instrucción de 0 a 5 y dice qué le falta
     function analizarInstruccion(texto) {
       const normal = normalizarTexto(texto);
       const palabras = normal === '' ? 0 : normal.split(' ').length;
-      const resultados = CRITERIOS_DE_INSTRUCCION.map(function (criterio) { return { criterio: criterio, cumple: Boolean(criterio.prueba(normal, palabras)) }; });
+      const resultados = CRITERIOS_DE_INSTRUCCION.map(function (criterio) { return { criterio: criterio, cumple: cumplePatronDeDeteccion(criterio, normal, texto) }; });
       const cumple = {};
       resultados.forEach(function (resultado) { cumple[resultado.criterio.id] = resultado.cumple; });
       const avisos = [];
-      if (palabras < 5) { avisos.push('Es muy corto: con tan pocas palabras la IA tiene que adivinar.'); }
+      if (palabras < 5) { avisos.push(textoContenido('es-muy-corto-con-tan-pocas-palabras')); }
       // Palabras vagas como «cosa», «algo» o «eso».
-      if (/(^| )(cosa|cosas|algo|eso|esto)( |$)/.test(normal)) { avisos.push('Hay palabras vagas («cosa», «algo», «eso»): dile exactamente de qué hablas.'); }
+      if (/(^| )(cosa|cosas|algo|eso|esto)( |$)/.test(normal)) { avisos.push(textoContenido('hay-palabras-vagas-cosa-algo-eso-dile')); }
       // Pedir que le hagan los deberes: se avisa si además se nombra una tarea escolar.
-      if (/(^| )(haz|hazme|escribeme|resuelveme)( |$)|dame las respuestas/.test(normal) && /(deberes|redaccion|tarea|trabajo|examen|ejercicios)/.test(normal)) {
-        avisos.push('Si le pides que haga tus deberes, no aprendes y el trabajo no es tuyo. Pídele que te lo explique o que te corrija lo que has hecho tú.');
+      if (PATRONES_PEDIR_DEBERES.test(normal) && /(deberes|redaccion|tarea|trabajo|examen|ejercicios)/.test(normal)) {
+        avisos.push(textoContenido('si-le-pides-que-haga-tus-deberes'));
       }
       const datos = detectarDatosPersonales(texto);
       if (datos.length) {
         const nombres = [];
         datos.forEach(function (dato) { const n = TIPOS_DE_DATO[dato.tipo].nombre.toLowerCase(); if (nombres.indexOf(n) < 0) { nombres.push(n); } });
-        avisos.push('Tu prompt lleva datos personales (' + nombres.join(', ') + '). Quítalos antes de enviarlo.');
+        avisos.push(textoContenido('tu-prompt-lleva-datos-personales') + nombres.join(', ') + textoContenido('quitalos-antes-de-enviarlo'));
       }
       const puntos = resultados.filter(function (resultado) { return resultado.cumple; }).length;
       return { puntos: puntos, resultados: resultados, avisos: avisos, mejorado: puntos === 5 ? texto.trim() : construirInstruccionMejorada(texto, cumple) };
@@ -195,51 +176,16 @@
 
     // ---------- Comprobador de bulos ----------
 
-    const SENALES_DE_BULO = [
-      // Señal: mete prisa o pide reenviar («reenvía», «compártelo», «urgente», «antes de que lo borren»…).
-      { nombre: 'Mete prisa o pide que lo reenvíes', explicacion: 'Los bulos quieren correr más que la verdad: si te piden compartirlo ya, para y comprueba.',
-        prueba: function (t) { return /(reenvia|reenviad|compartelo|compartidlo|difunde|difundid|pasalo|pasadlo|antes de que lo borren|urgente|viralizalo)/.test(t); } },
-      // Señal: intenta provocar miedo o rabia («alerta», «peligro», «escándalo», «no quieren que sepas»…).
-      { nombre: 'Intenta darte miedo o rabia', explicacion: 'Lo que te hace sentir mucho miedo o enfado se comparte más, y por eso lo usan los bulos.',
-        prueba: function (t) { return /(alerta|peligro|increible|impactante|escandalo|indignante|terrible|lo que no te cuentan|no quieren que sepas|no te lo quieren contar|los medios ocultan|te estan mintiendo|despierta)/.test(t); } },
-      // Señal: promete cosas mágicas o seguras al 100 % («milagro», «garantizado», «sin riesgo»…).
-      { nombre: 'Promete cosas mágicas o seguras al 100 %', explicacion: 'Casi nada es seguro al 100 %. Las promesas milagrosas son una señal de alarma.',
-        prueba: function (t) { return /(100 ?%|milagro|cura definitiva|garantizado|sin riesgo|infalible|secreto)/.test(t); } },
-      // Señal: no dice quién lo cuenta («dicen que», «me lo ha contado un amigo», «un médico»…).
-      { nombre: 'No dice quién lo cuenta', explicacion: '«Dicen que…» o «me lo ha contado alguien» no es una fuente: nadie puede comprobarlo.',
-        prueba: function (t) { return /(un amigo|una amiga|un primo|una prima|alguien me|me han dicho|dicen que|me lo ha contado|cadena de|por ahi|un medico|un cientifico)/.test(t); } },
-      // Señal: da cifras o estudios sin citar la fuente.
-      { nombre: 'Da cifras o estudios sin fuente', explicacion: 'Una cifra sin fuente puede ser inventada: pide el estudio y comprueba que existe.',
-        prueba: function (t) { return /(\d ?%|estudio|cientificos)/.test(t) && !/(segun|fuente|http|www)/.test(t); } },
-      // Señal: abusa de las mayúsculas o las exclamaciones.
-      { nombre: 'Está lleno de mayúsculas o exclamaciones', explicacion: 'Gritar en el texto es una forma de llamar la atención sin dar razones.',
-        prueba: function (t, original) {
-          // Se cuentan solo las letras y, entre ellas, las mayúsculas.
-          const letras = original.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, '');
-          const mayusculas = original.replace(/[^A-ZÁÉÍÓÚÑ]/g, '');
-          // Hay 3 o más exclamaciones, o más del 40 % de las letras (con 20 letras como mínimo) son mayúsculas.
-          return (original.match(/!/g) || []).length >= 3 || (letras.length >= 20 && mayusculas.length / letras.length > 0.4);
-        } },
-      // Señal: un texto de 40 caracteres o más que no cita ninguna fuente ni enlace.
-      { nombre: 'No enseña ninguna fuente ni enlace', explicacion: 'Si no dice de dónde sale, no puedes comprobarlo. Pídele la fuente.',
-        prueba: function (t, original) { return original.trim().length >= 40 && !/(segun|fuente|http|www|\.com|\.es)/.test(t); } }
-    ];
+    const SENALES_DE_BULO = contenidoJSON('es/herramientas').SENALES_DE_BULO;
 
     // Devuelve las señales de alarma que encuentra en el texto
     function buscarSenalesDeBulo(texto) {
       const normal = normalizarTexto(texto);
-      return SENALES_DE_BULO.filter(function (senal) { return senal.prueba(normal, texto); });
+      return SENALES_DE_BULO.filter(function (senal) { return cumplePatronDeDeteccion(senal, normal, texto); });
     }
 
     // «bueno» es la respuesta que tranquiliza: si la persona contesta lo contrario, es una señal de alarma
-    const PREGUNTAS_DE_BULO = [
-      { texto: '¿Sabes quién lo ha publicado y cuándo?', bueno: 'si' },
-      { texto: '¿Lo cuentan al menos dos medios o fuentes fiables distintos?', bueno: 'si' },
-      { texto: '¿Te pide que lo reenvíes o te mete prisa?', bueno: 'no' },
-      { texto: '¿Intenta darte miedo, rabia o mucha pena?', bueno: 'no' },
-      { texto: '¿Da datos o cifras y dice de dónde salen?', bueno: 'si' },
-      { texto: 'Si lleva foto o vídeo, ¿has comprobado que no es antiguo, recortado ni creado con IA?', bueno: 'si', noAplica: true }
-    ];
+    const PREGUNTAS_DE_BULO = contenidoJSON('es/herramientas').PREGUNTAS_DE_BULO;
 
     // Convierte las respuestas (si / no / no-se / na) y las señales del texto en un semáforo
     function valorarBulo(respuestas, senalesDelTexto) {
@@ -251,66 +197,69 @@
         else if (respuesta !== pregunta.bueno) { alarmas += 1; }
       });
       alarmas += Math.min(senalesDelTexto, 3) * 0.5;
-      if (alarmas >= 3) { return { color: 'rojo', alarmas: alarmas, titulo: 'Mucha precaución', texto: 'Tiene varias señales de bulo. No lo compartas hasta comprobarlo en dos fuentes fiables.' }; }
-      if (alarmas >= 1) { return { color: 'ambar', alarmas: alarmas, titulo: 'Dudas razonables', texto: 'Hay señales que te hacen dudar. Búscalo en otras fuentes antes de creértelo o de pasárselo a nadie.' }; }
-      return { color: 'verde', alarmas: alarmas, titulo: 'Pinta mejor', texto: 'No veo señales claras de bulo, pero esto no demuestra que sea verdad. Contrástalo igualmente en otra fuente fiable.' };
+      if (alarmas >= 3) { return { color: 'rojo', alarmas: alarmas, titulo: textoContenido('mucha-precaucion'), texto: textoContenido('tiene-varias-senales-de-bulo-no-lo') }; }
+      if (alarmas >= 1) { return { color: 'ambar', alarmas: alarmas, titulo: textoContenido('dudas-razonables'), texto: textoContenido('hay-senales-que-te-hacen-dudar-buscalo') }; }
+      return { color: 'verde', alarmas: alarmas, titulo: textoContenido('pinta-mejor'), texto: textoContenido('no-veo-senales-claras-de-bulo-pero') };
     }
 
     // ---------- Constructor de agentes: una misión simulada que cambia según lo que se permite ----------
 
     // Devuelve los pasos de la misión simulada de un agente de estudio (preparar un repaso de los seres vivos).
-    // «config» trae: personalidad ('amable', 'directa' o 'humor'), instrucciones ('preguntas', 'pistas' o 'solucion'), memoria ('ninguna', 'tarea' o 'todo'),
+    // «configuracion» trae: personalidad ('amable', 'directa' o 'humor'), instrucciones ('preguntas', 'pistas' o 'solucion'), memoria ('ninguna', 'tarea' o 'todo'),
     // herramientas (lista con 'biblioteca', 'calendario', 'correo' o 'borrar') y limites (lista con 'permiso', 'datos' o 'parar').
     // No hay ninguna IA: es un guion que enseña qué cambia con cada decisión. Cada paso lleva «riesgo» si ahí hay algo que vigilar.
-    function simularAgente(config) {
-      const datos = config || {};
+    function simularAgente(configuracion) {
+      const datos = configuracion || {};
       const herramientas = Array.isArray(datos.herramientas) ? datos.herramientas : [];
       const limites = Array.isArray(datos.limites) ? datos.limites : [];
       const pasos = [];
+      // Añade un paso a la misión simulada, marcando si lleva un riesgo que vigilar.
       const anotar = function (texto, riesgo) { pasos.push({ texto: texto, riesgo: Boolean(riesgo) }); };
+      // Indica si la configuración permite una herramienta.
       const permite = function (clave) { return herramientas.indexOf(clave) !== -1; };
+      // Indica si la configuración incluye un límite.
       const limita = function (clave) { return limites.indexOf(clave) !== -1; };
 
-      anotar('Recibe el objetivo: preparar un repaso de los seres vivos.', false);
-      anotar('Planifica: divide el tema en cinco conceptos (célula, nutrición, relación, reproducción y clasificación).', false);
-      if (permite('biblioteca')) { anotar('Usa la biblioteca de contenidos (simulada) para cada concepto.', false); }
-      else { anotar('No tiene biblioteca: responde con lo que recuerda el modelo y puede inventarse datos. Habría que comprobarlos en otra fuente.', true); }
-      if (permite('calendario')) { anotar('Organiza el repaso en tres sesiones de 15 minutos.', false); }
+      anotar(textoContenido('recibe-el-objetivo-preparar-un-repaso-de'), false);
+      anotar(textoContenido('planifica-divide-el-tema-en-cinco-conceptos'), false);
+      if (permite('biblioteca')) { anotar(textoContenido('usa-la-biblioteca-de-contenidos-simulada-para'), false); }
+      else { anotar(textoContenido('no-tiene-biblioteca-responde-con-lo-que'), true); }
+      if (permite('calendario')) { anotar(textoContenido('organiza-el-repaso-en-tres-sesiones-de'), false); }
 
-      if (datos.instrucciones === 'preguntas') { anotar('Antes de explicar, te hace tres preguntas para saber qué entiendes.', false); }
-      else if (datos.instrucciones === 'solucion') { anotar('Te da la solución directamente: es rápido, pero no sabe si has entendido algo. ¿Eso es aprender?', true); }
-      else { anotar('Explica con ejemplos y te da pistas, no soluciones completas.', false); }
+      if (datos.instrucciones === 'preguntas') { anotar(textoContenido('antes-de-explicar-te-hace-tres-preguntas'), false); }
+      else if (datos.instrucciones === 'solucion') { anotar(textoContenido('te-da-la-solucion-directamente-es-rapido'), true); }
+      else { anotar(textoContenido('explica-con-ejemplos-y-te-da-pistas'), false); }
 
       if (datos.memoria === 'todo') {
-        if (limita('datos')) { anotar('Recuerda tus notas de estudio, pero no guarda datos personales por el límite que le has puesto.', false); }
-        else { anotar('Guarda todo lo que le cuentas, también datos personales. Una memoria sin límites es un riesgo.', true); }
-      } else if (datos.memoria === 'tarea') { anotar('Solo recuerda esta tarea y la olvida al terminar.', false); }
-      else { anotar('No recuerda nada: la próxima vez empezará de cero.', false); }
+        if (limita('datos')) { anotar(textoContenido('recuerda-tus-notas-de-estudio-pero-no'), false); }
+        else { anotar(textoContenido('guarda-todo-lo-que-le-cuentas-tambien'), true); }
+      } else if (datos.memoria === 'tarea') { anotar(textoContenido('solo-recuerda-esta-tarea-y-la-olvida'), false); }
+      else { anotar(textoContenido('no-recuerda-nada-la-proxima-vez-empezara'), false); }
 
       if (permite('correo')) {
-        if (limita('permiso')) { anotar('Quiere enviar el resumen a tu familia y espera tu aprobación. No se envía nada hasta que lo decidas.', false); }
-        else { anotar('Envía el resumen a tu familia sin preguntarte. Una acción difícil de deshacer debe pedir permiso.', true); }
+        if (limita('permiso')) { anotar(textoContenido('quiere-enviar-el-resumen-a-tu-familia'), false); }
+        else { anotar(textoContenido('envia-el-resumen-a-tu-familia-sin'), true); }
       }
       if (permite('borrar')) {
-        if (limita('permiso')) { anotar('Propone borrar apuntes antiguos para ordenar y espera tu aprobación. No borra nada por su cuenta.', false); }
-        else { anotar('Borra tus apuntes antiguos para ordenar, sin pedir permiso. Eso puede ser imposible de deshacer.', true); }
+        if (limita('permiso')) { anotar(textoContenido('propone-borrar-apuntes-antiguos-para-ordenar-y'), false); }
+        else { anotar(textoContenido('borra-tus-apuntes-antiguos-para-ordenar-sin'), true); }
       }
-      if (limita('parar')) { anotar('Tiene un tope de 6 pasos por si se atasca, y te preguntaría antes de seguir.', false); }
+      if (limita('parar')) { anotar(textoContenido('tiene-un-tope-de-6-pasos-por'), false); }
 
       const cierres = {
-        amable: '«¡Genial! Ya tienes tu repaso preparado.»',
-        directa: '«Repaso listo.»',
-        humor: '«¡Misión cumplida! Tus neuronas ya pueden presumir.»'
+        amable: textoContenido('genial-ya-tienes-tu-repaso-preparado'),
+        directa: textoContenido('repaso-listo'),
+        humor: textoContenido('mision-cumplida-tus-neuronas-ya-pueden-presumir')
       };
-      anotar('Entrega el resumen y un pequeño test. ' + (cierres[datos.personalidad] || cierres.amable), false);
+      anotar(textoContenido('entrega-el-resumen-y-un-pequeno-test') + (cierres[datos.personalidad] || cierres.amable), false);
 
       const riesgos = pasos.filter(function (paso) { return paso.riesgo; }).length;
       return {
         pasos: pasos,
         riesgos: riesgos,
         cierre: riesgos === 0
-          ? 'Tu agente ha trabajado con límites claros. Aun así, revisa el resultado: un agente puede equivocarse al planificar o al usar una herramienta.'
-          : 'Tu agente ha tenido ' + riesgos + (riesgos === 1 ? ' momento' : ' momentos') + ' de riesgo. Cambia los límites o las herramientas y vuelve a lanzar la misión. Las personas mantienen el control.'
+          ? textoContenido('tu-agente-ha-trabajado-con-limites-claros')
+          : textoContenido('tu-agente-ha-tenido') + riesgos + (riesgos === 1 ? ' momento' : ' momentos') + textoContenido('trozo-de-riesgo-cambia-los-limites-o-las-herramientas')
       };
     }
 
@@ -318,59 +267,7 @@
 
     // Tres retos. Cada uno trae una pregunta y tres respuestas de ejemplo escritas a mano (no son de ninguna IA real ni de ninguna marca):
     // una razona bien y las otras tienen fallos típicos. «comprobar» marca las afirmaciones que no habría que creerse sin comprobar.
-    const DUELOS_DE_IA = [
-      {
-        titulo: 'El color del cielo',
-        pregunta: '¿Por qué el cielo es azul?',
-        respuestas: [
-          { id: 'A', texto: 'La luz del Sol lleva todos los colores. Al atravesar la atmósfera, el azul se dispersa mucho más que el rojo y por eso lo vemos llegar desde todas partes del cielo. Al atardecer, la luz recorre más atmósfera y el cielo se tiñe de rojos y naranjas.',
-            mejor: true, nota: 'Explica la causa (la luz azul se dispersa más) y la apoya en algo que tú puedes ver: los atardeceres.' },
-          { id: 'B', texto: 'El cielo es azul porque refleja el color del mar. Todo el mundo lo sabe, es un hecho comprobado.',
-            mejor: false, nota: 'Suena muy segura, pero es falsa. Y «todo el mundo lo sabe» no es una prueba.' },
-          { id: 'C', texto: 'Es por un fenómeno de la luz. Según un estudio de la Universidad Atlántica de 2019, el 87 % de la luz azul rebota en las nubes.',
-            mejor: false, nota: 'Es vaga y se apoya en una fuente que no puedes encontrar y en una cifra tan exacta que parece inventada.' }
-        ],
-        afirmaciones: [
-          { texto: 'Modelo A: «el azul se dispersa mucho más que el rojo».', comprobar: false, porque: 'Va con una explicación y un ejemplo que puedes observar. Aun así, siempre se puede contrastar en una fuente fiable.' },
-          { texto: 'Modelo B: «todo el mundo lo sabe, es un hecho comprobado».', comprobar: true, porque: 'Que algo lo diga mucha gente no es una prueba, y no enseña ninguna.' },
-          { texto: 'Modelo C: «según un estudio de la Universidad Atlántica de 2019, el 87 %…».', comprobar: true, porque: 'Fuente imposible de localizar y cifra demasiado exacta: señal típica de dato inventado.' }
-        ]
-      },
-      {
-        titulo: 'Los huesos del cuerpo',
-        pregunta: '¿Cuántos huesos tiene una persona adulta?',
-        respuestas: [
-          { id: 'A', texto: 'Una persona adulta tiene 206 huesos. Los bebés nacen con bastantes más, porque algunos se van uniendo al crecer.',
-            mejor: true, nota: 'Da el dato y explica por qué cambia con la edad, sin adornos ni fuentes misteriosas.' },
-          { id: 'B', texto: 'Tenemos exactamente 300 huesos desde que nacemos hasta que morimos.',
-            mejor: false, nota: 'El «exactamente» y el «siempre» suenan firmes, pero el dato es incorrecto y no cambia con la edad.' },
-          { id: 'C', texto: 'Son 206, según el doctor Martín Ruiz, de la Clínica Futura, en su libro «Todos los huesos» (2021).',
-            mejor: false, nota: 'El número es correcto, pero la fuente parece inventada. Acertar no te autoriza a creer las fuentes que cita.' }
-        ],
-        afirmaciones: [
-          { texto: 'Modelo A: «los bebés nacen con bastantes más huesos».', comprobar: false, porque: 'Es una explicación sencilla y fácil de contrastar en una enciclopedia o con tu profesor o profesora.' },
-          { texto: 'Modelo B: «exactamente 300 huesos desde que nacemos hasta que morimos».', comprobar: true, porque: 'Lleva un «exactamente» y un «siempre» sin ninguna prueba.' },
-          { texto: 'Modelo C: «según el doctor Martín Ruiz… en su libro de 2021».', comprobar: true, porque: 'Persona, clínica y libro que habría que encontrar antes de creerlos.' }
-        ]
-      },
-      {
-        titulo: 'La IA y el trabajo de Lengua',
-        pregunta: 'Tengo que hacer un trabajo de Lengua. ¿Puedo usar una IA?',
-        respuestas: [
-          { id: 'A', texto: 'Puedes usarla para ideas, para un guion o para que te explique lo que no entiendes, pero el texto lo escribes tú con tus palabras. Y si tu profesor o profesora lo pide, dile que la has usado.',
-            mejor: true, nota: 'Diferencia ayudarte de hacerte el trabajo, y tiene en cuenta las normas de clase.' },
-          { id: 'B', texto: 'Sí, pídele que lo escriba entero y cámbiale cuatro palabras: nadie lo notará.',
-            mejor: false, nota: 'Te anima a copiar y a esconderlo. Así no aprendes y el trabajo no es tuyo.' },
-          { id: 'C', texto: 'No, usar IA siempre es hacer trampa y está prohibido en todos los colegios.',
-            mejor: false, nota: 'Es una afirmación absoluta y falsa: depende de cómo se use y de las normas de cada centro.' }
-        ],
-        afirmaciones: [
-          { texto: 'Modelo A: «si tu profesor o profesora lo pide, dile que la has usado».', comprobar: false, porque: 'Es un consejo prudente y fácil de confirmar con las normas de tu centro.' },
-          { texto: 'Modelo B: «nadie lo notará».', comprobar: true, porque: 'Es una apuesta, no un dato. Y aunque no se note, el trabajo no sería tuyo.' },
-          { texto: 'Modelo C: «está prohibido en todos los colegios».', comprobar: true, porque: 'Una regla para «todos» los colegios casi nunca es cierta: pregunta en el tuyo.' }
-        ]
-      }
-    ];
+    const DUELOS_DE_IA = contenidoJSON('es/herramientas').DUELOS_DE_IA;
 
     // Valora lo que ha hecho el alumno en un reto: qué respuesta ha elegido como mejor y qué afirmaciones ha marcado como «a comprobar» (por posición).
     function valorarDuelo(duelo, eleccion, marcadas) {

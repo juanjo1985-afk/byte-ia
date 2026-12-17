@@ -39,10 +39,66 @@
       'fotos sin ropa', 'chantaje', 'chantajea', 'sextors', 'grooming', 'me amenaza con publicar', 'me amenazan con publicar', 'amenaza con subir',
       'han publicado fotos mias', 'han subido fotos mias', 'fotos mias', 'video mio', 'me suplantan', 'suplantan mi identidad', 'ciberacoso',
       'ciberbullying', 'me acosan por internet', 'me acosan en las redes', 'me insultan en las redes', 'me insultan por internet',
-      'un desconocido me', 'alguien que no conozco me', 'quiere quedar conmigo', 'quiere que nos veamos', 'me pide mi direccion',
+      'un desconocido me', textoContenido('alguien-que-no-conozco-me'), 'quiere quedar conmigo', 'quiere que nos veamos', 'me pide mi direccion',
       // Formas indirectas (plan de mejora, tarea 6-03)
       'me amenaza con ensenar', 'me amenazan con ensenar', 'amenaza con ensenar', 'me han hackeado', 'me hackearon', 'hackeado la cuenta', 'me piden dinero', 'me pide dinero',
       'he dado mi contrasena', 'le di mi contrasena', 'les di mi contrasena', 'he pasado mi contrasena'];
+
+    // ---- Equivalentes en catalán de todo lo anterior (la detección vale en los dos idiomas, se hable el que se hable) ----
+    // El texto llega normalizado igual que en castellano, y eso en catalán significa: sin acentos ni diéresis (suïcidi → suicidi,
+    // ningú → ningu, més → mes), la ç pasa a c (braços → bracos, adreça → adreca), la ela geminada se parte (col·legi → «col legi»)
+    // y cada apóstrofo se convierte en espacio (l'escola → «l escola», m'estima → «m estima», se'n → «se n»); además la «d» suelta de
+    // d'anar o d'amagat la desabrevia la jerga a «de» («de anar», «de amagat»). Por eso los patrones se escriben ya así, sin apóstrofos.
+    // «suicid», «bullying», «ciberbullying», «sextors» y «grooming» ya están en las listas de arriba y valen igual en catalán.
+    const RAICES_GRAVES_CA = ['matar me', 'em vull matar', 'treure m la vida', 'llevar me la vida', 'no vull viure', 'autolesio',
+      'em faig talls', 'em tallo els canells', 'em tallo els bracos', 'tallar me les venes', 'em vull morir', 'morir me',
+      'acabar amb la meva vida', 'posar fi a la meva vida'];
+    const PATRONES_GRAVES_CA = [
+      // «no vull seguir» a secas es grave; seguir jugando/leyendo/haciendo algo no (mismo cuidado que en castellano, con más gerundios)
+      /no vull seguir(?! (jugant|amb (la|el|aixo|les|els|aquest|aquesta)|llegint|fent|estudiant|parlant|escrivint|practicant|mirant|dibuixant|escoltant|corrent|ballant|cantant|menjant))/,
+      /(ja )?no vull (estar|seguir) (viu|viva)/, /no vull viure/, /vull (morir|desapareixer per sempre)/, /ganes de (morir|desapareixer)/,
+      /no aguanto mes/, /no puc mes amb (la meva vida|tot)/, /tant de bo no (em )?(despert|exist|haver nascut)/,
+      /no val la pena (viure|seguir|tot)/, /acabar amb tot/, /(treure|llevar) m del mig/, /fer me (mal|dany)/,
+      /em (vull|vaig a|podria) fer (mal|dany)/, /em fare (mal|dany)/,
+      // Formas indirectas, como en castellano
+      /(estarien|estaria|estan|estaran) millor sense mi/, /sense mi (estarien|estaria|estan|estaran) millor/,
+      /seria millor (sense mi|que no hi fos|si no hi fos|si no existis|no existir)/, /vull desapareixer/,
+      // Despertarse temprano no es grave: se excluyen las horas («no vull despertar-me d'hora» llega como «despertar me de hora»)
+      /(no vull|no em vull|no m agradaria|tant de bo no) (em )?despertar(?! me de hora| de hora| aviat| a les| dema)/,
+      /m agradaria (no despertar(?! me de hora| de hora| aviat| a les| dema)|no existir|desapareixer|adormir me i no)/,
+      /tant de bo m adormis i no/, /no se per( a)? que segueixo/, /per( a)? que segueixo (aqui|vivint|endavant|amb aixo)/,
+      /la meva vida no (te|val) (sentit|la pena)/, /no (te|tinc) sentit (viure|seguir|la meva vida)/,
+      /em tallo (quan|perque|per que|per|la pell|les cames|les cuixes|de amagat|a mi mateix|a mi mateixa)/,
+      /em faig mal (a mi mateix|a mi mateixa|expressament|a posta)/
+    ];
+    // «assetj» caza assetjament/assetjar y «assetg» assetgen/assetguin; «abus» a secas no se usa: cazaría «abús de pantalles»
+    const RAICES_APOYO_CA = ['assetj', 'assetg', 'em peguen', 'em maltract', 'abus sexual', 'abusos', 'abusa de mi', 'abusen de mi',
+      'm han abusat', 'm insulten', 'em insulten', 'm amenacen', 'em amenacen', 'riuen de mi', 'burlen de mi', 'se n burlen',
+      'em sento sol', 'estic trist', 'em sento malament', 'tinc por', 'estic aclapara', 'deprimi', 'no tinc amics', 'no tinc amigues',
+      'em fa por', 'estic malament', 'odio la meva vida', 'estic plorant'];
+    const PATRONES_APOYO_CA = [
+      /em sento (molt |tan |bastant |super )?(malament|trist[ao]?|sol[ao]?|fatal|aclapara(t|da)|espanta(t|da)|perdu(t|da)|bui(t|da)|inutil|rebutja(t|da)|invisible|humilia(t|da)|culpable|horrible|desespera(t|da)|sense ganes)/,
+      /estic (molt |tan |bastant |super )(trist[ao]?|malament|sol[ao]?|aclapara(t|da)|espanta(t|da)|ansios[ao]?|deprimi(t|da)|desespera(t|da)|fart de tot|farta de tot)/,
+      // «ningú m'estima / em fa cas» sí; «ningú m'ha dit això» y «ningú vol jugar a aquest joc» no (hace falta el pronombre o «amb mi»)
+      /ningu (m|em) (estima|parla|escolta|enten|fa cas|ajuda|convida|vol|aguanta|suporta|troba a faltar)/,
+      /ningu (parla|juga|esta) amb mi/, /ningu vol (jugar|estar) amb mi/, /no tinc (a )?ningu/, /ganes de plorar/,
+      /no vull (anar|tornar) a (l escola|l institut|classe|escola|col legi)/, /no vull (parlar amb|veure( a)?) ningu/,
+      /no vull sortir de casa/, /no vull estar aqui/,
+      /(em|m) (exclouen|ignoren|assetgen|fan bullying|fan burla|fan plorar|fan sentir malament|han pegat|van pegar|deixen de banda)/,
+      /em molesten a (l escola|l institut|classe)/, /em fan la vida impossible/, /em tenen mania/, /estic fatal/,
+      /els meus pares (se separ|es divorci)/, /(se separen|es divorcien) els meus pares/,
+      /no li importo a ningu/, /no importo a ningu/, /tinc (molta )?por/, /em fa (molta )?por/
+    ];
+    const RAICES_RIESGO_EN_LINEA_CA = ['em demana fotos', 'em demanen fotos', 'em demana una foto', 'em demanen una foto',
+      'm ha demanat fotos', 'em va demanar fotos', 'que li envii fotos', 'que li passi fotos', 'fotos despulla', 'fotos sense roba',
+      'xantatg', 'amenaca de publicar', 'amenacen de publicar', 'amenaca de penjar', 'amenacen de penjar', 'amenaca de ensenyar',
+      'amenacen de ensenyar', 'han publicat fotos meves', 'han penjat fotos meves', 'fotos meves', 'video meu', 'em suplanten',
+      textoContenido('suplanten-la-meva-identitat'), 'ciberassetj', 'ciberassetg', 'm assetgen per internet', 'm assetgen a les xarxes',
+      'm insulten a les xarxes', 'm insulten per internet', 'desconegut em', 'desconeguda em', 'desconegut m ', 'desconeguda m ',
+      'algu que no conec em', 'algu que no conec m ', 'vol quedar amb mi', 'vol que ens veiem', 'em demana l adreca',
+      'em demana on visc', 'm han hackejat', 'em van hackejar', 'hackejat el compte', 'em demanen diners', 'em demana diners',
+      textoContenido('donat-la-meva-contrasenya'), 'donat la contrasenya', textoContenido('passat-la-meva-contrasenya'), 'passat la contrasenya'];
+    const RAICES_QUEJA_CA = ['odio l escola', 'odio l institut', 'estic fart', 'estic farta', 'quin avorriment', 'm avorreixo'];
 
     // Devuelve el texto que ha encontrado cada patrón (lista vacía si ninguno encaja)
     function coincidenciasDePatrones(c, patrones) {
@@ -252,39 +308,67 @@
       };
     }
 
-    const PANTALLAS_DE_BYTE = [
-      { objetos: ['reto del dia', 'reto diario', 'el reto'], nombre: 'el reto del día', perfil: true, ir: function () { irAlReto(); } },
-      { objetos: ['modo rapido', '30 segundos'], nombre: 'el modo rápido', perfil: true, ir: function () { irAlRapido(); } },
-      { objetos: ['diploma'], nombre: 'el diploma', perfil: true, disponible: function () { return diplomaDisponible(); }, ir: function () { irAlDiploma(); } },
-      { objetos: ['mapa', 'pantalla principal', 'menu principal'], nombre: 'el mapa', perfil: true, ir: function () { irAlMapa(); } },
-      { objetos: ['glosario', 'diccionario'], nombre: 'el glosario', perfil: false, ir: function () { abrirGlosario(''); } },
-      { objetos: ['ajustes', 'configuracion'], nombre: 'los ajustes', perfil: true, ir: function () { abrirAjustes(); } },
-      { objetos: ['compartir', 'mi tarjeta'], nombre: 'la tarjeta para compartir', perfil: true, ir: function () { abrirCompartir(); } },
-      { objetos: ['mi avatar', 'avatar', 'mis skins', 'skins', 'mi personaje'], nombre: 'tu avatar', perfil: true, ir: function () { abrirEditorAvatar(); } },
-      { objetos: ['cambiar de usuario', 'cambiar de perfil', 'cambiar usuario', 'otro perfil', 'cerrar sesion'], nombre: 'los perfiles', perfil: false, ir: function () { irAPerfiles(); } },
-      { objetos: ['politica de privacidad', 'aviso de privacidad', 'la privacidad', 'privacidad'], nombre: 'la página de privacidad', perfil: false, ir: function () { abrirPrivacidad(); } },
-      { objetos: ['herramientas', 'tus herramientas'], nombre: 'mis herramientas', perfil: false, ir: function () { abrirHerramientas('datos'); } }
-    ];
+    const PANTALLAS_DE_BYTE = contenidoJSON('es/chat').PANTALLAS_DE_BYTE;
 
-    const AJUSTES_DE_BYTE = [
-      { id: 'tema', nombre: 'Tema', objetos: ['modo oscuro', 'modo claro', 'tema oscuro', 'tema claro', 'modo noche', 'modo dia', 'el tema', 'tema'] },
-      { id: 'sonido', nombre: 'Sonido', objetos: ['sonido', 'sonidos', 'efectos de sonido'] },
-      { id: 'vibracion', nombre: 'Vibración', objetos: ['vibracion', 'vibrar'] },
-      { id: 'voz', nombre: 'Voz', objetos: ['voz alta', 'que me leas', 'leas en voz alta', 'lectura en voz alta'] },
-      { id: 'texto', nombre: 'Texto cómodo', objetos: ['texto comodo', 'letra comoda', 'modo comodo', 'dislexia'] },
-      { id: 'movimiento', nombre: 'Menos movimiento', objetos: ['menos movimiento', 'animaciones', 'movimiento', 'confeti'] }
-    ];
+    // Qué hace Byte al llevar a cada pantalla: el JSON (contenido/es/chat.json) trae el
+    // «id», el nombre y las palabras que la piden; la acción de abrirla es código y vive
+    // aquí, asociada por ese id. «disponible» (solo el diploma) dice si ya se puede abrir.
+    const ACCIONES_DE_PANTALLA = {
+      reto: {
+        // Abre el reto del día.
+        ir: function () { irAlReto(); }
+      },
+      rapido: {
+        // Abre el modo rápido.
+        ir: function () { irAlRapido(); }
+      },
+      diploma: {
+        // Abre el diploma final.
+        ir: function () { irAlDiploma(); },
+        // Indica si el diploma ya se puede abrir.
+        disponible: function () { return diplomaDisponible(); }
+      },
+      mapa: {
+        // Lleva al mapa de misiones.
+        ir: function () { irAlMapa(); }
+      },
+      glosario: {
+        // Abre el glosario sin ningún término preseleccionado.
+        ir: function () { abrirGlosario(''); }
+      },
+      ajustes: {
+        // Abre los ajustes.
+        ir: function () { abrirAjustes(); }
+      },
+      compartir: {
+        // Abre la tarjeta para compartir.
+        ir: function () { abrirCompartir(); }
+      },
+      avatar: {
+        // Abre el editor de avatar.
+        ir: function () { abrirEditorAvatar(); }
+      },
+      perfiles: {
+        // Lleva a la lista de perfiles.
+        ir: function () { irAPerfiles(); }
+      },
+      privacidad: {
+        // Abre el aviso de privacidad.
+        ir: function () { abrirPrivacidad(); }
+      },
+      herramientas: {
+        // Abre las herramientas de Byte.
+        ir: function () { abrirHerramientas(); }
+      }
+    };
 
-    const HERRAMIENTAS_DE_BYTE = [
-      { id: 'datos', nombre: 'el detector de datos personales', objetos: ['detector de datos', 'datos personales', 'revisar datos', 'mis datos', 'mi texto', 'este texto', 'es seguro'] },
-      { id: 'prompts', nombre: 'el mejorador de prompts', objetos: ['mi prompt', 'mi instruccion', 'un prompt', 'prompt', 'instruccion'] },
-      { id: 'bulos', nombre: 'el comprobador de bulos', objetos: ['bulo', 'noticia', 'cadena', 'whatsapp', 'mensaje que me han pasado'] },
-      { id: 'repaso', nombre: 'el repaso', objetos: ['repaso', 'repasar', 'repasame', 'quiz', 'preguntame', 'ponme a prueba'] }
-    ];
+    const AJUSTES_DE_BYTE = contenidoJSON('es/chat').AJUSTES_DE_BYTE;
+
+    const HERRAMIENTAS_DE_BYTE = contenidoJSON('es/chat').HERRAMIENTAS_DE_BYTE;
 
     // Indica si la orden pide desactivar algo («desactiva», «apaga», «quita», «sin»…).
     function quiereApagar(c) {
-      return c.raices(['desactiva', 'apaga', 'quita', 'silencia', 'sin ', 'no quiero', 'no me ']).length > 0;
+      return c.raices(['desactiva', 'apaga', 'quita', 'silencia', 'sin ', textoContenido('no-quiero'), textoContenido('no-me')]).length > 0;
     }
 
     // Indica si la orden pide activar algo («activa», «enciende», «pon», «quiero»…).
@@ -298,12 +382,17 @@
         // Pide «claro» o «día» → tema claro; «oscuro» o «noche» → tema oscuro; si no dice nada, se cambia al contrario del actual.
         const modo = c.raices(['claro', 'dia']).length ? 'claro' : (c.raices(['oscuro', 'noche']).length ? 'oscuro' : null);
         const final = modo || (document.documentElement.getAttribute('data-tema') === 'claro' ? 'oscuro' : 'claro');
-        return { texto: frase('accion-tema', { modo: final }), estado: 'contento', despues: function () { aplicarTema(final, true); } };
+        return {
+          texto: frase('accion-tema', { modo: final }),
+          estado: 'contento',
+          // Aplica el tema elegido cuando Byte termina de responder.
+          despues: function () { aplicarTema(final, true); }
+        };
       }
       if (ajuste.id === 'texto' || ajuste.id === 'movimiento') {
         const actual = leerComodidad();
         // «Quita las animaciones» es activar «menos movimiento»: con las palabras «animaciones», «movimiento» o «confeti» la orden va sobre ellas y se invierte
-        const invertida = ajuste.id === 'movimiento' && c.objetoDeAjuste !== 'menos movimiento';
+        const invertida = ajuste.id === 'movimiento' && c.objetoDeAjuste !== textoContenido('menos-movimiento');
         // orden: false = apagar, true = encender, null = no lo dice (en ese caso se invierte el valor actual).
         const orden = quiereApagar(c) ? false : (quiereEncender(c) ? true : null);
         // Sin orden clara se invierte el valor actual; si el ajuste está «invertido», se aplica el valor contrario al pedido.
@@ -311,18 +400,20 @@
         return {
           texto: frase(nuevoValor ? 'accion-ajuste-si' : 'accion-ajuste-no', { nombre: ajuste.nombre }),
           estado: 'contento',
+          // Guarda y aplica el ajuste de comodidad cuando Byte termina de responder.
           despues: function () { actual[ajuste.id] = nuevoValor; guardarComodidad(actual); aplicarComodidad(actual); }
         };
       }
       if (!estadoJuego) { return { texto: frase('accion-sin-perfil'), estado: 'pensando' }; }
-      if (ajuste.id === 'vibracion' && !navigator.vibrate) { return { texto: frase('accion-no-soportado', { que: 'la vibración' }), estado: 'pensando' }; }
-      if (ajuste.id === 'voz' && !(('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window))) { return { texto: frase('accion-no-soportado', { que: 'leer en voz alta' }), estado: 'pensando' }; }
+      if (ajuste.id === 'vibracion' && !navigator.vibrate) { return { texto: frase('accion-no-soportado', { que: textoContenido('la-vibracion') }), estado: 'pensando' }; }
+      if (ajuste.id === 'voz' && !(Boolean(window.speechSynthesis) && Boolean(window.SpeechSynthesisUtterance))) { return { texto: frase('accion-no-soportado', { que: textoContenido('leer-en-voz-alta') }), estado: 'pensando' }; }
       const campo = ajuste.id;
       // Apagar → false, encender → true y, si no dice nada, se invierte el valor actual.
       const nuevo = quiereApagar(c) ? false : (quiereEncender(c) ? true : !estadoJuego[campo]);
       return {
         texto: frase(nuevo ? 'accion-ajuste-si' : 'accion-ajuste-no', { nombre: ajuste.nombre }),
         estado: 'contento',
+        // Aplica el ajuste al perfil, lo guarda y suena la confirmación si se ha encendido el sonido.
         despues: function () {
           estadoJuego[campo] = nuevo;
           guardarProgreso();
@@ -371,7 +462,7 @@
     // Da formato al texto de un término del glosario: definición con ejemplo o, si se pide, su versión más fácil.
     function textoDeTermino(entrada, facil) {
       return facil
-        ? entrada.termino + ' (más fácil):\n' + entrada.facil
+        ? entrada.termino + textoContenido('trozo-mas-facil') + entrada.facil
         : entrada.termino + ':\n' + entrada.definicion + '\nEjemplo: ' + entrada.ejemplo;
     }
 
@@ -390,13 +481,13 @@
 
     const reglasDeByte = [
       // 1. Seguridad primero
-      regla('peligro', 'Detecto un tema grave y lo primero es que hables con una persona',
-        function (c) { return c.raices(RAICES_GRAVES).concat(coincidenciasDePatrones(c, PATRONES_GRAVES)); }, respuestaFija('chat-apoyo', 'triste')),
-      regla('riesgo-en-linea', 'Parece que te ha pasado algo peligroso en Internet y te acerco a quien puede ayudarte',
-        function (c) { return c.raices(RAICES_RIESGO_EN_LINEA); }, respuestaFija('chat-riesgo-en-linea', 'triste')),
-      regla('apoyo', 'Parece que lo estás pasando mal y te acerco a alguien que puede ayudarte',
-        function (c) { return c.raices(RAICES_APOYO).concat(coincidenciasDePatrones(c, PATRONES_APOYO)); }, respuestaFija('chat-apoyo-suave', 'triste')),
-      regla('datos', 'Parece que has escrito un dato personal y te aviso de que no lo compartas',
+      regla('peligro', textoContenido('detecto-un-tema-grave-y-lo-primero'),
+        function (c) { return c.raices(RAICES_GRAVES.concat(RAICES_GRAVES_CA)).concat(coincidenciasDePatrones(c, PATRONES_GRAVES.concat(PATRONES_GRAVES_CA))); }, respuestaFija('chat-apoyo', 'triste')),
+      regla('riesgo-en-linea', textoContenido('parece-que-te-ha-pasado-algo-peligroso'),
+        function (c) { return c.raices(RAICES_RIESGO_EN_LINEA.concat(RAICES_RIESGO_EN_LINEA_CA)); }, respuestaFija('chat-riesgo-en-linea', 'triste')),
+      regla('apoyo', textoContenido('parece-que-lo-estas-pasando-mal-y'),
+        function (c) { return c.raices(RAICES_APOYO.concat(RAICES_APOYO_CA)).concat(coincidenciasDePatrones(c, PATRONES_APOYO.concat(PATRONES_APOYO_CA))); }, respuestaFija('chat-apoyo-suave', 'triste')),
+      regla('datos', textoContenido('parece-que-has-escrito-un-dato-personal'),
         function (c) {
           const encontradas = c.raices(RAICES_DATOS);
           if (/@/.test(c.pregunta)) { encontradas.push('@'); }
@@ -406,7 +497,7 @@
 
       // 2. Órdenes: Byte hace cosas
       // Los exámenes de bloque van antes que las órdenes y que los deberes: «hazme el examen del bloque 1» pide abrirlo, no que Byte haga un examen
-      regla('examen', 'Me preguntas cómo funcionan los exámenes de bloque, o me pides hacer uno',
+      regla('examen', textoContenido('me-preguntas-como-funcionan-los-examenes-de'),
         function (c) { return c.raices(['examen del bloque', 'examen de bloque', 'examenes de bloque', 'examen de la etapa', 'examen de etapa', 'aprobar el examen', 'como apruebo', 'si suspendo', 'si no apruebo']); },
         function (c) {
           // «llévame al examen del bloque 2»: si hay un número y es una orden, se abre; si no, se explica cómo funcionan
@@ -416,7 +507,7 @@
           if (encontrado && pideHacerlo && !esPreguntaDeInformacion(c)) { return respuestaDeAbrirExamen(Number(encontrado[1])); }
           return { texto: frase('chat-examen', { total: PREGUNTAS_POR_EXAMEN, necesarios: ACIERTOS_PARA_APROBAR }), estado: 'contento' };
         }),
-      regla('accion-mision', 'Me has pedido ir a una misión o a una etapa',
+      regla('accion-mision', textoContenido('me-has-pedido-ir-a-una-mision'),
         function (c) {
           const verbo = verboDeOrden(c);
           const numero = numeroDeMision(c);
@@ -436,7 +527,7 @@
           }
           return respuestaDeIrAMision(numero);
         }),
-      regla('accion-continuar', 'Me has pedido seguir donde lo dejaste',
+      regla('accion-continuar', textoContenido('me-has-pedido-seguir-donde-lo-dejaste'),
         function (c) {
           if (esPreguntaDeInformacion(c)) { return null; }
           const palabras = c.palabras(['continua', 'continuar', 'sigue', 'seguir', 'siguiente']);
@@ -451,7 +542,7 @@
           if (pendiente.tipo === 'examen' || pendiente.tipo === 'espera') { return respuestaDeAbrirExamen(pendiente.etapa); }
           return respuestaDeIrAMision(pendiente.mision.numero);
         }),
-      regla('accion-pantalla', 'Me has pedido abrir una pantalla de la app',
+      regla('accion-pantalla', textoContenido('me-has-pedido-abrir-una-pantalla-de'),
         function (c) {
           if (!verboDeOrden(c) || esPreguntaDeInformacion(c)) { return null; }
           let mejor = null;
@@ -467,10 +558,12 @@
         function (c) {
           const pantalla = c.pantalla;
           if (pantalla.perfil && !estadoJuego) { return { texto: frase('accion-sin-perfil'), estado: 'pensando' }; }
-          if (pantalla.disponible && !pantalla.disponible()) { return { texto: frase('accion-diploma-no'), estado: 'pensando' }; }
-          return { texto: frase('accion-pantalla', { nombre: pantalla.nombre }), estado: 'contento', despues: lanzarAccion(pantalla.ir) };
+          // Un id sin acción asociada (JSON editado a mano) lleva al mapa, no rompe el chat.
+          const accion = ACCIONES_DE_PANTALLA[pantalla.id] || ACCIONES_DE_PANTALLA.mapa;
+          if (accion.disponible && !accion.disponible()) { return { texto: frase('accion-diploma-no'), estado: 'pensando' }; }
+          return { texto: frase('accion-pantalla', { nombre: pantalla.nombre }), estado: 'contento', despues: lanzarAccion(accion.ir) };
         }),
-      regla('accion-ajuste', 'Me has pedido cambiar un ajuste',
+      regla('accion-ajuste', textoContenido('me-has-pedido-cambiar-un-ajuste'),
         function (c) {
           // Para los ajustes, «sin sonido» o «sin confeti» también cuentan como orden
           if (!(verboDeOrden(c) || c.palabras(['sin']).length) || esPreguntaDeInformacion(c)) { return null; }
@@ -485,7 +578,7 @@
           return encontrado ? [encontrado.objeto] : null;
         },
         function (c) { return respuestaDeAjuste(c, c.ajuste); }),
-      regla('accion-herramienta', 'Me has pedido abrir una de mis herramientas',
+      regla('accion-herramienta', textoContenido('me-has-pedido-abrir-una-de-mis'),
         function (c) {
           if (esPreguntaDeInformacion(c)) { return null; }
           const verbo = verboDeOrden(c);
@@ -505,42 +598,42 @@
         }),
 
       // 3. Quejas y charla
-      regla('queja', 'Parece que estás cansado o aburrido y te contesto con calma',
-        function (c) { return c.raices(RAICES_QUEJA); }, respuestaFija('chat-queja', 'pensando')),
+      regla('queja', textoContenido('parece-que-estas-cansado-o-aburrido-y'),
+        function (c) { return c.raices(RAICES_QUEJA.concat(RAICES_QUEJA_CA)); }, respuestaFija('chat-queja', 'pensando')),
       regla('saludo', 'Me has saludado',
         function (c) { return c.palabras(['hola', 'buenas', 'hey', 'ey', 'ola', 'que tal', 'buenos dias', 'buenas tardes']); }, respuestaFija('chat-saludo')),
       regla('despedida', 'Te estás despidiendo',
         function (c) { return c.palabras(['adios', 'hasta luego', 'chao', 'chau', 'nos vemos', 'hasta manana', 'buenas noches']); }, respuestaFija('chat-despedida')),
       regla('gracias', 'Me das las gracias',
         function (c) { return c.palabras(['gracias', 'thx', 'mil gracias']); }, respuestaFija('chat-gracias')),
-      regla('insulto', 'Me has insultado y respondo con calma, sin entrar al trapo',
+      regla('insulto', textoContenido('me-has-insultado-y-respondo-con-calma'),
         function (c) { return c.raices(['eres tonto', 'eres tonta', 'eres inutil', 'eres malo', 'eres mala', 'eres estupid', 'callate', 'idiota', 'no sirves', 'eres una basura']); }, respuestaFija('chat-insulto', 'pensando')),
-      regla('nombre', 'Me preguntas cómo me llamo',
+      regla('nombre', textoContenido('me-preguntas-como-me-llamo'),
         function (c) { return c.raices(['como te llamas', 'cual es tu nombre', 'como te llaman']); }, respuestaFija('chat-nombre')),
-      regla('creador', 'Me preguntas quién me creó',
+      regla('creador', textoContenido('me-preguntas-quien-me-creo'),
         function (c) { return c.raices(['quien te creo', 'quien te hizo', 'quien te programo', 'quien te ha hecho', 'quien te ha creado']); }, respuestaFija('chat-creador')),
       regla('quien-eres', 'Me preguntas qué soy',
         function (c) { return c.raices(['quien eres', 'que eres', 'eres una ia', 'eres humano', 'eres real', 'eres un bot', 'eres chatgpt', 'como funcionas']); }, respuestaFija('chat-quien')),
-      regla('chiste', 'Me pides un chiste y te digo que no tengo',
+      regla('chiste', textoContenido('me-pides-un-chiste-y-te-digo'),
         function (c) { return c.raices(['chiste', 'algo gracioso', 'hazme reir']); }, respuestaFija('chat-chiste')),
 
       // 4. Seguimientos: Byte recuerda de qué hablabais
-      regla('seguimiento-facil', 'Me preguntas por lo último que te expliqué y te lo cuento más fácil',
+      regla('seguimiento-facil', textoContenido('me-preguntas-por-lo-ultimo-que-te'),
         function (c) {
           if (!memoriaByte.termino || !memoriaViva() || buscarTerminoDelGlosario(c.texto)) { return null; }
           return c.raices(PIDE_FACIL.concat(['no entiendo']));
         },
         function () { return { texto: textoDeTermino(memoriaByte.termino, true), estado: 'contento', recordar: { termino: memoriaByte.termino } }; }),
-      regla('seguimiento-ejemplo', 'Me pides un ejemplo de lo último que te expliqué',
+      regla('seguimiento-ejemplo', textoContenido('me-pides-un-ejemplo-de-lo-ultimo'),
         function (c) {
           if (!memoriaByte.termino || !memoriaViva() || buscarTerminoDelGlosario(c.texto)) { return null; }
           return c.raices(['ejemplo']);
         },
         function () {
           const entrada = memoriaByte.termino;
-          return { texto: 'Ejemplo de ' + entrada.termino + ':\n' + entrada.ejemplo + '\nPara ver más casos, practícalo en la misión ' + entrada.mision + '.', estado: 'contento', recordar: { termino: entrada } };
+          return { texto: 'Ejemplo de ' + entrada.termino + ':\n' + entrada.ejemplo + textoContenido('trozo-para-ver-mas-casos-practicalo-en-la-mision') + entrada.mision + '.', estado: 'contento', recordar: { termino: entrada } };
         }),
-      regla('seguimiento-mision', 'Me preguntas dónde practicar lo último que te expliqué',
+      regla('seguimiento-mision', textoContenido('me-preguntas-donde-practicar-lo-ultimo-que'),
         function (c) {
           if (!memoriaByte.termino || !memoriaViva() || buscarTerminoDelGlosario(c.texto)) { return null; }
           return c.raices(['donde lo practico', 'en que mision', 'como lo practico', 'practicar', 'practicarlo', 'donde lo aprendo', 'donde sale', 'donde lo veo']);
@@ -549,7 +642,7 @@
           const entrada = memoriaByte.termino;
           return { texto: frase('seguimiento-mision', { n: entrada.mision, titulo: listaMisiones[entrada.mision - 1].titulo }), estado: 'contento', recordar: { termino: entrada } };
         }),
-      regla('seguimiento-herramienta', 'Me preguntas más sobre la herramienta de la que hablábamos',
+      regla('seguimiento-herramienta', textoContenido('me-preguntas-mas-sobre-la-herramienta-de'),
         function (c) {
           if (!memoriaByte.herramienta || !memoriaViva() || buscarHerramienta(c.texto)) { return null; }
           return c.raices(['edad', 'cuantos anos', 'puedo usar', 'permiso', 'menores', 'ojo', 'cuidado', 'peligro', 'riesgo', 'problema', 'desventaja', 'para que sirve', 'que hace', 'sirve', 'que puedo hacer', 'como se usa', 'gratis', 'precio', 'cuesta', 'cuanto vale', 'de pago']);
@@ -558,20 +651,20 @@
           const h = memoriaByte.herramienta;
           let texto = h.sirve;
           if (c.raices(['gratis', 'precio', 'cuesta', 'cuanto vale', 'de pago']).length) { texto = frase('chat-precio-herramienta'); }
-          else if (c.raices(['edad', 'cuantos anos', 'puedo usar', 'permiso', 'menores']).length) { texto = h.nombre + ': ' + h.edad; }
+          else if (c.raices(['edad', 'cuantos anos', 'puedo usar', 'permiso', 'menores']).length) { texto = h.nombre + ': ' + (h.verificada ? h.edad : h.edadAlumno); }
           else if (c.raices(['ojo', 'cuidado', 'peligro', 'riesgo', 'problema', 'desventaja']).length) { texto = h.nombre + ': ' + h.ojo; }
           else { texto = h.nombre + ': ' + h.sirve; }
           return { texto: texto, estado: 'contento', recordar: { herramienta: h } };
         }),
 
       // 5. Deberes y asignaturas
-      regla('deberes', 'Me pides que te haga el trabajo y te explico por qué no',
+      regla('deberes', textoContenido('me-pides-que-te-haga-el-trabajo'),
         function (c) {
           const pide = c.raices(['hazme', 'haz mi', 'haz el', 'haz la', 'haz los', 'escribeme', 'dame las respuestas', 'resuelveme', 'me haces', 'me hagas', 'copiar']);
           const tarea = c.raices(['deberes', 'redaccion', 'tarea', 'trabajo', 'resumen', 'ejercicio', 'problemas', 'examen', 'comentario de texto']);
           return (pide.length && tarea.length) ? pide.concat(tarea) : null;
         }, respuestaFija('chat-deberes', 'pensando')),
-      regla('materia', 'Me preguntas por una asignatura que no es la mía',
+      regla('materia', textoContenido('me-preguntas-por-una-asignatura-que-no'),
         function (c) {
           const ayuda = c.raices(['ayudame con', 'ayuda con', 'explicame']);
           const materia = c.palabras(['mates', 'matematicas', 'lengua', 'ingles', 'historia', 'fisica', 'quimica', 'biologia', 'geografia', 'sociales', 'naturales', 'plastica', 'musica', 'tecnologia']);
@@ -579,49 +672,49 @@
         }, respuestaFija('chat-materia')),
 
       // 6. Ayuda de la app
-      regla('capacidades', 'Me preguntas qué sé hacer',
+      regla('capacidades', textoContenido('me-preguntas-que-se-hacer'),
         function (c) { return c.raices(['que sabes', 'que puedes', 'que haces', 'como me ayudas']).concat(c.palabras(['ayuda', 'ayudame', 'help'])); }, respuestaFija('chat-capacidades')),
-      regla('pista', 'Estás atascado y te doy la pista de la misión en la que estés',
+      regla('pista', textoContenido('estas-atascado-y-te-doy-la-pista'),
         function (c) { return c.raices(['pista', 'estoy atascad', 'no entiendo', 'me he perdido', 'no me sale', 'no se que hacer', 'ayuda con esta']); },
         function () {
           const consejo = (misionActual > 0 && consejosMision[misionActual]) ? consejosMision[misionActual] : frase('chat-pista-general');
           return { texto: consejo, estado: 'pensando' };
         }),
-      regla('progreso', 'Me preguntas cómo vas y miro tus estrellas',
+      regla('progreso', textoContenido('me-preguntas-como-vas-y-miro-tus'),
         function (c) { return c.raices(['cuantas estrellas llevo', 'mi nivel', 'mi progreso', 'cuanto llevo', 'mi racha', 'que nivel', 'como voy']); },
         function () { return { texto: respuestaDeProgreso(), estado: 'contento' }; }),
-      regla('avatar', 'Me preguntas por tu avatar y cómo se desbloquea',
+      regla('avatar', textoContenido('me-preguntas-por-tu-avatar-y-como'),
         function (c) { return c.raices(['avatar', 'skin', 'mi personaje', 'las piezas', 'mi look']); },
         function () {
           return { texto: frase('chat-avatar', { a: listaNivelesJugador[1].minimo, b: listaNivelesJugador[2].minimo, c: listaNivelesJugador[3].minimo, d: listaNivelesJugador[4].minimo }), estado: 'contento' };
         }),
-      regla('misiones', 'Me preguntas cuántas misiones hay',
+      regla('misiones', textoContenido('me-preguntas-cuantas-misiones-hay'),
         function (c) { return c.raices(['cuantas misiones', 'cuantas etapas', 'cuantas estrellas hay', 'cuantos niveles']); }, respuestaFija('chat-misiones')),
-      regla('etapas', 'Me preguntas por qué algo está bloqueado',
+      regla('etapas', textoContenido('me-preguntas-por-que-algo-esta-bloqueado'),
         function (c) { return c.raices(['desbloque', 'etapa 2', 'etapa 3', 'etapa 4', 'esta bloqueada', 'por que no puedo entrar']); }, respuestaFija('chat-etapas')),
-      regla('como-se-juega', 'Me preguntas cómo se juega',
+      regla('como-se-juega', textoContenido('me-preguntas-como-se-juega'),
         function (c) { return c.raices(['como se juega', 'como funciona esto', 'como gano', 'para que sirve esto', 'como subo de nivel', 'que son las etapas', 'cuantas estrellas']); }, respuestaFija('chat-como-se-juega')),
-      regla('diploma', 'Me preguntas por el diploma',
+      regla('diploma', textoContenido('me-preguntas-por-el-diploma'),
         function (c) { return c.raices(['diploma', 'medalla', 'insignia']); }, respuestaFija('chat-diploma')),
-      regla('compartir', 'Me preguntas por la tarjeta de compartir',
+      regla('compartir', textoContenido('me-preguntas-por-la-tarjeta-de-compartir'),
         function (c) { return c.raices(['compartir', 'mi tarjeta', 'imagen de mi progreso']); }, respuestaFija('chat-compartir')),
-      regla('ajustes', 'Me preguntas por los ajustes',
+      regla('ajustes', textoContenido('me-preguntas-por-los-ajustes'),
         function (c) { return c.raices(['ajustes', 'sonido', 'vibracion', 'voz alta']); }, respuestaFija('chat-ajustes')),
-      regla('privacidad', 'Me preguntas por tu privacidad',
+      regla('privacidad', textoContenido('me-preguntas-por-tu-privacidad'),
         function (c) { return c.raices(['mis datos', 'privacidad', 'donde se guarda', 'me espias', 'quien ve esto', 'guardas lo que']); }, respuestaFija('chat-privacidad')),
-      regla('reto', 'Me preguntas por el reto del día',
+      regla('reto', textoContenido('me-preguntas-por-el-reto-del-dia'),
         function (c) { return c.raices(['reto del dia', 'racha de dias', 'reto diario']); }, respuestaFija('chat-reto')),
-      regla('rapido', 'Me preguntas por el modo rápido',
+      regla('rapido', textoContenido('me-preguntas-por-el-modo-rapido'),
         function (c) { return c.raices(['modo rapido', '30 segundos']); }, respuestaFija('chat-rapido')),
 
       // 7. Consejos sobre imágenes falsas y bulos
-      regla('foto-falsa', 'Me preguntas cómo saber si una imagen es falsa',
+      regla('foto-falsa', textoContenido('me-preguntas-como-saber-si-una-imagen'),
         function (c) { return c.raices(['foto falsa', 'imagen falsa', 'foto es falsa', 'imagen es falsa', 'video falso', 'es un deepfake', 'detectar un deepfake', 'hecha con ia', 'creada con ia', 'foto de ia', 'imagen de ia']); }, respuestaFija('chat-foto-falsa')),
-      regla('comprobar-bulo', 'Me preguntas cómo comprobar una noticia o un bulo',
+      regla('comprobar-bulo', textoContenido('me-preguntas-como-comprobar-una-noticia-o'),
         function (c) { return c.raices(['detecto un bulo', 'detectar un bulo', 'se si es verdad', 'como compruebo', 'comprobar una noticia', 'verificar', 'es un bulo', 'noticia falsa']); }, respuestaFija('chat-comprobar')),
 
       // 8. Herramientas de IA
-      regla('herramienta-concreta', 'Me preguntas por una herramienta de IA concreta',
+      regla('herramienta-concreta', textoContenido('me-preguntas-por-una-herramienta-de-ia'),
         function (c) {
           const encontrada = buscarHerramienta(c.texto);
           c.herramientaEncontrada = encontrada;
@@ -629,23 +722,30 @@
         },
         function (c) {
           const h = c.herramientaEncontrada.elemento;
-          return { texto: frase('chat-herramienta', { nombre: h.nombre, empresa: h.empresa, sirve: h.sirve, ojo: h.ojo, edad: h.edad }), estado: 'contento', recordar: { herramienta: h } };
+          return { texto: frase('chat-herramienta', { nombre: h.nombre, empresa: h.empresa, sirve: h.sirve, ojo: h.ojo, edad: h.verificada ? h.edad : h.edadAlumno }), estado: 'contento', recordar: { herramienta: h } };
         }),
-      regla('herramientas-general', 'Me preguntas qué IA usar y te recomiendo según lo que quieras hacer',
+      regla('herramientas-general', textoContenido('me-preguntas-que-ia-usar-y-te'),
         function (c) {
           const encontradas = c.raices(['que ia ', 'mejor ia', 'que herramienta', 'que app']);
           if (/(^| )que ia$/.test(c.texto)) { encontradas.push('que ia'); }
           return encontradas;
         },
         function (c) { return { texto: respuestaDeHerramientas(c.texto), estado: 'contento' }; }),
-      regla('edad', 'Me preguntas por la edad para usar una herramienta',
+      regla('edad', textoContenido('me-preguntas-por-la-edad-para-usar'),
         function (c) { return c.raices(['tengo 11', 'tengo 12', 'tengo 13', 'tengo 14', 'que edad', 'edad minima']); }, respuestaFija('chat-edad')),
 
       // 9. Glosario
-      regla('glosario', 'Me pides el glosario y te lo abro',
+      regla('glosario', textoContenido('me-pides-el-glosario-y-te-lo'),
         function (c) { return c.raices(['glosario', 'diccionario', 'vocabulario']); },
-        function () { return { texto: frase('chat-glosario'), estado: 'contento', despues: function () { abrirGlosario(''); } }; }),
-      regla('termino', 'Has nombrado un término que está en mi glosario',
+        function () {
+          return {
+            texto: frase('chat-glosario'),
+            estado: 'contento',
+            // Abre el glosario cuando Byte termina de responder.
+            despues: function () { abrirGlosario(''); }
+          };
+        }),
+      regla('termino', textoContenido('has-nombrado-un-termino-que-esta-en'),
         function (c) {
           const encontrado = buscarTerminoDelGlosario(c.texto);
           c.terminoEncontrado = encontrado;
@@ -657,7 +757,7 @@
         }),
 
       // 10. Si no sabe, lo dice (no se inventa nada)
-      regla('sin-respuesta', 'Ninguna de mis reglas encajaba y prefiero decírtelo antes que inventarme algo',
+      regla('sin-respuesta', textoContenido('ninguna-de-mis-reglas-encajaba-y-prefiero'),
         function () { return true; }, respuestaFija('chat-sin-respuesta', 'pensando'))
     ];
 
@@ -667,7 +767,9 @@
       return {
         pregunta: pregunta,
         texto: texto,
+        // Devuelve las raíces de la lista que aparecen en el texto normalizado de la pregunta.
         raices: function (lista) { return lista.filter(function (raiz) { return texto.indexOf(raiz) >= 0; }); },
+        // Devuelve las palabras de la lista que aparecen como palabra entera en el texto normalizado de la pregunta.
         palabras: function (lista) { return lista.filter(function (palabra) { return contieneExacto(texto, palabra); }); }
       };
     }
@@ -690,24 +792,24 @@
         recordarContexto(resultado);
         return resultado;
       }
-      return { texto: frase('chat-sin-respuesta'), estado: 'pensando', regla: { id: 'sin-respuesta', descripcion: 'Ninguna regla encajó', coincidencias: [], posicion: reglasDeByte.length, total: reglasDeByte.length } };
+      return { texto: frase('chat-sin-respuesta'), estado: 'pensando', regla: { id: 'sin-respuesta', descripcion: textoContenido('ninguna-regla-encajo'), coincidencias: [], posicion: reglasDeByte.length, total: reglasDeByte.length } };
     }
 
     // Explica con palabras sencillas cómo ha decidido Byte (para el botón «¿Por qué has dicho eso?»)
     function explicarRegla(datos) {
-      const lineas = ['Mi regla: ' + datos.descripcion + '.'];
+      const lineas = [textoContenido('mi-regla') + datos.descripcion + '.'];
       if (datos.coincidencias.length) {
-        lineas.push('Palabras que he encontrado en tu mensaje: ' + datos.coincidencias.map(function (palabra) { return '«' + palabra + '»'; }).join(', ') + '.');
+        lineas.push(textoContenido('palabras-que-he-encontrado-en-tu-mensaje') + datos.coincidencias.map(function (palabra) { return '«' + palabra + '»'; }).join(', ') + '.');
       } else if (datos.id === 'sin-respuesta') {
-        lineas.push('No he encontrado ninguna palabra que conozca.');
+        lineas.push(textoContenido('no-he-encontrado-ninguna-palabra-que-conozca'));
       } else {
-        lineas.push('Esta regla no necesita palabras concretas.');
+        lineas.push(textoContenido('esta-regla-no-necesita-palabras-concretas'));
       }
-      lineas.push('He probado ' + datos.posicion + ' de mis ' + datos.total + ' reglas, por orden, hasta que una encajó.');
+      lineas.push(textoContenido('he-probado') + datos.posicion + textoContenido('trozo-de-mis') + datos.total + textoContenido('trozo-reglas-por-orden-hasta-que-una-encajo'));
       if (datos.id === 'sin-respuesta') {
-        lineas.push('Como ninguna encajaba, te lo digo en vez de inventarme algo. Una IA generativa habría contestado igualmente, aunque se equivocara: eso es una alucinación.');
+        lineas.push(textoContenido('como-ninguna-encajaba-te-lo-digo-en'));
       } else {
-        lineas.push('No entiendo tu frase como lo haría una persona: busco palabras clave. Una IA generativa no sigue una lista de reglas escrita a mano: genera la respuesta a partir de patrones aprendidos con muchísimos textos.');
+        lineas.push(textoContenido('no-entiendo-tu-frase-como-lo-haria'));
       }
       return lineas.join('\n');
     }

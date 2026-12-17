@@ -2,16 +2,16 @@
 <html lang="es" data-tema="oscuro">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
-  <meta name="theme-color" content="#07070D">
-  <title>Byte IA: aprende inteligencia artificial con criterio</title>
-  <meta name="description" content="Byte IA Academy: 41 misiones para entender, cuestionar y usar la inteligencia artificial con criterio. Para alumnado de 1.º de ESO (11 a 13 años), pensada para España.">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="es_ES">
-  <meta property="og:site_name" content="Byte IA Academy">
-  <meta property="og:title" content="Byte IA: aprende inteligencia artificial con criterio">
-  <meta property="og:description" content="41 misiones para entender, cuestionar y usar la inteligencia artificial con criterio. Para alumnado de 1.º de ESO (11 a 13 años), pensada para España.">
+  <meta name="viewport" content="{{texto:width-device-width-initial-scale-1}}">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="theme-color" content="{{texto:07070d}}">
+  <title>{{texto:byte-ia-aprende-inteligencia-artificial-con-criterio}}</title>
+  <meta name="description" content="{{texto:byte-ia-academy-42-misiones-para-entender}}">
+  <meta property="og:type" content="{{texto:website}}">
+  <meta property="og:locale" content="{{texto:es-es}}">
+  <meta property="og:site_name" content="{{texto:byte-ia-academy}}">
+  <meta property="og:title" content="{{texto:byte-ia-aprende-inteligencia-artificial-con-criterio}}">
+  <meta property="og:description" content="{{texto:42-misiones-para-entender-cuestionar-y-usar}}">
 
   <!-- Icono de la pestaña, integrado en el propio archivo (no necesita ficheros externos) -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E">
@@ -37,15 +37,33 @@
     })();
   </script>
 
+  <!-- Idioma inicial: el de la dirección (?idioma=ca), el guardado o castellano. Se fija antes de pintar para que lang y data-idioma ya sean los buenos; js_idioma.js hace el resto al final. -->
+  <script>
+    (function () {
+      var idioma = 'es';
+      try {
+        var pedido = /[?&]idioma=(es|ca)(?:&|$)/.exec(window.location.search);
+        var guardado = localStorage.getItem('byte-ia-idioma');
+        if (pedido) { idioma = pedido[1]; }
+        else if (guardado === 'es' || guardado === 'ca') { idioma = guardado; }
+      } catch (error) { /* sin almacenamiento: castellano */ }
+      document.documentElement.setAttribute('lang', idioma);
+      document.documentElement.setAttribute('data-idioma', idioma);
+      // En catalán la página nace oculta: se muestra cuando el diccionario
+      // ya está aplicado (caso 16), para no pintar en castellano y saltar.
+      if (idioma === 'ca') { document.documentElement.style.visibility = 'hidden'; }
+    })();
+  </script>
+
   <!-- Tipografías: se cargan de la carpeta «tipografias» de esta misma web; si no están, se usan las del sistema. No se pide nada a otras webs. -->
 
   <style>{{estilos.css}}  </style>
 </head>
 
 <body>
-  <a class="saltar-contenido" href="#contenido-principal" data-accion="saltar-contenido">Saltar al contenido</a>
+  <a class="saltar-contenido" href="#contenido-principal" data-accion="saltar-contenido">{{texto:saltar-al-contenido}}</a>
   <noscript>
-    <p style="padding:1rem;font-weight:700;">Necesitas activar JavaScript en tu navegador para jugar con Byte.</p>
+    <p style="padding:1rem;font-weight:700;">{{texto:necesitas-activar-javascript-en-tu-navegador-para}}</p>
   </noscript>
 
   <!-- =====================================================================
@@ -58,48 +76,45 @@
          VISTA: ELEGIR PERFIL (¿quién juega hoy?)
          ================================================================= -->
     <section class="vista" id="vista-perfiles" aria-labelledby="titulo-perfiles" hidden>
-      <h1 id="titulo-perfiles" tabindex="-1" style="font-size:clamp(1.8rem,6.5vw,3rem);font-weight:700;">Elige tu perfil</h1>
+      <h1 id="titulo-perfiles" tabindex="-1" style="font-size:clamp(1.8rem,6.5vw,3rem);font-weight:700;">{{texto:elige-tu-perfil}}</h1>
       <p class="introduccion">
-        Elige un perfil para seguir jugando o crea uno nuevo. Tu progreso se guarda únicamente en este dispositivo;
-        no se envía a internet ni a ninguna empresa.
+        {{texto:elige-un-perfil-para-seguir-jugando-o}}
       </p>
 
       <div class="lista-perfiles" id="lista-perfiles"></div>
-      <p class="caja-aviso" id="aviso-dispositivo"><strong>🛡️ Tu progreso se guarda en este dispositivo.</strong> Byte guarda tu apodo, tu avatar y tu progreso en este navegador; no necesitas cuenta. Si compartes el ordenador o la tableta, otra persona que use el mismo navegador podría ver tu perfil. Usa un apodo, no compartas tu archivo de copia y pide ayuda a tu docente si necesitas borrar tus datos.</p>
+      <p class="caja-aviso" id="aviso-dispositivo"><strong>{{texto:tu-progreso-se-guarda-en-este-dispositivo}}</strong> {{texto:byte-guarda-tu-apodo-tu-avatar-y}}</p>
 
       <article class="tarjeta-seccion" id="zona-nuevo-perfil">
-        <h2 style="font-size:1.35rem;">Crear un perfil nuevo</h2>
+        <h2 style="font-size:1.35rem;">{{texto:crear-un-perfil-nuevo}}</h2>
         <label class="campo-nombre" for="campo-nuevo-nombre" style="max-width:none;margin-top:0;">
-          Tu nombre o un apodo
-          <input type="text" id="campo-nuevo-nombre" maxlength="20" autocomplete="off" placeholder="Por ejemplo: Lucía">
+          {{texto:tu-nombre-o-un-apodo}}
+          <input type="text" id="campo-nuevo-nombre" maxlength="20" autocomplete="off" aria-describedby="aviso-perfiles" placeholder="{{texto:por-ejemplo-lucia}}">
         </label>
         <p class="caja-aviso" style="margin-top:0.8rem;">
-          🛡️ Escudo de privacidad: escribe solo tu nombre de pila o un apodo. Sin apellidos, sin el nombre del
-          colegio y sin números.
+          {{texto:escudo-de-privacidad-escribe-solo-tu-nombre}}
         </p>
-        <h3 style="margin-top:1rem;font-size:1.15rem;">Elige tu avatar</h3>
+        <h3 style="margin-top:1rem;font-size:1.15rem;">{{texto:elige-tu-avatar}}</h3>
         <div id="avatares-perfil"></div>
 
         <p class="retroalimentacion" id="aviso-perfiles" role="status" aria-live="polite"></p>
-        <button type="button" class="boton boton-primario" id="boton-crear-perfil">Crear perfil y jugar</button>
+        <button type="button" class="boton boton-primario" id="boton-crear-perfil">{{texto:crear-perfil-y-jugar}}</button>
       </article>
 
       <details class="herramientas-docente">
-        <summary>Herramientas de Byte</summary>
+        <summary>{{texto:cajon-docentes}}</summary>
         <p>
-          Los perfiles se guardan en el navegador de este dispositivo. Si cambias de ordenador o de tableta,
-          puedes llevarte el progreso con una copia en un archivo.
+          {{texto:los-perfiles-se-guardan-en-el-navegador}}
         </p>
         <label class="opcion-docente" for="casilla-desbloquear">
           <input type="checkbox" id="casilla-desbloquear">
-          Desbloquear todas las etapas y no exigir los exámenes de bloque (para repasar, o para docentes)
+          {{texto:desbloquear-todas-las-etapas-y-no-exigir}}
         </label>
-        <p id="aviso-copia">Antes de guardar una copia: el archivo contiene tu apodo y tu progreso. Guárdalo en un lugar privado y compártelo solo con tu docente si te lo pide.</p>
+        <p id="aviso-copia">{{texto:antes-de-guardar-una-copia-el-archivo}}</p>
         <div class="fila-botones">
-          <button type="button" class="boton boton-claro" data-accion="exportar-perfiles">Guardar copia en un archivo</button>
+          <button type="button" class="boton boton-claro" data-accion="exportar-perfiles">{{texto:guardar-copia-en-un-archivo}}</button>
           <input type="file" id="archivo-copia" class="oculto-visualmente" accept="application/json,.json">
-          <label for="archivo-copia" class="boton boton-claro">Cargar copia desde un archivo</label>
-          <button type="button" class="boton boton-claro" data-accion="borrar-todos-perfiles">Borrar todos los perfiles</button>
+          <label for="archivo-copia" class="boton boton-claro">{{texto:cargar-copia-desde-un-archivo}}</label>
+          <button type="button" class="boton boton-claro" data-accion="borrar-todos-perfiles">{{texto:borrar-todos-los-perfiles}}</button>
         </div>
         <p class="retroalimentacion" id="aviso-herramientas" role="status" aria-live="polite"></p>
       </details>
@@ -109,22 +124,22 @@
          VISTA: MAPA DE MISIONES (4 etapas)
          ================================================================= -->
     <section class="vista" id="vista-mapa" aria-labelledby="titulo-mapa" hidden>
-      <section class="heroe" id="heroe-jugador" aria-label="Tu progreso"></section>
+      <section class="heroe" id="heroe-jugador" aria-label="{{texto:tu-progreso}}"></section>
 
       <p class="introduccion">
-        Entiende cómo funciona la IA, qué errores comete y cómo usarla con criterio. Las cuatro primeras etapas se
-        abren una tras otra; al aprobar el examen del bloque 4 se abren las demás, en el orden que quieras. Cada misión
-        da hasta 3 estrellas.
+        {{texto:entiende-como-funciona-la-ia-que-errores}}
       </p>
 
       <div id="zona-hoy" class="zona-hoy"></div>
 
-      <nav id="lista-etapas" aria-label="Etapas y misiones"></nav>
+      <nav id="lista-etapas" aria-label="{{texto:etapas-y-misiones}}"></nav>
 
       <aside class="recursos-externos" data-recursos="todos"></aside>
+      <nav class="otras-materias" aria-label="{{texto:otras-materias-titulo}}">{{materias}}</nav>
 
       <div class="pie-mapa">
-        <button type="button" class="boton boton-claro" data-accion="borrar-progreso">Borrar mis estrellas y empezar de nuevo</button>
+        <button type="button" class="boton boton-claro" data-accion="abrir-familias">{{texto:boton-para-docentes}}</button>
+        <button type="button" class="boton boton-claro" data-accion="borrar-progreso">{{texto:borrar-mis-estrellas-y-empezar-de-nuevo}}</button>
       </div>
     </section>
 
@@ -135,9 +150,9 @@
          VISTA: RETO DEL DÍA
          ================================================================= -->
     <section class="vista" id="vista-reto" aria-labelledby="titulo-reto" hidden>
-      <button type="button" class="boton boton-claro boton-volver" data-accion="ir-mapa">Volver al mapa</button>
-      <p class="etiqueta-etapa">Hoy</p>
-      <h2 id="titulo-reto" tabindex="-1">Reto del día</h2>
+      <button type="button" class="boton boton-claro boton-volver" data-accion="ir-mapa">{{texto:volver-al-mapa}}</button>
+      <p class="etiqueta-etapa">{{texto:hoy}}</p>
+      <h1 class="titulo-vista" id="titulo-reto" tabindex="-1">{{texto:reto-del-dia}}</h1>
       <article class="tarjeta-seccion">
         <p id="texto-reto"></p>
         <div id="juego-reto"></div>
@@ -148,9 +163,9 @@
          VISTA: MODO RÁPIDO (30 segundos)
          ================================================================= -->
     <section class="vista" id="vista-rapido" aria-labelledby="titulo-rapido" hidden>
-      <button type="button" class="boton boton-claro boton-volver" data-accion="ir-mapa">Volver al mapa</button>
-      <p class="etiqueta-etapa">Hoy</p>
-      <h2 id="titulo-rapido" tabindex="-1">Modo rápido</h2>
+      <button type="button" class="boton boton-claro boton-volver" data-accion="ir-mapa">{{texto:volver-al-mapa}}</button>
+      <p class="etiqueta-etapa">{{texto:hoy}}</p>
+      <h1 class="titulo-vista" id="titulo-rapido" tabindex="-1">{{texto:modo-rapido-2}}</h1>
       <article class="tarjeta-seccion">
         <div id="juego-rapido"></div>
       </article>
@@ -160,10 +175,10 @@
          VISTA: DIPLOMA
          ================================================================= -->
     <section class="vista" id="vista-diploma" aria-labelledby="titulo-diploma" hidden>
-      <button type="button" class="boton boton-claro boton-volver" data-accion="ir-mapa">Volver al mapa</button>
+      <button type="button" class="boton boton-claro boton-volver" data-accion="ir-mapa">{{texto:volver-al-mapa}}</button>
 
       <div class="diploma" id="diploma-imprimible">
-        <h2 id="titulo-diploma" tabindex="-1">Diploma de alfabetización en inteligencia artificial</h2>
+        <h1 id="titulo-diploma" tabindex="-1">{{texto:diploma-de-alfabetizacion-en-inteligencia-artificial}}</h1>
 
         <div class="medalla" aria-hidden="true">
           <!-- Medalla dibujada con SVG; sus colores cambian según las estrellas conseguidas -->
@@ -176,43 +191,44 @@
           </svg>
         </div>
 
-        <p id="texto-nivel-medalla" style="font-weight:700;font-size:1.15rem;">Medalla de oro</p>
-        <p>Se certifica que</p>
-        <p class="nombre-diploma" id="nombre-diploma">Nombre del alumno o alumna</p>
-        <p id="texto-logros">por completar el recorrido de Byte.</p>
+        <p id="texto-nivel-medalla" style="font-weight:700;font-size:1.15rem;">{{texto:medalla-de-oro}}</p>
+        <p>{{texto:se-certifica-que}}</p>
+        <p class="nombre-diploma" id="nombre-diploma">{{texto:nombre-del-alumno-o-alumna}}</p>
+        <p id="texto-logros">{{texto:por-completar-el-recorrido-de-byte}}</p>
         <div class="insignias" id="insignias-extra" hidden></div>
-        <p style="font-weight:700;">Estrellas conseguidas: <span id="estrellas-diploma">0 de 123</span></p>
+        <p style="font-weight:700;">{{texto:estrellas-conseguidas}} <span id="estrellas-diploma">{{texto:0-de-126}}</span></p>
         <p id="fecha-diploma"></p>
       </div>
 
       <label class="campo-nombre" for="campo-nombre">
-        Nombre que saldrá en el diploma
-        <input type="text" id="campo-nombre" maxlength="30" autocomplete="off" placeholder="Tu nombre">
+        {{texto:nombre-que-saldra-en-el-diploma}}
+        <input type="text" id="campo-nombre" maxlength="30" autocomplete="off" aria-describedby="aviso-nombre-diploma" placeholder="{{texto:tu-nombre}}">
       </label>
+      <p class="caja-aviso" id="aviso-nombre-diploma" role="status" hidden>{{texto:aviso-nombre-diploma-largo}}</p>
       <p style="max-width:420px;margin:0.5rem auto 0;font-size:0.95rem;">
-        Antes de poner tu nombre completo para imprimirlo, pide permiso a tu familia. Se guarda en este dispositivo y en tu copia de seguridad.
+        {{texto:antes-de-poner-tu-nombre-completo-para}}
       </p>
 
       <div class="fila-botones" style="margin-top:1rem;">
-        <button type="button" class="boton boton-primario" data-accion="imprimir-diploma">Imprimir mi diploma</button>
-        <button type="button" class="boton boton-claro" data-accion="abrir-compartir">Compartir mi progreso</button>
-        <button type="button" class="boton boton-claro" data-accion="ir-mapa">Volver al mapa</button>
+        <button type="button" class="boton boton-primario" data-accion="imprimir-diploma">{{texto:imprimir-mi-diploma}}</button>
+        <button type="button" class="boton boton-claro" data-accion="abrir-compartir">{{texto:compartir-mi-progreso}}</button>
+        <button type="button" class="boton boton-claro" data-accion="ir-mapa">{{texto:volver-al-mapa}}</button>
       </div>
     </section>
 
     <!-- Examen de bloque: se rellena desde js_examenes_bloque.js -->
     <section class="vista" id="vista-examen" aria-labelledby="titulo-examen-bloque" hidden>
-      <h2 id="titulo-examen-bloque" tabindex="-1">Examen del bloque</h2>
+      <h1 id="titulo-examen-bloque" tabindex="-1">{{texto:examen-del-bloque-3}}</h1>
       <div id="contenido-examen-bloque"></div>
     </section>
   </main>
 
   <footer class="pie-pagina">
-    <nav aria-label="Información de la web">
-      <button type="button" class="enlace-boton" data-accion="abrir-privacidad">Privacidad</button>
-      <button type="button" class="enlace-boton" data-accion="abrir-familias">Para familias y docentes</button>
+    <nav aria-label="{{texto:informacion-de-la-web}}">
+      <button type="button" class="enlace-boton" data-accion="abrir-privacidad">{{texto:privacidad}}</button>
+      <button type="button" class="enlace-boton" data-accion="abrir-familias">{{texto:para-familias-y-docentes}}</button>
     </nav>
-    <p class="pie-origen" id="pie-origen">© 2026 Juanjo GG · Byte IA Academy es un proyecto educativo independiente.<span id="pie-licencia" hidden> Código bajo licencia MIT y contenidos bajo CC BY-NC-SA 4.0.</span></p>
+    <p class="pie-origen" id="pie-origen">{{texto:2026-juanjo-gg-byte-ia-academy-es}}<span id="pie-licencia" hidden> {{texto:codigo-bajo-licencia-mit-y-contenidos-bajo}}</span></p>
   </footer>
 
 {{asistente.html}}{{ventana_video.html}}{{historia.html}}  </dialog>
@@ -222,71 +238,84 @@
        ===================================================================== -->
   <dialog class="ventana-video" id="ventana-privacidad" aria-labelledby="titulo-privacidad">
     <div class="cabecera-ventana">
-      <h2 id="titulo-privacidad">Privacidad</h2>
-      <button type="button" class="boton boton-claro" data-accion="cerrar-privacidad" aria-label="Cerrar la información de privacidad">Cerrar ✕</button>
+      <h2 id="titulo-privacidad">{{texto:privacidad}}</h2>
+      <button type="button" class="boton boton-claro" data-accion="cerrar-privacidad" aria-label="{{texto:cerrar-la-informacion-de-privacidad}}">{{texto:cerrar}}</button>
     </div>
     <div class="cuerpo-ventana texto-privacidad">
-      <p>Byte IA no tiene cuentas ni servidor propio. Esto es lo que pasa con tus cosas:</p>
-      <h3>Qué se guarda en tu dispositivo</h3>
+      <p>{{texto:byte-ia-no-tiene-cuentas-ni-servidor}}</p>
+      <h3>{{texto:que-se-guarda-en-tu-dispositivo}}</h3>
       <ul>
-        <li>Tu apodo, tu avatar, tus estrellas, tu racha, tu repaso y tus ajustes, y tu avance en la actividad que estás haciendo.</li>
-        <li>Usa un apodo, no tu nombre. Tampoco escribas tu dirección, tu teléfono ni tu correo.</li>
-        <li>Si escribes tu nombre en el diploma, se guarda en este dispositivo y también en tu copia de seguridad (un archivo para guardar tu progreso). Si se lo das a alguien, pon solo tu apodo.</li>
-        <li>Se guarda en este navegador y solo ahí. No se envía a nadie.</li>
+        <li>{{texto:tu-apodo-tu-avatar-tus-estrellas-tu}}</li>
+        <li>{{texto:usa-un-apodo-no-tu-nombre-tampoco}}</li>
+        <li>{{texto:si-escribes-tu-nombre-en-el-diploma}}</li>
+        <li>{{texto:se-guarda-en-este-navegador-y-solo}}</li>
       </ul>
-      <h3>Qué no hace</h3>
+      <h3>{{texto:que-no-hace}}</h3>
       <ul>
-        <li>No usa cookies.</li>
-        <li>No pone anuncios ni vende nada.</li>
-        <li>No usa tu cámara, tu micrófono ni tu ubicación.</li>
-        <li>No manda a ningún sitio lo que escribes a Byte ni en sus herramientas: todo se analiza en tu dispositivo.</li>
+        <li>{{texto:no-usa-cookies}}</li>
+        <li>{{texto:no-pone-anuncios-ni-vende-nada}}</li>
+        <li>{{texto:no-usa-tu-camara-tu-microfono-ni}}</li>
+        <li>{{texto:no-manda-a-ningun-sitio-lo-que}}</li>
       </ul>
-      <h3>Qué puede salir de tu dispositivo</h3>
+      <h3>{{texto:que-puede-salir-de-tu-dispositivo}}</h3>
       <ul>
-        <li>Al abrir la web, quien la aloja (GitHub Pages) registra y guarda tu dirección IP por seguridad, como cualquier web. Byte IA no ve esos datos.</li>
-        <li>Si pulsas un enlace a otra web, sales de Byte IA: esa web tiene sus propias normas.</li>
-        <li>Si usas la lectura en voz alta, el texto lo lee una voz de tu dispositivo o de tu navegador. Byte IA elige la voz en español más natural que encuentre: en Chrome suele ser «Google español» y en Edge una voz «Natural»; las dos funcionan por internet, y entonces tu navegador envía el texto que se lee (el temario) a Google o a Microsoft para convertirlo en audio; en Safari suele ser una voz mejorada que ya está en tu dispositivo y no envía nada. Puedes elegir otra voz en la barra «Escuchar la teoría». Si una voz por internet no funciona, se usa una del dispositivo. Lo que se lee es el temario y las respuestas de Byte, nunca lo que escribes tú.</li>
-        <li>Si descargas o compartes la imagen de tu progreso, ya depende de ti dónde la subes. Lleva tu avatar, tu nivel y tus logros, y tu apodo solo si lo marcas.</li>
+        <li>{{texto:al-abrir-la-web-quien-la-aloja}}</li>
+        <li>{{texto:si-pulsas-un-enlace-a-otra-web}}</li>
+        <li>{{texto:si-usas-la-lectura-en-voz-alta}}</li>
+        <li>{{texto:si-descargas-o-compartes-la-imagen-de}}</li>
       </ul>
-      <h3>Cómo borrar tus datos</h3>
-      <p>En «Herramientas de Byte», en la pantalla de perfiles, puedes borrar tus estrellas o todos los perfiles. También se borran si limpias los datos del navegador.</p>
-      <h3>Para familias y docentes</h3>
-      <p>Byte IA funciona en el navegador, no tiene cuentas ni formularios y no envía lo que escribe el alumnado a ningún servidor. El servicio que la aloja (GitHub Pages) puede registrar datos técnicos de la visita, como la dirección IP. Si se usa en un centro, quien la organiza debe decidir si la autoriza según su propia política de protección de datos (consulta la guía docente). Esto es un resumen en lenguaje claro, no un documento legal.</p>
+      <h3>{{texto:como-borrar-tus-datos}}</h3>
+      <p>{{texto:en-docentes-perfiles-y-desbloqueo-en-la}}</p>
+      <h3>{{texto:privacidad-responsable-titulo}}</h3>
+      <p>{{texto:privacidad-responsable-texto}}</p>
+      <h3>{{texto:para-familias-y-docentes}}</h3>
+      <p>{{texto:byte-ia-funciona-en-el-navegador-no}}</p>
     </div>
   </dialog>
 
   <dialog class="ventana-video" id="ventana-familias" aria-labelledby="titulo-familias">
     <div class="cabecera-ventana">
-      <h2 id="titulo-familias">Para familias y docentes</h2>
-      <button type="button" class="boton boton-claro" data-accion="cerrar-familias" aria-label="Cerrar la información para familias y docentes">Cerrar ✕</button>
+      <h2 id="titulo-familias">{{texto:para-familias-y-docentes}}</h2>
+      <button type="button" class="boton boton-claro" data-accion="cerrar-familias" aria-label="{{texto:cerrar-la-informacion-para-familias-y-docentes}}">{{texto:cerrar}}</button>
     </div>
     <div class="cuerpo-ventana texto-privacidad">
-      <p>Byte IA es una web educativa para que el alumnado de 1.º de ESO (11 a 13 años) entienda cómo funciona la inteligencia artificial, qué errores comete y cómo usarla con criterio. Está pensada para España: los ejemplos, las leyes que menciona y los teléfonos de ayuda son de aquí.</p>
-      <h3>Qué aprende el alumnado</h3>
+      <p>{{texto:byte-ia-es-una-web-educativa-para}}</p>
+      <h3>{{texto:que-aprende-el-alumnado}}</h3>
       <ul>
-        <li>Qué es una IA y cómo aprende a partir de ejemplos: datos, sesgos y predicciones.</li>
-        <li>Que puede equivocarse o inventar datos con mucha seguridad, y cómo comprobarlos.</li>
-        <li>Cómo cuidar su privacidad y la de los demás: datos personales, phishing y deepfakes.</li>
-        <li>Cómo pedir bien las cosas a una IA y revisar lo que contesta.</li>
-        <li>Cuándo conviene no usarla y hablar con una persona.</li>
+        <li>{{texto:que-es-una-ia-y-como-aprende}}</li>
+        <li>{{texto:que-puede-equivocarse-o-inventar-datos-con}}</li>
+        <li>{{texto:como-cuidar-su-privacidad-y-la-de}}</li>
+        <li>{{texto:como-pedir-bien-las-cosas-a-una}}</li>
+        <li>{{texto:cuando-conviene-no-usarla-y-hablar-con}}</li>
       </ul>
-      <h3>Cómo se organiza</h3>
-      <p>Son 41 misiones en 15 etapas. Las cuatro primeras (misiones 1 a 14) son el itinerario principal y cada una acaba con un examen de bloque. Al aprobar el del bloque 4 se abren, a la vez y en cualquier orden, las etapas 5 a 15, que están en «Más caminos». Cada misión combina una explicación breve y una actividad; el avance se guarda en el navegador y se puede retomar otro día.</p>
-      <h3>Qué datos guarda</h3>
-      <p>No hay cuentas ni servidor propio. El apodo, el avatar, las estrellas, los ajustes y el avance se guardan solo en el navegador del dispositivo. No usa cookies ni anuncios, y no pide cámara, micrófono ni ubicación. Además, la web le indica al navegador que no se conecte con otros sitios mientras la usas. Una excepción: la lectura en voz alta puede usar la voz del navegador, y según el navegador esa voz puede enviar a su proveedor el texto que lee. El detalle está en «Privacidad».</p>
-      <h3>Qué puede hacer el adulto</h3>
+      <h3>{{texto:como-se-organiza}}</h3>
+      <p>{{texto:son-42-misiones-en-15-etapas-las}}</p>
+      <h3>{{texto:que-datos-guarda}}</h3>
+      <p>{{texto:no-hay-cuentas-ni-servidor-propio-el}}</p>
+      <h3>{{texto:que-puede-hacer-el-adulto}}</h3>
       <ul>
-        <li>Acompañar y comentar lo que ha hecho: la web ayuda, pero no sustituye una conversación.</li>
-        <li>Revisar con ellos las normas de edad y los permisos de cualquier herramienta de IA antes de crear una cuenta. La misión 10 explica cuáles pueden usar a su edad.</li>
-        <li>Recordarles que, para temas personales o graves, hablen con una persona de confianza. En el chat de Byte tienen teléfonos de ayuda en España: ANAR 900 20 20 10, INCIBE 017, 024 y 112.</li>
+        <li>{{texto:acompanar-y-comentar-lo-que-ha-hecho}}</li>
+        <li>{{texto:revisar-con-ellos-las-normas-de-edad}}</li>
+        <li>{{texto:recordarles-que-para-temas-personales-o-graves}}</li>
       </ul>
-      <h3>Examen para docentes</h3>
-      <p>Hay un examen opcional de 20 preguntas sobre las misiones 1 a 14 (página examen.html) y una rúbrica para corregir las respuestas escritas. La puntuación que sugiere la página de corrección no sustituye la valoración del docente.</p>
-      <h3>Límites</h3>
-      <p>Las simulaciones usan cifras ficticias y no hay ninguna IA real detrás; el chat de Byte es un programa de reglas escritas a mano, no un modelo de lenguaje. Las herramientas de IA y sus normas de edad y privacidad cambian muy rápido: la guía de la misión 10 indica la fecha de su última revisión. Antes de crear cualquier cuenta, revisad siempre las condiciones actuales con el alumnado.</p>
-      <p>Los nombres de otras academias se citan solo como inspiración temática; no hay vinculación ni aval.</p>
+      <h3>{{texto:examen-para-docentes}}</h3>
+      <p>{{texto:hay-un-examen-opcional-de-20-preguntas}}</p>
+      <h3>{{texto:limites}}</h3>
+      <p>{{texto:las-simulaciones-usan-cifras-ficticias-y-no}}</p>
+      <p>{{texto:los-nombres-de-otras-academias-se-citan}}</p>
+      <h3>{{texto:para-docentes-titulo}}</h3>
+      <p>{{texto:para-docentes-texto}}</p>
+      <h3>{{texto:progresion-curricular-titulo}}</h3>
+      <div id="progresion-curricular"></div>
+      <h3>{{texto:rubrica-docente-titulo}}</h3>
+      <div id="rubrica-docente"></div>
+      <div class="fila-botones">
+        <button type="button" class="boton boton-claro" data-accion="imprimir-progreso">{{texto:imprimir-progreso}}</button>
+      </div>
+      <h3>{{texto:recursos-docentes-titulo}}</h3>
+      <aside class="recursos-externos" data-recursos="docente"></aside>
       <div id="apartado-contacto-ficha" hidden>
-        <h3>Contacto</h3>
+        <h3>{{texto:contacto}}</h3>
         <p id="texto-contacto-ficha"></p>
       </div>
     </div>
@@ -294,60 +323,60 @@
 
   <dialog class="ventana-video" id="ventana-salida" aria-labelledby="titulo-salida">
     <div class="cabecera-ventana">
-      <h2 id="titulo-salida">Vas a salir de Byte IA</h2>
+      <h2 id="titulo-salida">{{texto:vas-a-salir-de-byte-ia}}</h2>
     </div>
     <div class="cuerpo-ventana">
       <p id="texto-salida"></p>
-      <p class="caja-aviso">Allí mandan las normas de esa web, no las de Byte IA. Si te pide crear una cuenta, usar la cámara o escribir datos personales, para y habla antes con un adulto.</p>
+      <p class="caja-aviso">{{texto:alli-mandan-las-normas-de-esa-web}}</p>
       <p class="caja-aviso" id="aviso-salida-extra" hidden></p>
       <div class="fila-botones">
-        <button type="button" class="boton boton-primario" data-accion="cancelar-salida">Quedarme aquí</button>
-        <button type="button" class="boton boton-claro" data-accion="confirmar-salida">Ir a la web</button>
+        <button type="button" class="boton boton-primario" data-accion="cancelar-salida">{{texto:quedarme-aqui}}</button>
+        <button type="button" class="boton boton-claro" data-accion="confirmar-salida">{{texto:ir-a-la-web}}</button>
       </div>
     </div>
   </dialog>
 
   <dialog class="ventana-video" id="ventana-herramientas" aria-labelledby="titulo-herramientas">
     <div class="cabecera-ventana">
-      <h2 id="titulo-herramientas">Herramientas de Byte</h2>
-      <button type="button" class="boton boton-claro" data-accion="cerrar-herramientas">Cerrar ✕</button>
+      <h2 id="titulo-herramientas">{{texto:herramientas-de-byte-2}}</h2>
+      <button type="button" class="boton boton-claro" data-accion="cerrar-herramientas">{{texto:cerrar}}</button>
     </div>
     <div class="cuerpo-ventana">
-      <p class="ayuda-herramienta">Todo se analiza en tu dispositivo: lo que escribes aquí no sale de él.</p>
-      <div class="pestanas-herramientas" id="pestanas-herramientas" role="group" aria-label="Elige una herramienta"></div>
+      <p class="ayuda-herramienta">{{texto:todo-se-analiza-en-tu-dispositivo-lo}}</p>
+      <div class="pestanas-herramientas" id="pestanas-herramientas" role="group" aria-label="{{texto:elige-una-herramienta}}"></div>
       <div id="panel-herramienta"></div>
     </div>
   </dialog>
 
   <dialog class="ventana-video" id="ventana-avatar" aria-labelledby="titulo-avatar">
     <div class="cabecera-ventana">
-      <h2 id="titulo-avatar">Tu avatar</h2>
-      <button type="button" class="boton boton-claro" data-accion="cerrar-avatar" aria-label="Cerrar sin guardar los cambios">Cerrar ✕</button>
+      <h2 id="titulo-avatar">{{texto:tu-avatar}}</h2>
+      <button type="button" class="boton boton-claro" data-accion="cerrar-avatar" aria-label="{{texto:cerrar-sin-guardar-los-cambios}}">{{texto:cerrar}}</button>
     </div>
     <div class="cuerpo-ventana">
       <div id="editor-avatar-dialogo"></div>
       <div class="fila-botones barra-guardar">
-        <button type="button" class="boton boton-primario" data-accion="guardar-avatar">Guardar avatar</button>
+        <button type="button" class="boton boton-primario" data-accion="guardar-avatar">{{texto:guardar-avatar}}</button>
       </div>
     </div>
   </dialog>
 
   <dialog class="ventana-video" id="ventana-ajustes" aria-labelledby="titulo-ajustes">
     <div class="cabecera-ventana">
-      <h2 id="titulo-ajustes">Ajustes de tu guía</h2>
-      <button type="button" class="boton boton-claro" data-accion="cerrar-ajustes" aria-label="Cerrar los ajustes">Cerrar ✕</button>
+      <h2 id="titulo-ajustes">{{texto:ajustes-de-tu-guia}}</h2>
+      <button type="button" class="boton boton-claro" data-accion="cerrar-ajustes" aria-label="{{texto:cerrar-los-ajustes}}">{{texto:cerrar}}</button>
     </div>
     <div class="cuerpo-ventana">
-      <label class="opcion-docente" for="casilla-sonido"><input type="checkbox" id="casilla-sonido"> Sonidos al acertar y al fallar</label>
-      <label class="opcion-docente" for="casilla-vibracion"><input type="checkbox" id="casilla-vibracion"> Vibración (solo en móviles compatibles)</label>
-      <label class="opcion-docente" for="casilla-voz"><input type="checkbox" id="casilla-voz"> Que mi guía lea sus mensajes en voz alta</label>
-      <p class="nota-ajustes">Para leer y jugar más cómodo (valen para todo el dispositivo):</p>
-      <label class="opcion-docente" for="casilla-comodo"><input type="checkbox" id="casilla-comodo"> Texto cómodo: más espacio entre líneas y letras sencillas</label>
-      <label class="opcion-docente" for="casilla-movimiento"><input type="checkbox" id="casilla-movimiento"> Menos movimiento: sin animaciones ni confeti</label>
+      <label class="opcion-docente" for="casilla-sonido"><input type="checkbox" id="casilla-sonido"> {{texto:sonidos-al-acertar-y-al-fallar}}</label>
+      <label class="opcion-docente" for="casilla-vibracion"><input type="checkbox" id="casilla-vibracion"> {{texto:vibracion-solo-en-moviles-compatibles}}</label>
+      <label class="opcion-docente" for="casilla-voz"><input type="checkbox" id="casilla-voz"> {{texto:que-mi-guia-lea-sus-mensajes-en}}</label>
+      <p class="nota-ajustes">{{texto:para-leer-y-jugar-mas-comodo-valen}}</p>
+      <label class="opcion-docente" for="casilla-comodo"><input type="checkbox" id="casilla-comodo"> {{texto:texto-comodo-mas-espacio-entre-lineas-y}}</label>
+      <label class="opcion-docente" for="casilla-movimiento"><input type="checkbox" id="casilla-movimiento"> {{texto:menos-movimiento-sin-animaciones-ni-confeti}}</label>
       <p class="nota-ajustes" id="nota-ajustes"></p>
       <p class="retroalimentacion" id="aviso-ajustes" role="status" aria-live="polite"></p>
       <div class="fila-botones">
-        <button type="button" class="boton boton-primario" id="boton-guardar-ajustes">Guardar ajustes</button>
+        <button type="button" class="boton boton-primario" id="boton-guardar-ajustes">{{texto:guardar-ajustes}}</button>
       </div>
     </div>
   </dialog>
@@ -357,17 +386,17 @@
        ===================================================================== -->
   <dialog class="ventana-video" id="ventana-compartir" aria-labelledby="titulo-compartir">
     <div class="cabecera-ventana">
-      <h2 id="titulo-compartir">Compartir mi progreso</h2>
-      <button type="button" class="boton boton-claro" data-accion="cerrar-compartir" aria-label="Cerrar">Cerrar ✕</button>
+      <h2 id="titulo-compartir">{{texto:compartir-mi-progreso}}</h2>
+      <button type="button" class="boton boton-claro" data-accion="cerrar-compartir" aria-label="{{texto:cerrar-2}}">{{texto:cerrar}}</button>
     </div>
     <div class="cuerpo-ventana">
-      <canvas class="lienzo-compartir" id="lienzo-compartir" width="1080" height="1350" role="img" aria-label="Vista previa de tu tarjeta de progreso"></canvas>
-      <p class="nota-ajustes">La imagen no lleva tu nombre, solo tu avatar, tu nivel y tus logros. Si quieres, puedes añadir tu apodo.</p>
-      <p class="caja-aviso">Antes de compartir: la imagen enseña tu avatar, tu nivel y tus logros. Compártela solo con gente que conozcas y no pongas tu nombre completo.</p>
-      <label class="opcion-docente" for="casilla-apodo"><input type="checkbox" id="casilla-apodo"> Incluir mi apodo en la imagen</label>
+      <canvas class="lienzo-compartir" id="lienzo-compartir" width="1080" height="1350" role="img" aria-label="{{texto:vista-previa-de-tu-tarjeta-de-progreso}}"></canvas>
+      <p class="nota-ajustes">{{texto:la-imagen-no-lleva-tu-nombre-solo}}</p>
+      <p class="caja-aviso">{{texto:antes-de-compartir-la-imagen-ensena-tu}}</p>
+      <label class="opcion-docente" for="casilla-apodo"><input type="checkbox" id="casilla-apodo"> {{texto:incluir-mi-apodo-en-la-imagen}}</label>
       <div class="fila-botones">
-        <button type="button" class="boton boton-primario" id="boton-descargar-tarjeta">Descargar imagen</button>
-        <button type="button" class="boton boton-claro" id="boton-compartir-sistema" hidden>Compartir…</button>
+        <button type="button" class="boton boton-primario" id="boton-descargar-tarjeta">{{texto:descargar-imagen}}</button>
+        <button type="button" class="boton boton-claro" id="boton-compartir-sistema" hidden>{{texto:compartir}}</button>
       </div>
     </div>
   </dialog>
@@ -377,24 +406,68 @@
        ===================================================================== -->
   <dialog class="ventana-video ventana-glosario" id="ventana-glosario" aria-labelledby="titulo-glosario">
     <div class="cabecera-ventana">
-      <h2 id="titulo-glosario">Glosario</h2>
-      <button type="button" class="boton boton-claro" data-accion="cerrar-glosario" aria-label="Cerrar el glosario">Cerrar ✕</button>
+      <h2 id="titulo-glosario">{{texto:glosario}}</h2>
+      <button type="button" class="boton boton-claro" data-accion="cerrar-glosario" aria-label="{{texto:cerrar-el-glosario}}">{{texto:cerrar}}</button>
     </div>
     <div class="cuerpo-ventana">
       <div id="zona-glosario-mision" class="zona-glosario-mision" hidden>
         <p id="texto-glosario-mision"></p>
-        <button type="button" class="boton boton-claro" data-accion="glosario-completo">Ver todo el glosario</button>
+        <button type="button" class="boton boton-claro" data-accion="glosario-completo">{{texto:ver-todo-el-glosario}}</button>
       </div>
       <label class="campo-nombre campo-ajustes" for="campo-glosario">
-        Busca un término
-        <input type="search" id="campo-glosario" autocomplete="off" placeholder="Por ejemplo: prompt">
+        {{texto:busca-un-termino}}
+        <input type="search" id="campo-glosario" autocomplete="off" placeholder="{{texto:por-ejemplo-prompt}}">
       </label>
       <p class="nota-ajustes" id="recuento-glosario" aria-live="polite"></p>
       <div id="lista-glosario"></div>
     </div>
   </dialog>
 
+{{contenido:es/datos}}
+{{contenido:es/examenes-bloque}}
+{{contenido:es/frases}}
+{{contenido:es/chat}}
+{{contenido:es/herramientas}}
+{{contenido:es/modulo-ai-herramientas}}
+{{contenido:es/motores}}
+{{contenido:es/imagenes-video}}
+{{contenido:es/textos}}
   <script>
-{{js_datos.js}}{{js_datos_examenes.js}}{{js_frases.js}}{{js_avatares.js}}{{js_almacen.js}}{{js_chispa.js}}{{js_navegacion.js}}{{js_editor_avatar.js}}{{js_motores.js}}{{js_examenes_bloque.js}}{{js_diploma.js}}{{js_extras.js}}{{js_chat.js}}{{js_byte_cerebro.js}}{{js_herramientas_logica.js}}{{js_herramientas.js}}{{js_mejoras.js}}{{js_escuchar.js}}{{js_imagenes_video.js}}{{js_eventos.js}}  </script>
+  (function () {
+    var idioma = 'es';
+    try {
+      var pedido = /[?&]idioma=(es|ca)(?:&|$)/.exec(window.location.search);
+      var guardado = localStorage.getItem('byte-ia-idioma');
+      if (pedido) { idioma = pedido[1]; }
+      else if (guardado === 'es' || guardado === 'ca') { idioma = guardado; }
+    } catch (error) { /* sin almacenamiento: castellano */ }
+    if (idioma === 'ca') {
+      // Carga ordenada sin document.write (caso 16): async=false mantiene
+      // el orden frente a otros guiones dinámicos y la CSP script-src
+      // 'self' lo permite igual que antes. La página sigue oculta hasta
+      // aplicar el diccionario, así el primer pintado visible ya es en
+      // catalán; si el archivo falta o tarda demasiado, se muestra en
+      // castellano en vez de dejar la página en blanco.
+      var mostrar = function () { document.documentElement.style.visibility = ''; };
+      var guion = document.createElement('script');
+      guion.src = 'traducciones-ca.js';
+      guion.async = false;
+      guion.onload = function () {
+        if (window.BYTE_IA_CA_DATOS) { window.BYTE_IA_CA = window.BYTE_IA_CA_DATOS; }
+        if (window.BYTE_IA_APLICAR_TRADUCCIONES) {
+          window.BYTE_IA_APLICAR_TRADUCCIONES();
+          mostrar();
+        }
+        // Si el diccionario llega antes que el bloque principal,
+        // js_idioma.js muestra la página tras su pasada inicial.
+      };
+      guion.onerror = mostrar;
+      window.setTimeout(mostrar, 10000);
+      document.head.appendChild(guion);
+    }
+  })();
+  </script>
+  <script>
+{{js_contenido.js}}{{js_nucleo_modulo.js}}{{js_cargador_modulo.js}}{{js_datos.js}}{{js_datos_examenes.js}}{{js_frases.js}}{{js_avatares.js}}{{js_almacen.js}}{{js_chispa.js}}{{js_navegacion.js}}{{js_editor_avatar.js}}{{js_ui_comun.js}}{{js_motores_juegos.js}}{{js_motores.js}}{{js_examenes_bloque.js}}{{js_diploma.js}}{{js_extras.js}}{{js_chat.js}}{{js_byte_cerebro.js}}{{js_herramientas_logica.js}}{{js_modulo_ai_herramientas.js}}{{js_herramientas.js}}{{js_mejoras.js}}{{js_escuchar.js}}{{js_imagenes_video.js}}{{js_eventos.js}}{{js_traducciones_ca.js}}{{js_idioma.js}}  </script>
 </body>
 </html>

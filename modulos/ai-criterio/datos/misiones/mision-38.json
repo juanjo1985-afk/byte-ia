@@ -1,0 +1,24 @@
+{
+  "numero": 38,
+  "etapa": 14,
+  "titulo": "Habilidades tecnológicas y criterio humano",
+  "tipoActividad": "elecciones",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Persona al volante",
+  "resumen": "Privacidad, ética y responsabilidad en proyectos reales.",
+  "tituloActividad": "Decide como una persona responsable",
+  "introduccionActividad": "Cuatro situaciones de un proyecto real.",
+  "teoria": {
+    "textoPlano": "La tecnología no sustituye tu criterio\n\nSaber de tecnología ayuda, pero en proyectos reales hay decisiones que son de personas: qué datos usar, a quién afecta y quién responde si algo sale mal.\n- Privacidad. Usar solo los datos necesarios y protegerlos.\n- Ética. Pensar a quién puede ayudar o perjudicar.\n- Responsabilidad. Alguien responde de lo que hace el sistema.\n- Transparencia. Explicar con claridad cómo se usa la IA.\nLas personas y organizaciones que diseñan y usan IA deben asumir responsabilidades según su papel y las normas aplicables.\nQuiero saber más\n\nLa IA puede automatizar tareas, pero las personas y organizaciones siguen teniendo responsabilidades sobre cómo se diseña y utiliza. La responsabilidad concreta depende del papel de cada participante y de las normas aplicables.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "elecciones",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[38]"
+    }
+  }
+}

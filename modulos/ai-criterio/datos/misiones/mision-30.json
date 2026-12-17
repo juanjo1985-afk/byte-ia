@@ -1,0 +1,24 @@
+{
+  "numero": 30,
+  "etapa": 10,
+  "titulo": "Rendimiento, seguridad y costes en la nube",
+  "tipoActividad": "elecciones",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Equilibrio de recursos",
+  "resumen": "Por qué optimizar recursos importa en sistemas reales.",
+  "tituloActividad": "Equilibra los recursos",
+  "introduccionActividad": "Cuatro situaciones: decide qué haces.",
+  "teoria": {
+    "textoPlano": "Optimizar importa en sistemas reales\n\nEn un sistema de IA real hay que equilibrar tres cosas a la vez, y mejorar una puede empeorar otra.\n- Rendimiento. Que responda rápido y bien.\n- Seguridad. Que los datos y los accesos estén protegidos.\n- Coste. Ejecutar modelos consume recursos; el precio y el gasto dependen del servicio y de la tarea.\nOptimizar no es gastar menos a toda costa: es gastar bien sin perder seguridad.\nQuiero saber más\n\nEjecutar modelos utiliza procesadores, memoria y energía. El coste económico depende del hardware, el proveedor y la cantidad de trabajo; el impacto ambiental también depende de cómo se produce la electricidad y de la eficiencia del sistema.\nEl coste de usar IA depende del modelo, de la cantidad de información que procesa, del número de consultas, del tiempo de funcionamiento, de los servidores y la electricidad y del almacenamiento. Una herramienta gratis para ti también puede costarle dinero a la empresa que la mantiene.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "elecciones",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[30]"
+    }
+  }
+}

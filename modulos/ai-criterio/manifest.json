@@ -1,0 +1,36 @@
+{
+  "id": "ai-criterio",
+  "familia": "AI",
+  "nombre": "Byte AI — Criterio con inteligencia artificial",
+  "descripcion": "Temario de inteligencia artificial para 1.º de ESO (11 a 13 años). Módulo de la familia AI del motor Byte.",
+  "version": "2026.12",
+  "publico": "1.º de ESO (11 a 13 años)",
+  "idioma": "es-ES",
+  "nombreGuia": "Byte",
+  "totalMisiones": 41,
+  "estrellasPorMision": 3,
+  "totalEstrellas": 123,
+  "claveAlmacen": "chispa-ia-perfiles-v3",
+  "claveTema": "chispa-ia-tema",
+  "prefijoClaves": "ai-",
+  "archivos": {
+    "moduloJson": "modulos/ai-criterio/modulo.json",
+    "esquema": "modulos/ai-criterio/esquemas/modulo-conocimiento.schema.json",
+    "etapas": "modulos/ai-criterio/datos/etapas.json",
+    "misionesIndice": "modulos/ai-criterio/datos/misiones/indice.json",
+    "datosRuntime": "fuente/js/js_datos.js",
+    "examenes": "fuente/js/js_datos_examenes.js",
+    "frases": "fuente/js/js_frases.js",
+    "diploma": "fuente/js/js_diploma.js"
+  },
+  "contenido": {
+    "etapas": 15,
+    "misiones": 41,
+    "glosario": true,
+    "examenesBloque": true,
+    "diploma": true,
+    "herramientasAI": true,
+    "migracionJson": "parcial"
+  },
+  "licenciaContenidos": "CC BY-NC-SA 4.0"
+}

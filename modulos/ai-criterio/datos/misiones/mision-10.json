@@ -1,0 +1,24 @@
+{
+  "numero": 10,
+  "etapa": 3,
+  "titulo": "Sesgos: cuando los datos no representan a todos",
+  "tipoActividad": "custom-mision-10",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Detección de sesgos",
+  "resumen": "Entrena un asistente de voz y descubre por qué falla con algunas personas.",
+  "tituloActividad": "El asistente de voz",
+  "introduccionActividad": "Elige con qué datos entrenar un asistente de voz y comprueba si entiende a 4 personas distintas. Prueba las tres opciones.",
+  "teoria": {
+    "textoPlano": "Una IA solo sabe lo que hay en sus datos\n\nSi los datos con los que se entrena no representan a todo el mundo, la IA falla con quien no aparece. Eso es un sesgo (error sistemático e injusto en los resultados).\nHay casos reales documentados: sistemas de reconocimiento facial con más errores en ciertos grupos, asistentes de voz que entienden peor algunos acentos y una herramienta de selección de currículums que perjudicaba a las mujeres.\nEl sesgo no aparece por arte de magia: viene de los datos y de las decisiones de las personas que crean el sistema.\nQuiero saber más\n\nUn sistema puede cometer más errores con ciertos grupos si los datos de entrenamiento no los representan bien. Utilizar datos diversos y evaluar resultados por grupos puede ayudar a detectar y reducir esos problemas, pero no garantiza que desaparezcan por completo.\n¿De dónde pueden venir los sesgos?\n- Los datos no representan a todas las personas.\n- Algunas etiquetas de los datos contienen errores.\n- Quienes diseñan el sistema toman decisiones que favorecen ciertos resultados.\n- Las pruebas no incluyen suficientes situaciones distintas.\n- Se usa en un contexto distinto del que se pensó.\nPor eso hay que mirar quién puede salir perjudicado y probar el sistema con casos variados.",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde el HTML de js_datos.js. Pendiente de revisión editorial humana (docs/REVISION_41_MISIONES.md); teoria=html sigue siendo la fuente por defecto."
+  },
+  "actividad": {
+    "tipo": "custom-mision-10",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[10]"
+    }
+  }
+}

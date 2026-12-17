@@ -1,0 +1,24 @@
+{
+  "numero": 13,
+  "etapa": 3,
+  "titulo": "Yo decido: uso responsable de la IA",
+  "tipoActividad": "elecciones",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Decisión con criterio",
+  "resumen": "Cuatro situaciones reales y una decisión.",
+  "tituloActividad": "¿Qué haces tú?",
+  "teoria": {
+    "textoPlano": "La IA ayuda, pero decides tú\n\nUna IA es una herramienta, como una calculadora. Tú decides cuándo usarla y cómo. Antes de usarla, hazte tres preguntas:\n- ¿Estoy aprendiendo? Que te dé ideas está bien. Que haga el trabajo por ti, no.\n- ¿Estoy protegiendo mis datos? Nombre completo, centro de estudios, dirección y fotos se quedan contigo.\n- ¿He comprobado lo que dice? Puede equivocarse con mucha seguridad. Contrástalo en otra fuente.\nQuiero saber más\n\nNo siempre usar IA es la mejor opción. Antes de usar una herramienta, piensa: ¿necesito de verdad una IA para esto? ¿Puedo resolverlo mejor de otra manera? ¿Estoy compartiendo información privada? ¿Cómo comprobaré el resultado? ¿Necesita revisarlo una persona? Saber cuándo no usar IA también es una habilidad.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "elecciones",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[13]"
+    }
+  },
+  "introduccionActividad": "Lee cada situación y elige qué harías. Habrás conseguido la actividad cuando puedas explicar tu decisión pensando en la seguridad y en aprender de verdad."
+}

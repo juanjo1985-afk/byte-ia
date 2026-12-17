@@ -1,0 +1,24 @@
+{
+  "numero": 34,
+  "etapa": 12,
+  "titulo": "Transformers y ecosistemas abiertos",
+  "tipoActividad": "elecciones",
+  "meta": {
+    "estadoMigracion": "contenido-estructurado",
+    "htmlLegacyEn": "contenido/es/datos.json"
+  },
+  "insignia": "Exploración abierta",
+  "resumen": "Repositorios, conjuntos de datos y pruebas locales.",
+  "tituloActividad": "Explora con cabeza",
+  "introduccionActividad": "Cuatro situaciones: decide qué haces.",
+  "teoria": {
+    "textoPlano": "Repositorios, datos y pruebas locales\n\nLos transformers son la arquitectura que hay detrás de muchos modelos de lenguaje: usan mecanismos de atención para relacionar partes del texto y decidir en qué fijarse; al generar texto, muchos producen un token tras otro. Los ecosistemas abiertos los comparten en repositorios.\n- Repositorio de modelos: sitio donde se publican modelos con su ficha y su licencia.\n- Conjunto de datos: ejemplos con los que se entrena o se prueba; también tiene ficha.\n- Prueba local: ejecutar un modelo pequeño en tu ordenador, sin enviar nada fuera.\n- Versión: los modelos cambian: apunta cuál usas.\nProbar en local protege tus datos, pero conviene revisar qué descargas y de dónde viene.\nQuiero saber más\n\nLos transformers utilizan mecanismos de atención para relacionar partes de una secuencia. Muchos modelos de lenguaje basados en transformers generan tokens uno a uno; la forma de procesar el contexto y producir resultados depende de la arquitectura.\nTres cosas que no son lo mismo. La arquitectura describe cómo está organizado un modelo. El modelo es el sistema entrenado que hace una tarea. El ecosistema reúne las herramientas, servicios, documentación y comunidades que permiten usarlo. Una misma arquitectura puede servir de base para muchos modelos distintos.\nQuiero saber más",
+    "nota": "Generado por herramientas/generar_texto_plano.py desde contenido/es/datos.json (fuente única editable). No editar a mano: regenerar con --escribir."
+  },
+  "actividad": {
+    "tipo": "elecciones",
+    "referenciaRuntime": {
+      "reiniciador": "reiniciadoresMision[34]"
+    }
+  }
+}

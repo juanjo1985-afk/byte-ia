@@ -1,45 +1,66 @@
-#!/usr/bin/env python3
-"""Publica el LICENSE y el AVISO_LEGAL.md definitivos (copiándolos desde el material privado a la raíz) SOLO cuando la revisión legal está hecha.
+# -*- coding: utf-8 -*-
+"""Activa la licencia en el pie de la web tras la aprobación registrada.
 
-Uso:
-    python3 herramientas/publicar_licencia.py                          # solo muestra el estado
-    python3 herramientas/publicar_licencia.py --revision-legal-hecha   # lo publica
+Uso (SOLO cuando conste en docs/REGISTRO_REVISION_LEGAL.md la aprobación de
+LICENSE / NOTICE / AVISO_LEGAL; en 2026-12-17 la firmó el responsable del
+proyecto, sin revisión jurídica externa):
+
+    python3 herramientas/publicar_licencia.py --revision-legal-hecha
+
+Efectos:
+  1. Pone LICENCIA_PUBLICADA = true en contenido/es/datos.json
+  2. Asegura que existen LICENSE, NOTICE y AVISO_LEGAL.md en la raíz
+  3. Vuelve a ensamblar las páginas públicas
+
+Sin la opción --revision-legal-hecha no hace cambios (evita activaciones accidentales).
 """
-import re
-import shutil
+import argparse
+import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ensamblar  # noqa: E402
-
 RAIZ = Path(__file__).resolve().parent.parent
-ARCHIVOS = ('LICENSE', 'AVISO_LEGAL.md')
-CARPETA_PRIVADA = RAIZ / 'docente' / 'licencia'
-PRIVADO = CARPETA_PRIVADA / 'LICENSE'
-PUBLICO = RAIZ / 'LICENSE'
+DATOS = RAIZ / 'contenido' / 'es' / 'datos.json'
 
 
-def main():
-    if not PRIVADO.exists():
-        sys.exit('No encuentro docente/licencia/LICENSE: este comando se ejecuta desde la copia de trabajo que tiene la carpeta docente/.')
-    if '--revision-legal-hecha' not in sys.argv:
-        print('LICENSE publicado en la raíz:', 'SÍ' if PUBLICO.exists() else 'NO (pendiente de revisión legal)')
-        print('Para publicarlo cuando lo haya revisado una persona con criterio legal: python3 herramientas/publicar_licencia.py --revision-legal-hecha')
-        return
-    for nombre in ARCHIVOS:
-        shutil.copy(CARPETA_PRIVADA / nombre, RAIZ / nombre)
-        print('Publicado:', RAIZ / nombre)
-    datos = RAIZ / 'fuente' / 'js' / 'js_datos.js'
-    texto = datos.read_text(encoding='utf-8')
-    nuevo = re.sub(r'const LICENCIA_PUBLICADA = false;', 'const LICENCIA_PUBLICADA = true;', texto)
-    if nuevo != texto:
-        datos.write_text(nuevo, encoding='utf-8')
-        print('Activada la línea de licencia del pie de página (LICENCIA_PUBLICADA = true).')
-    ensamblar.ensamblar()
-    print('Recuerda cambiar el aviso de licencia del README (ya no son «todos los derechos reservados»)')
-    print('y volver a generar el paquete público (python3 herramientas/construir_dist.py).')
+def principal():
+    """Publica la licencia solo si se confirma la aprobación registrada con --revision-legal-hecha."""
+    analizador = argparse.ArgumentParser(description='Publicar licencia en Byte IA Academy')
+    analizador.add_argument(
+        '--revision-legal-hecha',
+        action='store_true',
+        help='Confirma que la aprobación legal ya consta registrada (nombre histórico de la opción)'
+    )
+    opciones = analizador.parse_args()
+    if not opciones.revision_legal_hecha:
+        print('No se ha cambiado nada.')
+        print('Cuando la aprobación legal conste registrada, ejecuta:')
+        print('  python3 herramientas/publicar_licencia.py --revision-legal-hecha')
+        print('Hasta entonces LICENCIA_PUBLICADA debe permanecer en false.')
+        return 0
+
+    for nombre in ('LICENSE', 'NOTICE', 'AVISO_LEGAL.md'):
+        if not (RAIZ / nombre).is_file():
+            sys.exit('Falta ' + nombre + ' en la raíz del proyecto.')
+
+    datos = json.loads(DATOS.read_text(encoding='utf-8'))
+    if datos.get('LICENCIA_PUBLICADA') is True:
+        print('LICENCIA_PUBLICADA ya estaba en true.')
+    elif datos.get('LICENCIA_PUBLICADA') is False:
+        datos['LICENCIA_PUBLICADA'] = True
+        DATOS.write_text(json.dumps(datos, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        print('LICENCIA_PUBLICADA = true en contenido/es/datos.json')
+    else:
+        sys.exit('No se encontró LICENCIA_PUBLICADA en contenido/es/datos.json')
+
+    sys.path.insert(0, str(RAIZ / 'herramientas'))
+    import ensamblar
+    ensamblar.ensamblar(solo_publico=True)
+    print('Páginas públicas reensambladas.')
+    print('Siguiente paso: python3 herramientas/construir_dist.py')
+    print('Publica solo dist-publico/ (no la raíz del repo).')
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(principal())

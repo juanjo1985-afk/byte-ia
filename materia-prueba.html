@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Materia</title>
+  <style>/* Estilos de las materias genéricas (UX-08): legibles, objetivos de 44 px. */
+:root { color-scheme: light dark; --fondo: #f4f4fa; --tinta: #0b0b14; --superficie: #fff; --borde: #6e6e96; --primario: #b8ff3c; }
+@media (prefers-color-scheme: dark) { :root { --fondo: #07070d; --tinta: #f5f5fb; --superficie: #12121c; --borde: #7c7cb4; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--tinta); line-height: 1.55; }
+main { max-width: 52rem; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
+.barra-materia { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
+a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0.55rem 1rem; margin: 0.25rem 0.25rem 0.25rem 0; border: 2px solid var(--borde); border-radius: 12px; background: var(--superficie); color: var(--tinta); font: inherit; font-weight: 700; cursor: pointer; }
+.boton-primario { background: var(--primario); color: #0b0b14; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+h1:focus:not(:focus-visible), h2:focus:not(:focus-visible) { outline: none; }
+.lista-misiones-materia { display: grid; gap: 1rem; }
+.tarjeta-mision-materia, .pregunta-materia-examen { background: var(--superficie); border: 2px solid var(--borde); border-radius: 16px; padding: 1rem; }
+.opcion-examen-materia { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; }
+input[type="radio"] { width: 24px; height: 24px; flex: none; }
+.selector-idioma { display: inline-flex; gap: 0.25rem; }
+.boton-idioma { min-width: 44px; min-height: 44px; font: inherit; font-weight: 800; cursor: pointer; }
+@media print { .barra-materia, .boton { display: none; } }
+.texto-grande-materia { font-size: 1.25rem; }
+.glosario-materia dt { font-weight: 800; margin-top: 0.6rem; }
+.nombre-diploma-materia { font-size: 1.4rem; font-weight: 800; }
+</style>
+</head>
+<body>
+  <main>
+    <div class="barra-materia">
+      <a href="index.html" id="volver-academia">Volver</a>
+      <div class="selector-idioma" role="group" aria-label="Idioma">
+        <button type="button" class="boton-idioma" data-idioma-opcion="es" lang="es" aria-pressed="true">ES</button>
+        <span aria-hidden="true">|</span>
+        <button type="button" class="boton-idioma" data-idioma-opcion="ca" lang="ca" aria-pressed="false">CA</button>
+      </div>
+    </div>
+    <div id="zona-materia"></div>
+  </main>
+<script type="application/json" data-contenido="materias/prueba/manifiesto">{"id":"prueba","version":1,"nombre":{"es":"Materia de prueba","ca":"Matèria de prova"},"descripcion":{"es":"Materia de ejemplo con dos misiones para demostrar que una materia nueva se añade solo con JSON y manifiesto, sin tocar el motor.","ca":"Matèria d’exemple amb dues missions per demostrar que una matèria nova s’afegeix només amb JSON i manifest, sense tocar el motor."},"claveAlmacen":"byte-materia-prueba-progreso","estrellasPorMision":3,"idiomas":["es","ca"],"archivoDatos":"datos.json"}</script>
+<script type="application/json" data-contenido="materias/prueba/datos">{"textos":{"volver":{"es":"Volver a Byte IA Academy","ca":"Tornar a Byte IA Academy"},"misiones":{"es":"Misiones","ca":"Missions"},"empezar":{"es":"Empezar","ca":"Començar"},"repetir":{"es":"Repetir","ca":"Repetir"},"bloqueada":{"es":"Bloqueada: completa la misión anterior.","ca":"Bloquejada: completa la missió anterior."},"acierto":{"es":"¡Correcto!","ca":"Correcte!"},"fallo":{"es":"Esa no es. Prueba otra vez.","ca":"Aquesta no és. Prova-ho una altra vegada."},"siguiente":{"es":"Siguiente","ca":"Següent"},"terminar":{"es":"Terminar misión","ca":"Acabar la missió"},"completada":{"es":"Misión completada. Estrellas: {n} de 3.","ca":"Missió completada. Estrelles: {n} de 3."},"volverMapa":{"es":"Volver a las misiones","ca":"Tornar a les missions"},"examen":{"es":"Examen de la materia","ca":"Examen de la matèria"},"examenBloqueado":{"es":"Completa las dos misiones para abrir el examen.","ca":"Completa les dues missions per obrir l’examen."},"entregar":{"es":"Entregar examen","ca":"Entregar l’examen"},"resultadoExamen":{"es":"Aciertos: {n} de {total}.","ca":"Encerts: {n} de {total}."},"diploma":{"es":"Diploma de la materia de prueba","ca":"Diploma de la matèria de prova"},"diplomaTexto":{"es":"Has completado las dos misiones de la materia de prueba.","ca":"Has completat les dues missions de la matèria de prova."},"imprimir":{"es":"Imprimir diploma","ca":"Imprimir el diploma"},"progreso":{"es":"Estrellas: {n} de {total}","ca":"Estrelles: {n} de {total}"},"idioma":{"es":"Idioma","ca":"Idioma"},"glosario":{"es":"Glosario","ca":"Glossari"},"escuchar":{"es":"Escuchar la teoría","ca":"Escoltar la teoria"},"textoGrande":{"es":"Texto grande","ca":"Text gran"},"sinResponder":{"es":"Te quedan preguntas sin responder: {n}. Respóndelas antes de entregar.","ca":"Et queden preguntes sense respondre: {n}. Respon-les abans d’entregar."},"examenAprobado":{"es":"Examen aprobado.","ca":"Examen aprovat."},"examenNoAprobado":{"es":"Todavía no: repasa las misiones y vuelve a intentarlo.","ca":"Encara no: repassa les missions i torna-ho a provar."},"tuNombre":{"es":"Tu nombre para el diploma","ca":"El teu nom per al diploma"},"diplomaFecha":{"es":"Fecha: {n}","ca":"Data: {n}"},"progresoRecuperado":{"es":"El progreso guardado no se podía leer entero: se ha conservado todo lo que era válido.","ca":"El progrés desat no es podia llegir sencer: s’ha conservat tot el que era vàlid."}},"etapas":[{"numero":1,"nombre":{"es":"Etapa única de prueba","ca":"Etapa única de prova"},"resumen":{"es":"Dos misiones cortas con los dos tipos de actividad genéricos.","ca":"Dues missions curtes amb els dos tipus d’activitat genèrics."},"misiones":[1,2]}],"misiones":[{"numero":1,"etapa":1,"titulo":{"es":"Clasifica los números","ca":"Classifica els números"},"resumen":{"es":"Di si cada número es par o impar.","ca":"Digues si cada número és parell o senar."},"teoria":[{"es":"Un número par se puede repartir en dos grupos iguales sin que sobre nada: 2, 4, 6 y 8 son pares.","ca":"Un número parell es pot repartir en dos grups iguals sense que en sobri cap: 2, 4, 6 i 8 són parells."},{"es":"Un número impar deja uno suelto al repartirlo en dos grupos: 1, 3, 5 y 7 son impares.","ca":"Un número senar en deixa un de solt en repartir-lo en dos grups: 1, 3, 5 i 7 són senars."},{"tipo":"lista","texto":{"es":"Pares: 2, 4, 6, 8. Impares: 1, 3, 5, 7.","ca":"Parells: 2, 4, 6, 8. Senars: 1, 3, 5, 7."}}],"actividad":{"tipo":"tarjetas","instruccion":{"es":"Clasifica cada número.","ca":"Classifica cada número."},"opciones":[{"valor":"par","texto":{"es":"Par","ca":"Parell"}},{"valor":"impar","texto":{"es":"Impar","ca":"Senar"}}],"tarjetas":[{"nombre":{"es":"El número 4","ca":"El número 4"},"categoria":"par","explicacion":{"es":"4 se reparte en 2 y 2.","ca":"4 es reparteix en 2 i 2."}},{"nombre":{"es":"El número 7","ca":"El número 7"},"categoria":"impar","explicacion":{"es":"7 se reparte en 3 y 3, y sobra 1.","ca":"7 es reparteix en 3 i 3, i en sobra 1."}},{"nombre":{"es":"El número 10","ca":"El número 10"},"categoria":"par","explicacion":{"es":"10 se reparte en 5 y 5.","ca":"10 es reparteix en 5 i 5."}}]}},{"numero":2,"etapa":1,"titulo":{"es":"Elige la respuesta","ca":"Tria la resposta"},"resumen":{"es":"Dos preguntas cortas de sumas.","ca":"Dues preguntes curtes de sumes."},"teoria":[{"es":"Sumar es juntar cantidades. Si tienes 3 manzanas y te dan 2 más, tienes 5.","ca":"Sumar és ajuntar quantitats. Si tens 3 pomes i te’n donen 2 més, en tens 5."}],"actividad":{"tipo":"elecciones","instruccion":{"es":"Elige la respuesta correcta.","ca":"Tria la resposta correcta."},"rondas":[{"pregunta":{"es":"¿Cuánto es 3 + 2?","ca":"Quant és 3 + 2?"},"opciones":[{"texto":{"es":"4","ca":"4"},"correcta":false,"comentario":{"es":"Cuenta otra vez: 3, 4, 5.","ca":"Compta una altra vegada: 3, 4, 5."}},{"texto":{"es":"5","ca":"5"},"correcta":true,"comentario":{"es":"3 + 2 = 5.","ca":"3 + 2 = 5."}},{"texto":{"es":"6","ca":"6"},"correcta":false,"comentario":{"es":"Te has pasado de largo.","ca":"T’has passat de llarg."}}]},{"pregunta":{"es":"¿Cuánto es 4 + 4?","ca":"Quant és 4 + 4?"},"opciones":[{"texto":{"es":"7","ca":"7"},"correcta":false,"comentario":{"es":"4 + 4 es el doble de 4.","ca":"4 + 4 és el doble de 4."}},{"texto":{"es":"8","ca":"8"},"correcta":true,"comentario":{"es":"4 + 4 = 8.","ca":"4 + 4 = 8."}},{"texto":{"es":"9","ca":"9"},"correcta":false,"comentario":{"es":"Cuenta otra vez con los dedos.","ca":"Compta una altra vegada amb els dits."}}]}]}}],"examen":{"preguntas":[{"pregunta":{"es":"¿Cuál de estos números es par?","ca":"Quin d’aquests números és parell?"},"opciones":[{"texto":{"es":"5","ca":"5"},"correcta":false},{"texto":{"es":"6","ca":"6"},"correcta":true},{"texto":{"es":"9","ca":"9"},"correcta":false}]},{"pregunta":{"es":"¿Cuánto es 2 + 3?","ca":"Quant és 2 + 3?"},"opciones":[{"texto":{"es":"5","ca":"5"},"correcta":true},{"texto":{"es":"4","ca":"4"},"correcta":false},{"texto":{"es":"6","ca":"6"},"correcta":false}]}],"umbralAprobado":0.5},"diploma":{"titulo":{"es":"Diploma de la materia de prueba","ca":"Diploma de la matèria de prova"}},"glosario":[{"termino":{"es":"Número par","ca":"Número parell"},"definicion":{"es":"Número que se reparte en dos grupos iguales sin que sobre nada.","ca":"Número que es reparteix en dos grups iguals sense que en sobri cap."}},{"termino":{"es":"Número impar","ca":"Número senar"},"definicion":{"es":"Número que deja uno suelto al repartirlo en dos grupos.","ca":"Número que en deixa un de solt en repartir-lo en dos grups."}}]}</script>
+  <script>
+/* =====================================================================
+   MOTOR GENÉRICO DE MATERIAS (UX-08)
+   ---------------------------------------------------------------------
+   Una materia nueva se añade solo con JSON + manifiesto en
+   contenido/materias/<id>/ (manifiesto.json y datos.json); el
+   ensamblador genera materia-<id>.html con esta plantilla y este
+   motor, sin tocar fuente/js/. Tipos de actividad genéricos:
+   «tarjetas» (clasificar) y «elecciones» (opción múltiple), examen
+   de opción múltiple y diploma imprimible. Todo el texto visible
+   vive en el JSON de la materia, en castellano y catalán ({es, ca});
+   aquí solo hay lógica. Primera clase (MM-03): glosario, escuchar la
+   teoría, texto grande, examen con umbral configurable y diploma con
+   nombre y fecha. Límites reales: sin chat de Byte, sin herramientas
+   de IA y sin actividades a medida; para eso hace falta código nuevo.
+   ===================================================================== */
+'use strict';
+
+// Lee un bloque JSON incrustado por el ensamblador.
+function bloqueMateria(nombre) {
+  return JSON.parse(document.querySelector('script[type="application/json"][data-contenido$="/' + nombre + '"]').textContent);
+}
+
+const manifiestoMateria = bloqueMateria('manifiesto');
+const datosMateria = bloqueMateria('datos');
+
+// Idioma activo: dirección, guardado o castellano.
+function idiomaMateria() {
+  try {
+    const pedido = /[?&]idioma=(es|ca)(?:&|$)/.exec(window.location.search);
+    if (pedido) { return pedido[1]; }
+    const guardado = localStorage.getItem('byte-ia-idioma');
+    if (guardado === 'es' || guardado === 'ca') { return guardado; }
+  } catch (error) { /* sin almacenamiento: castellano */ }
+  return 'es';
+}
+
+const idiomaActivoMateria = idiomaMateria();
+
+// Texto bilingüe del JSON en el idioma activo.
+function textoMateria(valor) {
+  return valor[idiomaActivoMateria];
+}
+
+// Texto de interfaz de la materia, con marcadores {n} y {total}.
+function interfazMateria(clave, valores) {
+  let texto = textoMateria(datosMateria.textos[clave]);
+  Object.keys(valores || {}).forEach(function (nombre) {
+    texto = texto.replace('{' + nombre + '}', String(valores[nombre]));
+  });
+  return texto;
+}
+
+// Progreso guardado: estrellas por misión y examen aprobado. Se normaliza
+// igual que el almacén principal (caso 17): lo válido se conserva tal cual y
+// lo corrupto o a medias se sanea sin perder en silencio lo que sí sirve.
+let avisoProgresoRecuperadoMateria = false;
+
+// Progreso vacío de esta materia, con una posición por misión.
+function progresoVacioMateria() {
+  return { estrellas: datosMateria.misiones.map(function () { return 0; }), examenAprobado: false, nombreDiploma: '', fechaDiploma: '' };
+}
+
+// Convierte unos datos cualquiera en un progreso válido: estrellas enteras
+// acotadas por misión, examen solo si consta aprobado y diploma en texto.
+function normalizarProgresoMateria(datos) {
+  const limpio = progresoVacioMateria();
+  if (!datos || typeof datos !== 'object' || Array.isArray(datos)) { return limpio; }
+  limpio.estrellas = datosMateria.misiones.map(function (mision, posicion) {
+    const valor = Array.isArray(datos.estrellas) ? Math.round(Number(datos.estrellas[posicion]) || 0) : 0;
+    return Math.max(0, Math.min(manifiestoMateria.estrellasPorMision, valor));
+  });
+  limpio.examenAprobado = datos.examenAprobado === true;
+  limpio.nombreDiploma = typeof datos.nombreDiploma === 'string'
+    ? datos.nombreDiploma.replace(/\s+/g, ' ').trim().slice(0, 30) : '';
+  limpio.fechaDiploma = typeof datos.fechaDiploma === 'string'
+    ? datos.fechaDiploma.replace(/\s+/g, ' ').trim().slice(0, 30) : '';
+  return limpio;
+}
+
+// Días que se conserva una copia corrupta apartada; después caduca sola,
+// igual que en el almacén principal (caso 22).
+const DIAS_CADUCIDAD_COPIA_MATERIA = 30;
+
+// Borra las copias corruptas caducadas de esta materia (o sin fecha válida).
+function borrarCopiasCorruptasCaducadasMateria() {
+  const prefijo = manifiestoMateria.claveAlmacen + '-corrupto-';
+  try {
+    const claves = [];
+    for (let indice = 0; indice < localStorage.length; indice++) {
+      const clave = localStorage.key(indice);
+      if (clave && clave.startsWith(prefijo)) { claves.push(clave); }
+    }
+    claves.forEach(function (clave) {
+      const fecha = clave.slice(prefijo.length);
+      const instante = Date.parse(fecha + 'T00:00:00Z');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || Number.isNaN(instante) ||
+          Date.now() - instante > DIAS_CADUCIDAD_COPIA_MATERIA * 24 * 60 * 60 * 1000) {
+        localStorage.removeItem(clave);
+      }
+    });
+  } catch (error) { /* sin almacenamiento: no hay copias que borrar */ }
+}
+
+// Lee el progreso guardado. Si había algo que no se podía leer entero, se
+// conserva lo válido, el original queda apartado con fecha para diagnóstico
+// y el mapa avisa de la recuperación: nada se pierde en silencio.
+function cargarProgresoMateria() {
+  borrarCopiasCorruptasCaducadasMateria();
+  let texto = null;
+  try {
+    texto = localStorage.getItem(manifiestoMateria.claveAlmacen);
+  } catch (error) { return progresoVacioMateria(); }
+  if (!texto) { return progresoVacioMateria(); }
+  let datos = null;
+  try {
+    datos = JSON.parse(texto);
+  } catch (errorCorrupto) { datos = null; }
+  const limpio = normalizarProgresoMateria(datos);
+  if (JSON.stringify(limpio) !== JSON.stringify(datos)) {
+    avisoProgresoRecuperadoMateria = true;
+    try {
+      localStorage.setItem(manifiestoMateria.claveAlmacen + '-corrupto-' + new Date().toISOString().slice(0, 10), texto);
+      localStorage.setItem(manifiestoMateria.claveAlmacen, JSON.stringify(limpio));
+    } catch (error) { /* sin almacenamiento: el aviso sigue visible */ }
+  }
+  return limpio;
+}
+
+let progresoMateria = cargarProgresoMateria();
+
+// Guarda el progreso en este dispositivo; devuelve si lo ha conseguido.
+function guardarProgresoMateria() {
+  try {
+    localStorage.setItem(manifiestoMateria.claveAlmacen, JSON.stringify(progresoMateria));
+    return true;
+  } catch (error) { return false; }
+}
+
+// Estrellas según aciertos a la primera: 3 si todo, 2 si la mitad o más, 1 si se completa.
+function estrellasMateria(aciertos, total) {
+  if (aciertos === total) { return 3; }
+  return aciertos >= Math.ceil(total / 2) ? 2 : 1;
+}
+
+// Crea un elemento con clase y texto (sin innerHTML con contenido).
+function nodoMateria(etiqueta, clase, texto) {
+  const nodo = document.createElement(etiqueta);
+  if (clase) { nodo.className = clase; }
+  if (texto !== undefined) { nodo.textContent = texto; }
+  return nodo;
+}
+
+// Crea un botón con su acción al pulsarlo.
+function botonMateria(texto, clase, accion) {
+  const boton = nodoMateria('button', clase, texto);
+  boton.type = 'button';
+  boton.addEventListener('click', accion);
+  return boton;
+}
+
+// Muestra una vista y lleva el foco a su título.
+function mostrarVistaMateria(vista) {
+  const zona = document.getElementById('zona-materia');
+  zona.innerHTML = '';
+  zona.appendChild(vista);
+  vista.querySelector('h1, h2').focus();
+}
+
+// Aviso de reserva si una materia antigua no trae textos.progresoRecuperado:
+// por definición no puede venir de los datos de esa materia, igual que el
+// aviso de arranque cuando un JSON no carga. Las materias nuevas lo traen
+// en su JSON (lo exige el validador) y este texto no se usa.
+function textoReservaProgresoRecuperado() {
+  return idiomaActivoMateria === 'ca'
+    ? 'El progrés desat no es podia llegir sencer: s’ha conservat tot el que era vàlid.'
+    : 'El progreso guardado no se podía leer entero: se ha conservado todo lo que era válido.';
+}
+
+// Vista del mapa: etapas, misiones, examen y diploma si toca.
+function vistaMapaMateria() {
+  const vista = nodoMateria('section', 'vista-materia');
+  const titulo = nodoMateria('h1', '', textoMateria(manifiestoMateria.nombre));
+  titulo.tabIndex = -1;
+  vista.appendChild(titulo);
+  vista.appendChild(nodoMateria('p', '', textoMateria(manifiestoMateria.descripcion)));
+  const totalEstrellas = progresoMateria.estrellas.reduce(function (suma, valor) { return suma + valor; }, 0);
+  vista.appendChild(nodoMateria('p', 'progreso-materia', interfazMateria('progreso', { n: totalEstrellas, total: datosMateria.misiones.length * manifiestoMateria.estrellasPorMision })));
+  if (avisoProgresoRecuperadoMateria) {
+    const avisoRecuperado = nodoMateria('p', 'aviso-materia aviso-progreso-recuperado',
+      datosMateria.textos.progresoRecuperado ? interfazMateria('progresoRecuperado')
+        : textoReservaProgresoRecuperado());
+    avisoRecuperado.setAttribute('role', 'status');
+    vista.appendChild(avisoRecuperado);
+  }
+  datosMateria.etapas.forEach(function (etapa) {
+    vista.appendChild(nodoMateria('h2', '', textoMateria(etapa.nombre)));
+    vista.appendChild(nodoMateria('p', '', textoMateria(etapa.resumen)));
+    const lista = nodoMateria('div', 'lista-misiones-materia');
+    etapa.misiones.forEach(function (numero) {
+      lista.appendChild(tarjetaMisionMateria(datosMateria.misiones[numero - 1]));
+    });
+    vista.appendChild(lista);
+  });
+  const todasHechas = progresoMateria.estrellas.every(function (valor) { return valor > 0; });
+  vista.appendChild(nodoMateria('h2', '', interfazMateria('examen')));
+  if (todasHechas) {
+    vista.appendChild(botonMateria(interfazMateria('examen'), 'boton boton-primario', function () { mostrarVistaMateria(vistaExamenMateria()); }));
+  } else {
+    vista.appendChild(nodoMateria('p', '', interfazMateria('examenBloqueado')));
+  }
+  if ((datosMateria.glosario || []).length) {
+    vista.appendChild(nodoMateria('h2', '', interfazMateria('glosario')));
+    const listaGlosario = nodoMateria('dl', 'glosario-materia');
+    datosMateria.glosario.forEach(function (termino) {
+      listaGlosario.appendChild(nodoMateria('dt', '', textoMateria(termino.termino)));
+      listaGlosario.appendChild(nodoMateria('dd', '', textoMateria(termino.definicion)));
+    });
+    vista.appendChild(listaGlosario);
+  }
+  vista.appendChild(botonMateria(interfazMateria('textoGrande'), 'boton', function () {
+    document.body.classList.toggle('texto-grande-materia');
+  }));
+  if (progresoMateria.examenAprobado) {
+    vista.appendChild(nodoMateria('h2', '', textoMateria((datosMateria.diploma || {}).titulo) || interfazMateria('diploma')));
+    vista.appendChild(nodoMateria('p', '', interfazMateria('diplomaTexto')));
+    if (progresoMateria.nombreDiploma) {
+      vista.appendChild(nodoMateria('p', 'nombre-diploma-materia', progresoMateria.nombreDiploma));
+    }
+    if (progresoMateria.fechaDiploma) {
+      vista.appendChild(nodoMateria('p', '', interfazMateria('diplomaFecha').replace('{n}', progresoMateria.fechaDiploma)));
+    }
+    vista.appendChild(botonMateria(interfazMateria('imprimir'), 'boton', function () { window.print(); }));
+  }
+  return vista;
+}
+
+// Tarjeta de una misión en el mapa, bloqueada si falta la anterior.
+function tarjetaMisionMateria(mision) {
+  const tarjeta = nodoMateria('article', 'tarjeta-mision-materia');
+  tarjeta.appendChild(nodoMateria('h3', '', textoMateria(mision.titulo)));
+  tarjeta.appendChild(nodoMateria('p', '', textoMateria(mision.resumen)));
+  const estrellas = progresoMateria.estrellas[mision.numero - 1];
+  tarjeta.appendChild(nodoMateria('p', '', '★'.repeat(estrellas) + '☆'.repeat(manifiestoMateria.estrellasPorMision - estrellas)));
+  const desbloqueada = mision.numero === 1 || progresoMateria.estrellas[mision.numero - 2] > 0;
+  if (desbloqueada) {
+    tarjeta.appendChild(botonMateria(interfazMateria(estrellas > 0 ? 'repetir' : 'empezar'), 'boton boton-primario', function () { mostrarVistaMateria(vistaMisionMateria(mision)); }));
+  } else {
+    tarjeta.appendChild(nodoMateria('p', '', interfazMateria('bloqueada')));
+  }
+  return tarjeta;
+}
+
+// Vista de una misión: teoría y actividad genérica según su tipo.
+function vistaMisionMateria(mision) {
+  const vista = nodoMateria('section', 'vista-materia');
+  const titulo = nodoMateria('h1', '', textoMateria(mision.titulo));
+  titulo.tabIndex = -1;
+  vista.appendChild(titulo);
+  mision.teoria.forEach(function (bloque) {
+    const esBloque = bloque && bloque.texto;
+    const etiqueta = esBloque && bloque.tipo === 'lista' ? 'li' : (esBloque && bloque.tipo === 'titulo' ? 'h3' : 'p');
+    vista.appendChild(nodoMateria(etiqueta, '', textoMateria(esBloque ? bloque.texto : bloque)));
+  });
+  vista.appendChild(botonMateria(interfazMateria('escuchar'), 'boton', function () {
+    const texto = mision.teoria.map(function (bloque) {
+      return textoMateria(bloque && bloque.texto ? bloque.texto : bloque);
+    }).join('. ');
+    if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      const voz = new SpeechSynthesisUtterance(texto);
+      voz.lang = idiomaActivoMateria === 'ca' ? 'ca-ES' : 'es-ES';
+      window.speechSynthesis.speak(voz);
+    }
+  }));
+  vista.appendChild(nodoMateria('h2', '', textoMateria(mision.actividad.instruccion)));
+  const zonaActividad = nodoMateria('div', 'actividad-materia');
+  vista.appendChild(zonaActividad);
+  const aviso = nodoMateria('p', 'aviso-materia');
+  aviso.setAttribute('role', 'status');
+  vista.appendChild(aviso);
+  jugarActividadMateria(mision, zonaActividad, aviso);
+  vista.appendChild(botonMateria(interfazMateria('volverMapa'), 'boton', function () { mostrarVistaMateria(vistaMapaMateria()); }));
+  return vista;
+}
+
+// Juega la actividad genérica: tarjetas o elecciones, ronda a ronda.
+function jugarActividadMateria(mision, zona, aviso) {
+  const actividad = mision.actividad;
+  const rondas = actividad.tipo === 'tarjetas' ? actividad.tarjetas : actividad.rondas;
+  let indice = 0;
+  let aciertos = 0;
+  let fallosEnRonda = 0;
+  // Pinta la ronda actual o el final de la misión.
+  function pintarRonda() {
+    zona.innerHTML = '';
+    if (indice >= rondas.length) {
+      const estrellas = estrellasMateria(aciertos, rondas.length);
+      progresoMateria.estrellas[mision.numero - 1] = Math.max(progresoMateria.estrellas[mision.numero - 1], estrellas);
+      guardarProgresoMateria();
+      aviso.textContent = interfazMateria('completada', { n: estrellas });
+      return;
+    }
+    const ronda = rondas[indice];
+    zona.appendChild(nodoMateria('p', 'pregunta-materia', textoMateria(actividad.tipo === 'tarjetas' ? ronda.nombre : ronda.pregunta)));
+    const opciones = actividad.tipo === 'tarjetas'
+      ? actividad.opciones.map(function (opcion) { return { texto: opcion.texto, correcta: opcion.valor === ronda.categoria, comentario: ronda.explicacion }; })
+      : ronda.opciones;
+    opciones.forEach(function (opcion) {
+      zona.appendChild(botonMateria(textoMateria(opcion.texto), 'boton opcion-materia', function () {
+        if (opcion.correcta) {
+          if (fallosEnRonda === 0) { aciertos++; }
+          aviso.textContent = interfazMateria('acierto') + ' ' + textoMateria(opcion.comentario);
+          indice++;
+          fallosEnRonda = 0;
+          pintarRonda();
+        } else {
+          fallosEnRonda++;
+          aviso.textContent = interfazMateria('fallo') + ' ' + textoMateria(opcion.comentario);
+        }
+      }));
+    });
+  }
+  pintarRonda();
+}
+
+// Vista del examen: preguntas de opción múltiple y entrega.
+function vistaExamenMateria() {
+  const vista = nodoMateria('section', 'vista-materia');
+  const titulo = nodoMateria('h1', '', interfazMateria('examen'));
+  titulo.tabIndex = -1;
+  vista.appendChild(titulo);
+  const formulario = nodoMateria('form', 'examen-materia');
+  datosMateria.examen.preguntas.forEach(function (pregunta, indicePregunta) {
+    const conjunto = nodoMateria('fieldset', 'pregunta-materia-examen');
+    conjunto.appendChild(nodoMateria('legend', '', textoMateria(pregunta.pregunta)));
+    pregunta.opciones.forEach(function (opcion, indiceOpcion) {
+      const etiqueta = nodoMateria('label', 'opcion-examen-materia');
+      const entrada = document.createElement('input');
+      entrada.type = 'radio';
+      entrada.name = 'pregunta-' + indicePregunta;
+      entrada.value = String(indiceOpcion);
+      etiqueta.appendChild(entrada);
+      etiqueta.appendChild(nodoMateria('span', '', textoMateria(opcion.texto)));
+      conjunto.appendChild(etiqueta);
+    });
+    formulario.appendChild(conjunto);
+  });
+  const etiquetaNombre = nodoMateria('label', 'opcion-examen-materia', interfazMateria('tuNombre'));
+  const campoNombre = document.createElement('input');
+  campoNombre.type = 'text';
+  campoNombre.maxLength = 30;
+  campoNombre.value = progresoMateria.nombreDiploma || '';
+  etiquetaNombre.appendChild(campoNombre);
+  formulario.appendChild(etiquetaNombre);
+  const resultado = nodoMateria('p', 'aviso-materia');
+  resultado.setAttribute('role', 'status');
+  const entregar = botonMateria(interfazMateria('entregar'), 'boton boton-primario', function () {
+    let aciertos = 0;
+    let sinResponder = 0;
+    datosMateria.examen.preguntas.forEach(function (pregunta, indicePregunta) {
+      const elegida = formulario.querySelector('input[name="pregunta-' + indicePregunta + '"]:checked');
+      if (!elegida) { sinResponder++; }
+      else if (pregunta.opciones[Number(elegida.value)].correcta) { aciertos++; }
+    });
+    if (sinResponder > 0) {
+      resultado.textContent = interfazMateria('sinResponder').replace('{n}', String(sinResponder));
+      return;
+    }
+    const umbral = typeof datosMateria.examen.umbralAprobado === 'number'
+      ? datosMateria.examen.umbralAprobado : 0.7;
+    const aprobado = aciertos >= Math.ceil(umbral * datosMateria.examen.preguntas.length);
+    // El diploma no desaparece por un intento posterior peor (UX3-07).
+    progresoMateria.examenAprobado = progresoMateria.examenAprobado || aprobado;
+    if (aprobado) {
+      progresoMateria.nombreDiploma = campoNombre.value.trim().slice(0, 30);
+      progresoMateria.fechaDiploma = new Date().toLocaleDateString(idiomaActivoMateria === 'ca' ? 'ca-ES' : 'es-ES');
+    }
+    guardarProgresoMateria();
+    resultado.textContent = interfazMateria('resultadoExamen', { n: aciertos, total: datosMateria.examen.preguntas.length })
+      + ' ' + (aprobado
+        ? interfazMateria('examenAprobado')
+        : interfazMateria('examenNoAprobado'));
+  });
+  formulario.appendChild(entregar);
+  formulario.appendChild(resultado);
+  vista.appendChild(formulario);
+  vista.appendChild(botonMateria(interfazMateria('volverMapa'), 'boton', function () { mostrarVistaMateria(vistaMapaMateria()); }));
+  return vista;
+}
+
+// Arranque: idioma, título, selector ES|CA y mapa.
+function iniciarMateria() {
+  document.documentElement.setAttribute('lang', idiomaActivoMateria);
+  document.title = textoMateria(manifiestoMateria.nombre);
+  document.getElementById('volver-academia').textContent = interfazMateria('volver');
+  document.querySelectorAll('[data-idioma-opcion]').forEach(function (boton) {
+    const suyo = boton.getAttribute('data-idioma-opcion');
+    boton.setAttribute('aria-pressed', suyo === idiomaActivoMateria ? 'true' : 'false');
+    boton.addEventListener('click', function () {
+      try { localStorage.setItem('byte-ia-idioma', suyo); } catch (error) { /* sin almacenamiento */ }
+      const direccion = new URL(window.location.href);
+      direccion.searchParams.set('idioma', suyo);
+      window.location.assign(direccion.href);
+    });
+  });
+  mostrarVistaMateria(vistaMapaMateria());
+}
+
+iniciarMateria();
+  </script>
+</body>
+</html>
