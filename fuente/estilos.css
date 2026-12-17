@@ -18,7 +18,7 @@
       --tinta: #0B0B14;
       --tinta-suave: #4B4B69;
       --linea: #D3D3E3;
-      --linea-fuerte: #9C9CBC;
+      --linea-fuerte: #6E6E96;
       --punto: rgba(11, 11, 20, 0.07);
 
       --primario: #B8FF3C;
@@ -49,10 +49,12 @@
       --sombra-boton: 0 3px 0 #0B0B14;
       --sombra: 0 1px 2px rgba(11, 11, 20, 0.06), 0 12px 28px -16px rgba(11, 11, 20, 0.35);
 
-      --fuente-titulos: 'Unbounded', 'Segoe UI', system-ui, -apple-system, sans-serif;
-      --fuente-texto: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-      --fuente-numeros: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-      --fuente-codigo: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      /* Tipografías del sistema como diseño (decisión de Juanjo, 17 dic 2026, caso 13):
+         no se distribuye ni se pide ningún archivo de letra de terceros */
+      --fuente-titulos: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --fuente-texto: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --fuente-numeros: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+      --fuente-codigo: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
     }
 
     :root[data-tema="oscuro"] {
@@ -67,7 +69,7 @@
       --tinta: #F5F5FB;
       --tinta-suave: #A9A9C6;
       --linea: #2B2B44;
-      --linea-fuerte: #4A4A74;
+      --linea-fuerte: #7C7CB4;
       --punto: rgba(170, 170, 255, 0.08);
 
       --primario: #B8FF3C;
@@ -144,9 +146,14 @@
     h2 { font-size: clamp(1.3rem, 4.8vw, 2rem); font-weight: 800; }
     h3 { font-family: var(--fuente-texto); font-size: clamp(1.1rem, 3.4vw, 1.3rem); font-weight: 800; }
     h4 { font-family: var(--fuente-texto); font-size: 1.1rem; font-weight: 700; }
+    /* Caso 19: nivel semántico nuevo, mismo aspecto de antes */
+    .titulo-vista { font-size: clamp(1.3rem, 4.8vw, 2rem); font-weight: 800; }
+    .titulo-actividad, .titulo-panel, .teoria-contenido h2 { font-family: var(--fuente-texto); font-size: clamp(1.1rem, 3.4vw, 1.3rem); font-weight: 800; }
+    .teoria-contenido h3, .grupo-seleccion h3 { font-family: var(--fuente-texto); font-size: 1.1rem; font-weight: 700; }
     p { margin: 0 0 0.8rem; }
 
-    h1:focus, h2:focus { outline: none; }
+    h1:focus:not(:focus-visible), h2:focus:not(:focus-visible) { outline: none; }
+    h1:focus-visible, h2:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
 
     :focus-visible {
       outline: 3px solid var(--foco);
@@ -422,6 +429,7 @@
 
     .retroalimentacion { margin: 0.9rem 0 0; padding: 0.7rem 0.9rem; border: var(--borde); border-radius: 12px; font-weight: 600; }
     .retroalimentacion:empty { display: none; }
+    #boton-crear-perfil { margin-top: 1rem; }   /* separa el botón del aviso («se desbloquea en el nivel…») y del texto que tiene encima */
     .retroalimentacion-bien { background: var(--menta-suave); border-left: 4px solid var(--menta); }
     .retroalimentacion-mal { background: var(--rojo-suave); border-left: 4px solid var(--rojo); }
 
@@ -437,7 +445,7 @@
        9. TALLER DE INSTRUCCIONES (misión 2)
        ===================================================================== */
     .grupo-seleccion { margin-bottom: 1rem; }
-    .grupo-seleccion h4 { margin-bottom: 0.4rem; }
+    .grupo-seleccion h3 { margin-bottom: 0.4rem; }
     .fichas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     .ficha {
       display: inline-flex;
@@ -630,7 +638,7 @@
 
     .saludo-usuario { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; margin: 0; font-weight: 700; font-size: 1.1rem; }
 
-    .lista-perfiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+    .lista-perfiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 1rem; }
     .tarjeta-perfil { display: flex; flex-direction: column; gap: 0.4rem; padding: 1rem 1.1rem; background: var(--superficie); border: var(--borde); border-radius: 18px; box-shadow: var(--sombra); }
     .cabecera-perfil { display: flex; align-items: center; gap: 0.7rem; }
     .avatar-perfil { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; background: var(--superficie-2); border: var(--borde); border-radius: 50%; font-size: 1.9rem; line-height: 1; }
@@ -643,7 +651,7 @@
     .herramientas-docente summary { display: flex; align-items: center; min-height: 52px; font-weight: 700; cursor: pointer; }
 
     .recursos-externos { margin-top: 1rem; padding: 0.8rem 1rem 1rem; background: var(--superficie-2); border: var(--borde); border-radius: 16px; }
-    .recursos-externos h3, .recursos-externos h4 { margin-bottom: 0.4rem; }
+    .recursos-externos h3 { margin-bottom: 0.4rem; font-size: 1.1rem; }
     .lista-recursos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
     .recurso { min-width: 0; padding: 0.6rem 0.85rem; background: var(--superficie); border: var(--borde); border-radius: 12px; overflow-wrap: anywhere; }
     .recurso a { display: inline-block; min-height: 48px; padding: 0.7rem 0; color: var(--enlace); font-weight: 700; text-underline-offset: 3px; }
@@ -853,7 +861,7 @@
     }
 
     @keyframes vista-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes globo-entra { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes globo-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }   /* sin escala: así el ✕ del globo mide siempre 44 px, también mientras aparece */
     @keyframes punto-escribiendo { 0%, 80%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
     @keyframes orbe-flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
     @keyframes orbe-salta { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-14px) scale(1.08); } }
@@ -909,6 +917,25 @@
     /* =====================================================================
        20. ASISTENTE NUEVO (orbe con chispa y chat), GLOSARIO Y AVATARES
        ===================================================================== */
+
+    /* Reserva inferior para el orbe de Byte: el contenido y el pie no quedan debajo del FAB */
+    .principal {
+      padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+    /* En pantallas estrechas, los avisos largos no se meten bajo el orbe (evita texto cortado) */
+    @media (max-width: 420px) {
+      #vista-perfiles .caja-aviso,
+      #vista-perfiles [class*="aviso"],
+      #vista-perfiles .tarjeta-aviso,
+      .vista .caja-aviso {
+        padding-right: 4.5rem;
+      }
+      /* El orbe no debe tapar el pie de perfiles */
+      #vista-perfiles {
+        padding-bottom: 0.5rem;
+      }
+    }
+
     .asistente-orbe {
       position: relative;
       width: 60px;
@@ -1086,9 +1113,13 @@
     /* Botón para cerrar el globo de la guía: solo él recibe toques, el resto del globo deja pasar los toques a lo que hay debajo */
     .asistente-globo { position: relative; padding-right: 3rem; min-height: 44px; }
     .globo-cerrar {
-      position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0;
+      position: absolute; top: 0; right: 0;
+      box-sizing: border-box;
+      width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+      padding: 0; margin: 0;
       display: flex; align-items: center; justify-content: center; pointer-events: auto;
       background: transparent; color: var(--tinta-suave); border: 0; border-radius: 50%; font-size: 0.95rem; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
     .globo-cerrar:focus-visible { outline: 3px solid var(--foco); outline-offset: 1px; }
 
@@ -1246,16 +1277,20 @@
     /* =====================================================================
        Editor de avatar: aspectos y piezas con candado
        ===================================================================== */
-    .editor-avatar { display: grid; gap: 1rem; }
-    .editor-cabecera { display: flex; align-items: center; gap: 1.1rem; }
+    /* Rejilla fluida (caso 20): a 256 px la columna puede encoger por
+       debajo del contenido mínimo; sin esto desbordaba 43 px en perfiles. */
+    .editor-avatar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .editor-avatar > * { min-width: 0; }
+    .editor-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem; }
+    .editor-cabecera > div { min-width: 0; }
     .editor-vista { flex: 0 0 auto; width: 104px; height: 104px; border-radius: 50%; box-shadow: 0 0 0 3px var(--superficie), 0 0 0 6px var(--primario); }
     .editor-vista svg { display: block; width: 100%; height: 100%; }
-    .editor-nombre { margin: 0; font-family: var(--fuente-titulos); font-size: 1.3rem; font-weight: 800; }
-    .editor-detalle { margin: 0.2rem 0 0; font-family: var(--fuente-numeros); font-size: 0.85rem; color: var(--tinta-suave); }
+    .editor-nombre { margin: 0; font-family: var(--fuente-titulos); font-size: 1.3rem; font-weight: 800; overflow-wrap: anywhere; }
+    .editor-detalle { margin: 0.2rem 0 0; font-family: var(--fuente-numeros); font-size: 0.85rem; color: var(--tinta-suave); overflow-wrap: anywhere; }
     .editor-etiqueta { margin: 0 0 0.45rem; font-family: var(--fuente-numeros); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tinta-suave); }
-    .editor-aspectos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.6rem; }
+    .editor-aspectos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(96px, 100%), 1fr)); gap: 0.6rem; }
     .aspecto-opcion {
-      display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
+      display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-width: 0;
       min-height: 48px; padding: 0.55rem 0.4rem;
       background: var(--superficie-2); border: 1px solid var(--linea); border-radius: 14px;
       color: var(--tinta); font-family: var(--fuente-texto); cursor: pointer;
@@ -1263,8 +1298,8 @@
     .aspecto-opcion:hover { border-color: var(--linea-fuerte); }
     .aspecto-dibujo { display: block; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; }
     .aspecto-dibujo svg { display: block; width: 100%; height: 100%; }
-    .aspecto-nombre { font-size: 0.9rem; font-weight: 800; }
-    .aspecto-rareza { font-family: var(--fuente-numeros); font-size: 0.72rem; color: var(--tinta-suave); }
+    .aspecto-nombre { font-size: 0.9rem; font-weight: 800; overflow-wrap: anywhere; }
+    .aspecto-rareza { font-family: var(--fuente-numeros); font-size: 0.72rem; color: var(--tinta-suave); overflow-wrap: anywhere; }
     .aspecto-opcion[aria-pressed="true"] { border-color: var(--primario); box-shadow: 0 0 0 2px var(--primario); background: var(--primario-suave); }
     .opcion-bloqueada { opacity: 0.85; cursor: not-allowed; }
     .opcion-bloqueada .aspecto-dibujo svg { filter: grayscale(1) brightness(0.35); }
@@ -1273,7 +1308,7 @@
     .editor-grupo { margin-top: 0.7rem; }
     .editor-fila { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     .pieza-opcion {
-      display: inline-flex; align-items: center; gap: 0.45rem;
+      display: inline-flex; align-items: center; gap: 0.45rem; max-width: 100%; overflow-wrap: anywhere;
       min-height: 48px; padding: 0.4rem 0.9rem;
       background: transparent; border: 1.5px solid var(--linea-fuerte); border-radius: 12px;
       color: var(--tinta); font-family: var(--fuente-texto); font-size: 0.95rem; font-weight: 700; cursor: pointer;
@@ -1370,12 +1405,8 @@
     .tarjeta-hoy { min-width: 0; overflow-wrap: break-word; }
 
 
-    /* =====================================================================
-       Tipografías propias (carpeta «tipografias»): si faltan, el navegador usa las del sistema
-       ===================================================================== */
-    @font-face { font-family: 'Unbounded'; src: local('Unbounded'), url('tipografias/unbounded.woff') format('woff'); font-weight: 200 900; font-style: normal; font-display: swap; }
-    @font-face { font-family: 'Inter'; src: local('Inter'), url('tipografias/inter.woff') format('woff'); font-weight: 100 900; font-style: normal; font-display: swap; }
-    @font-face { font-family: 'JetBrains Mono'; src: local('JetBrains Mono'), url('tipografias/jetbrains-mono.woff') format('woff'); font-weight: 100 800; font-style: normal; font-display: swap; }
+    /* Tipografías del sistema como diseño (caso 13, 17 dic 2026): sin reglas de carga
+       ni archivos de letra, así que no hay peticiones que puedan dar 404 */
 
     /* =====================================================================
        Privacidad, aviso de salida y detector
@@ -1429,13 +1460,20 @@
     .escucha-grupo-voz { flex: 1 1 16rem; }
     .escucha-voz { flex: 1 1 10rem; text-overflow: ellipsis; }
     .escucha-etiqueta { font-weight: 700; font-size: 0.9rem; }
-    .escucha-velocidad, .escucha-voz { min-height: 44px; padding: 0 0.6rem; font: inherit; color: var(--tinta); background: var(--superficie); border: var(--borde); border-radius: 12px; max-width: 100%; min-width: 0; }
+    /* Sin apariencia nativa: en iPhone y iPad (WebKit) un <select> nativo ignora la altura y mide 30 px; así mide 44 px y el triángulo se dibuja aquí */
+    .escucha-velocidad, .escucha-voz { -webkit-appearance: none; appearance: none; height: 44px; min-height: 44px; padding: 0 2rem 0 0.7rem; font: inherit; color: var(--tinta); background-color: var(--superficie); background-image: linear-gradient(45deg, transparent 50%, var(--tinta) 50%), linear-gradient(135deg, var(--tinta) 50%, transparent 50%); background-position: calc(100% - 1.15rem) 50%, calc(100% - 0.8rem) 50%; background-size: 0.4rem 0.4rem, 0.4rem 0.4rem; background-repeat: no-repeat; border: var(--borde); border-radius: 12px; max-width: 100%; min-width: 0; }
     .escucha-estado { font-weight: 700; font-size: 0.9rem; }
     .escucha-progreso { font-family: var(--fuente-numeros); font-size: 0.85rem; color: var(--tinta-suave); }
     .nota-escucha { margin: 0; color: var(--tinta-suave); }
     /* En móvil los dos botones se reparten el ancho para que sea fácil acertar con el dedo */
     @media (max-width: 599px) {
       .barra-escucha .boton { flex: 1 1 auto; }
+    }
+    /* En horizontal estrecho (p. ej. iPhone 844x390) el grupo de la voz va a
+       su propia fila: si comparte fila, WebKit cuenta el texto largo de la
+       opcion automatica como desborde horizontal aunque se recorte. */
+    @media (max-width: 900px) {
+      .escucha-grupo-voz { flex: 1 1 100%; }
     }
 
     /* =====================================================================
@@ -1580,3 +1618,81 @@
       .tarjeta-mision-compacta h3 { font-size: 0.9rem; }
       .tarjeta-mision-compacta .nombre-mision { font-size: 1rem; }
     }
+
+
+    /* Módulo AI · Familias de herramientas (pestaña Herramientas de Byte) */
+    .lista-familias-ai { display: grid; gap: 0.75rem; margin: 0.8rem 0 1rem; }
+    @media (min-width: 640px) {
+      .lista-familias-ai { grid-template-columns: 1fr 1fr; }
+    }
+    .tarjeta-familia-ai {
+      padding: 0.9rem 1rem;
+      background: var(--superficie-2);
+      border: var(--borde);
+      border-radius: 14px;
+    }
+    .tarjeta-familia-ai h4 { margin: 0 0 0.35rem; }
+    .tarjeta-familia-ai p { margin: 0 0 0.5rem; }
+    .tarjeta-familia-ai .boton { margin-top: 0.25rem; }
+    .lista-simple { margin: 0.4rem 0 0.8rem 1.1rem; padding: 0; }
+    .lista-simple li { margin-bottom: 0.3rem; }
+
+    /* Selector de idioma ES | CA de la barra superior (js_idioma.js).
+       Cápsula como el contador de estrellas; en pantallas estrechas la
+       barra ya pasa a dos líneas (flex-wrap), así que no rompe el diseño. */
+    .selector-idioma {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.1rem;
+      padding: 0.15rem;
+      background: var(--superficie);
+      border: var(--borde);
+      border-radius: 999px;
+    }
+    .boton-idioma {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0.2rem 0.55rem;
+      background: transparent;
+      color: var(--tinta-suave);
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .boton-idioma:hover { background: var(--superficie-2); color: var(--tinta); }
+    .boton-idioma[aria-pressed="true"] { background: var(--primario); color: var(--sobre-primario); }
+    .selector-idioma-separador { color: var(--tinta-suave); font-weight: 700; }
+    @media (forced-colors: active) {
+      .boton-idioma[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+    }
+    @media print {
+      .selector-idioma { display: none; }
+    }
+
+    /* VIS-02: con el globo de Byte visible, el contenido reserva sitio abajo
+       para que los botones finales queden visibles y pulsables en móvil. */
+    body:has(.asistente-globo:not([hidden])) .principal { padding-bottom: 17rem; }
+    body:has(.asistente-globo:not([hidden])) .pie-pagina { padding-bottom: 19rem; }
+    @media (max-width: 430px) {
+      .asistente-globo { max-width: calc(100vw - 7.5rem); font-size: 0.92rem; }
+      .barra-contenido { gap: 0.35rem; }
+      .texto-progreso { font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .contador-estrellas { min-height: 44px; padding: 0.15rem 0.5rem; font-size: 0.85rem; }
+      .boton-idioma { min-width: 44px; /* UX4-03: objetivo táctil mínimo también en móvil */ padding: 0.2rem 0.35rem; }
+      .boton-icono { width: 44px; height: 44px; }
+    }
+    /* ACC-07/UX-06: emoji decorativos fuera del nombre accesible cuando van
+       junto a texto (la clase la pone el motor al pintar). */
+    .emoji-decorativo { font-style: normal; }
+
+    .teoria-contenido .boton[data-accion="abrir-video"] { margin-top: 0.8rem; }
+    .margen-superior { margin-top: 0.9rem; }
+    .margen-superior-1 { margin-top: 1rem; }
+    .centrado-flex { justify-content: center; }
+    .ancho-completo { width: 100%; }
