@@ -11,6 +11,10 @@ execSync('python3 herramientas/construir_dist.py', { cwd: RAIZ, stdio: 'inherit'
 const destino = path.join(__dirname, '../artifacts/dist-qa');
 fs.rmSync(destino, { recursive: true, force: true });
 fs.cpSync(path.join(RAIZ, 'dist-publico'), destino, { recursive: true });
+// El diccionario no se publica con CA desactivado; entra solo en esta
+// copia de QA para seguir probando el catalán en los 6 viewports.
+fs.copyFileSync(path.join(RAIZ, 'traducciones-ca.js'),
+  path.join(destino, 'traducciones-ca.js'));
 for (const archivo of fs.readdirSync(destino).filter((f) => f.endsWith('.html'))) {
   const ruta = path.join(destino, archivo);
   fs.writeFileSync(ruta, fs.readFileSync(ruta, 'utf8')

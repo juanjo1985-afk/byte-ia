@@ -97,7 +97,6 @@ def test_construir_copia_solo_permitidos(raiz):
         'index.html',
         'modulos/ai/datos.json',
         'tipografias/fuente.woff2',
-        'traducciones-ca.js',
     ]
     # Sin licencia publicada, LICENSE no se copia aunque exista.
     assert not (destino / 'LICENSE').exists()
@@ -145,7 +144,6 @@ def dist(raiz):
     destino = raiz / 'dist-publico'
     escribir(destino / 'index.html', '<html>índice</html>')
     escribir(destino / 'examen.html', '<html>examen</html>')
-    escribir(destino / 'traducciones-ca.js', 'window.BYTE_IA_CA_DATOS = {};')
     escribir(raiz / 'traducciones-ca.js', 'window.BYTE_IA_CA_DATOS = {};')
     return destino
 
@@ -307,3 +305,27 @@ def test_archivos_exactos_excluye_modulo_nombre_prohibido(raiz):
     exactos = construir_dist.archivos_exactos()
     assert 'modulos/ai/claves.json' not in exactos
     assert 'modulos/ai/datos.json' in exactos
+
+
+def test_catalan_desactivado_diccionario_fuera_de_dist(raiz, dist):
+    """Con CATALAN_ACTIVO=False el diccionario no se publica (caso 1)."""
+    assert ensamblar.CATALAN_ACTIVO is False
+    assert 'traducciones-ca.js' not in construir_dist.archivos_exactos()
+    construir_dist.construir()
+    assert not (raiz / 'dist-publico' / 'traducciones-ca.js').exists()
+    assert (raiz / 'traducciones-ca.js').is_file()  # se conserva en el repo
+    # Plantado a mano en dist-publico/ es problema, no pasa de tapadillo.
+    escribir(dist / 'traducciones-ca.js', 'window.BYTE_IA_CA_DATOS = {};')
+    problemas = construir_dist.comprobar()
+    assert any('traducciones-ca.js' in problema for problema in problemas)
+
+
+def test_catalan_activo_diccionario_vuelve_a_dist(raiz, monkeypatch):
+    """Al reactivar el catalán, el diccionario vuelve a publicarse."""
+    monkeypatch.setattr(ensamblar, 'CATALAN_ACTIVO', True)
+    assert 'traducciones-ca.js' in construir_dist.archivos_exactos()
+    construir_dist.construir()
+    assert (raiz / 'dist-publico' / 'traducciones-ca.js').is_file()
+    assert construir_dist.comprobar() == []
+    (raiz / 'dist-publico' / 'traducciones-ca.js').unlink()
+    assert 'falta traducciones-ca.js' in construir_dist.comprobar()

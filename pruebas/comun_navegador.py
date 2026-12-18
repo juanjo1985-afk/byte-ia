@@ -130,6 +130,10 @@ def arrancar_servidor(catalan_activo=True):
     carpeta = tempfile.mkdtemp(prefix='byte-ia-dist-')
     shutil.copytree(RAIZ / 'dist-publico', Path(carpeta) / 'byte-ia')
     if catalan_activo:
+        # El diccionario no se publica con CA desactivado; se inyecta solo
+        # en esta copia temporal de QA para seguir probando el catalán.
+        shutil.copy(RAIZ / 'traducciones-ca.js',
+                    Path(carpeta) / 'byte-ia' / 'traducciones-ca.js')
         for pagina in (Path(carpeta) / 'byte-ia').glob('*.html'):
             texto = pagina.read_text(encoding='utf-8')
             pagina.write_text(texto.replace('/*catalan-activo*/false', '/*catalan-activo*/true'),

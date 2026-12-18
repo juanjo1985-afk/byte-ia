@@ -111,6 +111,7 @@ nav:
       - Índice de casos de auditoría: INDICE_CASOS.md
       - Catalán desactivado hasta revisión: CATALAN_DESACTIVADO.md
       - Guion humano de lector de pantalla: GUION_LECTOR_PANTALLA.md
+      - Suite Playwright TS en CI (paquete manual): CI_PLAYWRIGHT_TS.md
       - Pendientes humanos: guia/pendientes-humanos.md
       - Resultados multidispositivo (matriz 336): RESULTADOS_MULTIDISPOSITIVO.md
       - QA automatizado dirigido por los JSON: QA_AUTOMATIZADO.md

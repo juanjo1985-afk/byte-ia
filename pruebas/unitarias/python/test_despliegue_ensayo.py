@@ -50,7 +50,8 @@ def test_servidor_local_cabeceras_y_es_ca(tmp_path):
     assert "Byte" in resultados["/index.html"]["cuerpo"]
     assert "traducciones-ca" in resultados["/index.html?idioma=ca"]["cuerpo"] \
         or "idioma" in resultados["/index.html?idioma=ca"]["cuerpo"]
-    assert len(resultados["/traducciones-ca.js"]["cuerpo"]) > 100000
+    # Con el catalán desactivado el diccionario no viaja en el paquete.
+    assert "/traducciones-ca.js" not in resultados
 
 
 def _dist_sintetico(tmp_path, monkeypatch):
@@ -100,7 +101,7 @@ def test_main_con_probar_local(tmp_path, monkeypatch, capsys):
     assert ensayo.main(["--salida", str(salida), "--probar-local"]) == 0
     texto = capsys.readouterr().out
     assert "/index.html -> 200, cabeceras OK" in texto
-    assert "/traducciones-ca.js -> 200, cabeceras OK" in texto
+    assert "/traducciones-ca.js" not in texto
     assert "cabeceras FALTAN" not in texto
 
 
@@ -120,3 +121,12 @@ def test_como_programa(tmp_path, monkeypatch, capsys):
     assert salida_codigo.value.code == 0
     assert salida.is_file()
     assert "Nada desplegado" in capsys.readouterr().out
+
+
+def test_probar_local_con_catalan_activo_incluye_diccionario(tmp_path, monkeypatch):
+    """Al reactivar CA, la prueba local vuelve a pedir el diccionario."""
+    _dist_sintetico(tmp_path, monkeypatch)
+    monkeypatch.setattr(ensayo.construir_dist.ensamblar, "CATALAN_ACTIVO", True)
+    carpeta = ensayo.preparar_carpeta(tmp_path / "paquete")
+    resultados = ensayo.probar_local(carpeta)
+    assert resultados["/traducciones-ca.js"]["estado"] == 200

@@ -26,7 +26,9 @@ import ensamblar  # noqa: E402
 RAIZ = ensamblar.RAIZ
 DESTINO = RAIZ / 'dist-publico'
 
-ARCHIVOS_PERMITIDOS = ['index.html', 'examen.html', 'traducciones-ca.js', '.nojekyll']
+# El diccionario catalán solo se publica con el catalán activo: mientras
+# CATALAN_ACTIVO sea False se conserva en el repo, pero no viaja a la web.
+ARCHIVOS_PERMITIDOS = ['index.html', 'examen.html', '.nojekyll']
 ARCHIVOS_OPCIONALES = ['LICENSE', 'NOTICE', 'AVISO_LEGAL.md']
 CARPETAS_PERMITIDAS = {
     'tipografias': ('*.woff', '*.woff2', '*.txt', '*.md'),
@@ -58,6 +60,8 @@ def licencia_publicada():
 def archivos_exactos():
     """Conjunto exacto de rutas relativas que pueden ir en dist-publico/."""
     exactos = set(ARCHIVOS_PERMITIDOS)
+    if ensamblar.CATALAN_ACTIVO:
+        exactos.add('traducciones-ca.js')
     for materia in ensamblar.descubrir_materias():
         exactos.add('materia-' + materia['id'] + '.html')
         exactos.add('contenido/materias/' + materia['id'] + '/manifiesto.json')
@@ -151,7 +155,10 @@ def comprobar():
         if archivo.suffix in ('.html', '.js', '.css', '.txt', '.md', '.json'):
             texto = archivo.read_text(encoding='utf-8', errors='ignore')
             problemas += escanear_contenido(relativo, texto)
-    for requerido in ('index.html', 'examen.html', 'traducciones-ca.js'):
+    requeridos = ['index.html', 'examen.html']
+    if ensamblar.CATALAN_ACTIVO:
+        requeridos.append('traducciones-ca.js')
+    for requerido in requeridos:
         if not (DESTINO / requerido).is_file():
             problemas.append('falta ' + requerido)
     return problemas

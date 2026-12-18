@@ -1,9 +1,10 @@
 # Índice de casos de auditoría y su estado
 
 Registro único para que ningún hallazgo se pierda entre rondas
-(DOC4-07). Fecha de este registro: 17 de diciembre de 2026, tras el
-Bloque 5, los 11 Quick Wins, las estructurales 1–5 y la decisión de evolución del cierre v5. Nada publicado;
-`LICENCIA_PUBLICADA=true` tras aprobación del responsable, sin desplegar.
+(DOC4-07). Fecha de este registro: 18 de diciembre de 2026. La web está
+publicada en GitHub Pages (`LICENCIA_PUBLICADA=true` tras aprobación del
+responsable, sin revisión jurídica externa); «Publicar la web» #34 y la
+Matriz 336 #3 pasaron en GitHub ese día.
 
 ## Los 24 BAJO de la auditoría integral v4 (caso 34)
 
@@ -75,14 +76,17 @@ para retomarlas solo si Juanjo lo pide.
 ## Auditoría de fases 0-7 (18 dic 2026): 27 casos decididos uno a uno
 
 Juanjo decidió los 27 casos y autorizó aplicarlos por lotes con pruebas.
-Estado al aplicarlos (commits locales por lote, sin subir a GitHub en
-esta ronda):
+Se aplicaron y subieron el 18 dic 2026 («Publicar la web» #34 verde,
+414 Python + 543 JS con cobertura al 100 % en su alcance). Segunda
+revisión ese mismo día: 19 cerrados, 6 parciales, 2 no demostrados;
+después se cerraron los huecos automatizables (suite TS completa
+reejecutada y diccionario fuera de lo publicado). Estado real:
 
 | Caso | Decisión | Estado |
 |---|---|---|
-| 1 · Catalán sin revisión humana | Desactivar CA hasta revisar | Aplicado: producto en castellano, contenido/pruebas CA conservados, reactivación en `docs/CATALAN_DESACTIVADO.md` |
-| 2 · Desborde CA+móvil | Cerrado si la matriz reejecutada pasa | Arreglo subido antes; pendiente el resultado de GitHub |
-| 3 · Consola/red | Estricto también con avisos, allowlist única | Aplicado Python+TS |
+| 1 · Catalán sin revisión humana | Desactivar CA hasta revisar | Cerrado: producto en castellano, contenido/pruebas CA conservados, diccionario fuera de `dist-publico/` mientras CA esté desactivado (guarda), reactivación en `docs/CATALAN_DESACTIVADO.md` |
+| 2 · Desborde CA+móvil | Cerrado si la matriz reejecutada pasa | Cerrado: Matriz 336 #3 verde en GitHub (antes 315/336) y 336/336 en local |
+| 3 · Consola/red | Estricto también con avisos, allowlist única | Parcial: aplicado Python+TS y suite TS completa verde en local; la parte TS aún no corre en CI (paquete manual en `docs/CI_PLAYWRIGHT_TS.md`) |
 | 4 · Almacenamiento lleno | Prueba de cuota y aviso más visible | Aplicado |
 | 5 · Idioma y recarga | Añade esa prueba | Aplicado en prueba de idioma |
 | 6 · `?idioma=` | Que funcione siempre | Aplicado y probado (manda sobre lo guardado) |
@@ -95,15 +99,21 @@ esta ronda):
 | 13 · Lector de pantalla | Guion humano NVDA/VoiceOver | Guion en `docs/GUION_LECTOR_PANTALLA.md`; ejecución humana pendiente, sin declarar WCAG |
 | 14 · Movimiento reducido | Verifica | Probado |
 | 15 · Contraste | Revisa claro y oscuro | Probado >= 4.5 |
-| 16 · Sin conexión | Prueba completa | Aplicado: mapa, misión, chat, herramienta |
-| 17 · Huecos de capturas | Cierra huecos | Cabecera y pestañas obligatorias en la auditoría de capturas |
-| 18 · Regresión visual | Subconjunto estable | Perfiles, mapa y misión 1 con referencias |
-| 19 · Oscuro en capturas | Todas | Misiones, mapa y materia en oscuro obligatorios |
-| 20 · Panel de cobertura CI | Panel | `npm run panel:cobertura`; sin tocar workflows |
-| 21 · `traducciones-ca.js` | Verifica y elimina si sobra | Verificado: está en uso, se conserva |
+| 16 · Sin conexión | Prueba completa | Parcial: prueba completa verde en local en los 6 viewports; aún no corre en CI (paquete manual) |
+| 17 · Huecos de capturas | Cierra huecos | Cerrado en local: suite TS completa 6 viewports reejecutada el 18 dic (49 pasadas, 5 omitidas de regresión visual fuera de portátil) y auditoría de capturas 100 % (2.340 combinaciones esperadas, 2.412 capturas, 0 desbordes); en CI, pendiente del paquete manual |
+| 18 · Regresión visual | Subconjunto estable | Parcial: verde en local con referencias; las 3 PNG aún no están en GitHub (subida manual) y la suite TS no corre en CI |
+| 19 · Oscuro en capturas | Todas | Cerrado en local: oscuro obligatorio y demostrado en la auditoría de capturas del 18 dic en los 6 viewports; en CI, pendiente del paquete manual |
+| 20 · Panel de cobertura CI | Panel | Parcial: panel generado por `screenshots:audit`; publicarlo en CI va en el paquete manual de workflow, sin subir aún |
+| 21 · `traducciones-ca.js` | Verifica y elimina si sobra | Verificado: está en uso y se conserva en el repo; con CA desactivado no se publica (fuera de `dist-publico/`, con guarda) |
 | 22 · `PRUEBAS_EJECUTADAS.txt` | Eliminar | Eliminado |
 | 23 · Historial de cambios | Condensar y archivar | `CAMBIOS.md` + detalle en `docs/historico/` |
 | 24 · Informes antiguos | Mover a histórico | En `docs/historico/` |
 | 25 · Tres léeme | Unificar en una sola fuente | `LEEME.md` fuente única; `docs/leeme.md` copia generada con guarda |
 | 26 · `modulos/` | Documentar como producto | Documentado en `modulos/README.md` |
 | 27 · CSP | No relajar | Registrado en README; prueba CSP vigila |
+
+Pendientes reales tras cerrar los huecos automatizables: subir a mano las
+3 PNG de regresión visual y el workflow del paquete manual
+(`docs/CI_PLAYWRIGHT_TS.md`) para que la suite TS y el panel corran en
+CI, y la ejecución humana del guion NVDA/VoiceOver (caso 13). Nada de
+eso se da por hecho.

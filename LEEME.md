@@ -48,7 +48,7 @@ Firefox…).
 
 Dos avisos importantes:
 
-- **`traducciones-ca.js` debe quedarse junto a `index.html` y `examen.html`**: es el diccionario catalán, **en uso** por el ensamblador y las pruebas; con el catalán desactivado no se carga en la web publicada, pero no sobra: es la fuente para reactivarlo.
+- **`traducciones-ca.js` debe quedarse junto a `index.html` y `examen.html`**: es el diccionario catalán, **en uso** por el ensamblador y las pruebas; con el catalán desactivado no se carga ni se publica (fuera de `dist-publico/`), pero no sobra: se conserva en el repo y es la fuente para reactivarlo.
 - **`index.html` y `examen.html` no se editan a mano.** Son archivos que se fabrican
   automáticamente a partir de las carpetas de abajo. Si escribes algo en ellos, se perderá la
   próxima vez que se fabriquen. Para cambiar textos o misiones, mira la

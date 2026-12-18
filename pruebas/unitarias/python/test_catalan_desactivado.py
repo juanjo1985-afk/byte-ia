@@ -11,6 +11,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(RAIZ / 'herramientas'))
+import construir_dist  # noqa: E402
 import ensamblar  # noqa: E402
 
 
@@ -56,3 +57,9 @@ def test_documento_de_reactivacion():
     texto = (RAIZ / 'docs/CATALAN_DESACTIVADO.md').read_text(encoding='utf-8')
     assert 'CATALAN_ACTIVO = True' in texto
     assert 'ensamblar.py --publico' in texto
+
+
+def test_diccionario_fuera_de_lo_publicado_mientras_ca_desactivado():
+    """El diccionario se conserva en el repo pero no se publica."""
+    assert (RAIZ / 'traducciones-ca.js').is_file()
+    assert 'traducciones-ca.js' not in construir_dist.archivos_exactos()

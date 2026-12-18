@@ -77,8 +77,9 @@ datos: cada familia en su dispositivo.
    X-Content-Type-Options, X-Frame-Options, Referrer-Policy,
    Permissions-Policy, Cross-Origin-Opener-Policy y
    Cross-Origin-Resource-Policy, tal como van en `_headers`.
-5. Abrir la web en ES y en CA (`?idioma=ca`), jugar una misión y el
-   examen; confirmar que no se pide ninguna cuenta.
+5. Abrir la web y jugar una misión y el examen; confirmar que no se
+   pide ninguna cuenta. El catalán está desactivado hasta su revisión:
+   ni `?idioma=ca` lo activa ni el diccionario viaja en el paquete.
 6. Solo con HTTPS confirmado en el dominio definitivo, añadir HSTS
    (`Strict-Transport-Security`); nunca antes.
 7. Si algo falla, retirar el despliegue de ensayo: los datos de cada
@@ -159,7 +160,7 @@ class ManejadorConCabeceras(http.server.SimpleHTTPRequestHandler):
 
 
 def probar_local(carpeta):
-    """Sirve el paquete en local y comprueba cabeceras y páginas ES/CA."""
+    """Sirve el paquete en local y comprueba cabeceras y páginas."""
     carpeta = str(carpeta)
 
     def fabrica(*args, **kwargs):
@@ -172,8 +173,10 @@ def probar_local(carpeta):
     base = "http://127.0.0.1:%d" % servidor.server_address[1]
     resultados = {}
     try:
-        for ruta in ("/index.html", "/index.html?idioma=ca",
-                     "/examen.html", "/traducciones-ca.js"):
+        rutas = ["/index.html", "/index.html?idioma=ca", "/examen.html"]
+        if construir_dist.ensamblar.CATALAN_ACTIVO:
+            rutas.append("/traducciones-ca.js")
+        for ruta in rutas:
             with urllib.request.urlopen(base + ruta, timeout=10) as r:
                 cuerpo = r.read().decode("utf-8", "replace")
                 resultados[ruta] = {
@@ -192,7 +195,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--salida", required=True, help="ruta del zip")
     parser.add_argument("--probar-local", action="store_true",
-                        help="servir en local y comprobar cabeceras ES/CA")
+                        help="servir en local y comprobar cabeceras")
     args = parser.parse_args(argv)
     with tempfile.TemporaryDirectory() as tmp:
         carpeta = preparar_carpeta(Path(tmp) / "paquete")
