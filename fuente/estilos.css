@@ -1460,8 +1460,12 @@
     .escucha-grupo-voz { flex: 1 1 16rem; }
     .escucha-voz { flex: 1 1 10rem; text-overflow: ellipsis; }
     .escucha-etiqueta { font-weight: 700; font-size: 0.9rem; }
+    /* overflow: hidden en los select contiene el ancho intrínseco de la
+       opción larga de voz: WebKit lo cuenta como desborde horizontal de la
+       página aunque se recorte con puntos suspensivos (en catalán la matriz
+       336 en iPhone vertical fallaba sin_desborde en las 21 impares). */
     /* Sin apariencia nativa: en iPhone y iPad (WebKit) un <select> nativo ignora la altura y mide 30 px; así mide 44 px y el triángulo se dibuja aquí */
-    .escucha-velocidad, .escucha-voz { -webkit-appearance: none; appearance: none; height: 44px; min-height: 44px; padding: 0 2rem 0 0.7rem; font: inherit; color: var(--tinta); background-color: var(--superficie); background-image: linear-gradient(45deg, transparent 50%, var(--tinta) 50%), linear-gradient(135deg, var(--tinta) 50%, transparent 50%); background-position: calc(100% - 1.15rem) 50%, calc(100% - 0.8rem) 50%; background-size: 0.4rem 0.4rem, 0.4rem 0.4rem; background-repeat: no-repeat; border: var(--borde); border-radius: 12px; max-width: 100%; min-width: 0; }
+    .escucha-velocidad, .escucha-voz { -webkit-appearance: none; appearance: none; height: 44px; min-height: 44px; padding: 0 2rem 0 0.7rem; font: inherit; color: var(--tinta); background-color: var(--superficie); background-image: linear-gradient(45deg, transparent 50%, var(--tinta) 50%), linear-gradient(135deg, var(--tinta) 50%, transparent 50%); background-position: calc(100% - 1.15rem) 50%, calc(100% - 0.8rem) 50%; background-size: 0.4rem 0.4rem, 0.4rem 0.4rem; background-repeat: no-repeat; border: var(--borde); border-radius: 12px; max-width: 100%; min-width: 0; overflow: hidden; }
     .escucha-estado { font-weight: 700; font-size: 0.9rem; }
     .escucha-progreso { font-family: var(--fuente-numeros); font-size: 0.85rem; color: var(--tinta-suave); }
     .nota-escucha { margin: 0; color: var(--tinta-suave); }
