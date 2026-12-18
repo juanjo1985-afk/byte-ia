@@ -15,7 +15,8 @@ Dentro hay:
 - **Herramientas** para practicar: detectar datos personales, mejorar instrucciones para una IA,
   comprobar bulos (noticias falsas), diseñar un agente de mentira, un glosario de palabras, etc.
 - **Exámenes cortos** al final de cada etapa y un **examen de las misiones 1 a 15** de 24 preguntas.
-- Un **selector de idioma ES | CA** arriba: la web se puede ver en castellano o en catalán.
+- La web se ve en **castellano**: el catalán está **desactivado hasta su revisión humana**
+  (decisión del 18 dic 2026; el contenido catalán se conserva y se reactivará tras revisarlo).
 
 El progreso (estrellas, misiones hechas, avatar) se guarda **solo en el navegador de ese
 aparato**. No hay cuentas, no se pide ningún dato personal y nada se envía a internet.
@@ -38,7 +39,7 @@ Firefox…).
 5. Dentro de una misión: primero se lee la **explicación** (también se puede **escuchar en voz
    alta** con la barra «Escuchar la teoría») y después se hace la **actividad**. Según cómo se
    haga, se ganan 1, 2 o 3 estrellas. Se puede repetir para mejorar.
-6. Arriba tienes el **selector ES | CA** para cambiar entre castellano y catalán, el botón de
+6. Arriba tienes el botón de
    **Byte** para preguntarle cosas, las **Herramientas de Byte** y el **glosario** (un
    diccionario de las palabras difíciles).
 7. Para el **examen de las misiones 1 a 15**, abre el archivo **`examen.html`** de la misma manera (doble clic).
@@ -47,7 +48,7 @@ Firefox…).
 
 Dos avisos importantes:
 
-- **`traducciones-ca.js` debe quedarse junto a `index.html` y `examen.html`**: es el diccionario catalán y solo se carga si eliges catalán; sin él, la web se queda en castellano.
+- **`traducciones-ca.js` debe quedarse junto a `index.html` y `examen.html`**: es el diccionario catalán, **en uso** por el ensamblador y las pruebas; con el catalán desactivado no se carga en la web publicada, pero no sobra: es la fuente para reactivarlo.
 - **`index.html` y `examen.html` no se editan a mano.** Son archivos que se fabrican
   automáticamente a partir de las carpetas de abajo. Si escribes algo en ellos, se perderá la
   próxima vez que se fabriquen. Para cambiar textos o misiones, mira la

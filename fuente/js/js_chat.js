@@ -167,6 +167,14 @@
       if (chatAbierto) { cerrarChat(true); } else { abrirChat(); }
     }
 
+    // Contador 0/120 del campo del chat (caso 10), también para lector de pantalla.
+    function actualizarContadorChat() {
+      const campo = document.getElementById('chat-campo');
+      const contador = document.getElementById('chat-contador');
+      contador.textContent = campo.value.length + '/120';
+      contador.setAttribute('aria-label', campo.value.length + textoContenido('de-120-caracteres'));
+    }
+
     // Envía una pregunta a Byte: la muestra como mensaje de la persona, obtiene la respuesta con las reglas y la publica en el chat.
     function enviarPregunta(textoVisible, preguntaInterna) {
       const texto = String(textoVisible).trim();

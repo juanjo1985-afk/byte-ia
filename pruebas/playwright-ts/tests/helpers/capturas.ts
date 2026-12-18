@@ -20,8 +20,14 @@ export function registrarMeta(meta: MetaCaptura) {
 
 export async function capturar(page: Page, opts: {
   screenId: string; idioma: string; rol?: string; viewport: string; estado?: string; nota?: string;
+  tema?: 'claro' | 'oscuro';
 }): Promise<MetaCaptura> {
-  const estado = opts.estado || 'default';
+  // Caso 19: tema oscuro en todas las capturas (estado «oscuro» o prefijo).
+  if (opts.tema) {
+    await page.evaluate((tema) => document.documentElement.setAttribute('data-tema', tema), opts.tema);
+    await page.waitForTimeout(60);
+  }
+  const estado = opts.estado || (opts.tema === 'oscuro' ? 'oscuro' : 'default');
   const rol = opts.rol || 'alumno';
   const dir = path.join(process.cwd(), 'artifacts/screenshots', opts.viewport, opts.idioma, rol);
   fs.mkdirSync(dir, { recursive: true });

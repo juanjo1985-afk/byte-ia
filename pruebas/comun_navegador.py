@@ -16,6 +16,7 @@ la web pública ya no emite marcas ``data-correcta``/``data-error`` en el DOM
 import atexit, json, shutil, socket, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 from comun import RAIZ, prueba, aviso, resumen   # noqa: F401  (se reexportan para las pruebas)
+from allowlist import es_red_conocida
 
 DATOS = RAIZ / 'modulos' / 'ai-criterio' / 'datos' / 'misiones'
 SALIDA = RAIZ / 'pruebas' / 'salida'
@@ -114,14 +115,25 @@ def _puerto_libre():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close(); return p
 
 
-def arrancar_servidor():
-    """Construye dist-publico/ y sirve una copia bajo /byte-ia/; devuelve la URL de index.html."""
+def arrancar_servidor(catalan_activo=True):
+    """Construye dist-publico/ y sirve una copia bajo /byte-ia/; devuelve la URL de index.html.
+
+    El producto lleva el catalán desactivado hasta su revisión (caso 1 de la
+    auditoría fases 0-7). Por defecto la copia servida lo reactiva SOLO en la
+    copia temporal, para que las suites CA y la matriz 336 sigan probando el
+    contenido catalán sin tocar las páginas del repo. Con
+    catalan_activo=False se sirve tal cual se publica."""
     resultado = subprocess.run([sys.executable, str(RAIZ / 'herramientas' / 'construir_dist.py')],
                                capture_output=True, text=True)
     if resultado.returncode != 0:
         sys.exit('No se pudo construir dist-publico/ para el QA:\n' + resultado.stdout + resultado.stderr)
     carpeta = tempfile.mkdtemp(prefix='byte-ia-dist-')
     shutil.copytree(RAIZ / 'dist-publico', Path(carpeta) / 'byte-ia')
+    if catalan_activo:
+        for pagina in (Path(carpeta) / 'byte-ia').glob('*.html'):
+            texto = pagina.read_text(encoding='utf-8')
+            pagina.write_text(texto.replace('/*catalan-activo*/false', '/*catalan-activo*/true'),
+                              encoding='utf-8')
     puerto = _puerto_libre()
     proceso = subprocess.Popen([sys.executable, '-m', 'http.server', str(puerto), '--bind', '127.0.0.1', '--directory', carpeta], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     atexit.register(lambda: (proceso.terminate(), shutil.rmtree(carpeta, ignore_errors=True)))
@@ -142,9 +154,16 @@ def estado_completo(total):
 
 
 def registrar_errores(pag, errores):
-    """Apunta en ``errores`` los errores de página Y los console.error (QA-01)."""
+    """Errores de página y consola, estricto también con avisos (caso 3).
+
+    console.error y console.warning cuentan, salvo la allowlist única
+    (pruebas/allowlist.py): 404 de imagen/vídeo opcionales del docente."""
     pag.on('pageerror', lambda e: errores.append(str(e)))
-    pag.on('console', lambda m: errores.append('consola: ' + m.text) if m.type == 'error' else None)
+    def _consola(m):
+        """Apunta error/aviso de consola si no es de la allowlist."""
+        if m.type in ('error', 'warning') and not es_red_conocida((m.location or {}).get('url', '')):
+            errores.append('consola %s: %s' % (m.type, m.text))
+    pag.on('console', _consola)
 
 
 async def abrir(nav, url, total, ancho=390, alto=844, tema='dark'):

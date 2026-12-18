@@ -17,6 +17,7 @@ const BASE = {
   'SCR-AJUSTES': 'modal-abierto', 'SCR-AVATAR': 'modal-abierto', 'SCR-GLOSARIO': 'modal-abierto',
   'SCR-PRIVACIDAD': 'modal-abierto', 'SCR-FAMILIAS': 'modal-abierto', 'SCR-COMPARTIR': 'modal-abierto',
   'SCR-SALIDA': 'modal-abierto', 'SCR-VIDEO': 'modal-abierto', 'SCR-HERRAMIENTAS': 'modal-abierto',
+  'SCR-CABECERA': 'default',
 };
 for (const m of MISIONES) BASE[m] = 'default';
 
@@ -53,6 +54,25 @@ for (const vp of VIEWPORTS) for (const idioma of IDIOMAS) for (const [pantalla, 
     faltan.push(`${vp}/${idioma}/${pantalla}__${estado}`);
   }
 }
+// Caso 17: pestañas de herramientas y tema oscuro (caso 19) obligatorios.
+for (const vp of VIEWPORTS) for (const idioma of IDIOMAS) {
+  for (const pestana of ['familias', 'prompts', 'bulos', 'agentes', 'duelo', 'repaso']) {
+    esperadas++;
+    const d = datos.find((x) => x.viewport === vp && x.idioma === idioma
+      && x.screenId === 'SCR-HERRAMIENTAS' && x.estado === `pestana-${pestana}`);
+    if (!d || !d.ruta || !fs.existsSync(path.join(RAIZ, d.ruta))) {
+      faltan.push(`${vp}/${idioma}/SCR-HERRAMIENTAS__pestana-${pestana}`);
+    }
+  }
+  for (const pantalla of ['SCR-MAPA', 'SCR-MATERIA-PRUEBA', ...MISIONES]) {
+    esperadas++;
+    const d = datos.find((x) => x.viewport === vp && x.idioma === idioma
+      && x.screenId === pantalla && x.estado === 'oscuro');
+    if (!d || !d.ruta || !fs.existsSync(path.join(RAIZ, d.ruta))) {
+      faltan.push(`${vp}/${idioma}/${pantalla}__oscuro`);
+    }
+  }
+}
 // Feedback de misiones: acierto siempre; error capturado o registrado no-aplica.
 for (const vp of VIEWPORTS) for (const idioma of IDIOMAS) for (const m of MISIONES) {
   esperadas += 2;
@@ -76,3 +96,4 @@ if (faltan.length) {
   process.exit(1);
 }
 console.log('Cobertura de capturas 100 % OK');
+require('./panel-cobertura.js');

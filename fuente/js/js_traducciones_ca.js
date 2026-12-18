@@ -9,6 +9,8 @@
        Al cambiar de idioma la página se recarga, así que entonces sí
        se parsea. Se expone como window.BYTE_IA_CA para js_idioma.js.
        ===================================================================== */
+    window.BYTE_IA_CATALAN_ACTIVO = window.BYTE_IA_CATALAN_ACTIVO === undefined
+      ? /*__CATALAN_ACTIVO__*/true : window.BYTE_IA_CATALAN_ACTIVO;
     window.BYTE_IA_CA = (function () {
       let idioma = 'es';
       try {
@@ -17,7 +19,7 @@
         if (pedido) { idioma = pedido[1]; }
         else if (guardado === 'es' || guardado === 'ca') { idioma = guardado; }
       } catch (error) { /* sin almacenamiento: castellano */ }
-      if (idioma !== 'ca') { return {}; }
+      if (!window.BYTE_IA_CATALAN_ACTIVO || idioma !== 'ca') { return {}; }
       if (window.BYTE_IA_CA_DATOS) { return window.BYTE_IA_CA_DATOS; }
       try { return contenidoJSON('ca/traducciones'); } catch (error) { return {}; }
     })();

@@ -30,7 +30,7 @@ export default defineConfig({
     navigationTimeout: 30_000,
   },
   webServer: process.env.BASE_URL ? undefined : {
-    command: 'python3 ../../herramientas/construir_dist.py && python3 -m http.server 4173 --bind 127.0.0.1 --directory ../../dist-publico',
+    command: 'node scripts/preparar-dist-qa.js && python3 -m http.server 4173 --bind 127.0.0.1 --directory artifacts/dist-qa',
     url: 'http://127.0.0.1:4173/index.html',
     reuseExistingServer: true,
     timeout: 120_000,

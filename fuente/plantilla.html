@@ -40,6 +40,7 @@
   <!-- Idioma inicial: el de la dirección (?idioma=ca), el guardado o castellano. Se fija antes de pintar para que lang y data-idioma ya sean los buenos; js_idioma.js hace el resto al final. -->
   <script>
     (function () {
+      window.BYTE_IA_CATALAN_ACTIVO = /*__CATALAN_ACTIVO__*/true;
       var idioma = 'es';
       try {
         var pedido = /[?&]idioma=(es|ca)(?:&|$)/.exec(window.location.search);
@@ -47,6 +48,7 @@
         if (pedido) { idioma = pedido[1]; }
         else if (guardado === 'es' || guardado === 'ca') { idioma = guardado; }
       } catch (error) { /* sin almacenamiento: castellano */ }
+      if (!window.BYTE_IA_CATALAN_ACTIVO) { idioma = 'es'; }
       document.documentElement.setAttribute('lang', idioma);
       document.documentElement.setAttribute('data-idioma', idioma);
       // En catalán la página nace oculta: se muestra cuando el diccionario
@@ -434,13 +436,15 @@
 {{contenido:es/textos}}
   <script>
   (function () {
-    var idioma = 'es';
+    window.BYTE_IA_CATALAN_ACTIVO = /*__CATALAN_ACTIVO__*/true;
+      var idioma = 'es';
     try {
       var pedido = /[?&]idioma=(es|ca)(?:&|$)/.exec(window.location.search);
       var guardado = localStorage.getItem('byte-ia-idioma');
       if (pedido) { idioma = pedido[1]; }
       else if (guardado === 'es' || guardado === 'ca') { idioma = guardado; }
     } catch (error) { /* sin almacenamiento: castellano */ }
+      if (!window.BYTE_IA_CATALAN_ACTIVO) { idioma = 'es'; }
     if (idioma === 'ca') {
       // Carga ordenada sin document.write (caso 16): async=false mantiene
       // el orden frente a otros guiones dinámicos y la CSP script-src

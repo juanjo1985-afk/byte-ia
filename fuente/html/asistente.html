@@ -20,7 +20,8 @@
       <div class="chat-sugerencias" id="chat-sugerencias"></div>
       <form class="chat-formulario" id="chat-formulario" autocomplete="off">
         <label class="oculto-visualmente" for="chat-campo">{{texto:escribe-tu-pregunta}}</label>
-        <input type="text" id="chat-campo" maxlength="120" placeholder="{{texto:preguntame-algo}}">
+        <input type="text" id="chat-campo" maxlength="120" aria-describedby="chat-contador" placeholder="{{texto:preguntame-algo}}">
+        <span class="chat-contador" id="chat-contador">0/120</span>
         <button type="submit" class="boton boton-primario" id="chat-enviar">{{texto:enviar}}</button>
       </form>
     </section>

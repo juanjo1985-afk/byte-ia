@@ -15,7 +15,7 @@
 ## No publicar
 
 - qa-completo.html (eval / diagnóstico)
-- INFORME_QA_*, PRUEBAS_EJECUTADAS.txt, CAMBIOS_Y_PENDIENTES.md
+- INFORME_QA_*, docs/EVIDENCIA_QA_2026-12-17.md, CAMBIOS_Y_PENDIENTES.md
 - Carpeta docente/ y claves de examen
 - Accesos directos Windows (docs.lnk)
 

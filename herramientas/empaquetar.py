@@ -18,7 +18,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 CARPETAS = ('contenido', 'docs', 'fuente', 'herramientas', 'modulos',
             'pruebas', 'tipografias', '.github')
 ARCHIVOS = ('index.html', 'examen.html', 'traducciones-ca.js', 'README.md',
-            'LEEME.md', 'CAMBIOS_ESTA_REVISION.md', 'DOCUMENTACION_TECNICA.md',
+            'LEEME.md', 'CAMBIOS.md', 'DOCUMENTACION_TECNICA.md',
             'mkdocs.yml', 'requisitos.txt', 'requisitos-dev.txt',
             '.gitignore', '.nojekyll', 'LICENSE', 'NOTICE', 'AVISO_LEGAL.md')
 EXCLUIDAS = {'node_modules', 'coverage', 'salida', '__pycache__', 'site',

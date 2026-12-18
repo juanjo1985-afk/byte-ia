@@ -1,6 +1,7 @@
 import { Page, expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
+import { esRedConocida } from './allowlist';
 
 export const RAIZ = path.resolve(__dirname, '../../../..');
 export const CLAVE = 'chispa-ia-perfiles-v3';
@@ -25,34 +26,32 @@ export type CapturaErrores = {
   erroresPagina: string[]; consola: string[]; redMala: string[]; redConocida: string[];
 };
 
-// 404 conocido y documentado: imagenes opcionales del docente imagenes/*.png
-// (la web pinta la ilustracion SVG de respaldo; se verifica en capturas).
-const RED_CONOCIDA = /\/imagenes\/[\w.-]+\.png$/;
 
 export function registrarErrores(page: Page): CapturaErrores {
   const cap: CapturaErrores = { erroresPagina: [], consola: [], redMala: [], redConocida: [] };
   page.on('pageerror', (e) => cap.erroresPagina.push(String(e).slice(0, 200)));
   page.on('console', (m) => {
-    if (m.type() !== 'error') return;
+    // Estricto tambien con avisos (caso 3), salvo la allowlist unica.
+    if (m.type() !== 'error' && m.type() !== 'warning') return;
     const url = (m.location() || {}).url || '';
-    if (RED_CONOCIDA.test(url)) return;
-    cap.consola.push(m.text().slice(0, 200));
+    if (esRedConocida(url)) return;
+    cap.consola.push(`${m.type()}: ${m.text()}`.slice(0, 200));
   });
   page.on('response', (r) => {
     if (r.status() >= 400) {
-      (RED_CONOCIDA.test(r.url()) ? cap.redConocida : cap.redMala).push(`${r.status()} ${r.url()}`);
+      (esRedConocida(r.url()) ? cap.redConocida : cap.redMala).push(`${r.status()} ${r.url()}`);
     }
     if (!/^(http:\/\/127\.0\.0\.1|data:|blob:)/.test(r.url())) cap.redMala.push(`externa ${r.url()}`);
   });
   page.on('requestfailed', (r) => {
-    if (!RED_CONOCIDA.test(r.url())) cap.redMala.push(`fallo ${r.url()} ${r.failure()?.errorText || ''}`);
+    if (!esRedConocida(r.url())) cap.redMala.push(`fallo ${r.url()} ${r.failure()?.errorText || ''}`);
   });
   return cap;
 }
 
 export function afirmarSinErrores(cap: CapturaErrores, contexto: string) {
   expect(cap.erroresPagina, `${contexto} pageerror`).toEqual([]);
-  expect(cap.consola, `${contexto} console.error`).toEqual([]);
+  expect(cap.consola, `${contexto} consola error/aviso`).toEqual([]);
   expect(cap.redMala, `${contexto} red`).toEqual([]);
 }
 

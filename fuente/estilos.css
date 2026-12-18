@@ -1700,3 +1700,13 @@
     .margen-superior-1 { margin-top: 1rem; }
     .centrado-flex { justify-content: center; }
     .ancho-completo { width: 100%; }
+
+    /* Auditoría fases 0-7: aviso visible sin guardar (caso 4), contador del
+       chat (caso 10) y examen de hoy ya hecho (caso 9). */
+    .aviso-sin-guardar { position: fixed; inset: auto 1rem 1rem 1rem; z-index: 9998;
+      background: #7f1d1d; color: #fff; padding: 0.9rem 1rem; border-radius: 0.75rem;
+      font-weight: 700; box-shadow: 0 4px 24px rgba(0,0,0,.4); }
+    .chat-contador { align-self: center; font-size: 0.8rem; color: var(--tinta-suave);
+      min-width: 3.2em; text-align: right; }
+    .aviso-examen-hoy { border: 2px solid var(--borde); border-radius: 0.75rem;
+      padding: 0.7rem 0.9rem; font-weight: 700; }

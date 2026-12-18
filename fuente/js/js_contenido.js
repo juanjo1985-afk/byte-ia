@@ -13,8 +13,8 @@
       // JSON corrupto o ausente: aviso visible y bilingüe en vez de pantalla en blanco silenciosa.
       try {
         if (document.getElementById('error-contenido')) { return; }
-        var enCatalan = /[?&]idioma=ca\b/.test(location.search);
-        try { enCatalan = enCatalan || localStorage.getItem('byte-ia-idioma') === 'ca'; } catch (error) { /* sin almacenamiento */ }
+        var enCatalan = window.BYTE_IA_CATALAN_ACTIVO !== false && /[?&]idioma=ca\b/.test(location.search);
+        try { enCatalan = enCatalan || (window.BYTE_IA_CATALAN_ACTIVO !== false && localStorage.getItem('byte-ia-idioma') === 'ca'); } catch (error) { /* sin almacenamiento */ }
         var aviso = document.createElement('div');
         aviso.id = 'error-contenido';
         aviso.setAttribute('role', 'alert');

@@ -1144,7 +1144,7 @@
  "el-modelo-ya-entrenado-calcula-una-probabilidad": "El modelo ya entrenado calcula una probabilidad del 92 por ciento de que un mensaje nuevo sea spam",
  "borrar-todos-los-perfiles": "Borrar todos los perfiles",
  "herramientas-que-puede-usar": "Herramientas que puede usar",
- "hoy-ya-lo-has-hecho-vuelve-manana": ": hoy ya lo has hecho. Vuelve mañana.",
+ "hoy-ya-lo-has-hecho-vuelve-manana": " de hoy ya está hecho ✅. Solo hay un intento al día: vuelve mañana para el siguiente.",
  "hecha": "<span class=\"estado-mision estado-hecha\">✓ Hecha</span>",
  "path-d-m465-200-q12-8-24": "<path d=\"M465 200 q12 8 24 0\" fill=\"none\" stroke=\"",
  "trozo-div-class-imagen-prueba-aria-hidden-true": "<div class=\"imagen-prueba\" aria-hidden=\"true\">",
@@ -1328,5 +1328,7 @@
  "confirmar-exportar-perfiles": "Vas a descargar una copia con los apodos y el progreso de todos los perfiles de este dispositivo. Guárdala en un lugar privado y compártela solo con tu docente si te lo pide. ¿Quieres descargar la copia?",
  "confirmar-exportar-perfiles-final": "Confirmación final: el archivo contiene los apodos y el progreso guardados en este dispositivo. ¿Descargar ahora la copia?",
  "confirmar-borrar-final": "Confirmación final: esto no se puede deshacer. ¿Seguro que quieres borrarlo ahora?",
- "mensaje-final-reglas-datos": "Ya distingues una regla escrita, los ejemplos etiquetados y una predicción. En la siguiente misión miramos dentro del modelo."
+ "mensaje-final-reglas-datos": "Ya distingues una regla escrita, los ejemplos etiquetados y una predicción. En la siguiente misión miramos dentro del modelo.",
+ "guardando": "Guardando…",
+ "de-120-caracteres": " de 120 caracteres"
 }

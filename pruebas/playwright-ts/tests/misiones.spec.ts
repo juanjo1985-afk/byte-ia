@@ -77,6 +77,8 @@ for (const idioma of IDIOMAS) {
       expect(titulo.startsWith(idioma === 'ca' ? `Missió ${n}:` : `Misión ${n}:`),
         `${screenId} titulo ${idioma}: ${titulo}`).toBe(true);
       await capturar(page, { screenId, idioma, viewport: vp });
+      await capturar(page, { screenId, idioma, viewport: vp, tema: 'oscuro' });
+      await page.evaluate(() => document.documentElement.setAttribute('data-tema', 'claro'));
 
       if ([1, 5, 42].includes(n)) {
         const resultado = await new AxeBuilder({ page: page as never }).include(`#vista-mision-${n}`).analyze();

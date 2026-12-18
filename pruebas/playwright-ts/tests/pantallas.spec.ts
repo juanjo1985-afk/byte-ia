@@ -39,6 +39,9 @@ for (const idioma of IDIOMAS) {
     await entrar(page, idioma, true); // diploma disponible
 
     await capturar(page, { screenId: 'SCR-MAPA', idioma, viewport: vp });
+    await capturar(page, { screenId: 'SCR-CABECERA', idioma, viewport: vp });
+    await capturar(page, { screenId: 'SCR-MAPA', idioma, viewport: vp, tema: 'oscuro' });
+    await page.evaluate(() => document.documentElement.setAttribute('data-tema', 'claro'));
     await afirmarSinClavesCrudas(page, 'mapa');
     await axe(page, 'SCR-MAPA', idioma, vp);
 
@@ -109,6 +112,7 @@ for (const idioma of IDIOMAS) {
 
     await page.goto(`/materia-prueba.html?idioma=${idioma}`);
     await capturar(page, { screenId: 'SCR-MATERIA-PRUEBA', idioma, viewport: vp });
+    await capturar(page, { screenId: 'SCR-MATERIA-PRUEBA', idioma, viewport: vp, tema: 'oscuro' });
 
     afirmarSinErrores(cap, `pantallas ${idioma}/${vp}`);
   });

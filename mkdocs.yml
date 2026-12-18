@@ -109,6 +109,8 @@ nav:
       - Pruebas: guia/pruebas.md
       - Evidencia QA 17 dic 2026: EVIDENCIA_QA_2026-12-17.md
       - Índice de casos de auditoría: INDICE_CASOS.md
+      - Catalán desactivado hasta revisión: CATALAN_DESACTIVADO.md
+      - Guion humano de lector de pantalla: GUION_LECTOR_PANTALLA.md
       - Pendientes humanos: guia/pendientes-humanos.md
       - Resultados multidispositivo (matriz 336): RESULTADOS_MULTIDISPOSITIVO.md
       - QA automatizado dirigido por los JSON: QA_AUTOMATIZADO.md
@@ -120,13 +122,15 @@ nav:
       - Estado y pendientes V4: ESTADO_Y_PENDIENTES_V4.md
       - Decisiones registradas en la ronda v4: DECISIONES_V4.md
   - Histórico (migración y refactorización):
-      - Migración misión 1 a JSON: INFORME_MIGRACION_MISION1.md
-      - Esquema JSON del módulo: INFORME_ESQUEMA_JSON_MODULO.md
-      - Migración JSON de las 42 misiones: INFORME_MIGRACION_41_MISIONES.md
-      - Refactorización bloque 1: INFORME_REFACTOR_BLOQUE1.md
-      - Refactorización bloque 2: INFORME_REFACTOR_BLOQUE2.md
-      - Refactorización bloque 3: INFORME_REFACTOR_BLOQUE3.md
-      - Refactorización bloque 4 (interfaz común): INFORME_REFACTOR_BLOQUE4_UI_COMUN.md
-      - Unificación del examen: INFORME_REFACTOR_EXAMEN.md
-      - Extracción de motores: INFORME_REFACTOR_MOTORES.md
-      - Extracción de motores de juegos: INFORME_REFACTOR_MOTORES_JUEGOS.md
+      - Cambios y pendientes (detalle): historico/CAMBIOS_Y_PENDIENTES.md
+      - Cambios de la revisión (detalle): historico/CAMBIOS_ESTA_REVISION.md
+      - Migración misión 1 a JSON: historico/INFORME_MIGRACION_MISION1.md
+      - Esquema JSON del módulo: historico/INFORME_ESQUEMA_JSON_MODULO.md
+      - Migración JSON de las 42 misiones: historico/INFORME_MIGRACION_41_MISIONES.md
+      - Refactorización bloque 1: historico/INFORME_REFACTOR_BLOQUE1.md
+      - Refactorización bloque 2: historico/INFORME_REFACTOR_BLOQUE2.md
+      - Refactorización bloque 3: historico/INFORME_REFACTOR_BLOQUE3.md
+      - Refactorización bloque 4 (interfaz común): historico/INFORME_REFACTOR_BLOQUE4_UI_COMUN.md
+      - Unificación del examen: historico/INFORME_REFACTOR_EXAMEN.md
+      - Extracción de motores: historico/INFORME_REFACTOR_MOTORES.md
+      - Extracción de motores de juegos: historico/INFORME_REFACTOR_MOTORES_JUEGOS.md

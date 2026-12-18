@@ -23,8 +23,13 @@ function bloqueMateria(nombre) {
 const manifiestoMateria = bloqueMateria('manifiesto');
 const datosMateria = bloqueMateria('datos');
 
-// Idioma activo: dirección, guardado o castellano.
+// Catalán desactivado hasta revisión (caso 1), igual que la web principal.
+window.BYTE_IA_CATALAN_ACTIVO = window.BYTE_IA_CATALAN_ACTIVO === undefined
+  ? /*__CATALAN_ACTIVO__*/true : window.BYTE_IA_CATALAN_ACTIVO;
+
+// Idioma activo: dirección, guardado o castellano (?idioma= siempre manda).
 function idiomaMateria() {
+  if (!window.BYTE_IA_CATALAN_ACTIVO) { return 'es'; }
   try {
     const pedido = /[?&]idioma=(es|ca)(?:&|$)/.exec(window.location.search);
     if (pedido) { return pedido[1]; }
@@ -395,6 +400,7 @@ function iniciarMateria() {
   document.getElementById('volver-academia').textContent = interfazMateria('volver');
   document.querySelectorAll('[data-idioma-opcion]').forEach(function (boton) {
     const suyo = boton.getAttribute('data-idioma-opcion');
+    if (suyo === 'ca' && !window.BYTE_IA_CATALAN_ACTIVO) { boton.hidden = true; boton.disabled = true; }
     boton.setAttribute('aria-pressed', suyo === idiomaActivoMateria ? 'true' : 'false');
     boton.addEventListener('click', function () {
       try { localStorage.setItem('byte-ia-idioma', suyo); } catch (error) { /* sin almacenamiento */ }

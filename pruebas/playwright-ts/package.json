@@ -1,1 +1,19 @@
-{"description":"QA Playwright TypeScript de Byte IA Academy v5: 42 misiones x es/ca x 6 viewports, pantallas, dialogos, formularios, errores locales, axe y capturas con manifiesto.","devDependencies":{"@axe-core/playwright":"4.10.2","@playwright/test":"1.63.0","@types/node":"22.10.2","typescript":"5.7.2"},"name":"byte-ia-academy-playwright-qa","private":true,"scripts":{"report":"playwright show-report artifacts/report","screenshots:audit":"node scripts/audit-screenshots-coverage.js","test":"playwright test","test:headed":"playwright test --headed"},"version":"5.1.0"}
+{
+  "description": "QA Playwright TypeScript de Byte IA Academy v5: 42 misiones x es/ca x 6 viewports, pantallas, dialogos, formularios, errores locales, axe y capturas con manifiesto.",
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.10.2",
+    "typescript": "5.7.2"
+  },
+  "name": "byte-ia-academy-playwright-qa",
+  "private": true,
+  "scripts": {
+    "report": "playwright show-report artifacts/report",
+    "screenshots:audit": "node scripts/audit-screenshots-coverage.js",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "panel:cobertura": "node scripts/panel-cobertura.js"
+  },
+  "version": "5.1.0"
+}

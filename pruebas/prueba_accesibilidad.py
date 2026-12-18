@@ -15,6 +15,7 @@ import asyncio
 import sys
 
 from comun import RAIZ, aviso, opciones_lanzamiento, prueba, resumen
+from comun_navegador import arrancar_servidor
 
 # Presupuesto de bytes por página ensamblada (QA-08): si crece, se revisa.
 PRESUPUESTO = {'index.html': 2_200_000, 'examen.html': 1_100_000,
@@ -183,12 +184,10 @@ async def principal():
         await ctx.close()
         # --- Misión en catalán (caso 19) ---
         ctx = await nav.new_context(viewport={'width': 360, 'height': 640})
-        await ctx.add_init_script(
-            "localStorage.setItem('byte-ia-idioma', 'ca')")
         pag = await ctx.new_page()
         errores = []
         pag.on('pageerror', lambda e: errores.append(str(e)))
-        await pag.goto((RAIZ / 'index.html').as_uri())
+        await pag.goto(arrancar_servidor() + '?idioma=ca')
         await pag.wait_for_selector('#vista-perfiles:not([hidden])', timeout=10000)
         await pag.fill('#campo-nuevo-nombre', 'Anna')
         await pag.click('#boton-crear-perfil')
@@ -210,11 +209,9 @@ async def principal():
             for ancho in (256, 320):
                 ctx = await nav.new_context(
                     viewport={'width': ancho, 'height': 640})
-                if idioma == 'ca':
-                    await ctx.add_init_script(
-                        "localStorage.setItem('byte-ia-idioma', 'ca')")
                 pag = await ctx.new_page()
-                await pag.goto((RAIZ / 'index.html').as_uri())
+                await pag.goto(arrancar_servidor() + '?idioma=ca' if idioma == 'ca'
+                               else (RAIZ / 'index.html').as_uri())
                 await pag.wait_for_selector('#vista-perfiles:not([hidden])',
                                             timeout=10000)
                 # Piezas desplegadas: también deben caber.
@@ -227,12 +224,94 @@ async def principal():
                        reflow['ancho'] <= reflow['ventana'] + 1
                        and not reflow['fuera'], reflow)
                 await ctx.close()
+
+        # --- Auditoría fases 0-7: táctil/teclado (11), Escape (12),
+        # movimiento reducido (14) y contraste claro/oscuro (15) ---
+        ctx = await nav.new_context(viewport={'width': 390, 'height': 844},
+                                    has_touch=True, is_mobile=True)
+        pag = await ctx.new_page()
+        errores = []
+        pag.on('pageerror', lambda e: errores.append(str(e)))
+        await pag.goto((RAIZ / 'index.html').as_uri())
+        await pag.wait_for_selector('#vista-perfiles:not([hidden])', timeout=10000)
+        principales = await pag.evaluate("""() => [...document.querySelectorAll(
+          '#boton-crear-perfil, .boton-idioma, #asistente-orbe')]
+          .filter(e => e.getClientRects().length)
+          .map(e => { const r = e.getBoundingClientRect();
+            return { id: e.id || e.textContent.trim(), alto: Math.round(r.height) }; })""")
+        prueba('acciones principales táctiles >= 44 px de alto (caso 11)',
+               principales and all(o['alto'] >= 44 for o in principales), principales)
+        # Teclado virtual: la ventana se encoge; campo y botón siguen alcanzables.
+        await pag.focus('#campo-nuevo-nombre')
+        await pag.set_viewport_size({'width': 390, 'height': 480})
+        await pag.evaluate(
+            "() => document.getElementById('boton-crear-perfil')"
+            ".scrollIntoView({block: 'center'})")
+        await pag.wait_for_timeout(800)  # desplazamiento suave
+        alcanzable = await pag.evaluate("""() => {
+          const r = document.getElementById('boton-crear-perfil').getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= window.innerHeight; }""")
+        prueba('con teclado virtual (ventana encogida) el botón sigue alcanzable (caso 11)',
+               alcanzable)
+        await pag.set_viewport_size({'width': 390, 'height': 844})
+        await pag.fill('#campo-nuevo-nombre', 'Teclado')
+        await pag.click('#boton-crear-perfil')
+        await pag.wait_for_selector('#vista-mapa:not([hidden])', timeout=10000)
+        for llamada, ventana in (('abrirAjustes()', 'ventana-ajustes'),
+                                 ('abrirEditorAvatar()', 'ventana-avatar'),
+                                 ("abrirGlosario('')", 'ventana-glosario'),
+                                 ('abrirPrivacidad()', 'ventana-privacidad'),
+                                 ('abrirFamilias()', 'ventana-familias'),
+                                 ('abrirCompartir()', 'ventana-compartir'),
+                                 ("abrirHerramientas('datos')", 'ventana-herramientas')):
+            await pag.evaluate('() => { %s }' % llamada)
+            await pag.wait_for_selector('#%s[open]' % ventana, timeout=5000)
+            await pag.keyboard.press('Escape')
+            await pag.wait_for_timeout(200)
+            cerrado = await pag.evaluate(
+                "(id) => !document.getElementById(id).open", ventana)
+            prueba('Escape cierra %s (caso 12)' % ventana, cerrado)
+        await pag.evaluate('() => abrirChat()')
+        await pag.wait_for_selector('#chat-panel:not([hidden])', timeout=5000)
+        await pag.keyboard.press('Escape')
+        await pag.wait_for_timeout(200)
+        prueba('Escape cierra el chat (caso 12)',
+               await pag.evaluate("() => document.getElementById('chat-panel').hidden"))
+        movimiento = await pag.evaluate("""() => {
+          document.documentElement.setAttribute('data-movimiento', 'reducido');
+          const s = getComputedStyle(document.querySelector('.asistente-orbe'));
+          return { animacion: s.animationDuration, transicion: s.transitionDuration }; }""")
+        prueba('movimiento reducido atenúa animación y transición (caso 14)',
+               movimiento['animacion'] in ('0.01ms', '0s', '1e-05s')
+               or movimiento['transicion'] in ('0.01ms', '0s', '1e-05s'), movimiento)
+        contraste = await pag.evaluate(r"""() => {
+          const rgb = (c) => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+          const lum = (c) => { const [r, g, b] = rgb(c).map((v) => {
+              v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+          const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+            return (x + 0.05) / (y + 0.05); };
+          const salida = {};
+          for (const tema of ['claro', 'oscuro']) {
+            document.documentElement.setAttribute('data-tema', tema);
+            const cuerpo = getComputedStyle(document.body);
+            const boton = getComputedStyle(document.querySelector('.boton-primario'));
+            salida[tema] = { cuerpo: ratio(cuerpo.color, cuerpo.backgroundColor),
+                             boton: ratio(boton.color, boton.backgroundColor) };
+          }
+          return salida; }""")
+        prueba('contraste texto/fondo >= 4.5 en claro y oscuro (caso 15)',
+               all(v['cuerpo'] >= 4.5 and v['boton'] >= 4.5
+                   for v in contraste.values()), contraste)
+        prueba('sección teclado/Escape/contraste sin errores de página',
+               not errores, errores[:2])
+        await ctx.close()
         # --- Materia de prueba (UX-08): flujo completo es + selector ca ---
         ctx = await nav.new_context(viewport={'width': 390, 'height': 844})
         pag = await ctx.new_page()
         errores = []
         pag.on('pageerror', lambda e: errores.append(str(e)))
-        await pag.goto((RAIZ / 'materia-prueba.html').as_uri())
+        await pag.goto(arrancar_servidor().replace('index.html', 'materia-prueba.html'))
         await pag.wait_for_selector('.tarjeta-mision-materia button', timeout=10000)
         await comprobar_pagina(pag, 'materia de prueba')
         prueba('materia de prueba: título desde el manifiesto',

@@ -64,6 +64,11 @@ PATRON_MARCADOR_SUELTO = re.compile(r'\{\{.*?\}\}', re.S)
 
 CARPETA_CONTENIDO = RAIZ / 'contenido'
 
+# Catalán desactivado hasta su revisión humana (decisión de Juanjo, 18 dic 2026,
+# auditoría fases 0-7 caso 1). El contenido y las pruebas CA se conservan;
+# reactivar = poner True aquí y reensamblar (docs/CATALAN_DESACTIVADO.md).
+CATALAN_ACTIVO = False
+
 # Orden canónico de bloques JS por plantilla (TEC-06): las dependencias entre
 # bloques son implícitas (ámbito global único), así que el orden de la
 # plantilla debe ser este; cambiarlo exige cambiar también esta lista.
@@ -262,6 +267,8 @@ def construir_pagina(nombre_plantilla, nombre_salida, docente=False, reemplazos=
 
     # Se hace en una sola pasada para que el contenido de un bloque nunca se vuelva a interpretar como marcador
     documento = sustituir_marcadores(plantilla, docente)
+    documento = documento.replace('/*__CATALAN_ACTIVO__*/true',
+                                  '/*catalan-activo*/' + ('true' if CATALAN_ACTIVO else 'false'))
 
     if PATRON_MARCADOR_SUELTO.search(documento):
         sys.exit('Queda un marcador sin sustituir en ' + nombre_salida + ': no se genera.')

@@ -359,12 +359,25 @@
     function guardarProgreso() {
       try {
         localStorage.setItem(CLAVE_ALMACEN, JSON.stringify(almacen));
+        if (avisoAlmacenamientoMostrado) {
+          avisoAlmacenamientoMostrado = false;
+          const avisoVisible = document.getElementById('aviso-sin-guardar');
+          if (avisoVisible) { avisoVisible.remove(); }
+        }
         return true;
       } catch (error) {
         if (!avisoAlmacenamientoMostrado) {
           avisoAlmacenamientoMostrado = true;
           const anuncio = document.getElementById('anuncio-guia');
           if (anuncio) { anuncio.textContent = textoContenido('aviso-sin-guardar'); }
+          // Aviso visible y persistente (caso 4): el anuncio para lector de
+          // pantalla no basta; queda en pantalla hasta que guardar funcione.
+          const avisoVisible = document.createElement('p');
+          avisoVisible.id = 'aviso-sin-guardar';
+          avisoVisible.className = 'aviso-sin-guardar';
+          avisoVisible.setAttribute('role', 'alert');
+          avisoVisible.textContent = textoContenido('aviso-sin-guardar');
+          document.body.appendChild(avisoVisible);
         }
         return false;
       }

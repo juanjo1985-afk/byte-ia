@@ -72,9 +72,9 @@ JSON, no el HTML generado.
 
 ## Documentos relacionados
 
-- [Informe de migración de las 41 misiones](../INFORME_MIGRACION_41_MISIONES.md)
-  y [migración de la misión 1](../INFORME_MIGRACION_MISION1.md) (histórico).
-- [Esquema JSON del módulo](../INFORME_ESQUEMA_JSON_MODULO.md) (histórico).
+- [Informe de migración de las 41 misiones](../historico/INFORME_MIGRACION_41_MISIONES.md)
+  y [migración de la misión 1](../historico/INFORME_MIGRACION_MISION1.md) (histórico).
+- [Esquema JSON del módulo](../historico/INFORME_ESQUEMA_JSON_MODULO.md) (histórico).
 - [Activador de fuente de teoría](../ACTIVADOR_FUENTE_TEORIA.md).
 - [Estado y pendientes V4](../ESTADO_Y_PENDIENTES_V4.md): la actualización
   «JSON fuente única» cuenta la migración completa con sus pruebas.

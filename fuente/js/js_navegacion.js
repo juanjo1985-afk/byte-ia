@@ -137,11 +137,12 @@
         return;
       }
 
+      mostrarAviso('aviso-perfiles', textoContenido('guardando'), true);
       const perfil = normalizarPerfil({ nombre: nombre, avatar: avatarElegido });
       almacen.perfiles.push(perfil);
       guardarProgreso();
       campo.value = '';
-      limpiarAviso('aviso-perfiles');
+      // El «Guardando…» queda en el aviso (caso 7) hasta el próximo aviso.
       seleccionarPerfil(perfil.id);
     }
 
@@ -528,7 +529,7 @@
           // El examen de hoy ya está hecho: no hay botón, solo un aviso de que se puede volver mañana
           botonContinuar = null;
           const aviso = document.createElement('p');
-          aviso.className = 'heroe-texto-xp';
+          aviso.className = 'heroe-texto-xp aviso-examen-hoy';
           aviso.textContent = textoContenido('examen-del-bloque') + pendiente.etapa + textoContenido('hoy-ya-lo-has-hecho-vuelve-manana');
           acciones.appendChild(aviso);
         } else {

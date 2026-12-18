@@ -60,7 +60,9 @@
       const campo = document.getElementById('chat-campo');
       enviarPregunta(campo.value);
       campo.value = '';
+      actualizarContadorChat();
     });
+    document.getElementById('chat-campo').addEventListener('input', actualizarContadorChat);
     document.getElementById('campo-glosario').addEventListener('input', function (evento) { pintarGlosario(evento.target.value); });
     document.getElementById('campo-glosario').addEventListener('keydown', function (evento) {
       if (evento.key === 'Escape') { evento.preventDefault(); cerrarDialogo('ventana-glosario'); }

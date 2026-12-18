@@ -47,6 +47,10 @@
        cargara tarde, window.BYTE_IA_APLICAR_TRADUCCIONES() reaplica todo.
        ===================================================================== */
     (function () {
+      // Catalán desactivado hasta revisión (caso 1): el ensamblador pone false
+      // en el producto; las pruebas pueden preajustar la ventana a true/false.
+      window.BYTE_IA_CATALAN_ACTIVO = window.BYTE_IA_CATALAN_ACTIVO === undefined
+        ? /*__CATALAN_ACTIVO__*/true : window.BYTE_IA_CATALAN_ACTIVO;
       var CLAVE_IDIOMA = 'byte-ia-idioma';
       var ATRIBUTOS_TRADUCIBLES = ['placeholder', 'title', 'aria-label', 'alt'];
       // Etiquetas del selector en cada idioma (el selector no pasa por el diccionario)
@@ -81,7 +85,8 @@
 
       // Prioridad: dirección > guardado > castellano. El que gana se guarda.
       var idioma = idiomaDeLaDireccion() || idiomaGuardado() || 'es';
-      guardarIdioma(idioma);
+      if (!window.BYTE_IA_CATALAN_ACTIVO) { idioma = 'es'; }
+      else { guardarIdioma(idioma); }
       window.BYTE_IA_IDIOMA = idioma;
       // Devuelve el idioma activo de la interfaz («es» o «ca») para el resto de bloques.
       window.idiomaActual = function () { return idioma; };
@@ -89,6 +94,7 @@
       // Cambia el idioma: guarda, refleja el parámetro en la dirección y recarga (ver cabecera)
       window.cambiarIdioma = function (nuevo) {
         if (!idiomaValido(nuevo) || nuevo === idioma) { return; }
+        if (nuevo === 'ca' && !window.BYTE_IA_CATALAN_ACTIVO) { return; }
         // Gancho opcional (examen de bloque con respuestas marcadas, caso 21):
         // si quien lo define dice que no, no se guarda ni se recarga nada.
         if (typeof confirmarCambioDeIdioma === 'function' && !confirmarCambioDeIdioma()) { return; }
@@ -116,6 +122,11 @@
           selector.querySelectorAll('[data-idioma-opcion]').forEach(function (boton) {
             var suyo = boton.getAttribute('data-idioma-opcion');
             if (!idiomaValido(suyo)) { return; }
+            if (suyo === 'ca' && !window.BYTE_IA_CATALAN_ACTIVO) {
+              boton.hidden = true; boton.disabled = true;
+              var separador = selector.querySelector('.selector-idioma-separador');
+              if (separador) { separador.hidden = true; }
+            }
             boton.setAttribute('aria-pressed', suyo === idioma ? 'true' : 'false');
             boton.setAttribute('aria-label', etiquetas[suyo]);
             boton.addEventListener('click', function () { window.cambiarIdioma(suyo); });

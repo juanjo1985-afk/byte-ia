@@ -57,13 +57,10 @@ PERFILES = {
     'galaxy-tab10': dict(motor='chromium', tamanos=[(800, 1280), (1280, 800)], tactil=True, densidad=2,
                          ua='Mozilla/5.0 (Linux; Android 13; SM-X200) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0 Safari/537.36'),
 }
-# 404 locales conocidos y documentados, con patrón concreto por URL (sin
-# allowlist de carpetas: QA-02): solo las imágenes opcionales del docente
-# imagenes/*.png (si no las sube, la web recibe 404 y pinta la ilustración
-# SVG de respaldo; se verifica ese respaldo). Todo lo demás que falle,
-# incluido cualquier ruta de contenido/, modulos/ o tipografias/, hace
+# Allowlist única de consola/red (caso 3): pruebas/allowlist.py. Todo lo
+# demás que falle, incluido contenido/, modulos/ o tipografias/, hace
 # fallar la matriz.
-RED_CONOCIDA = (re.compile(r'/imagenes/[\w.-]+\.png$'),)
+from allowlist import es_red_conocida
 RESPUESTAS = respuestas_desde_json()
 TRADUCCIONES_CA = json.loads((RAIZ / 'contenido' / 'ca' / 'traducciones.json').read_text(encoding='utf-8'))
 
@@ -88,21 +85,21 @@ class Registro:
         # conocida concreta (imagen opcional del docente): ese ya se vigila
         # en red_conocida y la ilustración de respaldo se verifica aparte.
         """Definición « consola» de prueba matriz 336: cumple su papel en la suite y se describe en el código que la usa."""
-        if m.type != 'error':
+        if m.type not in ('error', 'warning'):
             return
         ubicacion = (m.location or {}).get('url', '')
-        if any(k.search(ubicacion) for k in RED_CONOCIDA):
+        if es_red_conocida(ubicacion):
             return
         self.consola.append(m.text[:200])
     def _respuesta(self, r):
         """Definición « respuesta» de prueba matriz 336: cumple su papel en la suite y se describe en el código que la usa."""
         if r.status >= 400:
-            (self.red_conocida if any(k.search(r.url) for k in RED_CONOCIDA) else self.red_mala).append('%d %s' % (r.status, r.url))
+            (self.red_conocida if es_red_conocida(r.url) else self.red_mala).append('%d %s' % (r.status, r.url))
         if not r.url.startswith(('http://127.0.0.1', 'data:', 'blob:')):
             self.red_mala.append('externa ' + r.url)
     def _fallo(self, r):
         """Definición « fallo» de prueba matriz 336: cumple su papel en la suite y se describe en el código que la usa."""
-        if not any(k.search(r.url) for k in RED_CONOCIDA):
+        if not es_red_conocida(r.url):
             self.red_mala.append('fallo ' + r.url)
     def marca(self):
         """Definición «marca» de prueba matriz 336: cumple su papel en la suite y se describe en el código que la usa."""
@@ -346,10 +343,10 @@ async def humo_motor(pw, motor, url, total):
         # docente no es error de consola; el resto sí cuenta.
         def _consola_humo(m):
             """Definición « consola humo» de prueba matriz 336: cumple su papel en la suite y se describe en el código que la usa."""
-            if m.type != 'error':
+            if m.type not in ('error', 'warning'):
                 return
             ubicacion = (m.location or {}).get('url', '')
-            if any(k.search(ubicacion) for k in RED_CONOCIDA):
+            if es_red_conocida(ubicacion):
                 return
             errores.append('consola: ' + m.text[:150])
         pag.on('console', _consola_humo)

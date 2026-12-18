@@ -71,3 +71,39 @@ para retomarlas solo si Juanjo lo pide.
 | 31 · Documentación en catalán | Saltado por Juanjo (17 dic 2026) | La documentación para centros y docente sigue solo en castellano. |
 | 32 · Interfaz gráfica de administración | Saltado por Juanjo (17 dic 2026) | Validar, ensamblar y empaquetar sigue siendo por terminal, con la guía de terminal y Python. |
 | 33 · Materia completa no IA de producción | Saltado por Juanjo (17 dic 2026) | Sin materia nueva de producción ni docente de esa materia. |
+
+## Auditoría de fases 0-7 (18 dic 2026): 27 casos decididos uno a uno
+
+Juanjo decidió los 27 casos y autorizó aplicarlos por lotes con pruebas.
+Estado al aplicarlos (commits locales por lote, sin subir a GitHub en
+esta ronda):
+
+| Caso | Decisión | Estado |
+|---|---|---|
+| 1 · Catalán sin revisión humana | Desactivar CA hasta revisar | Aplicado: producto en castellano, contenido/pruebas CA conservados, reactivación en `docs/CATALAN_DESACTIVADO.md` |
+| 2 · Desborde CA+móvil | Cerrado si la matriz reejecutada pasa | Arreglo subido antes; pendiente el resultado de GitHub |
+| 3 · Consola/red | Estricto también con avisos, allowlist única | Aplicado Python+TS |
+| 4 · Almacenamiento lleno | Prueba de cuota y aviso más visible | Aplicado |
+| 5 · Idioma y recarga | Añade esa prueba | Aplicado en prueba de idioma |
+| 6 · `?idioma=` | Que funcione siempre | Aplicado y probado (manda sobre lo guardado) |
+| 7 · «Guardando» | Añade aviso | Aplicado en perfil y ajustes |
+| 8 · Errores en catalán | Completa errores en catalán | Aplicado |
+| 9 · Examen ya hecho hoy | Aclara ese estado | Aplicado |
+| 10 · Contador chat | Añade 0/120 | Aplicado |
+| 11 · Táctil/teclado virtual | Revisa | Probado en accesibilidad (44 px, ventana encogida) |
+| 12 · Foco y Escape | Pruebas de teclado y Escape | Aplicado: 7 diálogos y chat |
+| 13 · Lector de pantalla | Guion humano NVDA/VoiceOver | Guion en `docs/GUION_LECTOR_PANTALLA.md`; ejecución humana pendiente, sin declarar WCAG |
+| 14 · Movimiento reducido | Verifica | Probado |
+| 15 · Contraste | Revisa claro y oscuro | Probado >= 4.5 |
+| 16 · Sin conexión | Prueba completa | Aplicado: mapa, misión, chat, herramienta |
+| 17 · Huecos de capturas | Cierra huecos | Cabecera y pestañas obligatorias en la auditoría de capturas |
+| 18 · Regresión visual | Subconjunto estable | Perfiles, mapa y misión 1 con referencias |
+| 19 · Oscuro en capturas | Todas | Misiones, mapa y materia en oscuro obligatorios |
+| 20 · Panel de cobertura CI | Panel | `npm run panel:cobertura`; sin tocar workflows |
+| 21 · `traducciones-ca.js` | Verifica y elimina si sobra | Verificado: está en uso, se conserva |
+| 22 · `PRUEBAS_EJECUTADAS.txt` | Eliminar | Eliminado |
+| 23 · Historial de cambios | Condensar y archivar | `CAMBIOS.md` + detalle en `docs/historico/` |
+| 24 · Informes antiguos | Mover a histórico | En `docs/historico/` |
+| 25 · Tres léeme | Unificar en una sola fuente | `LEEME.md` fuente única; `docs/leeme.md` copia generada con guarda |
+| 26 · `modulos/` | Documentar como producto | Documentado en `modulos/README.md` |
+| 27 · CSP | No relajar | Registrado en README; prueba CSP vigila |

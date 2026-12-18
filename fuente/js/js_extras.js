@@ -36,6 +36,7 @@
     // Guarda en el perfil el sonido, la vibración y la voz, y en el dispositivo el texto cómodo y el movimiento reducido; cierra la ventana y lo confirma.
     function guardarAjustes() {
       if (!estadoJuego) { return; }
+      mostrarAviso('aviso-ajustes', textoContenido('guardando'), true);
       estadoJuego.sonido = document.getElementById('casilla-sonido').checked;
       estadoJuego.vibracion = document.getElementById('casilla-vibracion').checked;
       estadoJuego.voz = document.getElementById('casilla-voz').checked;
