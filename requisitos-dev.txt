@@ -1,6 +1,6 @@
 # Dependencias SOLO de desarrollo: pruebas unitarias y documentación
 # (no las usa producción; la CI las instala junto a requisitos.txt).
 # Uso: pip install -r requisitos-dev.txt
-pytest==9.0.3
+pytest==9.2.0
 pytest-cov==6.0.0
 mkdocs-material==9.8.2
