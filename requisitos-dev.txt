@@ -1,7 +1,6 @@
 # Dependencias SOLO de desarrollo: pruebas unitarias y documentación
-# (no las usa producción ni la CI actual, que sigue con requisitos.txt =
-# playwright).
+# (no las usa producción; la CI las instala junto a requisitos.txt).
 # Uso: pip install -r requisitos-dev.txt
-pytest==8.3.4
+pytest==9.0.3
 pytest-cov==6.0.0
 mkdocs-material==9.8.2

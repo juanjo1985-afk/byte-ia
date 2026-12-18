@@ -235,6 +235,7 @@
         Array.isArray(datos.estrellasPorMision) ? datos.estrellasPorMision.length : 0,
         Array.isArray(datos.completadas) ? datos.completadas.length : 0);
       if (Number(versionAlmacen) >= 4 || longitud !== 41) { return datos; }
+      // Reubica una lista de 41 posiciones en las 42 actuales duplicando la antigua 5.
       const reubicar = function (lista, relleno) {
         const nueva = new Array(TOTAL_MISIONES).fill(relleno);
         for (let posicion = 0; posicion < 41; posicion++) {

@@ -429,6 +429,7 @@
       // «imagenes/»; si el archivo no existe, la figura se oculta en vez
       // de mostrar un 404 roto (la leyenda y el alt quedan en el JSON).
       zona.querySelectorAll('img[data-imagen-docente]').forEach(function (imagen) {
+        // Oculta la figura completa cuando la imagen del docente no existe.
         const ocultarFigura = function () {
           const figura = imagen.closest('figure');
           if (figura) { figura.hidden = true; }
@@ -518,7 +519,9 @@
         idContenedor: 'juego-mision-5', numeroMision: 5,
         tarjetas: listaTarjetasReglasDatos, opciones: opcionesReglasDatos,
         mensajeFinal: textoContenido('mensaje-final-reglas-datos'),
+        // Misión 5: esta misión no pinta zona extra bajo las tarjetas.
         pintarZonaExtra: function () { return ''; },
+        // Misión 5: al responder no hay elementos extra que actualizar.
         alResponder: function () { /* esta misión no necesita elementos extra */ }
       }).reiniciar;
 

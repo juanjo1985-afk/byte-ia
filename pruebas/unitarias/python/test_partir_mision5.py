@@ -7,7 +7,7 @@ RAIZ = Path(__file__).resolve().parents[3]
 
 
 def _datos():
-    """Lee el contenido real."""
+    """Lee el contenido real en español para comprobar las 42 misiones."""
     return json.loads((RAIZ / 'contenido/es/datos.json').read_text(encoding='utf-8'))
 
 

@@ -149,12 +149,13 @@ class ManejadorConCabeceras(http.server.SimpleHTTPRequestHandler):
     """Sirve la carpeta añadiendo las cabeceras de ``_headers``."""
 
     def end_headers(self):
+        """Añade las cabeceras de seguridad antes de cerrar la respuesta."""
         for clave, valor in CABECERAS:
             self.send_header(clave, valor)
         super().end_headers()
 
     def log_message(self, *args):
-        pass
+        """Silencia el registro de peticiones del servidor local de prueba."""
 
 
 def probar_local(carpeta):
@@ -162,6 +163,7 @@ def probar_local(carpeta):
     carpeta = str(carpeta)
 
     def fabrica(*args, **kwargs):
+        """Crea el manejador HTTP fijando la carpeta servida en la prueba."""
         return ManejadorConCabeceras(*args, directory=carpeta, **kwargs)
 
     servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), fabrica)

@@ -39,7 +39,7 @@
 
     /**
      * Campo de texto multilínea con etiqueta asociada (máx. 3000 caracteres).
-     * @returns ( caja: HTMLElement, area: HTMLTextAreaElement )
+     * @returns {Object} objeto con caja (HTMLElement) y area (HTMLTextAreaElement)
      */
     function crearCampoDeTexto(identificador, etiqueta, filas) {
       const caja = crearNodo('div', 'campo-herramienta');

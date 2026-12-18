@@ -283,7 +283,7 @@
       /**
        * HTML de teoría para una misión según el activador.
        * @param {object} mision  elemento de listaMisiones (con .explicacion HTML)
-       * @returns ( html: string, origen: 'html'|'json' )
+       * @returns {Object} objeto con html (string) y origen (html o json)
        */
       function resolverHtmlTeoria(mision) {
         const fuente = obtenerFuenteTeoria();

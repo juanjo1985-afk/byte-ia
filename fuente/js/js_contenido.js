@@ -56,6 +56,7 @@
         .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
         .replace(/\s(?:xlink:href|href|style)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
     }
+    // Texto de interfaz desde el JSON en español, o la propia clave si falta.
     function textoContenido(clave) {
       var textos = contenidoJSON('es/textos');
       return (clave in textos) ? textos[clave] : clave;

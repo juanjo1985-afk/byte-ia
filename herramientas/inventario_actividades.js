@@ -55,7 +55,7 @@ for (const n of Object.keys(D)) {
 if (Array.isArray(D.listaOpcionesSesgo)) ronda('listaOpcionesSesgo', '', 0, 'Sesgo', '', D.listaOpcionesSesgo);
 const pares = [['listaTarjetasEntrenamiento', 'opcionesEntrenamiento', 1], ['listaTarjetasPrivacidadPrimaria', 'opcionesPrivacidadPrimaria', 4], ['listaMensajesSpam', 'opcionesSpam', 5], ['listaTarjetasPrivacidadSecundaria', 'opcionesPrivacidadSecundaria', ''],
   ['listaTarjetasVidaDiaria', 'opcionesVidaDiaria', 11], ['listaTarjetasAgentes', 'opcionesAgentes', 15], ['listaTarjetasMemoria', 'opcionesMemoria', 17], ['listaTarjetas4D', 'opciones4D', 18], ['listaTarjetasOrganizar', 'opcionesOrganizar', ''],
-  ['listaTarjetasConexion', 'opcionesConexion', ''], ['listaTarjetasMision22', 'opcionesMision22', 22], ['listaTarjetasMision23', 'opcionesMision23', 23], ['listaTarjetasMision32', 'opcionesMision32', 32]];
+  ['listaTarjetasConexion', 'opcionesConexion', ''], ['listaTarjetasReglasDatos', 'opcionesReglasDatos', 5], ['listaTarjetasMision23', 'opcionesMision23', 23], ['listaTarjetasMision24', 'opcionesMision24', 24], ['listaTarjetasMision33', 'opcionesMision33', 33]];
 pares.forEach(([a, b, m]) => { if (D[a] && D[b]) tarjetas(a, m, D[a], D[b]); else hallazgo(a, a, 'no se encontró la lista o sus opciones'); });
 Object.entries(D.listaMiniPreguntas).forEach(([k, bloque]) => (bloque.preguntas || []).forEach((p, i) => ronda('listaMiniPreguntas.' + k, '', i, '', p.pregunta, p.opciones, p.explicacion)));
 Object.entries(D.listaRetosAplicados || {}).forEach(([k, v]) => filas.push(['listaRetosAplicados.' + k, '', k, JSON.stringify(v).slice(0, 120), '', '', '', 'reto abierto']));
@@ -64,12 +64,13 @@ Object.keys(D).filter(k => k.startsWith('laboratorio')).forEach(k => { const l =
 // Exámenes de bloque
 Object.entries(E).forEach(([b, preguntas]) => preguntas.forEach((p, i) => {
   const id = 'examen-bloque-' + b + '#' + (i + 1), f = 'EXAMENES_DE_BLOQUE';
-  if (!Number.isInteger(p.correcta) || p.correcta < 0 || p.correcta >= p.opciones.length) hallazgo(f, id, 'índice de respuesta correcta no válido');
+  // La clave no va en claro: solo su huella (ofuscación formativa, no secreto).
+  if (!/^[0-9a-f]{16}$/.test(p.huella || '')) hallazgo(f, id, 'huella de respuesta correcta no válida');
+  if ('correcta' in p) hallazgo(f, id, 'clave correcta en claro (debe ir solo la huella)');
   if (p.opciones.length !== 4) hallazgo(f, id, p.opciones.length + ' opciones (se esperaban 4)');
   if (dup(p.opciones)) hallazgo(f, id, 'opciones repetidas');
   if (!p.explicacion) hallazgo(f, id, 'sin explicación de la respuesta');
-  const e = estad[f] = estad[f] || { n: 0, l: 0 }; e.n++; if (larga(p.opciones) === p.correcta) e.l++;
-  filas.push([f, p.mision, id, p.enunciado, p.opciones.join(' | '), p.correcta + 1, p.explicacion || '', 'test']);
+  filas.push([f, p.mision, id, p.enunciado, p.opciones.join(' | '), '(huella, sin clave en claro)', p.explicacion || '', 'test']);
 }));
 // Examen del alumnado (sin claves: son privadas)
 X.forEach((p, i) => { const id = 'examen-alumnado#' + p.numero; if (p.tipo === 'test' && (!p.opciones || p.opciones.length < 2)) hallazgo('PREGUNTAS_DEL_EXAMEN', id, 'test sin opciones'); filas.push(['PREGUNTAS_DEL_EXAMEN', '', id, p.enunciado, (p.opciones || []).join(' | '), '(clave en docente/, privada)', '', p.tipo]); });
