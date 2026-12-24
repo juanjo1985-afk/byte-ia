@@ -3,4 +3,4 @@
 # Uso: pip install -r requisitos-dev.txt
 pytest==9.0.3
 pytest-cov==6.0.0
-mkdocs-material==9.8.2
+mkdocs-material==9.8.3
